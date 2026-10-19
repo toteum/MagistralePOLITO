@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  15 OCT 2026 22:45
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  19 OCT 2026 16:05
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -991,17 +991,85 @@ File: capitoli/09_cache_memories/images/cache_positioning.png Graphic file (type
 <use capitoli/09_cache_memories/images/cache_positioning.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/cache_positioning.png  used on input line 163.
 (pdftex.def)             Requested size: 306.71924pt x 203.0917pt.
- [61 <./capitoli/09_cache_memories/images/cache_lookup.png>] [62 <./capitoli/09_cache_memories/images/cache_positioning.png (PNG copy)>] [63] [64] [65] [66]
-Overfull \hbox (7.39326pt too wide) in paragraph at lines 372--373
-[]\T1/lmr/bx/n/10.95 (-20) Slide 9 e 10 - Or-ga-niz-za-zio-ne In-ter-na\T1/lmr/m/n/10.95 (-20) : Sche-ma dei bloc-chi Da-ta Ar-ray e Tag/Directory
- []
-
-[67]) [68]
+ [61 <./capitoli/09_cache_memories/images/cache_lookup.png>]
+<capitoli/09_cache_memories/images/cache_mapping.png, id=823, 1509.64pt x 823.075pt>
+File: capitoli/09_cache_memories/images/cache_mapping.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/cache_mapping.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/cache_mapping.png  used on input line 173.
+(pdftex.def)             Requested size: 306.71924pt x 167.22437pt.
+ [62 <./capitoli/09_cache_memories/images/cache_positioning.png (PNG copy)> <./capitoli/09_cache_memories/images/cache_mapping.png (PNG copy)>]
+<capitoli/09_cache_memories/images/direct_mapping.png, id=830, 1301.86375pt x 864.22874pt>
+File: capitoli/09_cache_memories/images/direct_mapping.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/direct_mapping.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/direct_mapping.png  used on input line 190.
+(pdftex.def)             Requested size: 306.71924pt x 203.60808pt.
+<capitoli/09_cache_memories/images/set_associative.png, id=831, 688.5725pt x 328.22626pt>
+File: capitoli/09_cache_memories/images/set_associative.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/set_associative.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/set_associative.png  used on input line 212.
+(pdftex.def)             Requested size: 306.71924pt x 146.20296pt.
+ [63 <./capitoli/09_cache_memories/images/direct_mapping.png>]
+<capitoli/09_cache_memories/images/fully_associative.png, id=838, 596.72937pt x 350.81062pt>
+File: capitoli/09_cache_memories/images/fully_associative.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/fully_associative.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/fully_associative.png  used on input line 232.
+(pdftex.def)             Requested size: 219.08614pt x 128.79689pt.
+ [64 <./capitoli/09_cache_memories/images/set_associative.png> <./capitoli/09_cache_memories/images/fully_associative.png>]
+<capitoli/09_cache_memories/images/lru_replacement.png, id=847, 225.84375pt x 251.94125pt>
+File: capitoli/09_cache_memories/images/lru_replacement.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/lru_replacement.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/lru_replacement.png  used on input line 244.
+(pdftex.def)             Requested size: 175.26622pt x 195.52924pt.
+<capitoli/09_cache_memories/images/fifo_second_chance.png, id=848, 266.9975pt x 323.70938pt>
+File: capitoli/09_cache_memories/images/fifo_second_chance.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/fifo_second_chance.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/fifo_second_chance.png  used on input line 264.
+(pdftex.def)             Requested size: 175.26622pt x 212.5029pt.
+ [65 <./capitoli/09_cache_memories/images/lru_replacement.png>]
+<capitoli/09_cache_memories/images/plru_tree.png, id=855, 237.88875pt x 268.50313pt>
+File: capitoli/09_cache_memories/images/plru_tree.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/plru_tree.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/plru_tree.png  used on input line 281.
+(pdftex.def)             Requested size: 175.26622pt x 197.82881pt.
+<capitoli/09_cache_memories/images/plru_tree_A.png, id=856, 295.60437pt x 194.7275pt>
+File: capitoli/09_cache_memories/images/plru_tree_A.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/plru_tree_A.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/plru_tree_A.png  used on input line 293.
+(pdftex.def)             Requested size: 175.26622pt x 115.4587pt.
+ [66 <./capitoli/09_cache_memories/images/fifo_second_chance.png> <./capitoli/09_cache_memories/images/plru_tree.png>]
+<capitoli/09_cache_memories/images/plru_tree_B.png, id=866, 288.07625pt x 188.705pt>
+File: capitoli/09_cache_memories/images/plru_tree_B.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/plru_tree_B.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/plru_tree_B.png  used on input line 302.
+(pdftex.def)             Requested size: 175.26622pt x 114.8133pt.
+<capitoli/09_cache_memories/images/plru_tree_C.png, id=867, 283.0575pt x 199.24437pt>
+File: capitoli/09_cache_memories/images/plru_tree_C.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/plru_tree_C.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/plru_tree_C.png  used on input line 311.
+(pdftex.def)             Requested size: 175.26622pt x 123.37213pt.
+<capitoli/09_cache_memories/images/plru_tree_D.png, id=868, 271.51437pt x 190.21063pt>
+File: capitoli/09_cache_memories/images/plru_tree_D.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/plru_tree_D.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/plru_tree_D.png  used on input line 320.
+(pdftex.def)             Requested size: 175.26622pt x 122.78793pt.
+ [67 <./capitoli/09_cache_memories/images/plru_tree_A.png> <./capitoli/09_cache_memories/images/plru_tree_B.png> <./capitoli/09_cache_memories/images/plru_tree_C.png>]
+<capitoli/09_cache_memories/images/multi_core_coherence.png, id=883, 849.67438pt x 448.67625pt>
+File: capitoli/09_cache_memories/images/multi_core_coherence.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/multi_core_coherence.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/multi_core_coherence.png  used on input line 353.
+(pdftex.def)             Requested size: 219.08614pt x 115.68774pt.
+ [68 <./capitoli/09_cache_memories/images/plru_tree_D.png>] [69 <./capitoli/09_cache_memories/images/multi_core_coherence.png>]
+<capitoli/09_cache_memories/images/fig_example2_memory_layout.png, id=897, 1848.9075pt x 1276.77pt>
+File: capitoli/09_cache_memories/images/fig_example2_memory_layout.png Graphic file (type png)
+<use capitoli/09_cache_memories/images/fig_example2_memory_layout.png>
+Package pdftex.def Info: capitoli/09_cache_memories/images/fig_example2_memory_layout.png  used on input line 411.
+(pdftex.def)             Requested size: 219.08614pt x 151.27707pt.
+ [70 <./capitoli/09_cache_memories/images/fig_example2_memory_layout.png (PNG copy)>]) [71]
 \openout2 = `capitoli/10_branch_prediction/10_branch_prediction.aux'.
 
  (capitoli/10_branch_prediction/10_branch_prediction.tex
 Capitolo 10.
-) [69
+) [72
 
 
 
@@ -1011,7 +1079,7 @@ Capitolo 10.
 
  (capitoli/11_dyn_scheduling/11_dyn_scheduling.tex
 Capitolo 11.
-) [70
+) [73
 
 
 
@@ -1021,7 +1089,7 @@ Capitolo 11.
 
  (capitoli/12_hdwr_speculation/12_hdwr_speculation.tex
 Capitolo 12.
-) [71
+) [74
 
 
 
@@ -1031,7 +1099,7 @@ Capitolo 12.
 
  (capitoli/13_mult_issue_proc/13_mult_issue_proc.tex
 Capitolo 13.
-) [72
+) [75
 
 
 
@@ -1041,7 +1109,7 @@ Capitolo 13.
 
  (capitoli/14_Exmpl_i7_A8/14_Exmpl_i7_A8.tex
 Capitolo 14.
-) [73
+) [76
 
 
 
@@ -1051,7 +1119,7 @@ Capitolo 14.
 
  (capitoli/15_vliw/15_vliw.tex
 Capitolo 15.
-) [74
+) [77
 
 
 
@@ -1061,14 +1129,14 @@ Capitolo 15.
 
  (capitoli/16_tlp/16_tlp.tex
 Capitolo 16.
-) [75
+) [78
 
 
 
 
 ]
 Capitolo 17.
-[76
+[79
 
 
 
@@ -1077,27 +1145,27 @@ Capitolo 17.
 
  (ESERCIZI/ex1/ex1.tex
 Capitolo 18.
-[77
+[80
 
 
-] [78] [79] [80]) [81] [82] (main.aux (capitoli/introduzione/introduzione.aux) (capitoli/01_computer_design_introduction/01_computer_design_introduction.aux) (capitoli/02_intro_to_instruction-set/02_intro_to_instruction-set.aux) (capitoli/03_RISC-V_Introduction/03_RISC-V_Introduction.aux) (capitoli/04_gem5/04_gem5.aux) (capitoli/05_pipelining_base/05_pipelining_base.aux) (capitoli/06_pipelining_multicycle/06_pipelining_multicycle.aux) (capitoli/07_pipelining_exceptions/07_pipelining_exceptions.aux) (capitoli/08_ILP/08_ILP.aux) (capitoli/09_cache_memories/09_cache_memories.aux) (capitoli/10_branch_prediction/10_branch_prediction.aux) (capitoli/11_dyn_scheduling/11_dyn_scheduling.aux) (capitoli/12_hdwr_speculation/12_hdwr_speculation.aux) (capitoli/13_mult_issue_proc/13_mult_issue_proc.aux) (capitoli/14_Exmpl_i7_A8/14_Exmpl_i7_A8.aux) (capitoli/15_vliw/15_vliw.aux) (capitoli/16_tlp/16_tlp.aux) (ESERCIZI/ex1/ex1.aux))
+] [81] [82] [83]) [84] [85] (main.aux (capitoli/introduzione/introduzione.aux) (capitoli/01_computer_design_introduction/01_computer_design_introduction.aux) (capitoli/02_intro_to_instruction-set/02_intro_to_instruction-set.aux) (capitoli/03_RISC-V_Introduction/03_RISC-V_Introduction.aux) (capitoli/04_gem5/04_gem5.aux) (capitoli/05_pipelining_base/05_pipelining_base.aux) (capitoli/06_pipelining_multicycle/06_pipelining_multicycle.aux) (capitoli/07_pipelining_exceptions/07_pipelining_exceptions.aux) (capitoli/08_ILP/08_ILP.aux) (capitoli/09_cache_memories/09_cache_memories.aux) (capitoli/10_branch_prediction/10_branch_prediction.aux) (capitoli/11_dyn_scheduling/11_dyn_scheduling.aux) (capitoli/12_hdwr_speculation/12_hdwr_speculation.aux) (capitoli/13_mult_issue_proc/13_mult_issue_proc.aux) (capitoli/14_Exmpl_i7_A8/14_Exmpl_i7_A8.aux) (capitoli/15_vliw/15_vliw.aux) (capitoli/16_tlp/16_tlp.aux) (ESERCIZI/ex1/ex1.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 21696 strings out of 467871
- 435621 string characters out of 5418376
- 830764 words of memory out of 5000000
- 49386 multiletter control sequences out of 15000+600000
+ 21814 strings out of 467871
+ 441461 string characters out of 5418376
+ 832630 words of memory out of 5000000
+ 49490 multiletter control sequences out of 15000+600000
  720764 words of font info for 251 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  80i,12n,83p,1123b,1402s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmex10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr17.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr6.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtk10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb>
-Output written on main.pdf (83 pages, 8094988 bytes).
+Output written on main.pdf (86 pages, 8841024 bytes).
 PDF statistics:
- 1564 PDF objects out of 1728 (max. 8388607)
- 437 named destinations out of 1000 (max. 500000)
- 53090 words of extra memory for PDF output out of 61914 (max. 10000000)
+ 1615 PDF objects out of 1728 (max. 8388607)
+ 451 named destinations out of 1000 (max. 500000)
+ 53155 words of extra memory for PDF output out of 61914 (max. 10000000)
 

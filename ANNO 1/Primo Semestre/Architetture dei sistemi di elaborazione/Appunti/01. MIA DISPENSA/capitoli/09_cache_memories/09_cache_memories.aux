@@ -27,21 +27,47 @@
 \@writefile{lof}{\contentsline {figure}{\numberline {9.7}{\ignorespaces Posizionamento della cache tra CPU e bus di sistema, riducendo il traffico sul bus in caso di hit.}}{62}{figure.9.7}\protected@file@percent }
 \newlabel{fig: cache_positioning}{{9.7}{62}{Posizionamento della cache tra CPU e bus di sistema, riducendo il traffico sul bus in caso di hit}{figure.9.7}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {9.4}Tecniche di Mappatura (Mapping)}{62}{section.9.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.8}{\ignorespaces Schema concettuale delle tecniche di mappatura della cache: Direct Mapping, Set Associative e Fully Associative.}}{62}{figure.9.8}\protected@file@percent }
+\newlabel{fig: cache_mapping}{{9.8}{62}{Schema concettuale delle tecniche di mappatura della cache: Direct Mapping, Set Associative e Fully Associative}{figure.9.8}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.4.1}Mappatura Diretta (Direct Mapping)}{62}{subsection.9.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.2}Mappatura Associativa agli Insiemi (Set Associative)}{62}{subsection.9.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.3}Mappatura Completamente Associativa (Fully Associative)}{63}{subsection.9.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.5}Algoritmi di Rimpiazzamento}{63}{section.9.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.5.1}Approccio FIFO con Seconda Chance (Clock Bit)}{63}{subsection.9.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.5.2}Algoritmo pseudo-LRU (pLRU)}{64}{subsection.9.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.6}Gestione delle Scritture e Coerenza}{64}{section.9.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.6.1}Aggiornamento della Memoria Principale}{64}{subsection.9.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.6.2}Coerenza della Memoria (Multiprocessore) e Protocollo MESI}{65}{subsection.9.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.7}Esempi Calcolati e Strutturazione Fisica}{65}{section.9.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.1}Esempio 1: Cache Direct Mapped}{65}{subsection.9.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.2}Esempio 2: Cache Set-Associative in un Layout di Memoria Misto}{66}{subsection.9.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.3}Esempio 3: Cache Associativa a 4-vie}{67}{subsection.9.7.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.9}{\ignorespaces Esempio di mappatura diretta: due blocchi di memoria con lo stesso indice competono per la stessa linea della cache, causando thrashing.}}{63}{figure.9.9}\protected@file@percent }
+\newlabel{fig: direct_mapping}{{9.9}{63}{Esempio di mappatura diretta: due blocchi di memoria con lo stesso indice competono per la stessa linea della cache, causando thrashing}{figure.9.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.2}Mappatura Associativa agli Insiemi (Set Associative)}{63}{subsection.9.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.10}{\ignorespaces Esempio di mappatura associativa agli insiemi: due blocchi di memoria con lo stesso indice possono essere allocati in vie diverse dello stesso set.}}{64}{figure.9.10}\protected@file@percent }
+\newlabel{fig: set_associative}{{9.10}{64}{Esempio di mappatura associativa agli insiemi: due blocchi di memoria con lo stesso indice possono essere allocati in vie diverse dello stesso set}{figure.9.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.3}Mappatura Completamente Associativa (Fully Associative)}{64}{subsection.9.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.11}{\ignorespaces Esempio di mappatura completamente associativa: un blocco di memoria può essere allocato in qualsiasi linea della cache, eliminando conflitti di set.}}{64}{figure.9.11}\protected@file@percent }
+\newlabel{fig: fully_associative}{{9.11}{64}{Esempio di mappatura completamente associativa: un blocco di memoria può essere allocato in qualsiasi linea della cache, eliminando conflitti di set}{figure.9.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.5}Algoritmi di Rimpiazzamento}{65}{section.9.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.12}{\ignorespaces Esempio di rimpiazzamento LRU: la linea meno recentemente utilizzata viene selezionata per lo sfratto.}}{65}{figure.9.12}\protected@file@percent }
+\newlabel{fig: lru_replacement}{{9.12}{65}{Esempio di rimpiazzamento LRU: la linea meno recentemente utilizzata viene selezionata per lo sfratto}{figure.9.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.5.1}Approccio FIFO con Seconda Chance (Clock Bit)}{65}{subsection.9.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.13}{\ignorespaces Esempio di rimpiazzamento FIFO con Seconda Opportunità: il Clock bit determina se una linea ha diritto a una seconda chance prima dello sfratto.}}{66}{figure.9.13}\protected@file@percent }
+\newlabel{fig: fifo_second_chance}{{9.13}{66}{Esempio di rimpiazzamento FIFO con Seconda Opportunità: il Clock bit determina se una linea ha diritto a una seconda chance prima dello sfratto}{figure.9.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.5.2}Algoritmo pseudo-LRU (pLRU)}{66}{subsection.9.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.14}{\ignorespaces Esempio di funzionamento dell'algoritmo pseudo-LRU (pLRU) con un albero binario decisionale per 4 vie.}}{66}{figure.9.14}\protected@file@percent }
+\newlabel{fig: plru_tree}{{9.14}{66}{Esempio di funzionamento dell'algoritmo pseudo-LRU (pLRU) con un albero binario decisionale per 4 vie}{figure.9.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.15}{\ignorespaces Dopo l'inserimento del dato A, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{67}{figure.9.15}\protected@file@percent }
+\newlabel{fig: plru_tree_A}{{9.15}{67}{Dopo l'inserimento del dato A, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.16}{\ignorespaces Dopo l'inserimento del dato B, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{67}{figure.9.16}\protected@file@percent }
+\newlabel{fig: plru_tree_B}{{9.16}{67}{Dopo l'inserimento del dato B, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.16}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.17}{\ignorespaces Dopo l'inserimento del dato C, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{67}{figure.9.17}\protected@file@percent }
+\newlabel{fig: plru_tree_C}{{9.17}{67}{Dopo l'inserimento del dato C, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.17}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.18}{\ignorespaces Dopo l'inserimento del dato D, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{68}{figure.9.18}\protected@file@percent }
+\newlabel{fig: plru_tree_D}{{9.18}{68}{Dopo l'inserimento del dato D, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.18}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.6}Gestione delle Scritture e Coerenza}{68}{section.9.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.6.1}Aggiornamento della Memoria Principale}{68}{subsection.9.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.6.2}Coerenza della Memoria (Multiprocessore) e Protocollo MESI}{68}{subsection.9.6.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.19}{\ignorespaces Sistema multiprocessore con tre CPU, ciascuna dotata di una cache privata, collegate tramite un bus alla memoria condivisa.}}{69}{figure.9.19}\protected@file@percent }
+\newlabel{fig: multi_core_coherence}{{9.19}{69}{Sistema multiprocessore con tre CPU, ciascuna dotata di una cache privata, collegate tramite un bus alla memoria condivisa}{figure.9.19}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.7}Esempi Calcolati e Strutturazione Fisica}{69}{section.9.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.1}Esempio 1: Cache Direct Mapped}{69}{subsection.9.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.2}Esempio 2: Cache Set-Associative in un Layout di Memoria Misto}{70}{subsection.9.7.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.20}{\ignorespaces Layout di memoria misto per l'esempio 2.}}{70}{figure.9.20}\protected@file@percent }
+\newlabel{fig:fig_example2_memory_layout}{{9.20}{70}{Layout di memoria misto per l'esempio 2}{figure.9.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.3}Esempio 3: Cache Associativa a 4-vie}{71}{subsection.9.7.3}\protected@file@percent }
 \@setckpt{capitoli/09_cache_memories/09_cache_memories}{
-\setcounter{page}{69}
+\setcounter{page}{72}
 \setcounter{equation}{0}
 \setcounter{enumi}{4}
 \setcounter{enumii}{0}
@@ -56,7 +82,7 @@
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{7}
+\setcounter{figure}{20}
 \setcounter{table}{0}
 \setcounter{parentequation}{0}
 \setcounter{lstnumber}{1}

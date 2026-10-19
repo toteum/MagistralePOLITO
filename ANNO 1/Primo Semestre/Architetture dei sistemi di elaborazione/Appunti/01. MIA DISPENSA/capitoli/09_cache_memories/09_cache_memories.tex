@@ -168,6 +168,13 @@ Questo posizionamento strategico comporta che, in caso di \textit{hit}, il proce
 \section{Tecniche di Mappatura (Mapping)}
 Il meccanismo di mapping definisce in quale linea della cache un determinato blocco di memoria principale deve essere posizionato. Questo processo deve essere rapido e richiedere un hardware a basso costo.
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/09_cache_memories/images/cache_mapping.png}
+    \caption{Schema concettuale delle tecniche di mappatura della cache: Direct Mapping, Set Associative e Fully Associative.}
+    \label{fig: cache_mapping}
+\end{figure}
+
 \subsection{Mappatura Diretta (Direct Mapping)}
 Nella mappatura diretta, ogni blocco di memoria $i$ viene associato staticamente e univocamente a una linea (o set) $k$ della cache mediante l'operazione di modulo:
 \[k = i \bmod N\]
@@ -177,6 +184,13 @@ In termini hardware, questa operazione non richiede una reale divisione, poiché
 
 \textbf{Vantaggi:} Il meccanismo è facilissimo da implementare in hardware. \\
 \textbf{Svantaggi (Problema del Thrashing):} Se il programma accede frequentemente a due indirizzi di memoria che, pur differendo nei bit più alti, presentano gli stessi bit di indice (es. l'indirizzo $4$ e l'indirizzo $12$ modulo $8$ restituiscono entrambi la posizione $4$), essi competeranno per la stessa unica riga della cache. Ad ogni lettura ci sarà un \textit{miss} che obbligherà il sistema a sfrattare il dato precedente, abbattendo le prestazioni.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/09_cache_memories/images/direct_mapping.png}
+    \caption{Esempio di mappatura diretta: due blocchi di memoria con lo stesso indice competono per la stessa linea della cache, causando thrashing.}
+    \label{fig: direct_mapping}
+\end{figure}
 
 \subsection{Mappatura Associativa agli Insiemi (Set Associative)}
 Per arginare il problema della competizione per le righe, la cache viene divisa in un numero $S$ di \textbf{insiemi (Set)}, ognuno dei quali contiene un numero $W$ di linee detto \textbf{vie (Ways)}. 
@@ -193,6 +207,13 @@ Una volta calcolato il set $k$, il blocco di memoria può essere salvato in \tex
 % Punto di inserimento: Qui.
 % File da inserire: fig_set_associative
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/09_cache_memories/images/set_associative.png}
+    \caption{Esempio di mappatura associativa agli insiemi: due blocchi di memoria con lo stesso indice possono essere allocati in vie diverse dello stesso set.}
+    \label{fig: set_associative}
+\end{figure}
+
 \textbf{Effetti dell'Associatività sull'Indirizzo:}
 Aumentare l'associatività a parità di dimensione della cache (Array Dati fisso) comporta che il numero di Set ($S$) diminuisca.
 Di conseguenza:
@@ -206,10 +227,25 @@ Di conseguenza:
 In questo caso, l'Indice viene eliminato del tutto. Un blocco di memoria può risiedere in \textit{qualsiasi} linea della cache. 
 Questo schema offre la massima flessibilità e minimizza gli scarti forzati (no conflitti di set), ma richiede un hardware estremamente complesso, poiché al momento della ricerca la CPU deve confrontare simultaneamente il Tag con \textit{tutte} le linee della cache (memoria CAM - Content Addressable Memory). Il campo Tag in questo caso copre quasi tutto l'indirizzo, escluso l'Offset.
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/09_cache_memories/images/fully_associative.png}
+    \caption{Esempio di mappatura completamente associativa: un blocco di memoria può essere allocato in qualsiasi linea della cache, eliminando conflitti di set.}
+    \label{fig: fully_associative}
+\end{figure}
+
 \section{Algoritmi di Rimpiazzamento}
 Quando si ha un \textit{miss} e tutte le vie del Set calcolato sono già occupate da dati validi, è necessario scegliere quale blocco sfrattare per fare spazio al nuovo dato. Le strategie principali sono:
 \begin{itemize}
     \item \textbf{LRU (Least Recently Used)}: Rimpiazza la linea usata meno di recente. Richiede di memorizzare la "storia" degli accessi (es. tramite contatori), risultando costoso in termini di bit addizionali e logica.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/09_cache_memories/images/lru_replacement.png}
+        \caption{Esempio di rimpiazzamento LRU: la linea meno recentemente utilizzata viene selezionata per lo sfratto.}
+        \label{fig: lru_replacement}
+    \end{figure}
+    
     \item \textbf{FIFO (First-In First-Out)}: Rimuove semplicemente il dato entrato per primo (il più vecchio), a prescindere da quanto frequentemente venga usato. 
     \item \textbf{LFU (Least Frequently Used)}: Teoreticamente il più efficace, guarda alla frequenza di utilizzo assoluta, ma molto complesso da implementare.
     \item \textbf{Random}: Semplice ed efficace, sostituzione casuale.
@@ -223,6 +259,13 @@ Quando il sistema deve espellere una riga, un puntatore circolare esamina le vie
     \item Se il Clock bit è $0$, il dato viene sfrattato.
 \end{itemize}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/09_cache_memories/images/fifo_second_chance.png}
+    \caption{Esempio di rimpiazzamento FIFO con Seconda Opportunità: il Clock bit determina se una linea ha diritto a una seconda chance prima dello sfratto.}
+    \label{fig: fifo_second_chance}
+\end{figure}
+
 \subsection{Algoritmo pseudo-LRU (pLRU)}
 Poiché un vero algoritmo LRU richiederebbe, per un'architettura a 4 vie, 8 bit di storia per ogni Set (diventando troppo costoso in hardware), si adotta una sua approssimazione efficiente basata su un albero binario decisionale, aggiungendo soli 3 bit di storia ($a_0, b_0, b_1$) per set (nel caso di 4 vie).
 
@@ -233,13 +276,52 @@ Poiché un vero algoritmo LRU richiederebbe, per un'architettura a 4 vie, 8 bit 
 % Punto di inserimento: Qui.
 % File da inserire: fig_plru_tree
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/09_cache_memories/images/plru_tree.png}
+    \caption{Esempio di funzionamento dell'algoritmo pseudo-LRU (pLRU) con un albero binario decisionale per 4 vie.}
+    \label{fig: plru_tree}
+\end{figure}
+
 I bit indicano il percorso nell'albero per trovare la "foglia" (via) usata meno di recente. Quando una via viene scritta o letta, i bit sul percorso che conducono a essa vengono invertiti, indicando di "non andare più da quella parte" per il prossimo rimpiazzo.
 Ad esempio, se i 3 bit partono da stato `0 0 0`, e vengono generati miss consecutivi (A, B, C, D):
 \begin{enumerate}
     \item Arriva il dato \textbf{A}: l'albero suggerisce la via 0. Il dato viene allocato e i nodi attraversati invertono stato.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/09_cache_memories/images/plru_tree_A.png}
+        \caption{Dopo l'inserimento del dato A, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}
+        \label{fig: plru_tree_A}
+    \end{figure}
+    
     \item Arriva il dato \textbf{B}: i nodi ora puntano alla via 1.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/09_cache_memories/images/plru_tree_B.png}
+        \caption{Dopo l'inserimento del dato B, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}
+        \label{fig: plru_tree_B}
+    \end{figure}
+    
     \item Arriva \textbf{C}: le inversioni precedenti fanno deviare la radice verso l'altro ramo, puntando alla via 2.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/09_cache_memories/images/plru_tree_C.png}
+        \caption{Dopo l'inserimento del dato C, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}
+        \label{fig: plru_tree_C}
+    \end{figure}
+    
     \item Arriva \textbf{D}: viene indicata la via 3.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/09_cache_memories/images/plru_tree_D.png}
+        \caption{Dopo l'inserimento del dato D, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}
+        \label{fig: plru_tree_D}
+    \end{figure}
+
 \end{enumerate}
 È molto più compatto, anche se in certi pattern anomali di lettura potrebbe finire col preservare elementi non necessari.
 
@@ -265,6 +347,13 @@ Inoltre, se la scrittura del processore avviene su un indirizzo non presente in 
 
 \subsection{Coerenza della Memoria (Multiprocessore) e Protocollo MESI}
 In architetture HPC (High Performance Computing) e nei classici sistemi cluster o multicore che condividono la memoria centrale (e una o più cache di basso livello, es. L3 condivisa tra processori aventi L1 e L2 private), il \textit{Write-back} fa sì che il core $A$ abbia un dato aggiornato nella sua cache L1 privata che il core $B$ non vede, causando letture corrotte (incoerenza).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/09_cache_memories/images/multi_core_coherence.png}
+    \caption{Sistema multiprocessore con tre CPU, ciascuna dotata di una cache privata, collegate tramite un bus alla memoria condivisa.}
+    \label{fig: multi_core_coherence}
+\end{figure}
 
 Per mantenere la coerenza, ogni linea di cache, in aggiunta ai bit V e D, traccia il suo stato di condivisione. Il protocollo più celebre è il \textbf{MESI}:
 \begin{itemize}
@@ -316,6 +405,13 @@ Consideriamo il seguente scenario, tipico di sistemi embedded, in cui il process
 % Descrizione: Rappresentazione dello spazio di indirizzamento frammentato (Flash, vuoto, RAM) associato al calcolo passo passo di Offset, Index e Tag.
 % Punto di inserimento: Qui.
 % File da inserire: fig_example2_memory_layout
+    
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/09_cache_memories/images/fig_example2_memory_layout.png}
+    \caption{Layout di memoria misto per l'esempio 2.}
+    \label{fig:fig_example2_memory_layout}
+\end{figure}
 
 \textbf{Procedimento:}
 \begin{enumerate}
@@ -361,22 +457,3 @@ Calcolo dell'area logica di controllo (Direttorio):
 \textbf{Dimensione totale memoria cache}:
 \[ 4 \text{ KB} + \text{Bit di Controllo} \]
 \[ 32768 \text{ bit (Dati)} + 2816 (\text{Tag}) + 128 (\text{V}) + 128 (\text{D}) + 256 (\text{pLRU}) = 35584 \text{ bit} = 4448 \text{ Byte} \]
-
-\vspace{1cm}
-\hrule
-\vspace{0.5cm}
-
-\section*{Immagini da recuperare}
-\begin{itemize}
-    \item \textbf{Slide 4 - Diagramma dei livelli di memoria}: Grafico a blocchi rappresentante gerarchia per Mobile, Laptop e Server. Da inserire nella Sezione "Gerarchia delle Memorie".
-    \item \textbf{Slide 9 e 10 - Organizzazione Interna}: Schema dei blocchi Data Array e Tag/Directory Array, incluse V e D flag. Da inserire nella Sezione "Organizzazione Interna della Cache".
-    \item \textbf{Slide 15 - Scomposizione CPU Address}: Rettangolo raffigurante i 32 bit suddivisi in Tag, Index e Offset. Da posizionare in "Ricerca di un blocco dati nella Cache".
-    \item \textbf{Slide 28 e 29 - Set Associative Mapping}: Mappatura dei blocchi di memoria su cache suddivisa a insiemi e vie, mostrato con frecce illustrative. Da inserire sotto "Mappatura Associativa agli Insiemi".
-    \item \textbf{Slide 36 a 45 - Pseudo-LRU (pLRU)}: Evoluzione temporale (sequenza A-E) di un albero binario a 3 nodi decisionali. Da inserire sotto "Algoritmo pseudo-LRU".
-    \item \textbf{Slide 61 a 73 - Schema layout di Memoria Misto}: Sequenza animata/strutturata che illustra il calcolo dei bit per tag/index e layout della memoria segmentata associato al codice assembly. Da inserire in "Esempio 2".
-\end{itemize}
-
-\section*{Problemi da verificare}
-\begin{itemize}
-    \item \textbf{Calcolo dei bit di storia per pLRU (Esempio 3)}: Nelle slide (Slide 74) è riportato il dato ``LRU Replacement = 2-bits per line = 256 bits''. L'algoritmo pLRU ad albero binario spiegato nella Sezione 5.2, implementato per una cache a 4 vie, necessiterebbe di 3 bit totali per ciascuno dei 32 set (quindi 96 bit e non 256). Si consiglia di verificare col docente se la dicitura ``2-bits per line'' fa riferimento ad un algoritmo di history replacement diverso dall'albero binario, o se si tratti di un arrotondamento cautelativo generico per il design.
-\end{itemize}
