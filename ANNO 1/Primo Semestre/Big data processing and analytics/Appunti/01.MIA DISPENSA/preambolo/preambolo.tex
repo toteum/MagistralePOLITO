@@ -40,6 +40,23 @@
 	showstringspaces=false
 }
 
+\usepackage{listings} % Per l'inserimento del codice Java
+\usepackage{graphicx} % Per l'inserimento delle immagini
+\usepackage{float}    % Per il posizionamento [H] delle figure
+\usepackage{xcolor}   % Per i colori nel codice (se desiderato)
+
+% Configurazione base per il codice Java (modifica secondo il tuo stile)
+\lstset{
+    language=Java,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    showstringspaces=false,
+    frame=single,
+    breaklines=true
+}
+
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[italian]{babel}

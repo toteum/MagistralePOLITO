@@ -1,0 +1,74 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Design Pattern in MapReduce}{33}{chapter.5}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:mapreduce_patterns}{{5}{33}{Design Pattern in MapReduce}{chapter.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Summarization Patterns (Pattern di Sintesi)}{33}{section.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.1}Numerical Summarizations}{33}{subsection.5.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Struttura dell'implementazione}{34}{section*.17}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Struttura del pattern Numerical Summarizations. Ogni Mapper può inviare il proprio output a qualsiasi Reducer in base al partizionamento della chiave.}}{34}{figure.5.1}\protected@file@percent }
+\newlabel{fig:num-summ-pattern}{{5.1}{34}{Struttura del pattern Numerical Summarizations. Ogni Mapper può inviare il proprio output a qualsiasi Reducer in base al partizionamento della chiave}{figure.5.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.2}Inverted Index (Indice Invertito)}{34}{subsection.5.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Esempio Intuitivo}{35}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Struttura dell'implementazione}{35}{section*.19}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces Struttura del pattern Inverted Index. La parola chiave (keyword) funge da chiave per il routing verso i Reducer.}}{36}{figure.5.2}\protected@file@percent }
+\newlabel{fig:inverted-index-pattern}{{5.2}{36}{Struttura del pattern Inverted Index. La parola chiave (keyword) funge da chiave per il routing verso i Reducer}{figure.5.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.3}Counting with Counters (Conteggio con Contatori)}{36}{subsection.5.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Struttura dell'implementazione}{36}{section*.20}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Struttura del pattern Counting with Counters. I Mapper aggiornano un contatore locale senza emettere coppie chiave-valore. Il Driver recupera il valore finale del contatore al termine dell'esecuzione.}}{37}{figure.5.3}\protected@file@percent }
+\newlabel{fig:counting-with-counters-pattern}{{5.3}{37}{Struttura del pattern Counting with Counters. I Mapper aggiornano un contatore locale senza emettere coppie chiave-valore. Il Driver recupera il valore finale del contatore al termine dell'esecuzione}{figure.5.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Esercizio 10: Total Count}{37}{section*.21}\protected@file@percent }
+\newlabel{sec:esercizio_10}{{5.1.3}{37}{Esercizio 10: Total Count}{section*.21}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Filtering Patterns (Pattern di Filtraggio)}{38}{section.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}Filtering (Filtraggio dei Dati)}{38}{subsection.5.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Struttura dell'implementazione}{38}{section*.22}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Struttura del Filtering Pattern. Il Mapper agisce come un filtro passante, scartando i record non necessari. Non è presente il Reducer.}}{38}{figure.5.4}\protected@file@percent }
+\newlabel{fig:filtering-pattern}{{5.4}{38}{Struttura del Filtering Pattern. Il Mapper agisce come un filtro passante, scartando i record non necessari. Non è presente il Reducer}{figure.5.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Esercizio 4: Filtraggio e Inverted Index}{38}{section*.23}\protected@file@percent }
+\newlabel{sec:esercizio_4}{{5.2.1}{38}{Esercizio 4: Filtraggio e Inverted Index}{section*.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}Top K}{39}{subsection.5.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Struttura dell'implementazione}{40}{section*.24}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Map Phase (Top K Locali)}{40}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Reduce Phase (Top K Globale)}{40}{section*.26}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces Struttura del Top K pattern. Ogni Mapper seleziona i Top K locali; un unico Reducer aggrega tutti i risultati per ottenere la Top K globale.}}{41}{figure.5.5}\protected@file@percent }
+\newlabel{fig:top-k-pattern}{{5.5}{41}{Struttura del Top K pattern. Ogni Mapper seleziona i Top K locali; un unico Reducer aggrega tutti i risultati per ottenere la Top K globale}{figure.5.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Esercizio 13: Top 1 Most Profitable Date}{41}{section*.27}\protected@file@percent }
+\newlabel{sec:esercizio_13}{{5.2.2}{41}{Esercizio 13: Top 1 Most Profitable Date}{section*.27}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.3}Distinct (Rimozione dei Duplicati)}{42}{subsection.5.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Struttura dell'implementazione}{42}{section*.28}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces Struttura del pattern Distinct. Utilizzando l'intero record come chiave, i dati duplicati confluiscono automaticamente nella medesima invocazione della funzione Reduce, consentendo l'emissione di una sola copia.}}{43}{figure.5.6}\protected@file@percent }
+\newlabel{fig:distinct-pattern}{{5.6}{43}{Struttura del pattern Distinct. Utilizzando l'intero record come chiave, i dati duplicati confluiscono automaticamente nella medesima invocazione della funzione Reduce, consentendo l'emissione di una sola copia}{figure.5.6}{}}
+\@setckpt{capitoli/05_MapReducePatterns/mapreducepattern}{
+\setcounter{page}{44}
+\setcounter{equation}{0}
+\setcounter{enumi}{3}
+\setcounter{enumii}{0}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{5}
+\setcounter{section}{2}
+\setcounter{subsection}{3}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{6}
+\setcounter{table}{0}
+\setcounter{parentequation}{0}
+\setcounter{lstnumber}{28}
+\setcounter{float@type}{8}
+\setcounter{section@level}{3}
+\setcounter{Item}{22}
+\setcounter{Hfootnote}{0}
+\setcounter{bookmark@seq@number}{0}
+\setcounter{definizione}{0}
+\setcounter{teorema}{0}
+\setcounter{esempio}{0}
+\setcounter{definition}{0}
+\setcounter{example}{0}
+\setcounter{remark}{0}
+\setcounter{lstlisting}{0}
+}

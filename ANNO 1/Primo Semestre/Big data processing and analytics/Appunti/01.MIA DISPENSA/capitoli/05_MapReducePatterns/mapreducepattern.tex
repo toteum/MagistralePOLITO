@@ -1,0 +1,375 @@
+\chapter{Design Pattern in MapReduce}
+\label{ch:mapreduce_patterns}
+
+Nell'ambito dello sviluppo di applicazioni basate su MapReduce e Hadoop, esistono alcune operazioni e task ricorrenti. Ad esempio, è molto frequente dover contare le occorrenze di ogni parola, selezionare il prezzo massimo di un prodotto in un dato periodo, calcolare il numero di acquisti per ogni utente, oppure estrarre i primi tre prodotti più venduti. 
+Poiché questi task vengono eseguiti abitualmente per calcolare statistiche di alto livello e prendere decisioni aziendali, sono stati formalizzati dei \textbf{Design Pattern} specifici. L'utilizzo di questi pattern consente di implementare le soluzioni in modo efficiente e standardizzato.
+
+In questa lezione analizzeremo due macro-categorie di pattern: i \textit{Summarization Pattern} (Pattern di Sintesi) e i \textit{Filtering Pattern} (Pattern di Filtraggio).
+
+\section{Summarization Patterns (Pattern di Sintesi)}
+
+I pattern di sintesi, come suggerisce il nome, vengono utilizzati per implementare applicazioni che producono una vista riassuntiva (top-level) dei dati. 
+L'obiettivo generale che si persegue quando si analizzano grandi moli di dati (Big Data) è partire da un dataset enorme e ottenere in output un insieme ristretto di informazioni sintetiche, utili per i processi decisionali.
+I pattern di sintesi si dividono in tre sotto-categorie:
+\begin{itemize}
+    \item \textbf{Numerical Summarizations} (Sintesi numeriche o statistiche);
+    \item \textbf{Inverted Index} (Indice invertito);
+    \item \textbf{Counting with Counters} (Conteggio tramite contatori).
+\end{itemize}
+
+\subsection{Numerical Summarizations}
+Questo pattern viene utilizzato quando l'obiettivo è raggruppare i record in base a uno o più campi chiave e calcolare un aggregato numerico (come media, massimo, minimo, somma, deviazione standard) per ciascun gruppo. 
+Fornisce una visione ad alto livello in cui esperti di dominio possono identificare trend o anomalie. In termini di database relazionali, questo pattern equivale a implementare la seguente query SQL:
+
+\begin{lstlisting}[language=SQL]
+SELECT attribute_X, AGGREGATE_FUNCTION(attribute_Y)
+FROM table
+GROUP BY attribute_X
+\end{lstlisting}
+
+\subsubsection{Struttura dell'implementazione}
+Per implementare questo pattern in MapReduce:
+\begin{itemize}
+    \item \textbf{Mappers:} Analizzano un record di input alla volta. Emettono coppie \((chiave, valore)\) in cui la \textit{chiave} (key) è costituita dagli attributi usati per definire i gruppi (la clausola \texttt{GROUP BY}), mentre il \textit{valore} (value) è associato ai campi su cui applicare la funzione di aggregazione.
+    \item \textbf{Reducers:} Ricevono un insieme di valori numerici per ogni chiave di raggruppamento. Il metodo \texttt{reduce} viene invocato una volta per ogni gruppo. Il Reducer itera sui valori, li aggrega usando la funzione desiderata e restituisce la statistica finale per quel gruppo.
+    \item \textbf{Combiners:} Se la funzione di aggregazione gode delle proprietà commutativa e associativa (es. massimo, minimo, somma), l'uso di un Combiner (o di un in-mapper combiner) è fortemente consigliato per ottimizzare l'esecuzione, riducendo la quantità di dati inviati sulla rete durante la fase di shuffle.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 9
+% Tipo: schema
+% Descrizione: Diagramma di flusso del pattern Numerical Summarizations (Mappers -> Reducers)
+% Punto di inserimento: Qui, per mostrare come i mapper inviano i dati raggruppati ai reducer.
+% File da inserire: img_numerical_summ_pattern
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/05_MapReducePatterns/images/img_numerical_summ_pattern}
+    \caption{Struttura del pattern Numerical Summarizations. Ogni Mapper può inviare il proprio output a qualsiasi Reducer in base al partizionamento della chiave.}
+    \label{fig:num-summ-pattern}
+\end{figure}
+
+Il grado di parallelismo nella fase di Reduce può essere maggiore di uno: gruppi diversi (chiavi diverse) possono essere gestiti da istanze differenti della classe Reducer.
+Esempi classici di applicazione di questo pattern includono il Word Count (dove la funzione di aggregazione è la somma), o il calcolo del valore massimo e minimo di inquinamento (PM10) per ogni sensore.
+
+\subsection{Inverted Index (Indice Invertito)}
+L'Inverted Index è una struttura dati fondamentale per ottimizzare le operazioni di ricerca. L'obiettivo è costruire un indice che associ a determinati termini (keyword) la lista degli identificatori dei record o dei documenti che li contengono.
+L'esempio applicativo più famoso è il \textbf{motore di ricerca web}. 
+
+\paragraph{Esempio Intuitivo}
+Supponiamo di avere due pagine web:
+\begin{itemize}
+    \item \texttt{Web1}: "Paolo Garza big data"
+    \item \texttt{Web2}: "big data classes"
+\end{itemize}
+L'indice invertito assocerà ad ogni parola l'elenco delle pagine in cui compare:
+\begin{itemize}
+    \item \texttt{Paolo} \(\rightarrow\) [\texttt{Web1}]
+    \item \texttt{Garza} \(\rightarrow\) [\texttt{Web1}]
+    \item \texttt{big} \(\rightarrow\) [\texttt{Web1}, \texttt{Web2}]
+    \item \texttt{data} \(\rightarrow\) [\texttt{Web1}, \texttt{Web2}]
+\end{itemize}
+Quando un utente cerca "big data", il motore di ricerca consulta l'indice e recupera istantaneamente l'informazione che le pagine contenenti questi termini sono la numero 1 e la numero 2, costituendo il punto di partenza per calcolare il ranking dei risultati. Questa computazione viene eseguita offline: l'applicazione MapReduce elabora l'intera collezione di documenti e restituisce l'indice.
+
+\subsubsection{Struttura dell'implementazione}
+\begin{itemize}
+    \item \textbf{Mappers:} Dato un documento di input, emettono una serie di coppie in cui la \textit{chiave} è la keyword (es. la parola) e il \textit{valore} è l'identificatore univoco dell'oggetto/documento. 
+    \item \textbf{Reducers:} Il loro scopo è semplicemente ricevere la lista di identificatori associati a una determinata keyword e concatenarli. Il Reducer non riduce effettivamente la quantità di dati, ma li raggruppa affinché nell'output ci sia una singola riga per ogni parola.
+    \item \textbf{Combiners:} Solitamente il Combiner \textbf{è inutile} in questo pattern, poiché non c'è un'aggregazione matematica ma solo una concatenazione. Può diventare utile \textit{solo} nel caso in cui una stessa keyword appaia molteplici volte nello stesso documento (es. la parola "Paolo" ripetuta 5 volte in \texttt{Web3}); in tal caso, un combiner rimuoverebbe i duplicati locali evitando di inviare 5 volte la coppia \texttt{(Paolo, Web3)} sulla rete.
+\end{itemize}
+Come per le sintesi numeriche, la fase di Reduce può essere parallelizzata.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 14
+% Tipo: schema
+% Descrizione: Diagramma di flusso del pattern Inverted Index
+% Punto di inserimento: Al termine della spiegazione dell'Inverted Index.
+% File da inserire: img_inverted_index_pattern
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/05_MapReducePatterns/images/img_inverted_index_pattern}
+    \caption{Struttura del pattern Inverted Index. La parola chiave (keyword) funge da chiave per il routing verso i Reducer.}
+    \label{fig:inverted-index-pattern}
+\end{figure}
+
+\subsection{Counting with Counters (Conteggio con Contatori)}
+A volte si ha la necessità di calcolare statistiche molto semplici, come ad esempio contare il numero di righe scartate perché non rispettano il formato di input, o semplicemente contare il totale dei record di un dataset. Se questo è l'unico scopo dell'applicazione, non ha senso generare coppie chiave-valore e occupare spazio salvando dati nella cartella di output. Si possono usare i \textbf{Counters} nativi di Hadoop.
+
+\subsubsection{Struttura dell'implementazione}
+L'implementazione si basa su un \textbf{Map-only job} (zero task di Reduce, nessun Combiner).
+\begin{itemize}
+    \item \textbf{Mappers:} Ogni volta che una linea soddisfa la condizione ricercata, il metodo \texttt{map} incrementa il valore del contatore. I Mapper non emettono alcuna coppia chiave-valore, si limitano ad aggiornare il contatore locale.
+    \item \textbf{Driver:} Nel programma principale (Driver), il contatore viene definito e automaticamente inizializzato a zero. Al termine delle esecuzioni di tutti i task di map, il Driver recupera il valore finale del contatore (Hadoop si occupa automaticamente di sommare gli incrementi locali eseguiti dalle varie istanze del Mapper) e lo stampa sullo standard output.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.25\textwidth]{capitoli/05_MapReducePatterns/images/img_counting_with_counters_pattern}
+    \caption{Struttura del pattern Counting with Counters. I Mapper aggiornano un contatore locale senza emettere coppie chiave-valore. Il Driver recupera il valore finale del contatore al termine dell'esecuzione.}
+    \label{fig:counting-with-counters-pattern}
+\end{figure}
+
+\subsubsection{Esercizio 10: Total Count}
+\label{sec:esercizio_10}
+L'Esercizio 10 richiede di analizzare file testuali strutturati (CSV) contenenti il valore giornaliero di PM10 per diversi sensori.
+Formato di input: \texttt{sensorId,date,PM10 value}
+L'obiettivo è stampare sullo standard output il numero totale di record.
+
+Essendo richiesto il semplice conteggio dei record senza scrittura su disco, si implementa il pattern \textit{Counting with Counters} tramite un Map-only job.
+
+\textbf{Implementazione in Java:}
+Nel \textbf{Driver}, il contatore viene definito tramite una \texttt{enum} e il job viene configurato senza Reducer:
+
+\begin{lstlisting}[language=Java]
+// Nel Driver
+public static enum MY_COUNTERS { TOTAL_RECORDS }
+
+// Impostazione del job Map-only
+job.setNumReduceTasks(0);
+
+// A fine esecuzione, il Driver recupera e stampa il valore del contatore
+if (job.waitForCompletion(true) == true) {
+    Counter totRecords = job.getCounters().findCounter(MY_COUNTERS.TOTAL_RECORDS);
+    System.out.println("Total number of records = " + totRecords.getValue());
+}
+\end{lstlisting}
+
+Nel \textbf{Mapper}, per ogni record elaborato, si incrementa semplicemente il contatore senza emettere nulla:
+
+\begin{lstlisting}[language=Java]
+// Nel Mapper
+protected void map(LongWritable key, Text value, Context context) 
+        throws IOException, InterruptedException {
+    // Incrementa il contatore di 1 per ogni invocazione
+    context.getCounter(MY_COUNTERS.TOTAL_RECORDS).increment(1);
+}
+\end{lstlisting}
+
+\begin{osservazione}
+Anche in un Map-only job in cui non viene invocato mai \texttt{context.write()}, il sistema creerà comunque la cartella di output specificata, che conterrà dei file \texttt{part-m-XXXXX} vuoti. Se la cartella di output è già esistente, Hadoop genererà comunque un errore impedendo l'avvio del job.
+\end{osservazione}
+
+\section{Filtering Patterns (Pattern di Filtraggio)}
+I Filtering pattern si utilizzano per filtrare e selezionare un sottoinsieme dei record di input di cui si è effettivamente interessati.
+Sono divisi in tre categorie principali: Filtering, Top K, e Distinct.
+
+\subsection{Filtering (Filtraggio dei Dati)}
+Il pattern di Filtering puro serve a scartare i record non interessanti in base a una condizione applicata sul singolo record. Equivale all'applicazione della clausola \texttt{WHERE} in SQL.
+
+\subsubsection{Struttura dell'implementazione}
+Poiché la decisione (tenere o scartare) viene presa valutando \textit{esclusivamente} il contenuto del singolo record, non è necessario alcun confronto con altre righe.
+Di conseguenza, il pattern si implementa con un \textbf{Map-only job} (numero di Reducer impostato a 0).
+\begin{itemize}
+    \item \textbf{Mappers:} Valutano un record alla volta. Tramite un'istruzione \texttt{if}, verificano se la condizione è soddisfatta. Se il risultato è \texttt{true}, il record viene emesso (spesso usando l'intero record come chiave o valore). Se è \texttt{false}, l'esecuzione termina senza emettere nulla.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 23
+% Tipo: schema
+% Descrizione: Diagramma del Filtering Pattern. Mostra record in ingresso che vengono filtrati dal Mapper, e in uscita sopravvivono solo quelli che soddisfano la condizione. Nessun reducer.
+% Punto di inserimento: Qui.
+% File da inserire: img_filtering_pattern
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/05_MapReducePatterns/images/filtering_pattern}
+    \caption{Struttura del Filtering Pattern. Il Mapper agisce come un filtro passante, scartando i record non necessari. Non è presente il Reducer.}
+    \label{fig:filtering-pattern}
+\end{figure}
+
+\subsubsection{Esercizio 4: Filtraggio e Inverted Index}
+\label{sec:esercizio_4}
+Spesso in applicazioni reali si combinano più pattern contemporaneamente. L'Esercizio 4 richiede di combinare il pattern di \textit{Filtering} e l'\textit{Inverted Index}.
+
+Dato un file di input con il formato: \texttt{zoneId,date\textbackslash t PM10 value}, il cui vincolo stabilisce che la combinazione \texttt{(zoneId, date)} costituisce la chiave primaria (ovvero non esistono duplicati per la stessa zona nello stesso giorno).
+L'obiettivo è produrre per ogni \texttt{zoneId} la lista delle date in cui il valore di PM10 ha superato la soglia di 50.
+
+\textbf{Procedimento logico:}
+\begin{enumerate}
+    \item \textbf{Map phase (Filtering):} Leggendo linea per linea, scartiamo quelle con PM10 \(\leq 50\). Per le righe valide, dobbiamo preparare i dati per il raggruppamento. Vogliamo un gruppo per ogni \texttt{zoneId}, quindi emettiamo coppie dove la chiave è il \texttt{zoneId} e il valore è la \texttt{date}. (Questo è l'inizio dell'Inverted Index).
+    \item \textbf{Reduce phase (Inverted Index):} Il metodo reduce viene invocato una volta per ogni zona, ricevendo la lista delle date. Si iterano le date e si concatenano, separandole da virgola, emettendo la stringa risultante.
+\end{enumerate}
+
+\textbf{Codice Map:}
+\begin{lstlisting}[language=Java]
+protected void map(Text key, Text value, Context context) 
+        throws IOException, InterruptedException {
+    String[] fields = key.toString().split(",");
+    String zone = fields[0];
+    String date = fields[1];
+    Double PM10Level = new Double(value.toString());
+
+    // Filtering Pattern: tengo solo i record sopra soglia
+    if (PM10Level > PM10Threshold) {
+        // Preparo i dati per l'Inverted Index
+        context.write(new Text(zone), new Text(date));
+    }
+}
+\end{lstlisting}
+
+\textbf{Codice Reduce:}
+\begin{lstlisting}[language=Java]
+protected void reduce(Text key, Iterable<Text> values, Context context) 
+        throws IOException, InterruptedException {
+    String aboveThresholdDates = new String();
+
+    // Inverted Index Pattern: concatenazione dei valori
+    for (Text date : values) {
+        if (aboveThresholdDates.length() == 0)
+            aboveThresholdDates = new String(date.toString());
+        else
+            aboveThresholdDates = aboveThresholdDates.concat("," + date.toString());
+    }
+    context.write(new Text(key), new Text(aboveThresholdDates));
+}
+\end{lstlisting}
+
+\begin{osservazione}[Sull'utilità del Combiner in questo esercizio]
+Si potrebbe pensare di utilizzare un Combiner per ridurre il traffico di rete. Tuttavia, \textbf{il Combiner qui è del tutto inutile}.
+Il motivo risiede nel vincolo di chiave primaria: essendo la coppia \texttt{(zoneId, date)} univoca, all'interno dello stesso partizionamento di dati (split) un Mapper elaborerà al massimo un singolo evento per una data zona in un preciso giorno. Non si verificherà mai il caso in cui per la stessa zona debbano essere inviate date uguali da pre-aggregare. Il framework invia automaticamente la chiave e la lista dei suoi valori; pre-concatenare una lista di stringhe distinte nel Combiner non riduce la dimensione in byte spedita sulla rete, ma ne altera soltanto la forma.
+Se, invece, il vincolo di chiave primaria non ci fosse (quindi potessero esistere più record per la stessa zona nella stessa data), allora il Combiner sarebbe stato utile per eliminare o compattare preventivamente le date duplicate all'interno del singolo nodo.
+\end{osservazione}
+
+\subsection{Top K}
+Il pattern Top K si utilizza per selezionare un piccolo sottoinsieme costituito dai "migliori" \(K\) record (i primi K) secondo una determinata funzione di ranking o di ordinamento (es. i prodotti più venduti, gli studenti con il voto più alto).
+
+\textbf{Caratteristica fondamentale del Top K:}
+In un'architettura Big Data, l'output atteso deve consistere \textbf{esattamente} in \(K\) record, indipendentemente dalla presenza di eventuali "parimerito" (ties). 
+Il motivo è tecnico e legato alla gestione della memoria: se la semantica del problema fosse "restituisci tutti coloro che hanno ottenuto il punteggio massimo" e, per paradosso, l'intero database di milioni di record possedesse il punteggio massimo, il nodo incaricato di elaborare il risultato andrebbe in \textit{Out of Memory Error}. Costringendo il sistema a restituire esattamente \(K\) record, si garantisce che l'occupazione in memoria per ospitare i vincitori rimanga costantemente piccola e limitata a \(K\).
+
+\subsubsection{Struttura dell'implementazione}
+Implementare questo pattern è complesso perché non basta valutare il singolo record (come nel Filtering), ma bisogna confrontarli. Il paradigma MapReduce affronta il problema in due fasi: Top K locali e Top K globale.
+
+\paragraph{Map Phase (Top K Locali)}
+Ogni istanza del Mapper elabora la propria porzione di dati (split). Poiché \(K\) è solitamente un valore piccolo (es. 10, 100), il Mapper può allocare in memoria centrale (RAM) una struttura dati per tracciare i migliori \(K\) record \textit{locali}.
+L'implementazione sfrutta i metodi del ciclo di vita del Mapper (simile a un In-mapper Combiner):
+\begin{enumerate}
+    \item \texttt{setup}: Viene istanziata la variabile locale vuota (es. una \texttt{HashMap} o una classe custom) per mantenere i \(K\) record migliori.
+    \item \texttt{map}: Per ogni record analizzato, si confronta il suo valore con quelli presenti nella struttura in memoria, aggiornando se necessario la classifica locale dei Top K. Non si effettua nessuna operazione di scrittura (nessun \texttt{context.write}).
+    \item \texttt{cleanup}: Al termine di tutte le chiamate del \texttt{map} su quello split, il Mapper conosce la "top K" locale definitiva. A questo punto invoca il \texttt{context.write} per emettere esattamente i \(K\) risultati individuati.
+\end{enumerate}
+
+Per far convergere tutti i Top K locali verso un unico punto di raccolta, \textbf{tutti i Mapper devono emettere i record associandoli a un'unica chiave costante}. Di consueto si utilizza la classe \texttt{NullWritable}, che rappresenta in memoria il valore nullo ed è un Singleton (esiste una sola istanza ottimizzata recuperata con \texttt{NullWritable.get()}).
+
+\paragraph{Reduce Phase (Top K Globale)}
+L'aspetto cruciale del pattern Top K è che \textbf{ci deve essere esattamente un'unica istanza di Reducer} (ossia il numero di reducer task deve essere esplicitamente impostato a 1).
+Essendo la chiave emessa da tutti i Mapper costante (es. \texttt{NullWritable}), si forma un unico gigantesco gruppo che verrà dirottato obbligatoriamente su un singolo Reducer. 
+Il compito di questo Reducer è scorrere i Top K locali provenienti dai vari nodi e selezionare tra di essi i \(K\) record migliori a livello globale.
+Se il job fosse configurato con più di un Reducer, i Reducer extra rimarrebbero inattivi (useless), poiché non esistono altre chiavi.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 28
+% Tipo: schema
+% Descrizione: Diagramma di flusso del Top K Pattern. I mapper elaborano i record, conservano il Local top k list e lo inviano al Reducer singolo che ricava il Final top k list.
+% Punto di inserimento: Al termine della spiegazione teorica del Top K.
+% File da inserire: img_top_k_pattern
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/05_MapReducePatterns/images/top_k_pattern}
+    \caption{Struttura del Top K pattern. Ogni Mapper seleziona i Top K locali; un unico Reducer aggrega tutti i risultati per ottenere la Top K globale.}
+    \label{fig:top-k-pattern}
+\end{figure}
+
+\subsubsection{Esercizio 13: Top 1 Most Profitable Date}
+\label{sec:esercizio_13}
+Dato un file di input con il formato: \texttt{date\textbackslash t daily income}
+Vogliamo selezionare l'unica data (\(K=1\)) più redditizia. In caso di pareggio negli introiti, si deve selezionare la data meno recente (ordine temporale).
+
+Nel Driver, configuriamo \textbf{un solo Reducer}:
+\begin{lstlisting}[language=Java]
+job.setNumReduceTasks(1);
+job.setMapOutputKeyClass(NullWritable.class);
+job.setMapOutputValueClass(DateIncome.class); // Custom writable
+\end{lstlisting}
+
+Poiché dobbiamo inviare al Reducer sia la data che l'incasso in un'unica variabile, creiamo un tipo di dato personalizzato (Custom Writable) chiamato \texttt{DateIncome}, che implementa l'interfaccia \texttt{Writable} di Hadoop sovrascrivendo \texttt{readFields} e \texttt{write}.
+
+\textbf{Codice Mapper (Top 1 Locale):}
+\begin{lstlisting}[language=Java]
+class MapperBigData extends Mapper<Text, Text, NullWritable, DateIncome> {
+    private DateIncome top1;
+
+    protected void setup(Context context) {
+        top1 = new DateIncome();
+        top1.setIncome(Float.MIN_VALUE);
+        top1.setDate(null);
+    }
+
+    protected void map(Text key, Text value, Context context) 
+            throws IOException, InterruptedException {
+        String date = new String(key.toString());
+        float dailyIncome = Float.parseFloat(value.toString());
+
+        // Confronta reddito e in caso di pareggio la data (ordine temporale)
+        if (dailyIncome > top1.getIncome() || 
+           (dailyIncome == top1.getIncome() && date.compareTo(top1.getDate()) < 0)) {
+            top1 = new DateIncome();
+            top1.setDate(date);
+            top1.setIncome(dailyIncome);
+        }
+    }
+
+    protected void cleanup(Context context) 
+            throws IOException, InterruptedException {
+        // Emette il record top 1 locale agganciandolo alla chiave nulla
+        context.write(NullWritable.get(), top1);
+    }
+}
+\end{lstlisting}
+
+\textbf{Codice Reducer (Top 1 Globale):}
+Il metodo \texttt{reduce} verrà invocato una sola volta in tutta l'applicazione (poiché la chiave è sempre \texttt{NullWritable}). Itera sui Top 1 inviati dai vari Mapper e seleziona il vincitore assoluto.
+
+\begin{lstlisting}[language=Java]
+class ReducerBigData extends Reducer<NullWritable, DateIncome, Text, FloatWritable> {
+    protected void reduce(NullWritable key, Iterable<DateIncome> values, Context context) 
+            throws IOException, InterruptedException {
+        String date;
+        float dailyIncome;
+        
+        DateIncome globalTop1 = new DateIncome();
+        globalTop1.setIncome(Float.MIN_VALUE);
+        globalTop1.setDate(null);
+
+        for (DateIncome value : values) {
+            date = value.getDate();
+            dailyIncome = value.getIncome();
+
+            if (dailyIncome > globalTop1.getIncome() ||
+               (dailyIncome == globalTop1.getIncome() && 
+                date.compareTo(globalTop1.getDate()) < 0)) {
+                globalTop1 = new DateIncome();
+                globalTop1.setDate(date);
+                globalTop1.setIncome(dailyIncome);
+            }
+        }
+        // Emette la top 1 globale
+        context.write(new Text(globalTop1.getDate()), 
+                      new FloatWritable(globalTop1.getIncome()));
+    }
+}
+\end{lstlisting}
+
+\subsection{Distinct (Rimozione dei Duplicati)}
+Il pattern Distinct si utilizza per trovare l'insieme dei valori unici, ovvero per rimuovere record duplicati. Rimuovere i duplicati è molto importante in applicazioni come il machine learning: se lo stesso profilo utente fosse passato all'algoritmo di training migliaia di volte per errore, l'addestramento verrebbe sbilanciato senza fornire nuova informazione utile.
+
+\subsubsection{Struttura dell'implementazione}
+Diversamente dal Filtering in cui si giudica il singolo record, la rimozione dei duplicati non può prescindere dal raggruppamento per confrontare le righe. Quindi, \textbf{non può essere risolta con un Map-only job}, ma necessita di Mapper e Reducer.
+
+\begin{itemize}
+    \item \textbf{Mappers:} Ogni Mapper legge un record e lo emette \textit{nella sua interezza} all'interno del campo chiave (Key), associandogli nel campo valore (Value) un dato nullo (\texttt{NullWritable}) oppure una stringa vuota. 
+    \item \textbf{Reducers:} Nel passaggio tra Map e Reduce, il framework raggrupperà automaticamente i record identici, essendo posizionati nel campo della chiave. Il metodo \texttt{reduce} verrà quindi invocato una sola volta per ogni \textit{record distinto}. Tutto ciò che il Reducer deve fare è iterare (senza nemmeno leggere la lista dei valori, poiché contengono solo valori nulli) ed emettere semplicemente la chiave una singola volta nell'output.
+\end{itemize}
+
+Questo pattern può essere ampiamente parallelizzato: record tra loro diversi possono essere indirizzati (tramite hash partitioner) a istanze differenti di Reducer, in quanto per l'eliminazione dei duplicati la decisione di emettere il record di un gruppo è del tutto indipendente dagli altri gruppi. Di conseguenza, il numero di Reducer Task impostati per un job di tipo Distinct può essere \textbf{qualsiasi valore maggiore o uguale a 1}.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 31
+% Tipo: schema
+% Descrizione: Diagramma di flusso del Distinct Pattern. I mapper emettono record con value null. I Reducer raggruppano i record uguali emettendone uno solo.
+% Punto di inserimento: Al termine della spiegazione teorica del Distinct.
+% File da inserire: img_distinct_pattern
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/05_MapReducePatterns/images/distinct_pattern}
+    \caption{Struttura del pattern Distinct. Utilizzando l'intero record come chiave, i dati duplicati confluiscono automaticamente nella medesima invocazione della funzione Reduce, consentendo l'emissione di una sola copia.}
+    \label{fig:distinct-pattern}
+\end{figure}

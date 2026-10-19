@@ -1,0 +1,239 @@
+\chapter{Design Pattern Avanzati in MapReduce: Organizzazione Dati, Metapattern e Join}
+
+In questo capitolo esploreremo ulteriori design pattern per MapReduce, focalizzandoci su tre categorie principali: i pattern di organizzazione dei dati, i metapattern per la gestione dei flussi di lavoro complessi e i pattern dedicati alle operazioni di join relazionale. Infine, applicheremo questi concetti attraverso due esercizi pratici relativi alla creazione di dizionari per algoritmi di Machine Learning.
+
+\section{Pattern di Organizzazione dei Dati (Data Organization Patterns)}
+
+I pattern di organizzazione dei dati vengono utilizzati per riorganizzare o suddividere in sottoinsiemi i dati di input. Generalmente, l'output di un'applicazione basata su un pattern di organizzazione non rappresenta il risultato finale di un'analisi, ma costituisce l'input per una o più applicazioni successive. 
+
+Esistono principalmente due pattern in questa categoria: il \textit{Binning} (che non tratteremo in questa sede poiché richiede l'utilizzo della feature \textit{MultipleOutputs}, considerata marginale) e lo \textit{Shuffling}.
+
+\subsection{Shuffling}
+
+Lo scopo principale del pattern di \textbf{Shuffling} è quello di randomizzare l'ordine dei dati (ovvero dei record) all'interno di un dataset.
+
+\subsubsection{Motivazione e Casi d'Uso}
+Vi sono diverse situazioni reali in cui è necessario mescolare i dati in modo casuale:
+\begin{itemize}
+    \item \textbf{Privacy e Anonimizzazione:} Per impedire che l'ordine originale dei dati possa rivelare informazioni sensibili o pattern temporali/sequenziali legati agli utenti.
+    \item \textbf{Machine Learning:} Prima di addestrare un algoritmo di machine learning, è fondamentale randomizzare l'ordine dei record per poter definire in modo corretto e privo di bias i set di addestramento (\textit{training set}), validazione (\textit{validation set}) e test (\textit{test set}).
+\end{itemize}
+
+\subsubsection{Struttura e Funzionamento}
+Per implementare lo Shuffling, l'applicazione non può limitarsi a un job \textit{Map-only}, ma richiede l'architettura completa MapReduce. Vogliamo prendere in input una serie di record e restituirne una copia esatta, conservando tutti i duplicati, ma in ordine casuale.
+
+\begin{itemize}
+    \item \textbf{Fase di Map:} Il Mapper legge un record di input alla volta. Per ogni record letto, emette una coppia chiave-valore dove:
+    \begin{itemize}
+        \item \textbf{Chiave:} È un valore generato casualmente (es. un numero intero random).
+        \item \textbf{Valore:} È l'intero record di input originale.
+    \end{itemize}
+    \item \textbf{Fase di Reduce:} Il framework raggruppa tutti i valori associati alla stessa chiave casuale. Anche se il generatore di numeri casuali dovesse produrre la stessa chiave per record diversi (collisione), il Reducer riceverà semplicemente la chiave casuale e una lista di record. Il compito del Reducer è iterare su questa lista di valori ed emettere una coppia chiave-valore per ciascun elemento, dove:
+    \begin{itemize}
+        \item \textbf{Chiave:} Il record di input originale.
+        \item \textbf{Valore:} \texttt{NullWritable} (oppure nullo), in quanto non abbiamo bisogno di associare ulteriori informazioni.
+    \end{itemize}
+\end{itemize}
+
+La fase di Reduce può essere facilmente parallelizzata istanziando più Reducer, ai quali verranno inviate chiavi casuali diverse. Il risultato finale sarà un insieme di file (i \textit{part files}) contenenti esattamente gli stessi record dell'unico grande file di input, ma disposti in un ordine completamente randomizzato.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 7
+% Tipo: diagramma testuale
+% Descrizione: Diagramma di flusso dello Shuffling, che mostra l'offset e il record in input al Mapper, l'emissione della chiave random, e l'output del Reducer con i record randomizzati.
+% Punto di inserimento: Immediatamente dopo la spiegazione della struttura dello Shuffling.
+% File da inserire: placeholder_shuffling_schema
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/07_MapReduce_Patterns_Part2/images/shuffling_schema}
+    \caption{Struttura logica e flusso dei dati nel pattern di Shuffling.}
+    \label{fig:shuffling-schema}
+\end{figure}
+
+\section{Metapattern: Job Chaining}
+
+I \textbf{Metapattern} sono utilizzati per organizzare e orchestrare il flusso di lavoro (\textit{workflow}) di applicazioni complesse che richiedono l'esecuzione di più job. Il metapattern fondamentale in questo contesto è il \textbf{Job Chaining} (Concatenazione dei Job).
+
+\subsection{Motivazione e Obiettivo}
+Le applicazioni reali spesso si basano su più fasi o iterazioni. Ad esempio, potremmo avere un primo job dedicato alla pulizia e pre-elaborazione dei dati e un secondo job che calcola le statistiche di interesse su tali dati puliti. In questi casi, l'output di una fase costituisce l'input della fase successiva.
+
+Invece di scrivere due applicazioni MapReduce distinte e lanciare manualmente l'esecuzione della prima e poi della seconda tramite script di shell, il \textit{Job Chaining} permette di sincronizzare ed eseguire una sequenza di job all'interno di un'unica applicazione governata da un singolo \textbf{Driver}.
+
+\subsection{Struttura del Job Chaining}
+\begin{itemize}
+    \item \textbf{Il Driver:} Contiene l'intero workflow dell'applicazione. Al suo interno, lo sviluppatore configura le proprietà del primo job e ne avvia l'esecuzione. Successivamente, se (e solo se) il primo job termina con successo e senza errori, il Driver configura e avvia il secondo job, e così via. 
+    \item \textbf{Mapper, Reducer e Combiner:} Ogni singola fase (job) della catena mantiene le proprie classi specifiche per Mapper, Reducer e, se utile, Combiner.
+\end{itemize}
+
+L'approccio basato sul Job Chaining evita la proliferazione di script esterni, mantenendo la logica di orchestrazione, pulita e centralizzata all'interno del codice Java del Driver. Sebbene sia teoricamente possibile implementare workflow complessi con job paralleli, nella pratica, una sequenza lineare (catena) di job è ciò che si utilizza più frequentemente.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 12
+% Tipo: schema a blocchi testuale
+% Descrizione: Schema che rappresenta il dataset di input che entra nel Job 1, il cui output alimenta il Job 2, fino al Job n e all'output finale.
+% Punto di inserimento: Alla fine della sezione sul Job Chaining.
+% File da inserire: placeholder_jobchaining_schema
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/07_MapReduce_Patterns_Part2/images/jobchaining_schema}
+    \caption{Flusso sequenziale di esecuzione nel Job Chaining.}
+    \label{fig:jobchaining-schema}
+\end{figure}
+
+
+\section{Pattern di Join}
+
+I pattern di \textbf{Join} permettono di implementare in MapReduce gli operatori di join tipici dell'algebra relazionale e dei database tradizionali. Originariamente, MapReduce veniva molto utilizzato per incrociare e pulire tabelle relazionali, operazioni oggi spesso preliminari all'applicazione di algoritmi di machine learning avanzati. 
+
+In questi casi, l'input non è una vera e propria "tabella" di database, ma un file di testo che ne rappresenta il contenuto (es. file CSV). Ci concentreremo sul \textit{Natural Join} (Inner Join), ma la logica è facilmente adattabile ad altre tipologie (Theta-join, Semi-join, Outer-join) modificando opportunamente i metodi Mapper o Reducer.
+
+La scelta tra i due pattern principali di Join dipende strettamente dalle \textbf{dimensioni} delle tabelle (file) coinvolte.
+
+\subsection{Reduce-Side Natural Join}
+
+Questo pattern viene utilizzato quando \textbf{entrambe le tabelle da unire sono di grandi dimensioni} (Big Data). 
+
+Essendo file diversi e possibilmente con schemi differenti (formati di record diversi), è necessario utilizzare la feature \texttt{MultipleInputs} per assegnare una specifica classe Mapper a ciascun file di input.
+
+\subsubsection{Struttura e Funzionamento}
+\begin{itemize}
+    \item \textbf{Fase di Map:} Vengono istanziate due classi Mapper distinte (una per la Tabella A e una per la Tabella B). Ciascun Mapper, indipendentemente dalla sorgente, ha l'obiettivo di preparare i record per essere raggruppati in base all'attributo comune su cui si esegue la condizione di join.
+    \begin{itemize}
+        \item \textbf{Chiave emessa:} Il valore dell'attributo in comune tra le due tabelle.
+        \item \textbf{Valore emesso:} Il resto del record \textit{concatenato} con il nome della tabella di provenienza (un tag). Inserire il nome della tabella è fondamentale per permettere al Reducer di distinguere da quale file provenga ogni singolo frammento di dato.
+    \end{itemize}
+    
+    \item \textbf{Fase di Reduce:} Il metodo Reduce riceverà come chiave il valore dell'attributo comune e come valore un \texttt{Iterable} contenente tutti i record della Tabella A e della Tabella B che condividono quella specifica chiave. Il compito del Reducer è eseguire un "join locale" (un prodotto cartesiano) tra i record provenienti dalla Tabella A e quelli provenienti dalla Tabella B presenti in quella lista.
+\end{itemize}
+
+\subsubsection{L'Esempio del Professore e il Problema dell'Iterable}
+Per comprendere meglio, analizziamo l'esempio approfondito durante la lezione. Supponiamo di voler unire due tabelle:
+\begin{enumerate}
+    \item Tabella \texttt{Students}: \texttt{Student\_ID} (Primary Key), \texttt{Name}
+    \item Tabella \texttt{Exams}: \texttt{Student\_ID}, \texttt{Exam\_ID}, \texttt{Grade}
+\end{enumerate}
+Vogliamo eseguire l'equivalente della query SQL:
+\begin{verbatim}
+SELECT * FROM Students, Exams 
+WHERE Students.Student_ID = Exams.Student_ID
+\end{verbatim}
+
+Per il record \texttt{(S1, Paolo)} dalla tabella Students, il Mapper emette:
+\[ \text{Chiave: } S1, \quad \text{Valore: } \text{"Students: Name=Paolo"} \]
+Per i record \texttt{(S1, E1, 30)} e \texttt{(S1, E2, 18)} dalla tabella Exams, il Mapper emette:
+\[ \text{Chiave: } S1, \quad \text{Valore: } \text{"Exams: Exam\_ID=E1, Grade=30"} \]
+\[ \text{Chiave: } S1, \quad \text{Valore: } \text{"Exams: Exam\_ID=E2, Grade=18"} \]
+
+Il Reducer riceverà per la chiave $S1$ il seguente \texttt{Iterable}:
+\[ [ \text{"Students: Name=Paolo"}, \text{"Exams: Exam\_ID=E1, Grade=30"}, \text{"Exams: Exam\_ID=E2, Grade=18"} ] \]
+
+\textbf{Il limite architetturale dell'Iterable:} Per generare le due righe di output corrette (Paolo che ha preso 30 in E1 e 18 in E2), è necessario combinare gli elementi. Tuttavia, come ricordato dal professore, in Hadoop \textbf{non è possibile scorrere un Iterable più di una volta}. Se si tenta un secondo ciclo, il sistema non restituirà nulla, in quanto l'Iterable è progettato per consumare i dati sequenzialmente senza caricarli interamente in memoria, gestendo moli enormi di informazioni.
+
+\textbf{Soluzione e Condizione di Validità:} Poiché è necessario iterare due volte per eseguire il prodotto cartesiano tra i record delle due tabelle relativi allo stesso ID, la soluzione consiste nell'istanziare liste locali (in memoria) all'interno del metodo Reduce in cui salvare temporaneamente gli elementi estratti dall'Iterable. 
+Tuttavia, questo introduce un vincolo rigoroso (una condizione di validità fondamentale): il numero di record associati a una singola chiave (\textit{gruppo}) deve essere \textbf{sufficientemente piccolo da poter essere immagazzinato nella memoria RAM principale del singolo server} che ospita l'istanza del Reducer. Se un particolare valore della chiave è associato a una mole di record che eccede la capacità di memoria del nodo, si verificherà un errore di tipo \texttt{Out Of Memory} e l'applicazione fallirà.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 19
+% Tipo: diagramma logico
+% Descrizione: Flusso del Reduce side natural join. Mostra come le Relazioni A e B passino per i rispettivi Mapper e vengano inviate al Reducer raggruppate per attributi comuni.
+% Punto di inserimento: Alla fine della spiegazione del Reduce-Side Join.
+% File da inserire: placeholder_reduceside_join
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join}
+    \caption{Architettura e flusso dati nel Reduce-Side Natural Join.}
+    \label{fig:reduceside-join}
+\end{figure}
+
+
+\subsection{Map-Side Natural Join}
+
+Questo pattern risolve l'operazione di Join in uno scenario differente: \textbf{una delle due tabelle è enorme (Big Data), ma l'altra è sufficientemente piccola} da poter essere caricata interamente nella memoria principale di ciascun nodo del cluster.
+
+\subsubsection{Struttura e Funzionamento}
+Se una tabella è piccola, non è necessario incorrere nell'overhead della fase di \textit{Shuffle and Sort} e della fase di \textit{Reduce}. Si può risolvere il problema utilizzando esclusivamente un \textbf{Map-only job} (numero di Reducer impostato a zero).
+
+\begin{itemize}
+    \item \textbf{Setup iniziale (Distributed Cache):} Nel Driver, la tabella piccola viene condivisa con tutti i nodi sfruttando la \textit{Distributed Cache}. Quando un'istanza della classe Mapper viene avviata, prima di processare qualsiasi record, esegue il metodo \texttt{setup()}. All'interno del \texttt{setup()}, il codice legge il contenuto del file piccolo dalla cache distribuita e lo memorizza in una variabile locale del Mapper (ad esempio, una \textit{HashMap} in Java).
+    \item \textbf{Fase di Map:} Il metodo \texttt{map()} viene invocato per processare la tabella grande (un record alla volta). Per ogni record in ingresso, il Mapper estrae il valore dell'attributo di join e lo cerca all'interno della variabile locale (che contiene l'intera tabella piccola). Se trova una corrispondenza, calcola ed emette direttamente il risultato del Join (o \textit{Join locale}).
+\end{itemize}
+
+Questo approccio è estremamente efficiente in termini prestazionali, in quanto evita completamente il trasferimento di dati in rete per lo shuffling, limitandosi a replicare inizialmente il file di piccole dimensioni su ogni nodo worker.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 23
+% Tipo: diagramma logico
+% Descrizione: Flusso del Map side natural join. Mostra la Relazione B (tabella piccola) caricata tramite Distributed Cache in tutti i Mapper che processano i record della Relazione A (tabella grande).
+% Punto di inserimento: Alla fine della spiegazione del Map-Side Join.
+% File da inserire: placeholder_mapside_join
+
+\begin{figure}[H]
+    \centering
+    %\includegraphics[width=0.9\textwidth]{placeholder_mapside_join}
+    \caption{Architettura e flusso dati nel Map-Side Natural Join tramite Distributed Cache.}
+    \label{fig:mapside-join}
+\end{figure}
+
+\subsection{Altre tipologie di Join (Theta, Semi, Outer)}
+Il linguaggio SQL prevede molte tipologie di join (Full Outer Join, Left Outer Join, Right Outer Join, Anti Join, ecc.). Entrambi i pattern presentati (Reduce-Side e Map-Side) possono essere facilmente adattati per supportare queste varianti. Non cambia l'architettura generale, ma semplicemente la logica algoritmica applicata all'interno del metodo \texttt{reduce()} (nel caso del Reduce-Side) o del metodo \texttt{map()} (nel caso del Map-Side) nel momento in cui vengono accoppiati i record. Nel caso degli outer join, ad esempio, bisognerà gestire l'emissione del record associato a valori \texttt{Null} o stringhe vuote qualora non venga trovata una corrispondenza nell'altra tabella.
+
+
+\section{Esercizi e Applicazioni dei Pattern}
+
+Nella fase di preparazione dei dati testuali per algoritmi di Machine Learning classici (che precedono metodologie più recenti come i \textit{Word Embeddings} che mappano parole in vettori di float), è pratica comune dover convertire ogni singola parola in un identificativo numerico per ottimizzare lo spazio di archiviazione e l'efficienza degli algoritmi. Questo processo si divide solitamente in due fasi, che analizzeremo tramite l'Esercizio 14 e l'Esercizio 15.
+
+\subsection{Esercizio 14: Creazione di un Dizionario (Parole Distinte)}
+
+\textbf{Obiettivo:} Dato un enorme file testuale in input, restituire un file contenente la lista delle sole \textbf{parole distinte} (univoche) presenti nel testo originale. 
+
+\textbf{Soluzione e Scelta del Pattern:} Questo esercizio si risolve applicando una variazione del \textbf{Pattern Distinct}. Invece di rimuovere record duplicati interamente, vogliamo rimuovere parole duplicate.
+\begin{itemize}
+    \item \textbf{Mapper:} Il Mapper riceve un'intera riga di testo. La suddivide in parole (ad esempio usando le espressioni regolari sugli spazi), trasforma le parole in minuscolo per uniformità, ed emette per ciascuna parola trovata la coppia:
+    \[ \text{Chiave: } \text{parola}, \quad \text{Valore: } \texttt{NullWritable} \]
+    \item \textbf{Reducer:} Il framework raggruppa le chiavi uguali. Il Reducer riceverà quindi la parola come chiave e un \texttt{Iterable} contenente tanti \texttt{NullWritable} quante sono le occorrenze di quella parola nel testo. Non interessandoci il conteggio delle occorrenze, ignoriamo l'Iterable ed emettiamo in output:
+    \[ \text{Chiave: } \text{parola}, \quad \text{Valore: } \texttt{NullWritable} \]
+\end{itemize}
+
+\textbf{Dettaglio Implementativo e Comportamento dell'Output:}
+Il professore ha posto una domanda fondamentale: cosa succede nel file testuale generato da Hadoop se emettiamo \texttt{NullWritable} come valore o, viceversa, come chiave?
+Se utilizziamo \texttt{NullWritable} al posto di una stringa vuota, Hadoop ometterà di stampare il carattere separatore di default (il \texttt{tab}).
+Quindi, emettendo la coppia \texttt{(chiave=parola, valore=NullWritable)}, nel file testuale finale ogni riga conterrà esclusivamente la parola senza alcun \texttt{tab} o carattere aggiuntivo alla fine, producendo esattamente il file dizionario desiderato.
+
+\subsection{Esercizio 15: Dizionario con Mappatura Parola-Intero}
+
+\textbf{Obiettivo:} Dato l'elenco delle parole (oppure lo stesso file testuale di partenza), associare a ogni parola distinta un identificativo numerico intero univoco (ID). Non si possono avere due parole con lo stesso ID.
+\textit{Esempio: (example, 1) (file, 2) (for, 3) (hadoop, 4) (running, 5) (toy, 6)}
+
+\textbf{Tentativi di Soluzione e Problemi Comuni:}
+\begin{itemize}
+    \item \textit{Uso dell'indice della parola all'interno del file?} Sbagliato. Una parola può comparire più volte e avrebbe indici multipli; inoltre, il file in MapReduce viene diviso in \textit{split} paralleli, rendendo l'offset non correlabile globalmente in modo semplice.
+    \item \textit{Funzioni di Hashing?} Sebbene possibile in teoria, l'hash puro può generare collisioni (due parole diverse che ottengono lo stesso hash intero), violando la regola dell'univocità obbligatoria dell'ID.
+\end{itemize}
+
+\textbf{Soluzione con Singolo Reducer (Approccio MapReduce):}
+Per mantenere un contatore globale che si incrementi progressivamente per ogni parola distinta, è necessario un \textbf{punto di centralizzazione globale} dei dati, analogamente a quanto visto nel pattern \textit{Top-K}. L'unica via puramente MapReduce per ottenere questo risultato su un flusso continuo è imporre l'uso di \textbf{una singola istanza del Reducer} (forzando \texttt{numReduceTasks = 1} nel Driver).
+\begin{itemize}
+    \item \textbf{Mapper:} Identico a quello dell'Esercizio 14, estrae parole ed emette \texttt{(parola, NullWritable)}.
+    \item \textbf{Reducer (Istanza singola):} 
+    \begin{itemize}
+        \item Nel metodo \texttt{setup()}, si definisce e inizializza una variabile globale per il Reducer: \texttt{int wordId = 0;}.
+        \item Quando il metodo \texttt{reduce()} viene invocato (verrà invocato esattamente una volta per ogni parola distinta), la variabile viene incrementata (\texttt{wordId = wordId + 1}) e viene emessa la coppia:
+        \[ \text{Chiave: } \text{parola}, \quad \text{Valore: } \text{wordId (come \texttt{IntWritable})} \]
+    \end{itemize}
+\end{itemize}
+
+\textbf{Valutazione e Soluzione Ottimale (L'approccio ibrido):}
+Sebbene questa soluzione risponda ai requisiti logici e funzioni correttamente producendo un unico file di output, il professore evidenzia una grave lacuna: \textbf{è altamente inefficiente}. Parallelizziamo la fase di Map su decine o centinaia di macchine, ma poi incanaliamo tutto il carico della fase finale in un unico Reducer seriale, creando un collo di bottiglia (\textit{bottleneck}). 
+
+La soluzione reale nei contesti di produzione non è interamente basata su MapReduce. Quando il dizionario è l'output di un'estrazione delle parole distinte, l'approccio ottimale e più efficiente è ibrido:
+\begin{enumerate}
+    \item Eseguire il Job parallelo dell'Esercizio 14 (con un numero appropriato e scalabile di Reducer) per estrarre la lista delle parole distinte. Questo genererà numerosi piccoli \textit{part-files}.
+    \item Poiché il numero totale di parole distinte (il dizionario in sé) è tipicamente molto piccolo rispetto al dataset originale testuale, esso può stare agilmente nella memoria di una macchina. 
+    \item Tramite script di command-line, si concatenano questi piccoli \textit{part-files} in un unico file locale.
+    \item Si lancia una \textbf{normale applicazione sequenziale} (in Java, Python, C++, ecc.) su una singola macchina che scorre il file riga per riga e affianca progressivamente un numero progressivo.
+\end{enumerate}
+
+Questo esempio ci dimostra un insegnamento fondamentale nel paradigma Big Data: Hadoop e Spark non sono la panacea per ogni operazione. Quando il carico di dati in uscita da una pipeline di processing distribuito diventa sufficientemente piccolo da essere gestito tradizionalmente, l'utilizzo di programmi sequenziali semplici evita il pesante overhead generato dalla schedulazione dei job nei framework distribuiti.

@@ -1,0 +1,145 @@
+\chapter{MapReduce e Hadoop: Argomenti Avanzati}
+
+In questo capitolo esploriamo due funzionalità avanzate del framework MapReduce in Hadoop: la gestione di input multipli con formati eterogenei e l'utilizzo della Distributed Cache per la condivisione efficiente di file all'interno del cluster.
+
+\section{Input Multipli (Multiple Inputs)}
+
+Normalmente, in un'applicazione MapReduce tradizionale, l'input è costituito da una cartella (o da un singolo file) e tutti i file contenuti al suo interno devono essere caratterizzati dal medesimo formato e dalla stessa sintassi. Tuttavia, in molti scenari reali, i dati provengono da due o più dataset distinti che presentano formati diversi, pur contenendo la stessa informazione semantica. 
+
+Hadoop permette di gestire questa situazione consentendo la lettura da \textbf{input multipli} (dataset multipli) formattati in modo differente all'interno di un singolo job.
+
+\subsection{Il problema dell'integrazione dei dati}
+Per comprendere l'utilità di questa funzionalità, consideriamo un esempio illustrato dal professore riguardante l'analisi di dati provenienti da sensori. 
+Supponiamo di voler analizzare le temperature rilevate da una rete di sensori, ad esempio per calcolare la temperatura massima globale. I sensori, tuttavia, sono stati prodotti da due fornitori diversi e memorizzano i dati con formati differenti:
+\begin{itemize}
+    \item La \textbf{prima famiglia di sensori} salva i dati con la sintassi: \texttt{SensorID, Temperature}.
+    \item La \textbf{seconda famiglia di sensori} salva i dati con la sintassi: \texttt{Temperature, SensorID}.
+\end{itemize}
+
+Senza l'ausilio della funzionalità \textit{Multiple Inputs}, non sarebbe possibile elaborare questi dati in un unico job MapReduce standard, poiché la classe \texttt{InputFormat} e il \texttt{Mapper} associato si aspetterebbero una struttura dati omogenea. 
+Per risolvere il problema con un approccio tradizionale, saremmo costretti a implementare due job separati:
+\begin{enumerate}
+    \item Un primo job \textit{map-only} che legge i file del primo formato e li trasforma (scrivendoli in output) in file con la sintassi del secondo formato, standardizzando così i dati.
+    \item Un secondo job completo che prende in input i dati ormai omogeneizzati e calcola il risultato finale desiderato (es. la temperatura massima).
+\end{enumerate}
+Questo approccio in due fasi è chiaramente inefficiente.
+
+\subsection{Funzionamento e vincoli di Multiple Inputs}
+La funzionalità \textit{Multiple Inputs} risolve questo problema permettendo di specificare, per un singolo job MapReduce, percorsi di input multipli. Per ciascun percorso è possibile definire:
+\begin{itemize}
+    \item La classe \texttt{InputFormat} specifica per leggere quel particolare formato.
+    \item Una classe \texttt{Mapper} dedicata e progettata per estrarre le informazioni da quel formato specifico.
+\end{itemize}
+
+Esiste tuttavia un \textbf{vincolo fondamentale}: indipendentemente da quale classe \texttt{Mapper} venga utilizzata per leggere i diversi file di input, \textbf{le coppie chiave-valore emesse in output da tutti i Mapper devono essere rigorosamente coerenti sia in termini di tipi di dato (Data Types) sia in termini di significato semantico}.
+Nell'esempio dei sensori, sia che il record venga processato dal \texttt{Mapper1} (che legge \texttt{SensorID, Temp}), sia che venga processato dal \texttt{Mapper2} (che legge \texttt{Temp, SensorID}), l'output della fase di Map dovrà sempre essere una coppia del tipo, ad esempio, \texttt{(SensorID, Temperature)}. In questo modo, i Reducer a valle riceveranno un flusso di dati omogeneo e trasparente rispetto alla loro origine.
+
+\subsection{Implementazione nel Driver}
+Per configurare input multipli all'interno del Driver dell'applicazione, si utilizza il metodo \texttt{addInputPath} della classe \texttt{MultipleInputs}. Questo metodo viene invocato più volte, una per ogni percorso di input che si desidera aggiungere.
+
+Ecco un esempio di implementazione:
+
+\begin{lstlisting}
+// Aggiunta del primo percorso di input
+MultipleInputs.addInputPath(job, new Path(args[1]),
+    TextInputFormat.class, Mapper1.class);
+
+// Aggiunta del secondo percorso di input
+MultipleInputs.addInputPath(job, new Path(args[2]),
+    TextInputFormat.class, Mapper2.class);
+\end{lstlisting}
+
+In questo frammento di codice:
+\begin{itemize}
+    \item \texttt{args[1]} e \texttt{args[2]} rappresentano i due percorsi di input distinti (ad esempio, le cartelle dei due diversi fornitori di sensori).
+    \item \texttt{TextInputFormat.class} è la classe utilizzata per leggere i dati testuali (in questo esempio entrambi i dataset sono testuali, ma hanno sintassi interna diversa; è possibile usare \texttt{InputFormat} completamente diversi se necessario).
+    \item \texttt{Mapper1.class} e \texttt{Mapper2.class} sono le due classi Mapper scritte ad hoc. Il sistema invocherà istanze di \texttt{Mapper1} per processare i file in \texttt{args[1]} e istanze di \texttt{Mapper2} per processare i file in \texttt{args[2]}.
+\end{itemize}
+
+
+\section{Distributed Cache}
+
+Oltre alle variabili statiche (spesso utilizzate per condividere costanti di configurazione tra il Driver e i Task), le applicazioni MapReduce hanno frequentemente la necessità di condividere e memorizzare in cache file di supporto (spesso in sola lettura) per eseguire le loro elaborazioni in modo efficiente.
+Questi file possono essere testi, archivi, librerie (file JAR) o piccole tabelle di dati (particolarmente utili per operazioni di Join tra dataset).
+
+Poiché l'esecuzione avviene su un cluster distribuito, tali file devono essere resi accessibili a tutti i nodi in modo efficiente. La \textbf{Distributed Cache} è il meccanismo fornito dal framework Hadoop per assolvere a questo compito.
+
+\subsection{Limitazioni degli approcci tradizionali}
+Per comprendere l'utilità della Distributed Cache, il professore analizza le alternative ingenue per accedere a un file condiviso memorizzato su HDFS:
+
+\begin{enumerate}
+    \item \textbf{Lettura all'interno del metodo \texttt{map}}: Se aprissimo il file HDFS direttamente nel metodo \texttt{map}, ogni volta che il metodo viene invocato (ovvero per ogni singolo record di input), il sistema leggerebbe il file dalla rete. Questo genererebbe un traffico di rete enorme e insostenibile.
+    \item \textbf{Lettura all'interno del metodo \texttt{setup}}: Il metodo \texttt{setup} viene eseguito una sola volta per ogni istanza del Mapper (o del Reducer). Se leggessimo il file HDFS qui, eviteremmo di leggerlo per ogni record. Tuttavia, manderemmo comunque i dati sulla rete un numero di volte pari al \textit{numero totale di task (istanze di Mapper)} avviati. Se un singolo server esegue 10 task Mapper contemporaneamente, il file verrebbe scaricato dalla rete 10 volte su quello stesso server, sprecando comunque banda.
+\end{enumerate}
+
+\subsection{Funzionamento e Architettura della Distributed Cache}
+La Distributed Cache risolve il problema alla radice. Quando il job viene sottomesso, prima dell'avvio effettivo dell'applicazione, il framework preleva il file designato su HDFS e lo invia sulla rete utilizzando un \textbf{protocollo di broadcast}.
+Questo significa che il file viene inviato \textbf{una sola volta per ogni server fisico} impiegato nell'elaborazione del job.
+
+Il file viene copiato in una cartella temporanea locale del filesystem del server. A quel punto, tutte le istanze di Mapper (o Reducer) in esecuzione su quel determinato server leggeranno il file direttamente dal disco locale, eliminando del tutto l'overhead di rete durante l'esecuzione dei task.
+
+Lo schema seguente illustra la logica di distribuzione del file da HDFS ai dischi locali dei server:
+
+% FIGURA ORIGINALE: Ricostruzione nativa dello schema ASCII presente nelle slide
+% Slide di provenienza: Sezione Distributed Cache (Slide "Distributed cache", schema con HDFS e Server)
+% Tipo: Schema ad albero / Diagramma ASCII
+% Descrizione: Mostra come il file HDFS venga copiato una sola volta nelle cartelle locali dei server (Server 1, Server 2... Server N) ed esposto ai Mapper in esecuzione su ciascun nodo.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{capitoli/06_AdvancedTopicsMapReduce_BigData/images/distributed_cache}
+\caption{Meccanismo di copia locale della Distributed Cache sui vari nodi del cluster.}
+\label{fig:dist_cache_schema}
+\end{figure}
+
+L'efficienza di questo approccio è tanto maggiore quanto più è alto il numero di Mapper (o Reducer) in esecuzione sullo stesso nodo. Va notato che la copia locale viene creata \textbf{solo} sui server che sono effettivamente incaricati di eseguire l'applicazione.
+Inoltre, siccome il file condiviso è generalmente di piccole dimensioni, il professore fa notare che di solito l'intero contenuto del file, una volta letto dal disco locale nel metodo \texttt{setup}, può essere comodamente salvato nella memoria centrale (RAM) del Mapper o del Reducer (ad esempio all'interno di una mappa o di una lista in Java), velocizzando ulteriormente l'accesso. Se il file fosse troppo grande per la RAM, andrebbe letto dal disco locale, ma si sfrutterebbe comunque il vantaggio di evitare le richieste di rete.
+
+\subsection{Implementazione in Java}
+
+L'uso della Distributed Cache si articola in due fasi: la dichiarazione nel Driver e l'utilizzo nei task.
+
+\subsubsection{Configurazione nel Driver}
+Nel metodo \texttt{run} del Driver dell'applicazione, specifichiamo quali file di HDFS devono essere distribuiti nella cache utilizzando il metodo \texttt{job.addCacheFile()}:
+
+\begin{lstlisting}
+public int run(String[] args) throws Exception {
+    // ... configurazioni standard ...
+
+    // Aggiunge il file HDFS condiviso alla distributed cache
+    job.addCacheFile(new Path("hdfs://path/filename").toUri());
+
+    // ... sottomissione del job ...
+}
+\end{lstlisting}
+
+\subsubsection{Lettura nel Mapper o nel Reducer}
+La lettura vera e propria del file deve avvenire all'interno del metodo \texttt{setup} della classe \texttt{Mapper} (o \texttt{Reducer}), in modo da eseguire l'I/O dal disco una sola volta per l'intero task, prima che inizi l'elaborazione iterativa dei record.
+
+\begin{lstlisting}
+protected void setup(Context context)
+    throws IOException, InterruptedException {
+
+    String line;
+
+    // 1. Recupera gli URI originali dei file distribuiti
+    URI[] urisCachedFiles = context.getCacheFiles();
+
+    // 2. Legge il contenuto del file dalla copia locale e lo processa.
+    // In questo esempio si apre il primo file condiviso.
+    BufferedReader file = new BufferedReader(new FileReader(
+        new File(new Path(urisCachedFiles[0].getPath()).getName())));
+        // ATTENZIONE ALL'USO DI getName()
+
+    // 3. Itera su tutte le righe del file
+    while ((line = file.readLine()) != null) {
+        // ... processa la riga corrente e salva i dati in memoria (es. variabili di classe) ...
+    }
+
+    file.close();
+}
+\end{lstlisting}
+
+\paragraph{Un'osservazione fondamentale sul metodo \texttt{getName()}:} 
+Come sottolineato sia nelle slide che dal professore a voce, il metodo \texttt{getName()} gioca un ruolo critico. 
+L'array \texttt{urisCachedFiles} contiene i percorsi \textit{originali} dei file su HDFS. Tuttavia, Hadoop salva la copia condivisa nella \textbf{root} di una cartella temporanea locale del server associata al job. Il percorso della cartella locale è completamente diverso da quello originale di HDFS. 
+Estrarre il nome del file con \texttt{getName()} (ignorando il percorso originale HDFS) e passarlo a \texttt{new File(...)} permette all'applicazione Java di trovare correttamente la copia locale nella directory di lavoro temporanea in cui il task è in esecuzione.

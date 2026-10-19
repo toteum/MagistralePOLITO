@@ -1,67 +1,118 @@
 \babel@toc {italian}{}\relax 
 \babel@toc {italian}{}\relax 
-\contentsline {chapter}{\numberline {1}Introduzione ai Big Data}{6}{chapter.1}%
-\contentsline {section}{\numberline {1.1}Che cosa sono i Big Data?}{6}{section.1.1}%
-\contentsline {section}{\numberline {1.2}Fonti e Generatori di Big Data}{6}{section.1.2}%
-\contentsline {section}{\numberline {1.3}Le "V" dei Big Data}{7}{section.1.3}%
-\contentsline {section}{\numberline {1.4}Framework Big Data: Motivazioni e Sfide}{7}{section.1.4}%
-\contentsline {subsection}{\numberline {1.4.1}Perché abbiamo bisogno di nuovi framework?}{7}{subsection.1.4.1}%
-\contentsline {subsection}{\numberline {1.4.2}Il principio della Data Locality}{7}{subsection.1.4.2}%
-\contentsline {subsection}{\numberline {1.4.3}Architettura dei Data Center e Scalabilità}{8}{subsection.1.4.3}%
-\contentsline {subsection}{\numberline {1.4.4}Le sfide tecniche}{8}{subsection.1.4.4}%
-\contentsline {subsection}{\numberline {1.4.5}Il problema tipico nei Big Data}{8}{subsection.1.4.5}%
-\contentsline {chapter}{\numberline {2}Big Data Architectures}{9}{chapter.2}%
-\contentsline {section}{\numberline {2.1}Introduzione alle Architetture Big Data}{9}{section.2.1}%
-\contentsline {subsection}{\numberline {2.1.1}Quando utilizzare un'architettura Big Data}{9}{subsection.2.1.1}%
-\contentsline {section}{\numberline {2.2}La Lambda Architecture}{9}{section.2.2}%
-\contentsline {subsection}{\numberline {2.2.1}Definizioni a confronto}{10}{subsection.2.2.1}%
-\contentsline {subsection}{\numberline {2.2.2}Il Modello dei Dati nella Lambda Architecture}{10}{subsection.2.2.2}%
-\contentsline {subsection}{\numberline {2.2.3}Requisiti dell'Architettura}{11}{subsection.2.2.3}%
-\contentsline {chapter}{\numberline {3}Hadoop e MapReduce}{12}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Introduzione al Framework Hadoop}{12}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Il Principio della Data Locality}{13}{section.3.2}%
-\contentsline {section}{\numberline {3.3}Campi di Applicazione di MapReduce}{13}{section.3.3}%
-\contentsline {section}{\numberline {3.4}Il Paradigma di Programmazione MapReduce}{14}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Struttura Dati: Coppie Chiave-Valore}{14}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Le Fasi di Elaborazione}{14}{subsection.3.4.2}%
-\contentsline {section}{\numberline {3.5}Esempio Pratico: Il Problema del Word Count}{14}{section.3.5}%
-\contentsline {chapter}{\numberline {4}Sviluppo di applicazioni MapReduce in Hadoop}{16}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Architettura di un'applicazione MapReduce e Terminologia}{16}{section.4.1}%
-\contentsline {subsection}{\numberline {4.1.1}Il livello di parallelizzazione}{17}{subsection.4.1.1}%
-\contentsline {section}{\numberline {4.2}Componenti e Flusso dei Dati}{17}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Il Driver}{17}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}Il Mapper}{17}{subsection.4.2.2}%
-\contentsline {subsection}{\numberline {4.2.3}Il Reducer e il partizionamento dei dati (Shuffle and Sort)}{17}{subsection.4.2.3}%
-\contentsline {section}{\numberline {4.3}Tipi di Dato (Data Types) in Hadoop}{18}{section.4.3}%
-\contentsline {section}{\numberline {4.4}Formati di Input e Output}{18}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Struttura base del codice Hadoop: Word Count Example}{19}{section.4.5}%
-\contentsline {subsection}{\numberline {4.5.1}Implementazione del Driver}{19}{subsection.4.5.1}%
-\contentsline {subsection}{\numberline {4.5.2}Implementazione del Mapper}{20}{subsection.4.5.2}%
-\contentsline {subsection}{\numberline {4.5.3}Implementazione del Reducer}{21}{subsection.4.5.3}%
-\contentsline {section}{\numberline {4.6}Ottimizzazione delle Prestazioni: Il Combiner}{21}{section.4.6}%
-\contentsline {subsection}{\numberline {4.6.1}Perché nel Word Count si sommano i valori anziché contarli?}{22}{subsection.4.6.1}%
-\contentsline {subsection}{\numberline {4.6.2}Implementazione e Dichiarazione}{22}{subsection.4.6.2}%
-\contentsline {section}{\numberline {4.7}Creazione di Tipi di Dato Personalizzati}{22}{section.4.7}%
-\contentsline {section}{\numberline {4.8}Condivisione di Parametri e Contatori}{23}{section.4.8}%
-\contentsline {subsection}{\numberline {4.8.1}Passare parametri al Mapper e al Reducer}{23}{subsection.4.8.1}%
-\contentsline {subsection}{\numberline {4.8.2}I Contatori (Counters)}{24}{subsection.4.8.2}%
-\contentsline {section}{\numberline {4.9}Job "Map-Only" e ottimizzazioni avanzate}{24}{section.4.9}%
-\contentsline {subsection}{\numberline {4.9.1}Map-Only Job}{24}{subsection.4.9.1}%
-\contentsline {subsection}{\numberline {4.9.2}In-Mapper Combiner: un passo oltre il Combiner}{24}{subsection.4.9.2}%
-\contentsline {section}{\numberline {4.10}Pattern di Ottimizzazione e Filtraggio in MapReduce}{25}{section.4.10}%
-\contentsline {section}{\numberline {4.11}Ottimizzazione tramite In-Mapper Combiner (Esercizio 9)}{25}{section.4.11}%
-\contentsline {subsection}{\numberline {4.11.1}Funzionamento dell'In-Mapper Combiner}{25}{subsection.4.11.1}%
-\contentsline {subsection}{\numberline {4.11.2}Limiti e Gestione della Memoria Principale}{26}{subsection.4.11.2}%
-\contentsline {subsection}{\numberline {4.11.3}Esempio di Dati (Toy Example)}{26}{subsection.4.11.3}%
-\contentsline {subsection}{\numberline {4.11.4}Analisi dell'Implementazione Java}{27}{subsection.4.11.4}%
-\contentsline {subsubsection}{La Classe Driver}{27}{section*.11}%
-\contentsline {subsubsection}{La Classe Mapper}{27}{section*.12}%
-\contentsline {subsubsection}{La Classe Reducer}{28}{section*.13}%
-\contentsline {section}{\numberline {4.12}Filtraggio dei Dati e Passaggio Dinamico di Parametri (Esercizio 12)}{28}{section.4.12}%
-\contentsline {subsection}{\numberline {4.12.1}Il Pattern di Filtraggio (Map-Only Job)}{29}{subsection.4.12.1}%
-\contentsline {subsection}{\numberline {4.12.2}Passaggio di Parametri tramite l'Oggetto Configuration}{29}{subsection.4.12.2}%
-\contentsline {subsubsection}{Attenzione: L'Ordine di Inizializzazione della Configuration}{29}{section*.14}%
-\contentsline {subsection}{\numberline {4.12.3}Esempio di Dati}{30}{subsection.4.12.3}%
-\contentsline {subsection}{\numberline {4.12.4}Analisi dell'Implementazione Java}{30}{subsection.4.12.4}%
-\contentsline {subsubsection}{La Classe Driver}{30}{section*.15}%
-\contentsline {subsubsection}{La Classe Mapper}{31}{section*.16}%
+\contentsline {chapter}{\numberline {1}Introduzione ai Big Data}{7}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Che cosa sono i Big Data?}{7}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Fonti e Generatori di Big Data}{7}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Le "V" dei Big Data}{8}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Framework Big Data: Motivazioni e Sfide}{8}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Perché abbiamo bisogno di nuovi framework?}{8}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Il principio della Data Locality}{8}{subsection.1.4.2}%
+\contentsline {subsection}{\numberline {1.4.3}Architettura dei Data Center e Scalabilità}{9}{subsection.1.4.3}%
+\contentsline {subsection}{\numberline {1.4.4}Le sfide tecniche}{9}{subsection.1.4.4}%
+\contentsline {subsection}{\numberline {1.4.5}Il problema tipico nei Big Data}{9}{subsection.1.4.5}%
+\contentsline {chapter}{\numberline {2}Big Data Architectures}{10}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Introduzione alle Architetture Big Data}{10}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Quando utilizzare un'architettura Big Data}{10}{subsection.2.1.1}%
+\contentsline {section}{\numberline {2.2}La Lambda Architecture}{10}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Definizioni a confronto}{11}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Il Modello dei Dati nella Lambda Architecture}{11}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Requisiti dell'Architettura}{12}{subsection.2.2.3}%
+\contentsline {chapter}{\numberline {3}Hadoop e MapReduce}{13}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Introduzione al Framework Hadoop}{13}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Il Principio della Data Locality}{14}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Campi di Applicazione di MapReduce}{14}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Il Paradigma di Programmazione MapReduce}{15}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Struttura Dati: Coppie Chiave-Valore}{15}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Le Fasi di Elaborazione}{15}{subsection.3.4.2}%
+\contentsline {section}{\numberline {3.5}Esempio Pratico: Il Problema del Word Count}{15}{section.3.5}%
+\contentsline {chapter}{\numberline {4}Sviluppo di applicazioni MapReduce in Hadoop}{17}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Architettura di un'applicazione MapReduce e Terminologia}{17}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Il livello di parallelizzazione}{18}{subsection.4.1.1}%
+\contentsline {section}{\numberline {4.2}Componenti e Flusso dei Dati}{18}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Il Driver}{18}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Il Mapper}{18}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Il Reducer e il partizionamento dei dati (Shuffle and Sort)}{18}{subsection.4.2.3}%
+\contentsline {section}{\numberline {4.3}Tipi di Dato (Data Types) in Hadoop}{19}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Formati di Input e Output}{19}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Struttura base del codice Hadoop: Word Count Example}{20}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Implementazione del Driver}{20}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Implementazione del Mapper}{21}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Implementazione del Reducer}{22}{subsection.4.5.3}%
+\contentsline {section}{\numberline {4.6}Ottimizzazione delle Prestazioni: Il Combiner}{22}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Perché nel Word Count si sommano i valori anziché contarli?}{23}{subsection.4.6.1}%
+\contentsline {subsection}{\numberline {4.6.2}Implementazione e Dichiarazione}{23}{subsection.4.6.2}%
+\contentsline {section}{\numberline {4.7}Creazione di Tipi di Dato Personalizzati}{23}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Condivisione di Parametri e Contatori}{24}{section.4.8}%
+\contentsline {subsection}{\numberline {4.8.1}Passare parametri al Mapper e al Reducer}{24}{subsection.4.8.1}%
+\contentsline {subsection}{\numberline {4.8.2}I Contatori (Counters)}{25}{subsection.4.8.2}%
+\contentsline {section}{\numberline {4.9}Job "Map-Only" e ottimizzazioni avanzate}{25}{section.4.9}%
+\contentsline {subsection}{\numberline {4.9.1}Map-Only Job}{25}{subsection.4.9.1}%
+\contentsline {subsection}{\numberline {4.9.2}In-Mapper Combiner: un passo oltre il Combiner}{25}{subsection.4.9.2}%
+\contentsline {section}{\numberline {4.10}Pattern di Ottimizzazione e Filtraggio in MapReduce}{26}{section.4.10}%
+\contentsline {section}{\numberline {4.11}Ottimizzazione tramite In-Mapper Combiner (Esercizio 9)}{26}{section.4.11}%
+\contentsline {subsection}{\numberline {4.11.1}Funzionamento dell'In-Mapper Combiner}{26}{subsection.4.11.1}%
+\contentsline {subsection}{\numberline {4.11.2}Limiti e Gestione della Memoria Principale}{27}{subsection.4.11.2}%
+\contentsline {subsection}{\numberline {4.11.3}Esempio di Dati (Toy Example)}{27}{subsection.4.11.3}%
+\contentsline {subsection}{\numberline {4.11.4}Analisi dell'Implementazione Java}{28}{subsection.4.11.4}%
+\contentsline {subsubsection}{La Classe Driver}{28}{section*.11}%
+\contentsline {subsubsection}{La Classe Mapper}{28}{section*.12}%
+\contentsline {subsubsection}{La Classe Reducer}{29}{section*.13}%
+\contentsline {section}{\numberline {4.12}Filtraggio dei Dati e Passaggio Dinamico di Parametri (Esercizio 12)}{29}{section.4.12}%
+\contentsline {subsection}{\numberline {4.12.1}Il Pattern di Filtraggio (Map-Only Job)}{30}{subsection.4.12.1}%
+\contentsline {subsection}{\numberline {4.12.2}Passaggio di Parametri tramite l'Oggetto Configuration}{30}{subsection.4.12.2}%
+\contentsline {subsubsection}{Attenzione: L'Ordine di Inizializzazione della Configuration}{30}{section*.14}%
+\contentsline {subsection}{\numberline {4.12.3}Esempio di Dati}{31}{subsection.4.12.3}%
+\contentsline {subsection}{\numberline {4.12.4}Analisi dell'Implementazione Java}{31}{subsection.4.12.4}%
+\contentsline {subsubsection}{La Classe Driver}{31}{section*.15}%
+\contentsline {subsubsection}{La Classe Mapper}{32}{section*.16}%
+\contentsline {chapter}{\numberline {5}Design Pattern in MapReduce}{34}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Summarization Patterns (Pattern di Sintesi)}{34}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}Numerical Summarizations}{34}{subsection.5.1.1}%
+\contentsline {subsubsection}{Struttura dell'implementazione}{35}{section*.17}%
+\contentsline {subsection}{\numberline {5.1.2}Inverted Index (Indice Invertito)}{35}{subsection.5.1.2}%
+\contentsline {paragraph}{Esempio Intuitivo}{36}{section*.18}%
+\contentsline {subsubsection}{Struttura dell'implementazione}{36}{section*.19}%
+\contentsline {subsection}{\numberline {5.1.3}Counting with Counters (Conteggio con Contatori)}{37}{subsection.5.1.3}%
+\contentsline {subsubsection}{Struttura dell'implementazione}{37}{section*.20}%
+\contentsline {subsubsection}{Esercizio 10: Total Count}{38}{section*.21}%
+\contentsline {section}{\numberline {5.2}Filtering Patterns (Pattern di Filtraggio)}{39}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Filtering (Filtraggio dei Dati)}{39}{subsection.5.2.1}%
+\contentsline {subsubsection}{Struttura dell'implementazione}{39}{section*.22}%
+\contentsline {subsubsection}{Esercizio 4: Filtraggio e Inverted Index}{39}{section*.23}%
+\contentsline {subsection}{\numberline {5.2.2}Top K}{40}{subsection.5.2.2}%
+\contentsline {subsubsection}{Struttura dell'implementazione}{41}{section*.24}%
+\contentsline {paragraph}{Map Phase (Top K Locali)}{41}{section*.25}%
+\contentsline {paragraph}{Reduce Phase (Top K Globale)}{41}{section*.26}%
+\contentsline {subsubsection}{Esercizio 13: Top 1 Most Profitable Date}{42}{section*.27}%
+\contentsline {subsection}{\numberline {5.2.3}Distinct (Rimozione dei Duplicati)}{43}{subsection.5.2.3}%
+\contentsline {subsubsection}{Struttura dell'implementazione}{43}{section*.28}%
+\contentsline {chapter}{\numberline {6}MapReduce e Hadoop: Argomenti Avanzati}{45}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Input Multipli (Multiple Inputs)}{45}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Il problema dell'integrazione dei dati}{45}{subsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.1.2}Funzionamento e vincoli di Multiple Inputs}{46}{subsection.6.1.2}%
+\contentsline {subsection}{\numberline {6.1.3}Implementazione nel Driver}{46}{subsection.6.1.3}%
+\contentsline {section}{\numberline {6.2}Distributed Cache}{46}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}Limitazioni degli approcci tradizionali}{47}{subsection.6.2.1}%
+\contentsline {subsection}{\numberline {6.2.2}Funzionamento e Architettura della Distributed Cache}{47}{subsection.6.2.2}%
+\contentsline {subsection}{\numberline {6.2.3}Implementazione in Java}{48}{subsection.6.2.3}%
+\contentsline {subsubsection}{Configurazione nel Driver}{48}{section*.29}%
+\contentsline {subsubsection}{Lettura nel Mapper o nel Reducer}{48}{section*.30}%
+\contentsline {paragraph}{Un'osservazione fondamentale sul metodo \texttt {getName()}:}{49}{section*.31}%
+\contentsline {chapter}{\numberline {7}Design Pattern Avanzati in MapReduce: Organizzazione Dati, Metapattern e Join}{50}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Pattern di Organizzazione dei Dati (Data Organization Patterns)}{50}{section.7.1}%
+\contentsline {subsection}{\numberline {7.1.1}Shuffling}{50}{subsection.7.1.1}%
+\contentsline {subsubsection}{Motivazione e Casi d'Uso}{50}{section*.32}%
+\contentsline {subsubsection}{Struttura e Funzionamento}{51}{section*.33}%
+\contentsline {section}{\numberline {7.2}Metapattern: Job Chaining}{51}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}Motivazione e Obiettivo}{51}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}Struttura del Job Chaining}{52}{subsection.7.2.2}%
+\contentsline {section}{\numberline {7.3}Pattern di Join}{52}{section.7.3}%
+\contentsline {subsection}{\numberline {7.3.1}Reduce-Side Natural Join}{53}{subsection.7.3.1}%
+\contentsline {subsubsection}{Struttura e Funzionamento}{53}{section*.34}%
+\contentsline {subsubsection}{L'Esempio del Professore e il Problema dell'Iterable}{53}{section*.35}%
+\contentsline {subsection}{\numberline {7.3.2}Map-Side Natural Join}{54}{subsection.7.3.2}%
+\contentsline {subsubsection}{Struttura e Funzionamento}{54}{section*.36}%
+\contentsline {subsection}{\numberline {7.3.3}Altre tipologie di Join (Theta, Semi, Outer)}{55}{subsection.7.3.3}%
+\contentsline {section}{\numberline {7.4}Esercizi e Applicazioni dei Pattern}{55}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}Esercizio 14: Creazione di un Dizionario (Parole Distinte)}{55}{subsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.4.2}Esercizio 15: Dizionario con Mappatura Parola-Intero}{56}{subsection.7.4.2}%
