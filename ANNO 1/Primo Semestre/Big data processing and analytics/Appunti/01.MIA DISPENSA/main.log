@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  19 OCT 2026 18:40
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  20 OCT 2026 10:21
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -817,8 +817,14 @@ Overfull \hbox (45.36478pt too wide) detected at line 130
 File: capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png Graphic file (type png)
 <use capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png>
 Package pdftex.def Info: capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png  used on input line 146.
-(pdftex.def)             Requested size: 394.35236pt x 252.68512pt.
- [54 <./capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png>] [55]
+(pdftex.def)             Requested size: 262.90604pt x 168.45895pt.
+ [54 <./capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png>]
+<capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png, id=969, 510.90875pt x 328.72812pt>
+File: capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png Graphic file (type png)
+<use capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png>
+Package pdftex.def Info: capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png  used on input line 175.
+(pdftex.def)             Requested size: 262.90604pt x 169.15892pt.
+ [55 <./capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png>]
 Overfull \hbox (32.76105pt too wide) in paragraph at lines 219--220
 []\T1/lmr/bx/n/10.95 (-20) Mapper: \T1/lmr/m/n/10.95 (-20) Iden-ti-co a quel-lo del-l'E-ser-ci-zio 14, estrae pa-ro-le ed emet-te \T1/lmtt/m/n/10.95 (parola, NullWritable)\T1/lmr/m/n/10.95 (-20) . 
  []
@@ -830,17 +836,17 @@ L3 programming layer <2025-12-24>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 22145 strings out of 467871
- 424094 string characters out of 5418376
+ 22156 strings out of 467871
+ 424818 string characters out of 5418376
  1246768 words of memory out of 5000000
- 49713 multiletter control sequences out of 15000+600000
+ 49724 multiletter control sequences out of 15000+600000
  712855 words of font info for 239 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  80i,6n,83p,1115b,2709s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbxi10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr17.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr6.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtk10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb>
-Output written on main.pdf (58 pages, 1578477 bytes).
+Output written on main.pdf (58 pages, 1620800 bytes).
 PDF statistics:
- 1455 PDF objects out of 1728 (max. 8388607)
+ 1457 PDF objects out of 1728 (max. 8388607)
  669 named destinations out of 1000 (max. 500000)
- 46866 words of extra memory for PDF output out of 51595 (max. 10000000)
+ 46871 words of extra memory for PDF output out of 51595 (max. 10000000)
 

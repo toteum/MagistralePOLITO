@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  15 OCT 2026 17:33
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  20 OCT 2026 12:45
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1025,37 +1025,166 @@ Package pdftex.def Info: capitoli/02a-IPv4-IPv6 transition/images/464xlat_archit
 
  (capitoli/03-wireless and cellular/main.tex
 Capitolo 7.
+<capitoli/03-wireless and cellular/images/infrastructure_mode.png, id=780, 1872.9975pt x 883.3pt>
+File: capitoli/03-wireless and cellular/images/infrastructure_mode.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/infrastructure_mode.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/infrastructure_mode.png  used on input line 19.
+(pdftex.def)             Requested size: 306.71924pt x 144.64648pt.
 [61
 
 
 
 
-] [62] [63] [64] [65]
+]
+<capitoli/03-wireless and cellular/images/ad_hoc_mode.png, id=785, 762.34813pt x 394.47375pt>
+File: capitoli/03-wireless and cellular/images/ad_hoc_mode.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/ad_hoc_mode.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/ad_hoc_mode.png  used on input line 28.
+(pdftex.def)             Requested size: 306.71924pt x 158.70763pt.
+ [62 <./capitoli/03-wireless and cellular/images/infrastructure_mode.png (PNG copy)> <./capitoli/03-wireless and cellular/images/ad_hoc_mode.png>]
+<capitoli/03-wireless and cellular/images/snr_ber_tradeoff.png, id=796, 612.2875pt x 779.91376pt>
+File: capitoli/03-wireless and cellular/images/snr_ber_tradeoff.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/snr_ber_tradeoff.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/snr_ber_tradeoff.png  used on input line 61.
+(pdftex.def)             Requested size: 131.45302pt x 167.44017pt.
+<capitoli/03-wireless and cellular/images/hidden_terminal.png, id=797, 425.08812pt x 328.72812pt>
+File: capitoli/03-wireless and cellular/images/hidden_terminal.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/hidden_terminal.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/hidden_terminal.png  used on input line 77.
+(pdftex.def)             Requested size: 131.45302pt x 101.65385pt.
+ [63 <./capitoli/03-wireless and cellular/images/snr_ber_tradeoff.png (PNG copy)>]
+<capitoli/03-wireless and cellular/images/hidden_terminal_collision.png, id=804, 360.34625pt x 352.31625pt>
+File: capitoli/03-wireless and cellular/images/hidden_terminal_collision.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/hidden_terminal_collision.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/hidden_terminal_collision.png  used on input line 86.
+(pdftex.def)             Requested size: 131.45302pt x 128.52177pt.
+ [64 <./capitoli/03-wireless and cellular/images/hidden_terminal.png> <./capitoli/03-wireless and cellular/images/hidden_terminal_collision.png>]
+<capitoli/03-wireless and cellular/images/passive_scanning.png, id=814, 397.98688pt x 366.36874pt>
+File: capitoli/03-wireless and cellular/images/passive_scanning.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/passive_scanning.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/passive_scanning.png  used on input line 107.
+(pdftex.def)             Requested size: 131.45302pt x 121.00827pt.
+<capitoli/03-wireless and cellular/images/active_scanning.png, id=815, 405.515pt x 396.48125pt>
+File: capitoli/03-wireless and cellular/images/active_scanning.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/active_scanning.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/active_scanning.png  used on input line 116.
+(pdftex.def)             Requested size: 131.45302pt x 128.52818pt.
+ [65 <./capitoli/03-wireless and cellular/images/passive_scanning.png> <./capitoli/03-wireless and cellular/images/active_scanning.png>]
+<capitoli/03-wireless and cellular/images/csma_ca.png, id=825, 254.9525pt x 312.16624pt>
+File: capitoli/03-wireless and cellular/images/csma_ca.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/csma_ca.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/csma_ca.png  used on input line 136.
+(pdftex.def)             Requested size: 131.45302pt x 160.96031pt.
+<capitoli/03-wireless and cellular/images/rts_cts_exchange.png, id=826, 687.06688pt x 429.10312pt>
+File: capitoli/03-wireless and cellular/images/rts_cts_exchange.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/rts_cts_exchange.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/rts_cts_exchange.png  used on input line 152.
+(pdftex.def)             Requested size: 262.90604pt x 164.1936pt.
+ [66 <./capitoli/03-wireless and cellular/images/csma_ca.png> <./capitoli/03-wireless and cellular/images/rts_cts_exchange.png>]
+<capitoli/03-wireless and cellular/images/frame_80211.png, id=839, 778.91pt x 391.96437pt>
+File: capitoli/03-wireless and cellular/images/frame_80211.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/frame_80211.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/frame_80211.png  used on input line 168.
+(pdftex.def)             Requested size: 306.71924pt x 154.34276pt.
+<capitoli/03-wireless and cellular/images/frame_80211_wifi.png, id=840, 712.6625pt x 424.58624pt>
+File: capitoli/03-wireless and cellular/images/frame_80211_wifi.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/frame_80211_wifi.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/frame_80211_wifi.png  used on input line 183.
+(pdftex.def)             Requested size: 306.71924pt x 182.73048pt.
+ [67 <./capitoli/03-wireless and cellular/images/frame_80211.png>]
+<capitoli/03-wireless and cellular/images/cell_structure.png, id=847, 483.8075pt x 281.55188pt>
+File: capitoli/03-wireless and cellular/images/cell_structure.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/cell_structure.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/cell_structure.png  used on input line 202.
+(pdftex.def)             Requested size: 262.90604pt x 153.00237pt.
+ [68 <./capitoli/03-wireless and cellular/images/frame_80211_wifi.png>]
+<capitoli/03-wireless and cellular/images/cluster_g7.png, id=854, 697.60625pt x 364.86313pt>
+File: capitoli/03-wireless and cellular/images/cluster_g7.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/cluster_g7.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/cluster_g7.png  used on input line 230.
+(pdftex.def)             Requested size: 262.90604pt x 137.50255pt.
+<capitoli/03-wireless and cellular/images/cell_radius_reduction.png, id=855, 446.16687pt x 244.41313pt>
+File: capitoli/03-wireless and cellular/images/cell_radius_reduction.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/cell_radius_reduction.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/cell_radius_reduction.png  used on input line 241.
+(pdftex.def)             Requested size: 175.26622pt x 96.01067pt.
+ [69 <./capitoli/03-wireless and cellular/images/cell_structure.png> <./capitoli/03-wireless and cellular/images/cluster_g7.png>]
+<capitoli/03-wireless and cellular/images/cluster_size_increase.png, id=865, 514.92375pt x 242.9075pt>
+File: capitoli/03-wireless and cellular/images/cluster_size_increase.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/cluster_size_increase.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/cluster_size_increase.png  used on input line 250.
+(pdftex.def)             Requested size: 175.26622pt x 82.6764pt.
+<capitoli/03-wireless and cellular/images/cell_splitting.png, id=866, 568.1225pt x 370.38374pt>
+File: capitoli/03-wireless and cellular/images/cell_splitting.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/cell_splitting.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/cell_splitting.png  used on input line 261.
+(pdftex.def)             Requested size: 175.26622pt x 114.26392pt.
+<capitoli/03-wireless and cellular/images/umbrella_cells.png, id=867, 578.16pt x 343.78438pt>
+File: capitoli/03-wireless and cellular/images/umbrella_cells.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/umbrella_cells.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/umbrella_cells.png  used on input line 271.
+(pdftex.def)             Requested size: 175.26622pt x 104.21672pt.
+<capitoli/03-wireless and cellular/images/umbrella_cells2.png, id=868, 727.71875pt x 314.67563pt>
+File: capitoli/03-wireless and cellular/images/umbrella_cells2.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/umbrella_cells2.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/umbrella_cells2.png  used on input line 272.
+(pdftex.def)             Requested size: 175.26622pt x 75.78777pt.
+ [70 <./capitoli/03-wireless and cellular/images/cell_radius_reduction.png> <./capitoli/03-wireless and cellular/images/cluster_size_increase.png> <./capitoli/03-wireless and cellular/images/cell_splitting.png>]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <14.4> on input line 182.
+(Font)              <14.4> on input line 290.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 182.
+(Font)              <10> on input line 290.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 182.
+(Font)              <7> on input line 290.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 182.
+(hyperref)                removing `math shift' on input line 290.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\rightarrow' on input line 182.
+(hyperref)                removing `\rightarrow' on input line 290.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 182.
+(hyperref)                removing `math shift' on input line 290.
 
-[66] [67] [68] [69]) [70]
+[71 <./capitoli/03-wireless and cellular/images/umbrella_cells.png> <./capitoli/03-wireless and cellular/images/umbrella_cells2.png>]
+<capitoli/03-wireless and cellular/images/gsm_architecture.png, id=888, 615.80063pt x 429.605pt>
+File: capitoli/03-wireless and cellular/images/gsm_architecture.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/gsm_architecture.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/gsm_architecture.png  used on input line 314.
+(pdftex.def)             Requested size: 262.90604pt x 183.4155pt.
+ [72 <./capitoli/03-wireless and cellular/images/gsm_architecture.png>]
+<capitoli/03-wireless and cellular/images/gsm_burst.png, id=897, 932.48375pt x 298.61563pt>
+File: capitoli/03-wireless and cellular/images/gsm_burst.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/gsm_burst.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/gsm_burst.png  used on input line 353.
+(pdftex.def)             Requested size: 262.90604pt x 84.19048pt.
+ [73]
+<capitoli/03-wireless and cellular/images/lte_architecture.png, id=902, 786.43813pt x 433.62pt>
+File: capitoli/03-wireless and cellular/images/lte_architecture.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/lte_architecture.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/lte_architecture.png  used on input line 374.
+(pdftex.def)             Requested size: 324.24988pt x 178.78444pt.
+ [74 <./capitoli/03-wireless and cellular/images/gsm_burst.png> <./capitoli/03-wireless and cellular/images/lte_architecture.png>]
+<capitoli/03-wireless and cellular/images/lte_bearer.png, id=911, 517.935pt x 263.98625pt>
+File: capitoli/03-wireless and cellular/images/lte_bearer.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/lte_bearer.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/lte_bearer.png  used on input line 400.
+(pdftex.def)             Requested size: 306.71924pt x 156.33862pt.
+ [75 <./capitoli/03-wireless and cellular/images/lte_bearer.png>]
+<capitoli/03-wireless and cellular/images/lte_handover_x2.png, id=918, 505.89pt x 250.43562pt>
+File: capitoli/03-wireless and cellular/images/lte_handover_x2.png Graphic file (type png)
+<use capitoli/03-wireless and cellular/images/lte_handover_x2.png>
+Package pdftex.def Info: capitoli/03-wireless and cellular/images/lte_handover_x2.png  used on input line 435.
+(pdftex.def)             Requested size: 306.71924pt x 151.84073pt.
+ [76]) [77 <./capitoli/03-wireless and cellular/images/lte_handover_x2.png>]
 \openout2 = `"capitoli/04 - LAN VLAN/main.aux"'.
 
  (capitoli/04 - LAN VLAN/main.tex
 Capitolo 8.
-) [71
+) [78
 
 
 
@@ -1067,17 +1196,17 @@ L3 programming layer <2025-12-24>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 21676 strings out of 467871
- 429579 string characters out of 5418376
- 828855 words of memory out of 5000000
- 49516 multiletter control sequences out of 15000+600000
+ 21876 strings out of 467871
+ 440883 string characters out of 5418376
+ 830483 words of memory out of 5000000
+ 49693 multiletter control sequences out of 15000+600000
  728715 words of font info for 270 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 80i,9n,83p,1110b,1279s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 80i,9n,83p,1110b,1265s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbxi10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr17.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtk10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb>
-Output written on main.pdf (72 pages, 3735335 bytes).
+Output written on main.pdf (79 pages, 6987106 bytes).
 PDF statistics:
- 1393 PDF objects out of 1440 (max. 8388607)
- 370 named destinations out of 1000 (max. 500000)
- 57639 words of extra memory for PDF output out of 61914 (max. 10000000)
+ 1488 PDF objects out of 1728 (max. 8388607)
+ 393 named destinations out of 1000 (max. 500000)
+ 57754 words of extra memory for PDF output out of 61914 (max. 10000000)
 

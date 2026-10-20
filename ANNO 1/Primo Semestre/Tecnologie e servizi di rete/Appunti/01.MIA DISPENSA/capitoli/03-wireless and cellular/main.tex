@@ -13,7 +13,23 @@ Due concetti chiave caratterizzano queste reti:
 Le reti wireless possono operare principalmente in due modalità:
 \begin{itemize}
     \item \textbf{Infrastructure mode}: è la modalità più comune. I terminali (host mobili come laptop o smartphone) non comunicano mai direttamente tra loro, ma si collegano a delle stazioni base. Nelle reti Wi-Fi (Wireless LAN) queste stazioni prendono il nome di \textbf{Access Point (AP)}, mentre nelle reti cellulari sono chiamate \textbf{Base Station} o celle. Le antenne sono a loro volta interconnesse da un'infrastruttura cablata (core network) che fornisce l'accesso a Internet o alla rete dell'operatore.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\textwidth]{capitoli/03-wireless and cellular/images/infrastructure_mode.png}
+        \caption{Esempio di rete wireless in modalità infrastrutturata.}
+        \label{fig:infrastructure-mode}
+    \end{figure}
+
     \item \textbf{Ad-hoc mode}: i nodi formano una rete autoconfigurante comunicando punto-punto senza appoggiarsi a un'infrastruttura fissa. Sebbene supportata teoricamente (anche dal Wi-Fi), è poco utilizzata negli scenari comuni.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\textwidth]{capitoli/03-wireless and cellular/images/ad_hoc_mode.png}
+        \caption{Esempio di rete wireless in modalità ad-hoc.}
+        \label{fig:ad-hoc-mode}
+    \end{figure}
+
 \end{itemize}
 
 \subsection{Caratteristiche e Problematiche del Link Wireless}
@@ -42,7 +58,7 @@ La risposta risiede nell'adattamento del livello fisico, in particolare nella \t
 % File da inserire: snr_ber_tradeoff.png
 \begin{figure}[H]
     \centering
-    %\includegraphics[width=0.7\textwidth]{snr_ber_tradeoff.png}
+    \includegraphics[width=0.3\textwidth]{capitoli/03-wireless and cellular/images/snr_ber_tradeoff.png}
     \caption{Relazione tra SNR, BER e tecniche di modulazione.}
     \label{fig:snr-ber}
 \end{figure}
@@ -55,7 +71,22 @@ Se l'SNR diminuisce (il canale diventa rumoroso), il ricevitore fatica a disting
 In uno scenario wireless, l'ascolto del canale non è sempre garanzia dell'assenza di trasmissioni.
 Consideriamo tre nodi: A, B (Access Point) e C. A e C sono posizionati ai lati opposti di B.
 A e C riescono a comunicare con B, ma non riescono a percepirsi a vicenda (o per via di un ostacolo fisico come una montagna, o perché la distanza tra A e C attenua il reciproco segnale a zero).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\textwidth]{capitoli/03-wireless and cellular/images/hidden_terminal.png}
+    \caption{Scenario del terminale nascosto: A e C non si percepiscono, ma entrambi comunicano con B.}
+    \label{fig:hidden-terminal}
+\end{figure}
+
 Se A ascolta il canale, lo sente libero e trasmette verso B. C, non sentendo A, potrebbe ascoltare il canale, sentirlo libero e trasmettere verso B. I due segnali si scontreranno fisicamente presso B, generando una collisione. Né A né C sono in grado di rilevare questa collisione.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\textwidth]{capitoli/03-wireless and cellular/images/hidden_terminal_collision.png}
+    \caption{Collisione al ricevitore B causata dal terminale nascosto C.}
+    \label{fig:hidden-terminal-collision}
+\end{figure}
 
 \section{Wireless LAN: Lo Standard IEEE 802.11 (Wi-Fi)}
 La famiglia di standard IEEE 802.11 copre le reti Wireless LAN (Wi-Fi). 
@@ -70,7 +101,23 @@ Il professore osserva che aumentare la frequenza (passando a 5 GHz) permette di 
 Gli Access Point suddividono lo spettro in \textit{canali}. All'ingresso in una rete, un dispositivo deve capire su quale canale operi l'AP desiderato.
 \begin{itemize}
     \item \textbf{Passive Scanning (Scansione passiva)}: il terminale si mette in ascolto sui vari canali, aspettando che l'AP invii un \textbf{Beacon frame}. Questo è un pacchetto speciale trasmesso periodicamente che contiene il nome della rete (\textbf{SSID}) e l'indirizzo MAC dell'AP.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.3\textwidth]{capitoli/03-wireless and cellular/images/passive_scanning.png}
+        \caption{Scansione passiva: il terminale ascolta i Beacon frame trasmessi dagli AP.}
+        \label{fig:passive-scanning}
+    \end{figure}
+
     \item \textbf{Active Scanning (Scansione attiva)}: per non dover attendere, il terminale trasmette proattivamente un \textbf{Probe Request} in broadcast a livello 2. Gli AP in ascolto rispondono con una \textbf{Probe Response} contenente le informazioni della rete.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.3\textwidth]{capitoli/03-wireless and cellular/images/active_scanning.png}
+        \caption{Scansione attiva: il terminale invia un Probe Request e riceve le Probe Response dagli AP.}
+        \label{fig:active-scanning}
+    \end{figure}
+
 \end{itemize}
 Una volta trovato l'AP, seguono l'autenticazione (ormai standardizzata con crittografia forte, poiché le reti libere sono deprecate) e l'acquisizione di un indirizzo IP tramite DHCP.
 
@@ -84,6 +131,13 @@ Si utilizza quindi il \textbf{CSMA/CA (Carrier Sense Multiple Access with Collis
     \item \textbf{Acknowledge (ACK) esplicito}: Poiché il mittente non rileva le collisioni, serve una conferma di corretta ricezione. Il ricevitore, ricevuta la trama, aspetta un tempo brevissimo, il \textbf{SIFS} (molto minore del DIFS), e invia un ACK. Avendo un tempo di attesa minore (SIFS < DIFS), il ricevitore guadagna priorità assoluta di accesso al mezzo, impedendo ad altri nodi in attesa del DIFS di rubare il canale.
 \end{enumerate}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\textwidth]{capitoli/03-wireless and cellular/images/csma_ca.png}
+    \caption{Meccanismo di accesso multiplo CSMA/CA.}
+    \label{fig:csma-ca}
+\end{figure}
+
 \subsubsection{Meccanismo RTS/CTS per la Riserva del Canale}
 Il CSMA/CA standard non evita le collisioni causate dai terminali nascosti. Per risolverle, si abilita una modalità opzionale basata sui pacchetti speciali \textbf{RTS (Request To Send)} e \textbf{CTS (Clear To Send)}.
 
@@ -95,7 +149,7 @@ Il CSMA/CA standard non evita le collisioni causate dai terminali nascosti. Per 
 % File da inserire: rts_cts_exchange.png
 \begin{figure}[H]
     \centering
-    %\includegraphics[width=0.85\textwidth]{rts_cts_exchange.png}
+    \includegraphics[width=0.6\textwidth]{capitoli/03-wireless and cellular/images/rts_cts_exchange.png}
     \caption{Scambio di messaggi RTS/CTS per la riserva del canale.}
     \label{fig:rts-cts}
 \end{figure}
@@ -109,6 +163,13 @@ Il CTS ha due funzioni vitali:
 \subsection{Il Formato del Frame 802.11 e gli Indirizzi MAC}
 La particolarità più evidente della trama 802.11 è la presenza di ben \textbf{4 campi per gli indirizzi MAC}, sebbene normalmente se ne usino 3 in infrastruttura (il 4° è per reti ad-hoc).
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/03-wireless and cellular/images/frame_80211.png}
+    \caption{Formato del frame 802.11 con i 4 campi indirizzo MAC.}
+    \label{fig:frame-80211}
+\end{figure}
+
 Nello scenario tipico (Host Wireless $\rightarrow$ Access Point $\rightarrow$ Router $\rightarrow$ Internet), a differenza di un cavo Ethernet, l'AP funge da ripetitore su un mezzo condiviso e necessita di essere indirizzato esplicitamente per processare il pacchetto. La trama sarà così popolata:
 \begin{itemize}
     \item \textbf{Address 1 (Ricevitore radio)}: Indirizzo MAC dell'AP.
@@ -116,6 +177,13 @@ Nello scenario tipico (Host Wireless $\rightarrow$ Access Point $\rightarrow$ Ro
     \item \textbf{Address 3 (Destinatario logico Ethernet)}: Indirizzo MAC del Router.
 \end{itemize}
 Quando l'AP riceve la trama 802.11, la normalizza estraendo l'Address 2 e l'Address 3 e imbustando il carico utile in una classica trama Ethernet 802.3 per l'inoltro sul cavo. Wireshark, su molti sistemi, maschera questa complessità mostrando all'utente la trama direttamente convertita in Ethernet, a meno di non porre la scheda radio in \textit{monitoring mode}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/03-wireless and cellular/images/frame_80211_wifi.png}
+    \caption{Esempio di trama 802.11 catturata in Wireshark, con i campi indirizzo MAC evidenziati.}
+    \label{fig:frame-80211-wireshark}
+\end{figure}
 
 \subsection{Mobilità nativa e Power Management}
 Nel Wi-Fi, finché i vari AP afferiscono alla stessa subnet IP e sono collegati a switch di Livello 2 (es. rete universitaria eduroam), la mobilità è intrinsecamente supportata. Quando l'utente si sposta su un nuovo AP, lo switch retrostante rileva il nuovo traffico, aggiorna le tabelle di inoltro (MAC address learning) quasi istantaneamente, e le connessioni TCP non si interrompono.
@@ -128,6 +196,13 @@ Le reti cellulari forniscono connettività geografica su larga scala suddividend
 \subsection{Copertura, Forme delle Celle e Settorizzazione}
 Negli studi teorici le celle sono rappresentate come \textbf{esagoni} perfetti. 
 La copertura può avvenire ponendo antenne isotropiche al centro dell'esagono. Nella realtà, si preferisce raggruppare le antenne sui vertici condivisi da tre esagoni (utilizzando 3 antenne direzionali con apertura di 120°), minimizzando il numero di torri fisiche e i costi di infrastruttura.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/03-wireless and cellular/images/cell_structure.png}
+    \caption{Rappresentazione teorica della struttura a celle esagonali con antenne direzionali.}
+    \label{fig:cell-structure}
+\end{figure}
 
 \begin{remark}[La forma reale della cella]
 Come mostrato dal professore con l'esempio di Hong Kong, nella pratica la forma delle celle è tutto fuorché geometrica. Essa dipende da:
@@ -152,7 +227,7 @@ Due celle di cluster adiacenti che usano la stessa frequenza sono dette \textbf{
 % File da inserire: cluster_g7.png
 \begin{figure}[H]
     \centering
-    %\includegraphics[width=0.6\textwidth]{cluster_g7.png}
+    \includegraphics[width=0.6\textwidth]{capitoli/03-wireless and cellular/images/cluster_g7.png}
     \caption{Struttura a cluster con $G=7$ per il riuso delle frequenze.}
     \label{fig:cluster-g7}
 \end{figure}
@@ -160,11 +235,44 @@ Due celle di cluster adiacenti che usano la stessa frequenza sono dette \textbf{
 Il dimensionamento della rete obbedisce a precisi trade-off:
 \begin{itemize}
     \item \textbf{Aumentare la capacità (utenti servibili)}: si diminuisce il raggio della cella (R). Celle più piccole, a parità di $G$, consentono di piazzare più cluster e riutilizzare più spesso le stesse frequenze nella stessa area metropolitana, aumentando però i costi hardware (più antenne).
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/03-wireless and cellular/images/cell_radius_reduction.png}
+        \caption{Riduzione del raggio della cella per aumentare la capacità della rete.}
+        \label{fig:cell-radius-reduction}
+    \end{figure}
+    
     \item \textbf{Aumentare la qualità del segnale (minor interferenza)}: si aumenta la dimensione del cluster ($G$). Aumentando $G$, la distanza fisica tra due co-channel cells aumenta, riducendo le interferenze radio, ma diminuiscono le frequenze disponibili in ogni singola cella, abbassando la capacità del sistema.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/03-wireless and cellular/images/cluster_size_increase.png}
+        \caption{Aumento della dimensione del cluster per ridurre le interferenze tra celle co-channel.}
+        \label{fig:cluster-size-increase}
+    \end{figure}
+
 \end{itemize}
 
-L'operatore impiega tecniche come il \textbf{Cell Splitting} (uso di macrocelle in campagna e microcelle in centro città per distribuire il carico) e il \textbf{Cell Shaping}. Quest'ultimo consiste nel deformare l'area di copertura tramite antenne direzionali per seguire, ad esempio, autostrade o ferrovie. 
+L'operatore impiega tecniche come il \textbf{Cell Splitting} (uso di macrocelle in campagna e microcelle in centro città per distribuire il carico) 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/03-wireless and cellular/images/cell_splitting.png}
+    \caption{Esempio di Cell Splitting: macrocelle in periferia e microcelle in centro città per ottimizzare la capacità della rete.}
+    \label{fig:cell-splitting}
+\end{figure}
+
+e il \textbf{Cell Shaping}. Quest'ultimo consiste nel deformare l'area di copertura tramite antenne direzionali per seguire, ad esempio, autostrade o ferrovie. 
 Le celle si sovrappongono spesso con una logica "ad ombrello" (\textbf{Umbrella cells}): le microcelle catturano gli utenti fermi per liberare banda, mentre un utente in rapido movimento in auto viene agganciato alla macrocella sovrapposta, minimizzando le gravose richieste di handover continui.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/03-wireless and cellular/images/umbrella_cells.png}
+    \includegraphics[width=0.4\textwidth]{capitoli/03-wireless and cellular/images/umbrella_cells2.png}
+    \caption{Esempio di Umbrella Cells: le microcelle servono utenti fermi, mentre le macrocelle sovrapposte servono utenti in rapido movimento.}
+    \label{fig:umbrella-cells}
+\end{figure}
 
 \subsection{Power Control e Problematiche FDD}
 I terminali devono adattare la potenza trasmissiva per risparmiare batteria e ridurre interferenze (Power control). 
@@ -203,7 +311,7 @@ L'architettura GSM (commutazione di circuito) si divide in \textbf{Radio Access 
 % File da inserire: gsm_architecture.png
 \begin{figure}[H]
     \centering
-    %\includegraphics[width=0.85\textwidth]{gsm_architecture.png}
+    \includegraphics[width=0.6\textwidth]{capitoli/03-wireless and cellular/images/gsm_architecture.png}
     \caption{Architettura del sistema GSM e dei relativi sottosistemi BSS e NSS.}
     \label{fig:gsm-arch}
 \end{figure}
@@ -240,6 +348,13 @@ Il \textbf{Regular Burst} (per i canali voce) include:
     \item Gli \textbf{Stealing Bits} (Bit di rubata).
 \end{itemize}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/03-wireless and cellular/images/gsm_burst.png}
+    \caption{Struttura del Regular Burst GSM con i campioni vocali e gli Stealing Bits.}
+    \label{fig:gsm-burst}
+\end{figure}
+
 Il professore evidenzia l'importanza degli \textit{stealing bits}. Se la rete ravvisa un'estrema urgenza di ordinare un handover per evitare la caduta della chiamata e non ha a disposizione slot di controllo liberi nella super-trama, accende il "bit di rubata" in un normale slot voce. Questo segnala al terminale che il burst non contiene audio, bensì messaggi di segnalazione critica. L'utente perde una minuscola frazione audio di pochi millisecondi, ma il sistema salva l'integrità della connessione.
 
 \section{Approfondimento: LTE (4G) e l'Evoluzione All-IP}
@@ -256,7 +371,7 @@ In LTE, la Radio Access Network è definita \textbf{E-UTRAN}, e il core \textbf{
 % File da inserire: lte_architecture.png
 \begin{figure}[H]
     \centering
-    %\includegraphics[width=0.85\textwidth]{lte_architecture.png}
+    \includegraphics[width=0.74\textwidth]{capitoli/03-wireless and cellular/images/lte_architecture.png}
     \caption{Architettura LTE: la rete E-UTRAN e la Core Network EPC a pacchetto.}
     \label{fig:lte-arch}
 \end{figure}
@@ -279,6 +394,13 @@ Perché i tunnel semplificano la mobilità?
 Quando il telefono cambia area, l'indirizzo IP \textit{effettivo del telefono} fornito dal PGW resta inalterato. L'MME interviene solo sganciando il "bocchettone" (tunnel endpoint) alla vecchia eNodeB per riagganciarlo alla nuova eNodeB: ai livelli IP applicativi superiori, la topologia di rete non è mutata di una virgola, schermando la mobilità fisica agli occhi di Internet.
 
 La rete supporterebbe la QoS differenziata tramite \textbf{Dedicated Bearer} (es. per favorire Teams su WhatsApp). Tuttavia, a causa del principio formale della \textbf{Net Neutrality}, il traffico internet civile corre indistinto nel solo Default Bearer. L'unica rilevante eccezione per cui i gestori creano un Dedicated Bearer (con latenza garantita) è il traffico del \textbf{VoLTE (Voice over LTE)}, le chiamate vocali a pacchetto di proprietà dell'operatore.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/03-wireless and cellular/images/lte_bearer.png}
+    \caption{Architettura dei Bearer LTE.}
+    \label{fig:lte-bearer}
+\end{figure}
 
 \subsection{Scheduling e Livello Fisico (OFDMA)}
 A differenza del blocco rigido del TDMA, LTE usa l'\textbf{OFDMA (Orthogonal Frequency-Division Multiple Access)}. OFDMA utilizza moltissime portanti strettissime, matematicamente ortogonali per evitare interferenze, aumentando drasticamente l'efficienza spettrale.
@@ -310,7 +432,7 @@ L'handover è gestito interamente nel Data Plane tramite il link di comunicazion
 % File da inserire: lte_handover_x2.png
 \begin{figure}[H]
     \centering
-    %\includegraphics[width=0.9\textwidth]{lte_handover_x2.png}
+    \includegraphics[width=0.7\textwidth]{capitoli/03-wireless and cellular/images/lte_handover_x2.png}
     \caption{Gestione logica e inoltro del traffico durante l'Handover su interfaccia X2 in rete LTE.}
     \label{fig:lte-handover}
 \end{figure}
