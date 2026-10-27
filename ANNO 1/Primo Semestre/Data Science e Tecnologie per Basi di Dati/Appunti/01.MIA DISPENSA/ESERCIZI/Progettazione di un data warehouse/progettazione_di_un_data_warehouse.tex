@@ -13,6 +13,7 @@ Prima di affrontare il caso di studio specifico, è fondamentale fissare i passi
     \item \textbf{Costruzione dello schema concettuale:} Trasformazione dei requisiti in un modello grafico (es. \textit{Star Schema} o schema a stella), che evidenzia la fact table centrale e i rami dimensionali, gestendo casistiche particolari come relazioni molti-a-molti (gestite tramite doppi archi e tabelle ponte) o "dimensioni degeneri" (che non necessitano di una tabella dimensionale a sé stante).
     \item \textbf{Definizione dello schema logico:} Traduzione dello schema concettuale in tabelle relazionali, ponendo particolare attenzione alla formattazione degli attributi (specialmente quelli temporali) per far sì che le gerarchie, che si perdono nel passaggio allo schema logico, vengano implicitamente preservate all'interno dei dati.
     \item \textbf{Stima del carico di lavoro e verifica:} Controllo della validità del modello rispetto alle interrogazioni (\textit{query}) tipiche fornite dal committente, assicurandosi che il livello di aggregazione sia sufficiente per rispondere alle richieste senza essere inutilmente eccessivo.
+    \item \textbf{Ottimizzazione tramite Viste Materializzate:} Creazione di tabelle fisiche pre-aggregate per accelerare i tempi di risposta delle query più frequenti e onerose.
 \end{enumerate}
 
 \section{Analisi delle Specifiche e Identificazione dei Fatti}
@@ -37,7 +38,7 @@ Il primo fatto di interesse riguarda le superfici. Il testo specifica che l'azie
 Le misure da tracciare nella fact table sono due:
 \begin{itemize}
     \item \textbf{Superficie libera:} È il dato che varia dinamicamente e descrive l'effettivo spazio vuoto.
-    \item \textbf{Superficie totale disponibile:} Questo è un punto di attenzione cruciale. In molti casi, la capienza totale di un magazzino è un dato statico (o che varia molto raramente); se così fosse, sarebbe molto più efficiente modellarla come attributo della dimensione \textit{Magazzino}, risparmiando spazio (non la si traccerebbe ogni giorno per ogni magazzino). Tuttavia, le specifiche affermano esplicitamente: \textit{"La superficie totale disponibile per ogni magazzino può variare di giorno in giorno, in quanto alcune aree possono essere affittate a terzi o essere inagibili"}. Poiché varia giornalmente, \textbf{deve obbligatoriamente essere una metrica} tracciata giorno per giorno nella fact table.
+    \item \textbf{Superficie totale disponibile:} Questo è un punto di attenzione cruciale. In molti casi, la capienza totale di un magazzino è un dato statico (o che varia molto raramente); se così fosse, sarebbe molto più efficiente modellarla come attributo della dimensione \textit{Magazzino}, risparmiando spazio. Tuttavia, le specifiche affermano esplicitamente: \textit{"La superficie totale disponibile per ogni magazzino può variare di giorno in giorno, in quanto alcune aree possono essere affittate a terzi o essere inagibili"}. Poiché varia giornalmente, \textbf{deve obbligatoriamente essere una metrica} tracciata giorno per giorno nella fact table.
 \end{itemize}
 
 \subsubsection{Identificazione delle Dimensioni e Gerarchie}
@@ -46,7 +47,7 @@ Le aggregazioni richieste per il Fatto 1 si basano su due dimensioni principali:
 \textbf{1. Dimensione Spaziale (Luogo)} \\
 L'analisi deve avvenire "in funzione del magazzino e del luogo in cui esso si trova (città, provincia, regione)".
 Il livello minimo di aggregazione è chiaramente il \textbf{Magazzino}. Un magazzino non si divide su più città. La gerarchia è lineare (relazione $1:N$):
-\[\text{Magazzino} \rightarrow \text{Città} \rightarrow \text{Provincia} \rightarrow \text{Regione}\]
+\[ \text{Magazzino} \rightarrow \text{Città} \rightarrow \text{Provincia} \rightarrow \text{Regione} \]
 
 \textbf{2. Dimensione Temporale} \\
 L'analisi deve essere possibile a livello di singola \textbf{Data} (livello minimo), ma anche aggregabile per Mese, Trimestre, Quadrimestre, Semestre e Anno.
@@ -62,157 +63,279 @@ Per preservare la gerarchia, i dati devono essere formattati includendo l'eredit
 
 La struttura gerarchica del tempo presenta alcune diramazioni dal Mese in poi:
 \begin{itemize}
-    \item \textbf{Dal Mese al Trimestre:} Esiste una relazione $1:N$ diretta (un mese appartiene a un solo trimestre).
-    \item \textbf{Dal Mese al Quadrimestre:} Esiste una relazione $1:N$ diretta (un mese appartiene a un solo quadrimestre).
-    \item \textbf{Tra Trimestre e Quadrimestre:} \textbf{Non esiste} alcuna gerarchia. Un quadrimestre non è formato da un numero intero di trimestri. Quindi Mese diverge in due rami separati.
+    \item \textbf{Dal Mese al Trimestre e al Quadrimestre:} Esistono relazioni $1:N$ dirette verso due rami separati (un mese appartiene a un solo trimestre e a un solo quadrimestre).
+    \item \textbf{Tra Trimestre e Quadrimestre:} \textbf{Non esiste} alcuna gerarchia. Un quadrimestre non è formato da un numero intero di trimestri. Quindi il Mese diverge in due rami separati.
     \item \textbf{Dal Trimestre al Semestre:} Due trimestri compongono esattamente un semestre, quindi esiste una freccia gerarchica tra Trimestre e Semestre.
     \item \textbf{Verso l'Anno:} Quadrimestre e Semestre convergono entrambi nell'Anno.
 \end{itemize}
 
-\textit{Osservazione aggiuntiva:} Come spiegato a lezione, si crea in questo modo un'abbondanza di dati ripetuti. In un database relazionale normale si ricaverebbe il mese dalla data per via programmatica. In un Data Warehouse questa ridondanza è voluta per accelerare le aggregazioni in lettura tramite indici. Inoltre, se fosse richiesto fare analisi comparative mensili prescindendo dall'anno (es. "Tutti gli incassi di ottobre di ogni anno"), sarebbe necessario aggiungere una dimensione "Mese dell'anno" (valori 1-12) collegata direttamente alla Data e non dipendente dall'Anno.
-
 % FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
-% Slide di provenienza: Da appunti lavagna virtuale della registrazione (costruzione Star Schema Fatto 1)
+% Slide di provenienza: Appunti/Lavagna virtuale (Lezione 1/2)
 % Tipo: Schema concettuale a stella
-% Descrizione: Diagramma con fact table centrale "Uso Magazzini" con metriche (superficie libera, superficie totale). Due rami dimensionali: Luogo (Magazzino -> Città -> Provincia -> Regione) e Tempo con le biforcazioni su Trimestre e Quadrimestre spiegate nel testo.
+% Descrizione: Diagramma con fact table centrale "Uso Magazzini" con metriche (superficie libera, superficie totale). Due rami dimensionali: Luogo (Magazzino -> Città -> Provincia -> Regione) e Tempo con le biforcazioni su Trimestre e Quadrimestre.
 % Punto di inserimento: Qui
 \begin{figure}[H]
     \centering
-    % Sostituire il segnaposto con il percorso effettivo dell'immagine
     %\includegraphics[width=0.7\textwidth]{schema_fatto1_placeholder}
     \caption{Schema concettuale a stella per il fatto "Uso Magazzini", con evidenza della gerarchia temporale divergente.}
     \label{fig:star_schema_1}
 \end{figure}
-
 
 \subsection{Fatto 2: Stima dei Costi delle Polizze}
 
 Il secondo obiettivo riguarda la valutazione del contenuto dei magazzini per scopi assicurativi.
 
 \subsubsection{Identificazione delle Metriche}
-I premi assicurativi sono calcolati considerando il numero di prodotti presenti e il loro valore complessivo.
-Poiché l'analisi mira a descrivere queste quantità su base aggregata per tipologia e data, le metriche della \textit{fact table} saranno:
+I premi assicurativi sono calcolati considerando il numero di prodotti presenti e il loro valore complessivo. Poiché l'analisi mira a descrivere queste quantità su base aggregata per tipologia e data, le metriche della \textit{fact table} saranno:
 \begin{itemize}
     \item \textbf{Numero di prodotti:} Conteggio aggregato dei prodotti presenti nel magazzino in un determinato giorno, per un determinato modello.
     \item \textbf{Valore prodotti:} Il valore economico aggregato associato a tale quantità.
 \end{itemize}
-Il database OLTP di origine conterrà verosimilmente le tracce del singolo prodotto identificato dal suo numero di serie, ma in fase di estrazione verso il Data Warehouse aggregheremo questi dati in un unico record (tupla) per Magazzino, Data e Modello. Le richieste parlano di valutazioni medie, ma nel modello di base salviamo somme e conti da cui deriveremo le medie a livello logico/applicativo.
+Non salviamo i valori unitari di un singolo pezzo, perché nella Fact Table condensiamo già tutte le unità di un certo modello presenti in un certo magazzino in una certa data.
 
-\subsubsection{Identificazione delle Dimensioni}
-Leggendo i requisiti, notiamo che l'analisi dei prodotti deve avvenire in funzione di:
-\begin{itemize}
-    \item \textbf{Tempo (singola data):} La dimensione temporale è la medesima del Fatto 1.
-    \item \textbf{Luogo (magazzino):} La dimensione spaziale è la medesima del Fatto 1.
-    \item \textbf{Prodotto (modello e categoria):} Viene introdotta una nuova dimensione legata al bene fisico. Il livello minimo di aggregazione richiesto non è il singolo oggetto specifico, ma il \textbf{Modello} (es. Computer Acer modello Y). I modelli sono poi raggruppati in \textbf{Categorie} (es. scope elettriche, impastatrici).
-\end{itemize}
+\subsubsection{Identificazione delle Dimensioni e Modellazione delle Proprietà}
+L'analisi dei prodotti avviene in funzione di: Tempo (singola data), Luogo (magazzino), e \textbf{Prodotto (modello e categoria)}. Viene introdotta una nuova dimensione legata al bene fisico. Il livello minimo di aggregazione richiesto è il \textbf{Modello}.
 
-\textbf{Modellazione della relazione Modello - Categoria:}
-Durante la lezione è stato posto un quesito fondamentale su come modellare la relazione tra Modello e Categoria. Sono state prospettate due opzioni grafiche e logiche:
-\begin{itemize}
-    \item \textit{Opzione A (Rappresentazione orizzontale o con doppio arco - Molti a Molti):} Implica che un modello possa possedere simultaneamente più categorie o caratteristiche non mutualmente esclusive (come un \textit{one-hot encoding} se le opzioni sono poche e note, o una tabella ponte se sono illimitate).
-    \item \textit{Opzione B (Gerarchia Lineare $1:N$):} Implica che a un modello sia assegnata una e una sola categoria.
-\end{itemize}
-Nel nostro dominio di riferimento, un modello di elettrodomestico appartiene tipicamente a una singola categoria funzionale. Esiste quindi una corrispondenza $1:N$ (una categoria racchiude molti modelli, ma un modello ha una sola categoria). Pertanto, la modellazione corretta è quella lineare gerarchica:
-\[\text{Modello} \rightarrow \text{Categoria}\]
+\textbf{Rappresentazione di Categorie e Proprietà:}
+Durante la lezione è stato illustrato come modellare correttamente il rapporto tra un'entità (es. Modello) e le sue caratteristiche (es. Categoria o Proprietà). Esistono due scenari fondamentali:
+\begin{enumerate}
+    \item \textbf{Relazione $1:N$ (Gerarchia lineare o Modello B):} Un modello appartiene tipicamente a una singola categoria funzionale (es. un'impastatrice appartiene a "Robot da cucina" e basta). In questo caso, la modellazione corretta è quella lineare gerarchica: $\text{Modello} \rightarrow \text{Categoria}$.
+    \item \textbf{Relazione $N:M$ (Dimensioni non mutualmente esclusive o Modello A):} Se un modello potesse possedere simultaneamente più caratteristiche (es. colore blu, batteria ricaricabile, lavabile), la rappresentazione dipenderebbe dalla cardinalità di queste opzioni:
+    \begin{itemize}
+        \item Se le opzioni sono limitate, note a priori (es. meno di 10) e stabili nel tempo, si può adottare una struttura orizzontale a colonne binarie (\textit{one-hot encoding}), dove ogni proprietà diventa una colonna dedicata con valore $0$ o $1$.
+        \item Se le opzioni sono numerose, illimitate o non note a priori, si deve utilizzare la notazione con \textbf{doppio arco} (o linea spessa/grassetto). Questo doppio arco introduce concettualmente una \textit{tabella ponte} nello schema logico, permettendo di mappare dinamicamente relazioni molti-a-molti senza esplodere la larghezza della tabella dei fatti.
+    \end{itemize}
+\end{enumerate}
+Nel nostro dominio, la categoria rappresenta una classificazione univoca, pertanto si adotta il Modello B (gerarchia lineare).
 
 % FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
-% Slide di provenienza: Da appunti lavagna virtuale della registrazione (costruzione Star Schema Fatto 2)
+% Slide di provenienza: Appunti/Lavagna virtuale (Lezione 1/2)
 % Tipo: Schema concettuale a stella
-% Descrizione: Diagramma con fact table centrale "Prodotti" con metriche (numero prodotti, valore prodotti). Tre rami dimensionali: Tempo, Luogo (identici al Fatto 1) e Prodotto (Modello -> Categoria).
+% Descrizione: Diagramma con fact table centrale "Prodotti" con metriche (numero prodotti, valore prodotti). Tre rami dimensionali: Tempo, Luogo e Prodotto (Modello -> Categoria).
 % Punto di inserimento: Qui
 \begin{figure}[H]
     \centering
-    % Sostituire il segnaposto con il percorso effettivo dell'immagine
-    %\includegraphics[width=0.7\textwidth]{schema_fatto2_placeholder}
-    \caption{Schema concettuale a stella per il fatto "Prodotti". Le dimensioni Tempo e Luogo sono in comune con la fact table precedente.}
+    %%\includegraphics[width=0.7\textwidth]{schema_fatto2_placeholder}
+    \caption{Schema concettuale a stella per il fatto "Prodotti".}
     \label{fig:star_schema_2}
 \end{figure}
 
-\section{Verifica del Carico di Lavoro (Query Tipiche)}
+\section{Rappresentazione Testuale dello Schema (Mermaid/Estesa)}
 
-Un passaggio cruciale post-progettazione concettuale è la validazione del modello tramite il confronto con le interrogazioni frequenti fornite dal committente (slide "Interrogazioni frequenti"). Questa operazione serve per accertarsi che:
-1. I livelli minimi di aggregazione (la granularità) scelti permettano di rispondere alle domande.
-2. Non vi siano dimensioni o livelli inseriti inutilmente (sovra-raffinamento).
-
-Analizzando brevemente alcune richieste:
+Per tradurre lo schema concettuale grafico in una forma testuale facilmente scrivibile durante un esame o realizzabile tramite tool di generazione diagrammi (come \textit{Mermaid}), si adotta un formalismo specifico:
 \begin{itemize}
-    \item \textit{Query a:} Parla di "coppia (magazzino, data)". Il nostro livello minimo per spazio e tempo lo supporta. Cita inoltre la "settimana precedente". La "settimana" non era esplicitamente definita nella gerarchia temporale prima di questa riga; pertanto è un attributo che deve essere gestito e inserito nella gerarchia della Data (divergente rispetto al mese, in quanto le settimane si sovrappongono ai mesi).
-    \item \textit{Query b, c, d, e, f:} Chiedono aggregazioni per città, provincia, regione a livello di mese o semestre. Poiché tutte queste dimensioni risiedono a livelli gerarchici superiori rispetto al nostro livello minimo, il sistema sarà perfettamente in grado di effettuare il raggruppamento (GROUP BY) partendo dai livelli minimi (magazzino e data).
+    \item La \textbf{Fact Table} viene racchiusa tra doppie parentesi quadre \texttt{[[ ... ]]} seguita dalle metriche.
+    \item Le \textbf{Dimensioni} e le relative gerarchie vengono scritte come rami uscenti da un nodo origine \texttt{F} (Fact Table), collegati tramite trattini \texttt{---}.
+    \item In presenza di \textbf{diramazioni} (es. la gerarchia temporale), si tracciano rami separati partendo dal nodo di divergenza.
 \end{itemize}
-Tutte le informazioni, comprese le suddivisioni per modello, risultano coperte dalle fact table ipotizzate.
+
+\textbf{Esempio per il Fatto 1 (Uso Magazzini):}
+\begin{verbatim}
+[[Uso Magazzini]]
+Metriche: Superficie libera, Superficie totale
+
+F --- Magazzino --- Città --- Provincia --- Regione
+F --- Data --- Mese --- Trimestre --- Semestre --- Anno
+Mese --- Quadrimestre --- Anno
+\end{verbatim}
+In questo modo, la gerarchia divergente del tempo è chiaramente esplicitata senza la necessità di un disegno complesso.
+
 
 \section{Progettazione Logica: Dallo Schema Concettuale alle Tabelle}
 
-L'ultimo passo è il passaggio al modello relazionale. Nello schema logico avremo un insieme di tabelle collegate tra loro dalle chiavi.
-Una \textit{fact table} si costruisce componendo una chiave primaria (Primary Key) multi-attributo formata dalle chiavi esterne (Foreign Key) che puntano ai livelli minimi delle dimensioni, seguite dai campi delle metriche.
+Il passaggio al modello relazionale comporta la creazione di tabelle fisiche.
+Le gerarchie "Luogo" e "Tempo" sono identiche semanticamente per entrambi i fatti e diventano \textbf{dimensioni conformate}. Il Data Warehouse si compone così di $5$ tabelle (2 Fact Table e 3 Tabelle Dimensionali).
+Nelle dimensioni, per ragioni di efficienza nelle \textit{join}, sostituiamo il valore stringa del livello minimo (es. nome magazzino o data in formato testo) con una \textbf{Chiave Primaria (Primary Key) surrogata} numerica.
 
-Un principio cardine affrontato a lezione riguarda gli identificativi (ID). Definiremo una chiave surrogata (un ID numerico incrementale) per ogni dimensione al suo livello minimo. Questo ID avrà una corrispondenza $1:1$ con il valore del livello di aggregazione minimo, ma garantirà un'efficienza drastica nelle operazioni di \textit{join} rispetto all'uso di stringhe di testo come chiavi primarie.
+\textbf{Tabelle Dimensionali:}
+\begin{itemize}
+    \item \texttt{Tempo (ID\_tempo [PK], data, mese, trimestre, quadrimestre, semestre, anno)}
+    \item \texttt{Magazzino (ID\_magazzino [PK], magazzino, città, provincia, regione)}
+    \item \texttt{Prodotto (ID\_modello [PK], modello, categoria)}
+\end{itemize}
 
-\subsection{Dimensioni Condivise (Conformed Dimensions)}
-Osservando i due schemi a stella generati, emerge un dato fondamentale: le gerarchie "Luogo" e "Tempo" sono identiche per entrambi i fatti. Condividono sia il significato semantico sia i valori sottostanti (i magazzini aziendali e i giorni di calendario sono gli stessi).
-Invece di duplicare queste dimensioni, le creeremo una volta sola, realizzando delle \textbf{dimensioni conformate}. Il Data Warehouse finale sarà composto da $5$ tabelle totali (2 Fact Table e 3 Tabelle Dimensionali), collegate come descritto di seguito.
+\textbf{Fact Table:}
+\begin{itemize}
+    \item \texttt{F\_Uso\_Magazzini (ID\_magazzino [PK/FK], ID\_tempo [PK/FK], superficie\_libera, superficie\_totale)}
+    \item \texttt{F\_Prodotti\_Polizze (ID\_magazzino [PK/FK], ID\_tempo [PK/FK], ID\_modello [PK/FK], numero\_prodotti, valore\_prodotti)}
+\end{itemize}
 
-\subsection{Definizione delle Tabelle Relazionali}
 
-\textbf{1. Tabella Dimensionale: Tempo} \\
-Raccoglie l'intera gerarchia temporale. La gerarchia, come precedentemente discusso, viene incorporata nel valore delle colonne (es. il campo trimestre conterrà "1-2026", non solo "1").
+\section{Interrogazioni in SQL Esteso}
+
+Il modello concettuale deve supportare in modo efficiente il calcolo delle KPI richieste dal committente. L'SQL esteso, introducendo il paradigma di \textit{Windowing} (finestre analitiche tramite clausola \texttt{OVER}), permette di risolvere agilmente analisi complesse come medie mobili o ranking.
+
+\subsection{Query A: Finestre Temporali (Media Mobile)}
+
+\textbf{Richiesta:} Relativamente al primo trimestre dell'anno 2013, per i magazzini di Torino, trovare per ogni coppia (magazzino, data) il \textit{valore complessivo} dei prodotti presenti e il \textit{valore complessivo medio giornaliero} della settimana precedente.
+
+L'elemento di complessità risiede nel calcolare una \textbf{media mobile} (finestra di 7 giorni) rispetto a dati già aggregati a livello di magazzino e data.
+
+\textbf{Analisi delle aggregazioni:}
+\begin{enumerate}
+    \item \textbf{Filtri (\texttt{WHERE}):} L'interrogazione richiede una \textit{Join} tra \texttt{F\_Prodotti\_Polizze}, \texttt{Magazzino} e \texttt{Tempo}, per filtrare l'anno, il trimestre e la città.
+    \item \textbf{Aggregazione base (\texttt{GROUP BY}):} Raggruppiamo i dati per \texttt{magazzino} e \texttt{data}. Poiché la fact table contiene una riga per ogni \textit{modello}, è necessario prima "schiacciare" la dimensione modello sommandone i valori: \texttt{SUM(valore\_prodotti)}.
+    \item \textbf{Media Mobile (\texttt{PARTITION BY}):} La media della settimana precedente necessita della funzione analitica \texttt{AVG}. \textbf{Attenzione:} scrivere \texttt{AVG(valore\_prodotti)} produrrebbe un risultato errato! La funzione opererebbe sui record prima del \texttt{GROUP BY} (medando tra i singoli modelli), mentre noi vogliamo la media dei totali giornalieri del magazzino. Dobbiamo quindi applicare \texttt{AVG} sul risultato della \texttt{SUM}: \texttt{AVG(SUM(valore\_prodotti))}.
+\end{enumerate}
+
+La clausola analitica corretta deve isolare il singolo magazzino (\texttt{PARTITION BY magazzino}), ordinare i giorni in modo progressivo (\texttt{ORDER BY data}) e guardare unicamente al giorno corrente e ai 6 giorni precedenti (\texttt{ROWS BETWEEN 6 PRECEDING AND CURRENT ROW}).
+
 \begin{verbatim}
-Tempo (
-    ID_tempo (PK),
-    data,
-    settimana_anno,
-    mese,
-    trimestre,
-    quadrimestre,
-    semestre,
-    anno
-)
+SELECT 
+    m.magazzino, 
+    t.data, 
+    SUM(f.valore_prodotti) AS valore_complessivo,
+    AVG(SUM(f.valore_prodotti)) OVER (
+        PARTITION BY m.magazzino 
+        ORDER BY t.data 
+        ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
+    ) AS media_mobile_7gg
+FROM F_Prodotti_Polizze f
+JOIN Magazzino m ON f.ID_magazzino = m.ID_magazzino
+JOIN Tempo t ON f.ID_tempo = t.ID_tempo
+WHERE t.trimestre = '1-2013' AND m.città = 'Torino'
+GROUP BY m.magazzino, t.data;
+\end{verbatim}
+\textit{Nota:} L'uso del raggruppamento logico temporale esatto dipenderà dal dialetto SQL (in Oracle si userebbe \texttt{RANGE BETWEEN INTERVAL '6' DAY PRECEDING AND CURRENT ROW} per scongiurare buchi di calendario, ma a livello concettuale consideriamo i 7 giorni precedenti consecutivi).
+
+\subsection{Query B e C: Ranking Globale vs Partizionato}
+
+\textbf{Richiesta:} Trovare per ogni coppia (città, data) la \textit{percentuale di superficie libera giornaliera}. Associare un \textit{attributo di rank} legato a tale percentuale (1 per la percentuale più bassa).
+
+La percentuale è data da: \texttt{(SUM(superficie\_libera) / SUM(superficie\_totale)) * 100}.
+Il \textbf{ranking} si ottiene tramite la funzione \texttt{RANK() OVER(...)}. È cruciale determinare se il ranking deve essere \textit{globale} su tutta la tabella risultante o \textit{relativo} a determinati sottogruppi.
+
+\begin{itemize}
+    \item \textbf{Ranking Globale:} Se si richiede un'unica classifica generale tra tutte le tuple, non si inserisce alcuna clausola \texttt{PARTITION BY} nella finestra.
+    \item \textbf{Ranking Partizionato:} Se il testo avesse richiesto il rank "separatamente per ogni città", si sarebbe dovuto aggiungere \texttt{PARTITION BY città} all'interno della clausola \texttt{OVER}, facendo ripartire la classifica da 1 per ogni nuova città.
+\end{itemize}
+
+Poiché il testo richiede il rank assoluto per "ogni coppia", omettiamo la partizione. Un altro errore logico comune è tentare di utilizzare l'alias della percentuale generato nella \texttt{SELECT} all'interno dell'\texttt{ORDER BY} del ranking. Siccome il DBMS elabora la \texttt{SELECT} contestualmente alle \textit{window functions}, l'alias non è ancora formalmente esistente: la formula deve essere ripetuta.
+
+\begin{verbatim}
+SELECT 
+    m.città, 
+    t.data, 
+    (SUM(f.superficie_libera) / SUM(f.superficie_totale)) * 100 AS percentuale,
+    RANK() OVER (
+        ORDER BY (SUM(f.superficie_libera) / SUM(f.superficie_totale)) ASC
+    ) AS rank_percentuale
+FROM F_Uso_Magazzini f
+JOIN Magazzino m ON f.ID_magazzino = m.ID_magazzino
+JOIN Tempo t ON f.ID_tempo = t.ID_tempo
+WHERE t.anno = '2004'
+GROUP BY m.città, t.data;
 \end{verbatim}
 
-\textbf{2. Tabella Dimensionale: Magazzino} \\
-Raccoglie la dislocazione geografica.
+
+\subsection{Query D: Doppia Aggregazione Temporale}
+
+\textbf{Richiesta:} Relativamente all'anno 2013, trovare per ogni coppia (magazzino, mese) il \textit{valore complessivo medio giornaliero} di prodotti presenti.
+
+Questa è una richiesta complessa in cui \textbf{livelli di aggregazione temporale confliggono}: l'obiettivo è aggregare prima la merce a livello di \textbf{singolo giorno} all'interno di un magazzino (tramite \texttt{SUM}), e successivamente fare la media (\texttt{AVG}) dei totali giornalieri rispetto al \textbf{mese}.
+
+\textbf{Opzione 1: SQL Standard (Viste in linea / Table Function)} \\
+L'approccio più leggibile consiste nel creare una query interna che computi i totali giornalieri, utilizzandola poi come tabella virtuale nella clausola \texttt{FROM} di una query esterna per fare la media mensile.
+
 \begin{verbatim}
-Magazzino (
-    ID_magazzino (PK),
-    nome_magazzino,
-    città,
-    provincia,
-    regione
-)
+SELECT 
+    V.magazzino, 
+    V.mese, 
+    AVG(V.tot_giornaliero) AS media_mensile_valore
+FROM (
+    SELECT m.magazzino, t.mese, t.data, SUM(f.valore_prodotti) AS tot_giornaliero
+    FROM F_Prodotti_Polizze f
+    JOIN Magazzino m ON f.ID_magazzino = m.ID_magazzino
+    JOIN Tempo t ON f.ID_tempo = t.ID_tempo
+    WHERE t.anno = '2013'
+    GROUP BY m.magazzino, t.mese, t.data
+) AS V
+GROUP BY V.magazzino, V.mese;
 \end{verbatim}
 
-\textbf{3. Tabella Dimensionale: Prodotto} \\
-Raccoglie le caratteristiche del bene.
+\textbf{Opzione 2: SQL Esteso (Uso avanzato di \texttt{PARTITION BY})} \\
+Una via più elegante ed efficiente (evitando una query nidificata esplicita) sfrutta le \textit{window functions}.
+La query raggruppa nativamente su data, mese e magazzino. All'interno della \texttt{SELECT}, eseguiamo l'aggregazione di secondo livello tramite \texttt{OVER (PARTITION BY magazzino, mese)}. 
+\textit{Avvertenza essenziale:} È indispensabile includere \texttt{magazzino} nella partizione analitica. Se si scrivesse solo \texttt{PARTITION BY mese}, il motore mischerebbe i valori di magazzini diversi per lo stesso mese, restituendo un risultato inesatto.
+
+Infine, poiché l'aggregazione primaria è rimasta ancorata alla singola data, la finestra restituirà il valore della media mensile replicato per ogni giorno del mese. Si usa \texttt{DISTINCT} a livello superiore per collassare le righe replicate.
+
 \begin{verbatim}
-Prodotto (
-    ID_modello (PK),
-    nome_modello,
-    categoria
-)
+SELECT DISTINCT
+    m.magazzino, 
+    t.mese, 
+    AVG(SUM(f.valore_prodotti)) OVER (PARTITION BY m.magazzino, t.mese) 
+        AS media_mensile_valore
+FROM F_Prodotti_Polizze f
+JOIN Magazzino m ON f.ID_magazzino = m.ID_magazzino
+JOIN Tempo t ON f.ID_tempo = t.ID_tempo
+WHERE t.anno = '2013'
+GROUP BY m.magazzino, t.mese, t.data;
 \end{verbatim}
 
-\textbf{4. Fact Table 1: Uso Magazzini} \\
-La chiave primaria è composta dalle chiavi esterne delle dimensioni coinvolte nel Fatto 1.
+
+\section{Ottimizzazione: Le Viste Materializzate (Materialized Views)}
+
+Quando il Data Warehouse elabora centinaia di milioni di righe, persino l'esecuzione di interrogazioni ottimizzate diventa gravosa in termini di I/O e calcolo. Le \textbf{viste materializzate} sono strutture fisiche pre-computate e salvate su disco, intermedie tra la Fact Table grezza e il risultato della query, progettate per ridurre il tempo d'accesso (\textit{Query Rewrite}).
+
+\subsection{Stima delle Cardinalità e Giustificazione}
+
+Per capire se ha senso creare una vista, analizziamo l'impatto sulla \textbf{cardinalità} (numero di tuple).
+\begin{itemize}
+    \item La tabella \texttt{F\_Prodotti\_Polizze} ha una stima pessima di: $\sim 500$ (magazzini) $\times \sim 3650$ (giorni in 10 anni) $\times \sim 100$ (modelli) $= \sim \textbf{1.8} \times \textbf{10}^8$ tuple.
+    \item Supponiamo di avere query frequenti che aggregano sempre i dati ignorando il dettaglio del "modello" e fermandosi al livello di "Provincia" e "Mese".
+    \item Il livello minimale della vista sarebbe quindi: $\sim 90$ (province) $\times \sim 120$ (mesi in 10 anni) $= \sim \textbf{10}^4$ tuple.
+\end{itemize}
+La riduzione è di \textbf{4 ordini di grandezza}. I vantaggi computazionali giustificano pienamente la creazione della vista, a patto di tollerare il conseguente ritardo nell'allineamento dei dati tra database sorgente e vista materializzata.
+
+\subsection{Definizione Logica della Vista Materializzata}
+
+Per costruire la query della vista materializzata, prendiamo le query frequenti (es. per il primo semestre 2015-2016 per il Piemonte su mese/provincia; anno 2013 su semestre/provincia, ecc.) e cerchiamo il \textbf{minimo comune denominatore}:
+1. \textbf{Filtro Temporale:} O si inserisce un blocco macroscopico (\texttt{WHERE anno BETWEEN 2013 AND 2016}) o lo si tralascia per mantenere la vista generalizzata.
+2. \textbf{Aggregazioni e Dimensioni:} Occorre inserire nella \texttt{GROUP BY} tutte le dimensioni di taglio delle query (provincia, regione, mese, trimestre, semestre, anno).
+3. \textbf{Metriche:} Vanno inclusi i totali ricalcolabili (\texttt{SUM(valore\_prodotti)}, \texttt{SUM(numero\_prodotti)}). Si escludono medie dirette (\texttt{AVG}), che verrebbero compromesse nella ri-aggregazione della vista.
+
 \begin{verbatim}
-F_Uso_Magazzini (
-    ID_magazzino (PK, FK),
-    ID_tempo (PK, FK),
-    superficie_libera,
-    superficie_totale
-)
+SELECT 
+    m.provincia, m.regione, 
+    t.mese, t.trimestre, t.semestre, t.anno,
+    SUM(f.valore_prodotti) AS tot_valore,
+    SUM(f.numero_prodotti) AS tot_numero
+FROM F_Prodotti_Polizze f
+JOIN Magazzino m ON f.ID_magazzino = m.ID_magazzino
+JOIN Tempo t ON f.ID_tempo = t.ID_tempo
+WHERE t.anno >= '2013' AND t.anno <= '2016'
+GROUP BY m.provincia, m.regione, t.mese, t.trimestre, t.semestre, t.anno;
 \end{verbatim}
 
-\textbf{5. Fact Table 2: Prodotti (Polizze)} \\
-La chiave primaria include anche la dimensione Prodotto, poiché in uno stesso giorno, in uno stesso magazzino, convivono più modelli di elettrodomestici.
+\subsection{Sintassi Oracle per la Creazione della Vista e Log}
+
+A livello operativo in DBMS come Oracle, la dichiarazione di una vista materializzata deve gestire come e quando aggiornare i dati:
+\begin{itemize}
+    \item \textbf{BUILD [IMMEDIATE | DEFERRED]:} Crea e popola subito la tabella, oppure la dichiara lasciandola vuota fino a esplicito ordine.
+    \item \textbf{REFRESH [COMPLETE | FAST | FORCE] ON [COMMIT | DEMAND]:}
+    \begin{itemize}
+        \item \texttt{COMPLETE}: Cancella e ricostruisce tutti i dati da zero (lento, ma sicuro).
+        \item \texttt{FAST}: Aggiorna unicamente i differenziali (delta) elaborati nell'ultimo lasso di tempo.
+        \item \texttt{ON DEMAND / ON COMMIT}: Aggiornamento su richiesta dell'amministratore oppure automaticamente ogni qualvolta avviene un aggiornamento della \textit{Fact Table} base.
+    \end{itemize}
+    \item \textbf{ENABLE QUERY REWRITE:} Abilita l'ottimizzatore a deviare invisibilmente l'esecuzione di una query dell'utente verso la vista materializzata, se la ritiene più veloce.
+\end{itemize}
+
+Per abilitare il \texttt{FAST REFRESH}, il DBMS ha l'assoluta necessità di tracciare ogni variazione ai dati sorgente. È obbligatorio istanziare prima un log dedicato sulle tabelle, preservando \texttt{ROWID} (identificatori unici delle righe fisiche) e abilitando la sequenziazione:
+
 \begin{verbatim}
-F_Prodotti_Polizze (
-    ID_magazzino (PK, FK),
-    ID_tempo (PK, FK),
-    ID_modello (PK, FK),
-    numero_prodotti,
-    valore_prodotti
-)
+-- Creazione del LOG (necessario per il Fast Refresh)
+CREATE MATERIALIZED VIEW LOG ON F_Prodotti_Polizze
+WITH SEQUENCE, ROWID (ID_magazzino, ID_tempo, valore_prodotti)
+INCLUDING NEW VALUES;
+
+-- Creazione della VISTA MATERIALIZZATA
+CREATE MATERIALIZED VIEW V_Prodotti_Provincia_Mese
+BUILD IMMEDIATE
+REFRESH FAST ON DEMAND
+ENABLE QUERY REWRITE AS
+    SELECT ... (query analizzata sopra)
 \end{verbatim}
 
-In base ai dati volumetrici forniti nelle slide (es. 10 anni di dati storici, $\sim$500 magazzini, $\sim$100 modelli), sarà poi possibile, in una fase successiva di amministrazione del database, stimare la cardinalità (numero di righe) di ciascuna di queste tabelle per definire requisiti di storage e prestazioni.
-
+Queste funzionalità strutturali permettono al progettista di conciliare volumi massivi di dati transazionali (OLTP) con i requisiti pressanti delle interrogazioni analitiche direzionali.

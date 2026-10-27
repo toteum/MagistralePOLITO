@@ -1,3 +1,370 @@
-\chapter{Dynamic scheduling}
+\chapter{Tecniche di Scheduling Dinamico}
 
-Questo capitolo è riservato allo studio dello scheduling dinamico.
+\section{Introduzione allo Scheduling Dinamico}
+Fino a questo momento abbiamo analizzato le strategie statiche in cui il compilatore cerca di riordinare le istruzioni per evitare stalli dovuti alle dipendenze di dato. Tuttavia, l'approccio statico presenta dei limiti. L'idea alla base dello \textbf{scheduling dinamico} (Dynamic Scheduling) è quella di delegare all'hardware il riordino delle istruzioni (Rearranging in hardware) per ridurre gli stalli della pipeline, mantenendo rigorosamente la correttezza del flusso dei dati e la corretta gestione delle eccezioni.
+
+Quali sono i vantaggi dello scheduling dinamico rispetto a quello statico?
+\begin{itemize}
+    \item \textbf{Identificazione di dipendenze sconosciute a tempo di compilazione:} Il compilatore non può fare assunzioni certe sugli indirizzi di memoria (non sa a priori se due istruzioni di lettura o scrittura condivideranno lo stesso indirizzo). Lo scheduling dinamico permette di scoprire queste dipendenze durante l'esecuzione (run-time).
+    \item \textbf{Semplificazione del lavoro del compilatore:} Non è più richiesto al compilatore di effettuare uno scheduling complesso e perfetto; ci si accontenta di un codice efficiente, demandando al processore il lavoro di ottimizzazione.
+    \item \textbf{Tolleranza a ritardi imprevedibili:} Ritardi come i miss nella cache non possono essere sempre previsti dal compilatore; il processore può tollerarli mandando in esecuzione altre istruzioni non dipendenti.
+    \item \textbf{Portabilità del codice:} Lo stesso codice compilato può girare in modo efficiente su processori dotati di pipeline differenti, poiché l'ottimizzazione avviene a livello hardware.
+\end{itemize}
+
+\subsection{Limiti dell'esecuzione in ordine (In-Order)}
+Per comprendere la necessità dello scheduling dinamico, consideriamo il seguente frammento di codice assembler:
+
+\begin{verbatim}
+fdiv.d f0, f2, f4
+fadd.d f10, f0, f8
+fsub.d f12, f8, f14
+\end{verbatim}
+
+Analizzando le dipendenze:
+\begin{enumerate}
+    \item La \texttt{fdiv.d} impiega molti cicli di clock per essere completata e calcola il valore di \texttt{f0}.
+    \item La \texttt{fadd.d} deve leggere \texttt{f0}. Trovandosi di fronte a una dipendenza di dato (RAW, Read After Write), la pipeline deve stallare in fase di decodifica (ID) finché la divisione non termina.
+    \item La \texttt{fsub.d} è totalmente indipendente dalle due istruzioni precedenti (legge \texttt{f8} e \texttt{f14}, e scrive in \texttt{f12}). L'unica relazione è una lettura condivisa di \texttt{f8} (Read After Read), che non crea alcun problema.
+\end{enumerate}
+
+In una pipeline tradizionale con esecuzione in ordine (in-order), la \texttt{fsub.d} non può entrare in esecuzione e rimane bloccata a monte, nonostante l'unità aritmetica per la sottrazione possa essere libera. Questo accade perché lo stadio di decodifica blocca l'avanzamento per rispettare l'ordine originale del programma. 
+
+L'obiettivo è quindi permettere alla \texttt{fsub.d} di sorpassare la \texttt{fadd.d} e andare in esecuzione, svincolando il processore da un'elaborazione puramente sequenziale.
+
+\section{Esecuzione Out-of-Order e Alee (Hazards)}
+Per superare i limiti appena visti, dobbiamo accettare che le istruzioni vengano eseguite fuori ordine (\textbf{Out-of-Order Execution}). 
+Tuttavia, permettere l'esecuzione fuori ordine incrementa la possibilità di incorrere in hazard (alee) di tipo \textbf{WAR} (Write After Read) e \textbf{WAW} (Write After Write), ed espone al problema delle eccezioni imprecise.
+
+\subsection{WAR Hazards (Anti-dipendenza)}
+Un hazard WAR si verifica quando un'istruzione scrive in un registro prima che un'istruzione precedente (nell'ordine del programma) lo abbia letto.
+\begin{verbatim}
+fdiv.d f0, f2, f4
+fadd.d f6, f0, f8
+fsub.d f8, f9, f14
+\end{verbatim}
+In questo caso, la \texttt{fadd.d} deve leggere \texttt{f8}. Se permettiamo alla \texttt{fsub.d} di completare la sua esecuzione prima della \texttt{fadd.d}, essa sovrascriverà \texttt{f8}. Di conseguenza, la \texttt{fadd.d} leggerà il valore aggiornato erroneamente dalla sottrazione, alterando irrimediabilmente il flusso dei dati. Questa è chiamata anti-dipendenza (dipendenza di nome, non di dato reale).
+
+\subsection{WAW Hazards (Dipendenza di uscita)}
+Un hazard WAW si verifica quando due istruzioni scrivono nello stesso registro e l'istruzione successiva termina prima di quella precedente.
+\begin{verbatim}
+fdiv.d f0, f2, f4
+fadd.d f6, f0, f8
+fsub.d f8, f9, f14
+fmul.d f6, f10, f8
+\end{verbatim}
+Qui sia \texttt{fadd.d} che \texttt{fmul.d} scrivono nel registro \texttt{f6}. Se la \texttt{fmul.d} esegue rapidamente e scrive il risultato, e successivamente la \texttt{fadd.d} (bloccata in attesa della divisione) termina e scrive anch'essa in \texttt{f6}, il valore finale rimasto nel registro apparterrà alla somma, anziché alla moltiplicazione. Questo è un errore logico (dipendenza di uscita). Pur essendo un caso figlio di una cattiva scrittura del codice (il primo valore di \texttt{f6} viene perso), l'hardware deve garantire che il programma si comporti come se fosse stato eseguito in ordine.
+
+\subsection{Eccezioni Imprecise}
+Se l'esecuzione e il completamento avvengono fuori ordine, si presenta il gravissimo problema delle eccezioni. Se un'istruzione successiva completa la sua esecuzione (alterando lo stato della macchina) e un'istruzione precedente (ancora in esecuzione) genera un'eccezione, il processore si troverà in uno stato incoerente: alcune istruzioni successive sono già terminate, mentre quella attuale va interrotta. Per il momento ignoreremo questo problema (sarà risolto con l'introduzione del Reorder Buffer, trattato in un capitolo successivo).
+
+\section{Modifiche Architetturali per lo Scheduling Dinamico}
+
+\subsection{Divisione dello Stadio di Decodifica (ID)}
+Per supportare l'esecuzione fuori ordine, è necessario parallelizzare e dividere lo stadio di decodifica (ID) in due fasi distinte:
+\begin{enumerate}
+    \item \textbf{Issue (Emissione):} Decodifica l'istruzione e controlla la presenza di hazard strutturali (es. verifica se l'unità funzionale necessaria è libera). Se l'unità è occupata, l'istruzione stalla in questa fase. Le istruzioni vengono prese dalla coda di fetch (Instruction Queue) rigorosamente \textbf{in ordine}.
+    \item \textbf{Lettura degli operandi (Read operands):} Attende che non ci siano hazard di dato. In questa fase l'istruzione staziona senza bloccare le istruzioni successive. Non appena gli operandi sono pronti, vengono letti e l'istruzione viene inviata allo stadio di Execute.
+\end{enumerate}
+In questo modo, le istruzioni entrano nella fase di Issue in ordine, ma possono passare allo stadio di Execute fuori ordine, non appena i dati sono disponibili.
+
+\subsection{Stadio di Execute (EX)}
+Essendo presenti molteplici unità funzionali (es. unità intera, moltiplicatore FP, sommatore FP, divisore FP), più istruzioni possono essere in esecuzione contemporaneamente. 
+Dato che il tempo di latenza varia drasticamente in base all'operazione (una divisione richiede molti più cicli rispetto a una semplice somma), le istruzioni possono \textbf{terminare l'esecuzione fuori ordine}.
+
+\subsection{Schemi Hardware: Scoreboarding vs Tomasulo}
+Storicamente sono stati proposti due schemi principali per gestire lo scheduling dinamico:
+\begin{itemize}
+    \item \textbf{Scoreboarding:} Adottato inizialmente dal CDC 6600. Consiste in una tabella hardware centralizzata (Scoreboard) che traccia lo stato di tutte le istruzioni, delle unità funzionali e dei registri. Centralizzare il controllo risulta molto complesso e inefficiente, in quanto richiede continui controlli su una singola struttura.
+    \item \textbf{Algoritmo di Tomasulo:} Sviluppato da Robert Tomasulo nel 1967 per l'unità floating-point dell'IBM 360/91. Risolve il problema distribuendo il controllo e introducendo il concetto di \textbf{Register Renaming}. Sarà questo l'approccio su cui ci concentreremo.
+\end{itemize}
+
+\section{L'Algoritmo di Tomasulo}
+
+L'algoritmo di Tomasulo implementa lo scheduling dinamico basandosi su due concetti chiave: il tracciamento dinamico della disponibilità degli operandi e il rimpiazzamento (renaming) dei registri fisici.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 13 (Tomasulo approach architecture)
+% Tipo: Diagramma a blocchi
+% Descrizione: Architettura del processore con algoritmo di Tomasulo. Mostra Instruction queue, Operation bus, Reservation stations (evidenziate), Unità funzionali (Adder, Multiplier), Memory unit, Load/Store buffers, Common Data Bus e FP registers.
+% Punto di inserimento: Inizio della spiegazione dell'architettura di Tomasulo.
+% File da inserire: tomasulo_arch.png
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/11_dyn_scheduling/images/tomasulo_arch.png}
+    \caption{Architettura basata sull'algoritmo di Tomasulo con evidenza sulle Reservation Station e il Common Data Bus.}
+    \label{fig:tomasulo_arch}
+\end{figure}
+
+\subsection{Componenti dell'Architettura}
+L'architettura si basa sui seguenti elementi fondamentali:
+
+\subsubsection{Reservation Station (RS)}
+Le \textit{Reservation Station} sono la novità chiave dell'approccio di Tomasulo. Sono dei buffer posti immediatamente prima delle unità funzionali. Hanno molteplici funzioni:
+\begin{itemize}
+    \item \textbf{Bufferizzazione:} Memorizzano gli operandi delle istruzioni in attesa di esecuzione non appena sono disponibili, oppure tengono traccia di \textit{chi} sta calcolando quegli operandi.
+    \item \textbf{Logica di Issue:} Spostano l'istruzione dalla coda di decodifica in attesa della disponibilità delle risorse.
+    \item \textbf{Identificazione univoca:} Identificano un'istruzione in transito nella pipeline in modo univoco (una somma allocata nella RS "Add1" è logicamente distinta da una somma in "Add2").
+\end{itemize}
+
+\subsubsection{Register Renaming (Rinominazione dei Registri)}
+Ogni volta che un'istruzione viene emessa in una Reservation Station, i registri sorgente e destinazione subiscono un rimpiazzamento (\textit{renaming}).
+Se un registro sorgente non è ancora pronto nel Register File (perché in fase di calcolo da parte di un'istruzione precedente), nella RS non si salva il nome del registro (es. \texttt{F2}), ma si salva \textbf{il nome della Reservation Station che sta producendo quel dato} (es. "Mult1").
+Questo meccanismo spezza il legame con il nome fisico del registro, \textbf{eliminando totalmente gli hazard WAR e WAW}. Se un'istruzione successiva sovrascrive \texttt{F2}, non genera problemi, perché le istruzioni precedenti che aspettavano il vecchio \texttt{F2} sono in ascolto del risultato direttamente dalla RS produttrice, ignorando il Register File.
+
+\subsubsection{Rilevamento degli Hazard Distribuito}
+A differenza dello Scoreboarding, il controllo non è centralizzato. Sono le singole Reservation Station a controllare quando un'istruzione ha tutti gli operandi pronti e può iniziare l'esecuzione, "ascoltando" il bus dei dati.
+
+\subsubsection{Common Data Bus (CDB)}
+Il CDB è un bus dati condiviso che sostituisce l'intero meccanismo di forwarding. A differenza delle pipeline tradizionali dove i risultati passano attraverso i registri, il CDB connette l'uscita di tutte le unità funzionali e della memoria direttamente a:
+\begin{itemize}
+    \item Tutti i buffer di ingresso (Reservation Station).
+    \item I buffer di Store.
+    \item Il Register File (banco dei registri).
+\end{itemize}
+Non appena un dato viene calcolato, viene scritto sul CDB insieme all'identificativo della Reservation Station che l'ha prodotto. Tutte le RS in attesa di quel dato lo leggono contemporaneamente e si aggiornano, permettendo l'inizio dell'esecuzione nel ciclo di clock successivo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/11_dyn_scheduling/images/tomasulo_cdb.png}
+    \caption{Common Data Bus (CDB)}
+    \label{fig:tomasulo_cdb}
+\end{figure}
+
+\subsection{Fasi di Esecuzione delle Istruzioni}
+In un'architettura Tomasulo, il ciclo di vita di un'istruzione non è più composto dai classici 5 stadi, ma è semplificato in 3 fasi principali (la cui durata varia a seconda dell'operazione):
+
+
+
+\subsubsection{1. Issue (Emissione)}
+L'istruzione viene prelevata dalla coda in ordine (logica FIFO). 
+\begin{itemize}
+    \item Si valuta la presenza di un \textbf{hazard strutturale}: se non ci sono Reservation Station libere per l'unità funzionale richiesta, l'istruzione stalla.
+    \item Se c'è una RS vuota, l'istruzione vi viene allocata.
+    \item Se gli operandi sono pronti nel Register File, il loro valore numerico viene copiato nella RS.
+    \item Se gli operandi non sono pronti, si salva nella RS il nome delle unità funzionali (le altre RS) incaricate di calcolarli. 
+\end{itemize}
+\textit{Nota:} Nel momento in cui l'istruzione viene allocata, il registro di destinazione dell'istruzione nel Register File viene aggiornato per puntare alla RS appena allocata.
+
+\subsubsection{2. Execution (Esecuzione)}
+\textbf{Per operazioni matematiche normali:}
+L'istruzione aspetta nella sua RS. Quando un operando necessario transita sul CDB, la RS lo cattura. Appena tutti gli operandi sono numericamente disponibili, l'istruzione viene passata all'unità funzionale (eliminando così i RAW hazards). Poiché le istruzioni maturano l'eleggibilità in base ai dati, possono passare all'unità funzionale fuori ordine.
+
+\textbf{Per operazioni di Load e Store (avvengono in due passi):}
+\begin{itemize}
+    \item \textit{Primo passo:} Appena il registro base è disponibile, viene calcolato l'indirizzo effettivo (Effective Address) e salvato nel Load/Store buffer.
+    \item \textit{Secondo passo:}
+    \begin{itemize}
+        \item \textit{Load:} L'esecuzione avviene appena la memoria è disponibile.
+        \item \textit{Store:} Si attende che arrivi dal CDB il valore del dato da scrivere; appena arriva e la memoria è disponibile, l'istruzione è pronta per scrivere.
+    \end{itemize}
+\end{itemize}
+
+\textbf{Per le istruzioni di Branch (Salto):}
+Per preservare la gestione delle eccezioni, nessuna istruzione dovrebbe completarsi prima che i branch precedenti siano stati risolti. Tuttavia, come vedremo negli esempi successivi, per sfruttare a pieno l'hardware accetteremo il concetto di \textbf{speculazione}, assumendo che il predittore di salti indovini sempre (branch taken/not taken) e permettendo alle istruzioni successive di andare in issue.
+
+\subsubsection{3. Write Result (Scrittura del Risultato)}
+Quando il calcolo è terminato, il risultato e l'etichetta (tag) della RS vengono messi sul CDB. 
+Da qui, il dato viene propagato ai registri, alle Reservation Station in attesa, e ai buffer di Store (se stanno aspettando un valore da scrivere in memoria).
+
+\subsection{Struttura delle Reservation Station e del Register File}
+Per tracciare queste informazioni, la struttura hardware possiede campi specifici.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|p{12cm}|}
+\hline
+\textbf{Campo RS} & \textbf{Significato} \\
+\hline
+\textbf{Op} & L'operazione da eseguire (es. SUB, MUL). \\
+\hline
+\textbf{Vj, Vk} & I valori effettivi (numerici) degli operandi sorgente, se già disponibili. \\
+\hline
+\textbf{Qj, Qk} & L'identificativo delle Reservation Station che produrranno gli operandi (se non ancora disponibili). Se Q è valorizzato, V è vuoto, e viceversa. \\
+\hline
+\textbf{A} & Usato solo nei Load/Store buffer. Prima memorizza l'offset (immediate), poi (fase 1 di execute) memorizza l'indirizzo effettivo (Effective Address). \\
+\hline
+\textbf{Busy} & Flag che indica se la Reservation Station è occupata. \\
+\hline
+\end{tabular}
+\caption{Campi delle Reservation Station.}
+\end{table}
+
+\textbf{Il Register File (Banco dei Registri):}
+Ogni elemento nel Register File è stato ampliato aggiungendo un campo \textbf{Qi}. Questo campo contiene il nome della Reservation Station che dovrà produrre il futuro valore per quel registro. Se $Qi$ è nullo (vuoto), significa che il dato presente nel registro è valido e aggiornato.
+
+\section{Esempi di Applicazione dell'Algoritmo di Tomasulo}
+
+\subsection{Esempio Base: Sequenza di Istruzioni}
+Analizziamo il comportamento del processore considerando il seguente frammento di codice.
+\begin{verbatim}
+1  fld    f6, 34(x2)
+2  fld    f2, 45(x3)
+3  fmul.d f0, f2, f4
+4  fsub.d f8, f2, f6
+5  fdiv.d f10, f0, f6
+6  fadd.d f6, f8, f2
+\end{verbatim}
+
+\textit{Nota sulla notazione:} Nelle slide originali i registri base sono talvolta chiamati R2, R3, mentre nel codice MIPS RISC-V usiamo \texttt{x2}, \texttt{x3}. Ai fini della logica di esecuzione, il funzionamento è identico.
+
+Osserviamo lo stato delle tabelle (non sono strutture hardware, ma una rappresentazione didattica dello stato del processore) nel momento in cui la \textbf{prima Load} ha completato il suo lavoro e scritto il risultato.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Instruction} & \textbf{Issue} & \textbf{Execute} & \textbf{Write Result} \\
+\hline
+fld f6, 34(x2) & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+fld f2, 45(x3) & $\checkmark$ & $\checkmark$ & \\
+fmul.d f0, f2, f4 & $\checkmark$ & & \\
+fsub.d f8, f2, f6 & $\checkmark$ & & \\
+fdiv.d f10, f0, f6 & $\checkmark$ & & \\
+fadd.d f6, f8, f2 & $\checkmark$ & & \\
+\hline
+\end{tabular}
+\caption{Stato delle istruzioni.}
+\end{table}
+
+Spiegazione dell'evoluzione:
+Tutte le istruzioni sono entrate nella fase di Issue (c'erano RS libere sufficienti). 
+La prima \texttt{fld} ha già calcolato l'indirizzo, letto il dato e scritto sul CDB. Pertanto la sua Reservation Station (\texttt{Load1}) non è più \textit{Busy}.
+La seconda \texttt{fld} ha calcolato l'indirizzo effettivo (\texttt{45 + Regs[x3]}) ed è nella fase di lettura della memoria, quindi la sua RS (\texttt{Load2}) è \textit{Busy}.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Name} & \textbf{Busy} & \textbf{Op} & \textbf{Vj} & \textbf{Vk} & \textbf{Qj} & \textbf{Qk} & \textbf{A} \\
+\hline
+Load1 & No & & & & & & \\
+Load2 & Yes & Load & & & & & 45 + Regs[x3] \\
+Add1  & Yes & SUB  & & Mem[34 + Regs[x2]] & Load2 & & \\
+Add2  & Yes & ADD  & & & Add1 & Load2 & \\
+Add3  & No  & & & & & & \\
+Mult1 & Yes & MUL  & & Regs[f4] & Load2 & & \\
+Mult2 & Yes & DIV  & & Mem[34 + Regs[x2]] & Mult1 & & \\
+\hline
+\end{tabular}
+}
+\caption{Stato delle Reservation Station.}
+\end{table}
+
+\textbf{Dinamiche fondamentali da osservare nelle Reservation Station:}
+\begin{itemize}
+    \item \textbf{Eliminazione di F2:} Molte istruzioni aspettano \texttt{f2}, calcolato dalla \texttt{Load2}. Nessuna fa riferimento a \texttt{f2}, ma tutte riportano \texttt{Load2} nel campo $Q$ (Register Renaming dinamico applicato a \texttt{fsub}, \texttt{fadd}, \texttt{fmul}).
+    \item \textbf{Cattura di F6:} Il valore di \texttt{f6} è stato prodotto dalla \texttt{Load1} e messo sul CDB. La \texttt{fsub.d} (\texttt{Add1}) e la \texttt{fdiv.d} (\texttt{Mult2}) lo hanno immediatamente intercettato e scritto nel campo $Vk$ (\texttt{Mem[34 + Regs[x2]]}). Hanno perso la dipendenza logica dal registro e ora possiedono fisicamente il dato.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Field} & \textbf{f0} & \textbf{f2} & \textbf{f4} & \textbf{f6} & \textbf{f8} & \textbf{f10} & \textbf{f12} & \dots \\
+\hline
+\textbf{Qi} & Mult2* & Load2 & & Add2 & Add1 & Mult2 & & \\
+\hline
+\end{tabular}
+\caption{Stato del Register File (Qi).}
+\end{table}
+
+\begin{osservazione}[Correzione logica sul Registro \texttt{f0}]
+Durante la lezione il professore ha fatto notare una particolarità sul registro \texttt{f0}. L'istruzione \texttt{fmul.d} scrive in \texttt{f0}. Successivamente, sebbene non specificato nel codice d'esempio originario ma presente nell'illustrazione orale, se un'altra istruzione (come la divisione) avesse scritto in \texttt{f0} anziché in \texttt{f10}, si creerebbe un hazard WAW. Nel register file, la destinazione finale per chi legge il registro dal banco deve sempre puntare all'\textbf{ultima} istruzione che logicamente lo modifica nell'ordine del programma. Nel nostro esempio a slide il campo \texttt{f0} è logicamente scritto da \texttt{Mult1}, mentre \texttt{f10} da \texttt{Mult2}. *(Il professore ha discusso a voce l'ipotesi in cui entrambe scrivessero su \texttt{f0}, costringendo il banco registri ad aggiornare il puntatore a \texttt{Mult2}, risolvendo così l'hazard WAW).*
+\end{osservazione}
+
+\subsection{Esempio con Ciclo (Loop Unrolling Dinamico)}
+Uno dei vantaggi principali di Tomasulo è che esegue automaticamente il \textbf{Loop Unrolling} (srotolamento dei cicli) a livello hardware, senza bisogno che il compilatore duplichi il codice.
+Consideriamo il seguente ciclo:
+\begin{verbatim}
+Loop: fld    f0, 0(x1)
+      fmul.d f4, f0, f2
+      fsd    f4, 0(x1)
+      addi   x1, x1, -8
+      bne    x1, x2, Loop
+\end{verbatim}
+
+Assumiamo che l'hardware applichi la speculazione pre-calcolando sempre che il salto (Branch) verrà effettuato (\textit{branch taken}). Questo permette di fare l'Issue delle istruzioni della seconda iterazione mentre la prima è ancora ferma (magari per un Miss della cache sulla Load).
+
+Consideriamo lo stato in cui tutte le istruzioni delle \textbf{prime due iterazioni} hanno fatto Issue, ma nessuna operazione floating-point è stata completata.
+Notiamo che omettiamo le istruzioni intere (\texttt{addi}, \texttt{bne}) nelle tabelle FP per semplicità espositiva.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Instruction} & \textbf{Iteration} & \textbf{Issue} & \textbf{Execute} & \textbf{Write Result} \\
+\hline
+fld f0, 0(x1)   & 1 & $\checkmark$ & $\checkmark$ & \\
+fmul.d f4, f0, f2 & 1 & $\checkmark$ & & \\
+fsd f4, 0(x1)   & 1 & $\checkmark$ & & \\
+fld f0, 0(x1)   & 2 & $\checkmark$ & $\checkmark$ & \\
+fmul.d f4, f0, f2 & 2 & $\checkmark$ & & \\
+fsd f4, 0(x1)   & 2 & $\checkmark$ & & \\
+\hline
+\end{tabular}
+\caption{Stato delle istruzioni su due iterazioni.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Name} & \textbf{Busy} & \textbf{Op} & \textbf{Vj} & \textbf{Vk} & \textbf{Qj} & \textbf{Qk} & \textbf{A} \\
+\hline
+Load1  & Yes & Load  & & & & & Regs[x1] + 0 \\
+Load2  & Yes & Load  & & & & & Regs[x1] $-$ 8 \\
+Add1   & No  & & & & & & \\
+Add2   & No  & & & & & & \\
+Add3   & No  & & & & & & \\
+Mult1  & Yes & MUL   & & Regs[f2] & Load1 & & \\
+Mult2  & Yes & MUL   & & Regs[f2] & Load2 & & \\
+Store1 & Yes & Store & Regs[x1]     & & & Mult1 & \\
+Store2 & Yes & Store & Regs[x1] $-$ 8 & & & Mult2 & \\
+\hline
+\end{tabular}
+}
+\caption{Reservation Station (Unrolling dinamico).}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Field} & \textbf{f0} & \textbf{f2} & \textbf{f4} & \textbf{f6} & \textbf{f8} & \textbf{f10} & \textbf{f12} & \dots \\
+\hline
+\textbf{Qi} & Load2 & & Mult2 & & & & & \\
+\hline
+\end{tabular}
+\caption{Register Status post-unrolling.}
+\end{table}
+
+\textbf{Spiegazione delle dinamiche del ciclo:}
+\begin{itemize}
+    \item \textbf{Esecuzione parallela delle iterazioni:} Abbiamo allocato \texttt{Mult1} per la prima iterazione e \texttt{Mult2} per la seconda. Pur condividendo gli stessi registri a livello di codice (\texttt{f0}, \texttt{f4}), logicamente sono totalmente indipendenti. La \texttt{Mult1} aspetta \texttt{Load1}, la \texttt{Mult2} aspetta \texttt{Load2}. Possono eseguire letteralmente in parallelo appena la memoria risponde.
+    \item \textbf{Aggiornamento dei Registri (Register Status):} Chi possiede logicamente \texttt{f0} al termine della fase di Issue? L'ultima istruzione che lo ha modificato. Ovvero la \texttt{fld} della seconda iterazione (\texttt{Load2}). Stessa cosa per \texttt{f4}, controllato logiamente da \texttt{Mult2}. Chiunque leggettà \texttt{f0} o \texttt{f4} nel codice successivo, prenderà il dato dall'ultima iterazione srotolata, garantendo il rispetto del flusso semantico.
+\end{itemize}
+
+\section{Gestione delle Istruzioni di Memoria (Load e Store)}
+Come evidenziato nel ragionamento sul ciclo, le istruzioni di Load e Store possono essere eseguite fuori ordine. Questo comporta gravi rischi se manipolano lo stesso indirizzo di memoria (Alias):
+\begin{itemize}
+    \item Se una Load viene eseguita prima di una Store logica antecedente sullo stesso indirizzo, leggerà un valore vecchio $\rightarrow$ \textbf{WAR hazard su memoria}.
+    \item Se una Store viene eseguita prima di una Load logica antecedente sullo stesso indirizzo, la Load leggerà un valore sovrascritto prematuramente $\rightarrow$ \textbf{RAW hazard su memoria}.
+\end{itemize}
+
+\subsection{Disambiguazione Dinamica}
+Per evitare questi problemi, il processore deve applicare la \textbf{Dynamic Disambiguation}.
+La regola fondamentale è che \textbf{gli indirizzi di memoria (Effective Address) devono essere calcolati rigorosamente in ordine}. Solo conoscendo gli indirizzi si possono evitare i conflitti.
+
+\textbf{Controlli per un'istruzione di Load:}
+Ogni volta che una Load è pronta a eseguire l'accesso in memoria, confronta il suo indirizzo effettivo con quello di tutti i buffer di Store occupati (da istruzioni antecedenti). Se vi è una corrispondenza, la Load viene stallata finché la Store non completa la scrittura sul CDB/Memoria.
+
+\textbf{Controlli per un'istruzione di Store:}
+Prima che una Store possa passare alla fase di scrittura, confronta il suo indirizzo con i Load Buffer e gli altri Store buffer. Se ci sono Load logiche antecedenti in attesa di leggere a quell'indirizzo, o Store antecedenti che devono scrivere a quell'indirizzo, la Store attuale viene stallata fino alla loro conclusione.
+
+\begin{osservazione}[Limitazioni strutturali sulle Store]
+Durante l'analisi dell'evoluzione temporale, il professore sottolinea che la scrittura in memoria (fase conclusiva dello Store) richiede l'accesso fisico alla memoria. Pertanto, per ragioni strutturali, non è possibile avere due istruzioni di Store che scrivono in memoria esattamente nello stesso ciclo di clock. Se due Store arrivano contemporaneamente a completamento, una dovrà stallare e attendere il ciclo successivo per l'accesso fisico al bus di memoria.
+\end{osservazione}
+

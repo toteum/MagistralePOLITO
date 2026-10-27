@@ -1,0 +1,196 @@
+\chapter{MapReduce: Argomenti Avanzati e Pattern Applicativi}
+
+\section{Esercizio 15: Dizionario (Mappatura Parola-Intero)}
+
+\subsection{Descrizione del Problema}
+L'obiettivo dell'Esercizio 15 è creare un dizionario che associ a ogni parola distinta presente in un file di testo un identificativo numerico intero e univoco. Si tratta di una mappatura biunivoca (uno a uno): a ogni parola deve corrispondere un solo numero intero, e a ogni numero intero deve corrispondere una sola parola.
+
+\textbf{Dati di input e output:}
+\begin{itemize}
+    \item \textbf{Input:} Una collezione di documenti testuali (es. news).
+    \item \textbf{Output:} Una lista di parole distinte presenti nella collezione, ciascuna associata a un numero intero univoco.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Esercizio 15 - Example
+% Tipo: Esempio di file di testo
+% Descrizione: Testo di input "Toy example file..." e relativo output mappato.
+% Punto di inserimento: Qui
+% File da inserire: ex15_example
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{ESERCIZI/mapreduce_avanzati/images/ex15_example.png}
+    \caption{Esempio di input e output per la mappatura parola-intero.}
+    \label{fig:ex15-example}
+\end{figure}
+
+Come mostrato nell'esempio delle slide, dato un testo come \textit{"Toy example file for Hadoop. Hadoop running example."}, il sistema dovrà restituire coppie del tipo: \texttt{(example, 1)}, \texttt{(file, 2)}, \texttt{(for, 3)}, ecc.
+
+\subsection{Progettazione della Soluzione}
+L'approccio per risolvere questo esercizio si basa su una logica simile a quella utilizzata per il pattern di rimozione dei duplicati (Esercizio 14).
+
+\subsubsection{Fase di Map}
+Nella fase di Map, per ogni riga di input, il testo viene splittato per iterare sulle singole parole. Per ogni parola, il Mapper emette una coppia chiave-valore così strutturata:
+\begin{itemize}
+    \item \textbf{Chiave:} La parola pulita (es. convertita in minuscolo).
+    \item \textbf{Valore:} \texttt{NullWritable}.
+\end{itemize}
+In questo modo, il framework MapReduce raggruppa automaticamente tutte le occorrenze della stessa parola, garantendo che il metodo \texttt{reduce} venga invocato \textit{esattamente una volta per ogni parola distinta}.
+
+\subsubsection{Fase di Reduce e la necessità di un singolo Reducer}
+Nella classe Reducer, viene definita una variabile globale a livello di istanza, chiamata \texttt{wordId}, inizializzata a 0 all'interno del metodo \texttt{setup()}. 
+Ogni volta che il metodo \texttt{reduce()} viene invocato (ovvero per ogni parola distinta), questa variabile viene incrementata di 1, e il sistema emette la parola corrente associata al valore corrente di \texttt{wordId}.
+
+\textbf{Attenzione: Il vincolo fondamentale di questa architettura} è che ci deve essere \textbf{esattamente un'istanza della classe Reducer} (\texttt{job.setNumReduceTasks(1);}).
+
+Il professore ha spiegato nel dettaglio, tramite un esempio, cosa accadrebbe se si impostassero, per esempio, due istanze del Reducer (R1 su un Server 1 e R2 su un Server 2):
+\begin{itemize}
+    \item Poiché ogni istanza della classe Reducer è un oggetto Java distinto, ciascuna istanza avrà la propria variabile locale \texttt{wordId}, inizializzata a 0 indipendentemente dall'altra.
+    \item Supponiamo che la parola \texttt{example} venga assegnata a R1. R1 incrementa il suo \texttt{wordId} a 1 e restituisce \texttt{(example, 1)}.
+    \item Supponiamo che la parola \texttt{toy} venga assegnata a R2. Anche R2 incrementerà il suo \texttt{wordId} a 1 e restituirà \texttt{(toy, 1)}.
+\end{itemize}
+Il risultato sarebbe errato: avremmo mappato due parole diverse allo stesso intero (1), perdendo la mappatura biunivoca richiesta. Avendo più reducer che lavorano in parallelo senza condividere lo stato della variabile \texttt{wordId} (non essendo sincronizzati per motivi di efficienza), si generano conflitti.
+Per avere una visione globale su tutte le chiavi e contare progressivamente in modo corretto, è obbligatorio usare una singola istanza del Reducer.
+
+\subsection{Considerazioni sull'Efficienza}
+Usare un solo Reducer significa parallelizzare correttamente la fase di Map, ma \textbf{non parallelizzare affatto la fase di Reduce}. Tutti i dati (le parole distinte) convergono su un'unica macchina, creando un potenziale collo di bottiglia.
+
+Il professore consiglia che, come ingegneri, bisogna saper scegliere lo strumento giusto per il task. In questo specifico caso, un approccio puramente MapReduce non è il più efficiente. Una soluzione migliore prevede un approccio ibrido:
+\begin{enumerate}
+    \item Eseguire un job MapReduce (come quello dell'Esercizio 14) che parallelizza sia la fase Map che la fase Reduce per estrarre semplicemente la lista delle parole distinte, generando più file di output.
+    \item Concatenare i file di output e far girare un'applicazione sequenziale tradizionale (in Java, Python, ecc.) che legge le parole distinte e assegna a ciascuna un ID incrementale. Un'applicazione sequenziale è molto più rapida per questo specifico passaggio finale rispetto all'uso forzato di un singolo Reducer in Hadoop.
+\end{enumerate}
+
+\section{Nota sul Laboratorio: Combinazione di Pattern}
+Durante la lezione, il professore ha fornito indicazioni preziose per affrontare i laboratori complessi che richiedono più passaggi logici. Quando si affronta un task articolato (ad esempio, uno che richiede sia il pattern \textit{Summarization} sia il pattern \textit{Top-K}):
+\begin{enumerate}
+    \item \textbf{Fase iniziale (Approccio modulare):} Sviluppare una soluzione basata su due job distinti. Il primo job applica il primo pattern (es. calcola le statistiche), scrive il risultato su disco, e il secondo job legge questo risultato applicando il secondo pattern (es. estrae i Top-K). Questo permette di verificare la correttezza della logica.
+    \item \textbf{Fase di ottimizzazione:} Una volta che la soluzione a due job restituisce risultati corretti, cercare di combinare i due pattern in una soluzione più ottimizzata, riducendo la quantità di dati scambiati in rete o, se possibile, accorpando la logica per velocizzare l'esecuzione.
+\end{enumerate}
+
+
+\section{Esercizio 21: Eliminazione delle Stopword (Stopword Removal)}
+
+\subsection{Descrizione del Problema}
+Nell'ambito del Machine Learning e del Data Mining sui testi, un'operazione di pre-processing fondamentale è la rimozione delle \textit{stopword} (parole inutili ai fini dell'analisi, come articoli o congiunzioni, che non forniscono informazioni utili e possono creare false correlazioni).
+
+\textbf{Dati di input:}
+\begin{itemize}
+    \item Un \textbf{file di grandi dimensioni} contenente i documenti testuali (una frase per riga).
+    \item Un \textbf{file di piccole dimensioni} contenente l'elenco delle stopword (una parola da rimuovere per riga).
+\end{itemize}
+
+\textbf{Output:}
+\begin{itemize}
+    \item Un file testuale contenente le frasi originali private delle stopword. L'ordine delle frasi in output può differire da quello di input.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{ESERCIZI/mapreduce_avanzati/images/ex21_example.png}
+    \includegraphics[width=0.4\textwidth]{ESERCIZI/mapreduce_avanzati/images/ex21-1_example.png}
+    \caption{Esempio di input e output per la rimozione delle stopword.}
+    \label{fig:ex21-example}
+\end{figure}
+
+
+\subsection{Analisi e Scelta Architetturale}
+Il processo di analisi logica per determinare l'architettura MapReduce procede come segue:
+Dato il file grande e processando una singola riga per volta con \texttt{TextInputFormat}, abbiamo bisogno di consultare le altre righe del file grande per prendere una decisione su questa specifica riga?
+La risposta è \textbf{no}. L'eliminazione delle stopword da una frase dipende unicamente dalla frase stessa e dalla lista delle stopword. Non è necessario creare gruppi di record o confrontare record diversi del file principale.
+
+Di conseguenza, per questo task è sufficiente un \textbf{Map-Only Job} (nessuna fase di Reduce è necessaria).
+
+La sfida successiva è: \textit{come condividere il piccolo file delle stopword con tutti i Mapper sparsi nel cluster?}
+La soluzione corretta è utilizzare la \textbf{Distributed Cache}. Questa funzionalità di Hadoop permette di distribuire in modo efficiente un file di supporto in sola lettura a tutti i server su cui verranno eseguiti i task di Map.
+
+\subsection{Implementazione con Distributed Cache}
+
+\subsubsection{Il Driver}
+Nel Driver, specifichiamo che si tratta di un Map-Only job azzerando i reducer (\texttt{job.setNumReduceTasks(0);}). 
+Inoltre, informiamo il framework del file da mettere in cache utilizzando il metodo \texttt{addCacheFile()}:
+\begin{verbatim}
+job.addCacheFile(new Path("stopwords.txt").toUri());
+\end{verbatim}
+Il sistema invierà una copia del file \texttt{stopwords.txt} a tutti i server che eseguiranno la classe Mapper. Poiché l'output del mapper conterrà \texttt{NullWritable} come chiave e la frase pulita come valore, il sistema scriverà sul file finale la frase senza inserire simboli di tabulazione (grazie all'uso di \texttt{NullWritable}).
+
+\subsubsection{La classe Mapper}
+L'approccio prevede l'utilizzo di due metodi della classe Mapper: \texttt{setup()} e \texttt{map()}.
+
+\textbf{Metodo \texttt{setup()}:}
+Questo metodo viene invocato \textit{una sola volta} per ogni istanza della classe Mapper (non per ogni riga, ma all'inizializzazione del task sul nodo).
+Al suo interno:
+\begin{enumerate}
+    \item Viene recuperata l'URI del file in cache tramite \texttt{context.getCacheFiles()}.
+    \item Il file di testo locale viene letto riga per riga utilizzando un \texttt{BufferedReader}.
+    \item Le stopword vengono memorizzate nella memoria principale dell'oggetto Mapper all'interno di una struttura dati efficiente per la ricerca, come un \texttt{ArrayList<String>}. Questa lista funge da variabile globale a livello di istanza del Mapper.
+\end{enumerate}
+
+\textbf{Metodo \texttt{map()}:}
+Viene invocato per ogni riga del file principale di input.
+\begin{enumerate}
+    \item La riga ricevuta viene splittata per separare le parole.
+    \item Si itera sull'array delle parole e, per ciascuna, si verifica se è contenuta nell'\texttt{ArrayList} delle stopword (usando il metodo \texttt{contains()}).
+    \item Se la parola non è una stopword, viene concatenata a una stringa inizialmente vuota che rappresenta la frase pulita.
+    \item Al termine del ciclo, si emette \texttt{(NullWritable, frase\_pulita)}.
+\end{enumerate}
+
+\subsection{Risposte alle Domande Frequenti (Q\&A del Professore)}
+Durante la spiegazione sono emerse considerazioni implementative importanti:
+
+\textbf{Perché creare un ArrayList e non passare i dati tramite Properties della Configuration?}
+Se la lista di stopword fosse estremamente piccola (es. 2-3 parole), si potrebbe usare l'oggetto \texttt{Configuration}. Tuttavia, per liste reali, usare un \texttt{ArrayList} è altamente preferibile perché fornisce metodi ottimizzati (come \texttt{contains()}) per verificare l'appartenenza di un elemento. Se usassimo le Properties, dovremmo comunque parsare la stringa nel metodo \texttt{setup()} per costruire una struttura dati comoda da interrogare; non avrebbe senso fare controlli pesanti su stringhe grezze ad ogni invocazione del metodo \texttt{map()}.
+
+\textbf{È possibile assegnare a ogni istanza del Mapper la rimozione di una singola e specifica stopword?}
+Non è un approccio fattibile in modo efficiente. Se volessimo che un Mapper togliesse solo la parola "the", e un altro solo "and", saremmo costretti a creare una catena (chain) di job MapReduce sequenziali. L'output del primo diventerebbe l'input del secondo. Questo comporterebbe la lettura iterativa dell'enorme file di input per tante volte quante sono le stopword, degradando drammaticamente le prestazioni. La logica vincente è elaborare ogni riga una sola volta controllando tutto il vocabolario di stopword contemporaneamente.
+
+
+\section{Esercizio 27: Applicazione di Regole di Business (Classificazione)}
+
+\subsection{Descrizione del Problema}
+Questo esercizio riproduce la fase di \textit{inferenza} tipica di un task di Classificazione in ambito Data Science. Viene fornito un insieme di utenti e un set di regole di business, e si desidera assegnare una categoria a ciascun utente.
+
+\textbf{Dati di input:}
+\begin{itemize}
+    \item Un file \textbf{grande} contenente profili utente separati da virgole (UserId, Name, Surname, Gender, YearOfBirth, City, Education).
+    \item Un file \textbf{piccolo} contenente regole di business. Le regole sono basate sulla combinazione di Genere (Gender) e Anno di Nascita (YearOfBirth) e restituiscono una Categoria. Le regole sono \textit{mutuamente esclusive} (un utente può attivare al massimo una regola).
+\end{itemize}
+
+\textbf{Output:}
+\begin{itemize}
+    \item Una lista di record contenenti le informazioni originali dell'utente a cui è aggiunta una nuova colonna con la Categoria assegnata. Se l'utente non soddisfa nessuna regola, la categoria assegnata deve essere \texttt{Unknown}.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Exercise #27 - Example
+% Tipo: Dati strutturati testuali
+% Descrizione: Profilo di utenti, regole e output applicato.
+% Punto di inserimento: Qui
+% File da inserire: ex27_example
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{ESERCIZI/mapreduce_avanzati/images/ex27-1_example.png}
+    \includegraphics[width=0.4\textwidth]{ESERCIZI/mapreduce_avanzati/images/ex27_example.png}
+    \caption{Esempio di profili, regole e applicazione delle regole sul dataset.}
+    \label{fig:ex27-example}
+\end{figure}
+
+Come indicato dal professore per il caso di \textit{John Smith} (\texttt{Gender=M, YearOfBirth=1934}): attivando la Regola 1, al record di John Smith verrà accodata la \texttt{Category\#1}. Per utenti come Laura White (\texttt{Gender=F, YearOfBirth=1926}) per i quali non vi è corrispondenza, la categoria sarà \texttt{Unknown}.
+
+\subsection{Progettazione della Soluzione}
+Il pattern architetturale da applicare è identico a quello dell'Esercizio 21. Si utilizza:
+\begin{itemize}
+    \item Un \textbf{Map-Only Job} (\texttt{job.setNumReduceTasks(0)}).
+    \item La \textbf{Distributed Cache} per condividere il file delle regole di business con le istanze dei Mapper.
+\end{itemize}
+Non è necessaria una fase Reduce perché la categoria di un utente dipende esclusivamente dalle sue caratteristiche personali (Genere e Anno di nascita) e dalle regole globali condivise. Non ci sono dipendenze con le righe di altri utenti.
+
+\subsection{Implementazione del Codice}
+Nella classe Mapper dell'Esercizio 27:
+\begin{itemize}
+    \item Nel metodo \texttt{setup()}, si accede alla Cache Distribuita per leggere il file delle regole, memorizzandole riga per riga all'interno di un \texttt{ArrayList<String>}.
+    \item Viene definita una funzione d'appoggio (helper method) privata, chiamata \texttt{applyBusinessRule(String gender, String year)}, la quale itera sulla lista delle regole formattate, fa il parsing dei campi richiesti, e restituisce la categoria pertinente oppure \texttt{Unknown} se il ciclo termina senza match. Il professore sottolinea che l'uso di queste funzioni modulari è una \textit{best practice} fondamentale: se la logica della regola cambia domani o se si vuole implementare un algoritmo di parsing più efficiente, basterà modificare solo questo metodo isolato.
+    \item Nel metodo \texttt{map()}, si riceve il profilo dell'utente, lo si suddivide (mediante lo split sulla virgola) per estrarre \texttt{fields[3]} (Gender) e \texttt{fields[4]} (YearOfBirth). Questi campi vengono passati alla funzione \texttt{applyBusinessRule}. Il valore restituito viene concatenato al record originale e l'output viene generato tramite \texttt{context.write(NullWritable.get(), new Text(record\_modificato))}.
+\end{itemize}
+
+Questo approccio dimostra un'altra applicazione potente della Distributed Cache, usata qui non per scartare informazioni (come con le stopword), ma per arricchire/classificare i dati esistenti implementando di fatto una join lato map dove una delle due tabelle è molto piccola.

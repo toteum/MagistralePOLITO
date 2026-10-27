@@ -1,12 +1,49 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {11}Dynamic scheduling}{73}{chapter.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {11}Tecniche di Scheduling Dinamico}{83}{chapter.11}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {11.1}Introduzione allo Scheduling Dinamico}{83}{section.11.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.1.1}Limiti dell'esecuzione in ordine (In-Order)}{83}{subsection.11.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.2}Esecuzione Out-of-Order e Alee (Hazards)}{84}{section.11.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.2.1}WAR Hazards (Anti-dipendenza)}{84}{subsection.11.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.2.2}WAW Hazards (Dipendenza di uscita)}{84}{subsection.11.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.2.3}Eccezioni Imprecise}{85}{subsection.11.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.3}Modifiche Architetturali per lo Scheduling Dinamico}{85}{section.11.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.3.1}Divisione dello Stadio di Decodifica (ID)}{85}{subsection.11.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.3.2}Stadio di Execute (EX)}{85}{subsection.11.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.3.3}Schemi Hardware: Scoreboarding vs Tomasulo}{85}{subsection.11.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.4}L'Algoritmo di Tomasulo}{85}{section.11.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {11.1}{\ignorespaces Architettura basata sull'algoritmo di Tomasulo con evidenza sulle Reservation Station e il Common Data Bus.}}{86}{figure.11.1}\protected@file@percent }
+\newlabel{fig:tomasulo_arch}{{11.1}{86}{Architettura basata sull'algoritmo di Tomasulo con evidenza sulle Reservation Station e il Common Data Bus}{figure.11.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.4.1}Componenti dell'Architettura}{86}{subsection.11.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Reservation Station (RS)}{86}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Register Renaming (Rinominazione dei Registri)}{86}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Rilevamento degli Hazard Distribuito}{86}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Common Data Bus (CDB)}{87}{section*.22}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {11.2}{\ignorespaces Common Data Bus (CDB)}}{87}{figure.11.2}\protected@file@percent }
+\newlabel{fig:tomasulo_cdb}{{11.2}{87}{Common Data Bus (CDB)}{figure.11.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.4.2}Fasi di Esecuzione delle Istruzioni}{87}{subsection.11.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{1. Issue (Emissione)}{87}{section*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{2. Execution (Esecuzione)}{88}{section*.24}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{3. Write Result (Scrittura del Risultato)}{88}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.4.3}Struttura delle Reservation Station e del Register File}{88}{subsection.11.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11.1}{\ignorespaces Campi delle Reservation Station.}}{88}{table.11.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.5}Esempi di Applicazione dell'Algoritmo di Tomasulo}{89}{section.11.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.5.1}Esempio Base: Sequenza di Istruzioni}{89}{subsection.11.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11.2}{\ignorespaces Stato delle istruzioni.}}{89}{table.11.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11.3}{\ignorespaces Stato delle Reservation Station.}}{89}{table.11.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11.4}{\ignorespaces Stato del Register File (Qi).}}{90}{table.11.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.5.2}Esempio con Ciclo (Loop Unrolling Dinamico)}{90}{subsection.11.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11.5}{\ignorespaces Stato delle istruzioni su due iterazioni.}}{90}{table.11.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11.6}{\ignorespaces Reservation Station (Unrolling dinamico).}}{91}{table.11.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11.7}{\ignorespaces Register Status post-unrolling.}}{91}{table.11.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.6}Gestione delle Istruzioni di Memoria (Load e Store)}{91}{section.11.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.6.1}Disambiguazione Dinamica}{91}{subsection.11.6.1}\protected@file@percent }
 \@setckpt{capitoli/11_dyn_scheduling/11_dyn_scheduling}{
-\setcounter{page}{74}
+\setcounter{page}{93}
 \setcounter{equation}{0}
-\setcounter{enumi}{4}
+\setcounter{enumi}{2}
 \setcounter{enumii}{0}
 \setcounter{enumiii}{0}
 \setcounter{enumiv}{0}
@@ -14,18 +51,18 @@
 \setcounter{mpfootnote}{0}
 \setcounter{part}{0}
 \setcounter{chapter}{11}
-\setcounter{section}{0}
-\setcounter{subsection}{0}
+\setcounter{section}{6}
+\setcounter{subsection}{1}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{0}
-\setcounter{table}{0}
+\setcounter{figure}{2}
+\setcounter{table}{7}
 \setcounter{parentequation}{0}
-\setcounter{lstnumber}{1}
+\setcounter{lstnumber}{10}
 \setcounter{float@type}{8}
 \setcounter{section@level}{2}
-\setcounter{Item}{82}
+\setcounter{Item}{97}
 \setcounter{Hfootnote}{0}
 \setcounter{bookmark@seq@number}{0}
 \setcounter{definizione}{0}

@@ -1,2 +1,44 @@
-\chapter{Data Mining Process}
+\chapter{Il Processo di Data Mining e la Preparazione dei Dati}
+
+\section{Introduzione al Data Mining e al Processo KDD}
+
+Ogni qualvolta un'organizzazione ha la necessità di utilizzare tecniche di data science o intelligenza artificiale, si trova di fronte a un problema fondamentale: i dati grezzi a disposizione non sono quasi mai pronti per essere utilizzati direttamente come input per un algoritmo. Devono essere preparati all'interno di un flusso di lavoro ben definito.
+
+Il \textbf{Data Mining} è il processo di estrazione non banale di informazioni implicite, precedentemente sconosciute e potenzialmente utili a partire dai dati disponibili. Questa estrazione avviene in modo automatico tramite algoritmi appropriati. Le informazioni estratte vengono rappresentate sotto forma di modelli astratti, definiti \textbf{pattern}.
+Si parla di approccio \textit{data-driven} (guidato dai dati) proprio perché le inferenze prodotte dal modello derivano unicamente dall'istanza dei dati a disposizione.
+
+\subsection{Il Processo di Knowledge Discovery from Data (KDD)}
+Il data mining si inserisce in un workflow più ampio noto come \textbf{KDD (Knowledge Discovery from Data)}, che trasforma i dati grezzi in conoscenza utile al supporto decisionale. 
+Il processo KDD si articola nei seguenti passaggi logici:
+\begin{enumerate}
+    \item \textbf{Data}: i dati grezzi di partenza;
+    \item \textbf{Selection}: selezione dei dati pertinenti;
+    \item \textbf{Preprocessing e Transformation}: pulizia, preparazione e trasformazione (es. aggregazione, normalizzazione) per rendere i dati elaborabili;
+    \item \textbf{Data Mining}: applicazione degli algoritmi per l'estrazione dei pattern;
+    \item \textbf{Interpretation}: interpretazione dei risultati per generare vera e propria \textbf{Knowledge} (conoscenza).
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/08_Data mining process/images/kdd_process}
+    \caption{Il processo KDD: dalla selezione dei dati grezzi alla generazione di conoscenza utile.}
+    \label{fig:kdd-process}
+\end{figure}
+
+\begin{remark}[Rappresentatività del campione e limiti dei modelli data-driven]
+Il limite intrinseco dell'approccio data-driven è che il modello generato eredita nativamente tutti i limiti e i bias presenti nel dataset di partenza. Se i dati sono parziali, il modello sarà parziale.
+Ad esempio, se si vuole modellare il bisogno di accesso al Pronto Soccorso di una città e si utilizzano unicamente i dati degli \textit{accessi registrati}, si starà modellando soltanto la porzione di popolazione che è effettivamente riuscita a recarsi in ospedale, escludendo chi ne aveva bisogno ma ha rinunciato per le lunghe attese o chi non è in regola con il sistema sanitario. Un'analisi data-driven rigorosa richiede quindi di porsi continuamente domande sui limiti dei propri dati e su come integrarli con fonti esterne, mantenendo sempre un approccio critico.
+\end{remark}
+
+\subsection{Modelli Descrittivi, Predittivi e Interpretabilità}
+Le tecniche di analisi si dividono in due macro-categorie principali:
+\begin{itemize}
+    \item \textbf{Metodi Descrittivi}: analizzano i dati per estrarne modelli interpretabili che descrivono le relazioni interne. Un esempio è la segmentazione dei clienti (\textit{clustering}) che raggruppa gli utenti in base a pattern di acquisto simili.
+    \item \textbf{Metodi Predittivi}: sfruttano alcune variabili note per prevedere valori futuri o sconosciuti. Prevedono una fase iniziale in cui si apprende un modello descrittivo dai dati etichettati (es. rilevamento di email spam o classificazione di immagini).
+\end{itemize}
+
+\begin{example}[Importanza dell'interpretabilità (Explainability)]
+Supponiamo di voler addestrare un algoritmo di classificazione per riconoscere immagini di cani della razza Golden Retriever. Se forniamo all'algoritmo solo immagini di Golden Retriever in un prato verde, il modello potrebbe associare erroneamente la classe "Golden Retriever" alla presenza dello sfondo verde (\textit{background}). L'algoritmo fornirà risposte formalmente corrette, ma basate su un elemento decisionale sbagliato. Per questo motivo, modelli nativamente a "scatola nera" (come le reti neurali) richiedono tecniche di \textit{explainability} per rendere trasparenti le ragioni di una decisione, specialmente in ambiti critici come quello clinico, dove un medico deve poter motivare una diagnosi fornita dalla macchina.
+\end{example}
+
 

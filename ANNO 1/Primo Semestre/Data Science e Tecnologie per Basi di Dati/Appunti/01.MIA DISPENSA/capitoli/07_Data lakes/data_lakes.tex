@@ -1,2 +1,153 @@
-\chapter{Data Lakes}
+\chapter{Sistemi Avanzati per la Gestione dei Dati: Il Data Lake}
+\label{chap:data-lake}
 
+Dopo aver affrontato la progettazione concettuale, logica e fisica dei Data Warehouse (DW), in cui i dati vengono strutturati a livello aziendale, questa sezione introduce un paradigma differente e complementare: il \textbf{Data Lake}. Mentre il Data Warehouse risponde all'esigenza di gestire dati puramente relazionali per attività di business intelligence strutturate, il Data Lake nasce per affrontare scenari applicativi più complessi, dove la natura e l'utilizzo dei dati non sono del tutto prevedibili a priori e dove entrano in gioco le moderne tecniche di Data Science.
+
+\section{Introduzione ai Data Lake}
+\label{sec:intro-data-lake}
+
+Un \textbf{Data Lake} è un contenitore (repository) progettato per immagazzinare dati nel loro formato originale e "grezzo" (\textit{raw format}), accogliendo successivamente anche i dati trasformati che verranno impiegati per varie tipologie di reportistica e analisi. 
+
+La differenza fondamentale rispetto agli approcci relazionali (come i database OLTP o i Data Warehouse) risiede nell'assenza di vincoli rigidi al momento dell'ingestione dei dati. In un processo tradizionale (ETL), i dati vengono estratti, puliti e trasformati affinché aderiscano a uno schema prefissato; questo processo, pur garantendo alta qualità, rischia di far perdere sfumature informative importanti, specialmente quando le fonti sono eterogenee. Il Data Lake risolve questo problema salvando a monte \emph{tutto} il contenuto così come si presenta, preservando il valore e l'asset informativo aziendale nella sua totalità.
+
+All'interno di un Data Lake possono coesistere \textbf{diversi formati di dati}:
+\begin{itemize}
+    \item \textbf{Dati strutturati:} come i classici dati relazionali provenienti dai database tradizionali.
+    \item \textbf{Dati semi-strutturati:} file in formato CSV, JSON o XML, che possiedono un'organizzazione interna ma non aderiscono a schemi relazionali rigidi.
+    \item \textbf{Dati non strutturati:} documenti di testo, file PDF, ricevute, email. Si tratta di informazioni che non possiedono una struttura predefinita ricostruibile tramite tabelle.
+    \item \textbf{Dati binari:} contenuti multimediali come immagini e file audio.
+\end{itemize}
+
+A causa di questa estrema eterogeneità, le interrogazioni (\textit{query}) all'interno di un Data Lake non assomigliano alle classiche query SQL strutturate, ma si avvicinano maggiormente a sistemi di ricerca semantica (simili a una ricerca su Google), accompagnate da operazioni di \textbf{data wrangling} (manipolazione e preparazione dei dati) effettuate a posteriori.
+
+\section{Motivazioni alla base del Data Lake}
+\label{sec:motivazioni-data-lake}
+
+La necessità di introdurre i Data Lake nelle architetture aziendali deriva da diverse motivazioni strategiche e tecnologiche:
+
+\begin{enumerate}
+    \item \textbf{Rispondere a domande non note a priori:} Spesso le aziende non sanno in anticipo quali domande vorranno porre ai propri dati in futuro. Progettare uno schema "ottimale" per il salvataggio risulta quindi impossibile. Il Data Lake permette di immagazzinare l'informazione oggi per poterla interrogare un domani con metodologie nuove.
+    \item \textbf{Abbattimento dei silos informativi (\textit{Information silos}):} Nelle organizzazioni tradizionali, i dati sono spesso frammentati in sistemi separati e non comunicano tra loro. Il Data Lake funge da raccoglitore centralizzato, superando queste barriere.
+    \item \textbf{Sfruttamento di archiviazione massiva a basso costo:} Le moderne tecnologie permettono di salvare enormi quantità di dati a costi molto contenuti rispetto ai costosi sistemi di storage dei database relazionali.
+    \item \textbf{Nuovi paradigmi di Intelligenza Artificiale:} Come sottolineato dal professore, l'avvento dei Large Language Models (LLM), dei sistemi RAG (\textit{Retrieval-Augmented Generation}), della ricerca semantica e di motori come Elasticsearch, ha reso possibile e profittevole estrarre conoscenza da testi non strutturati e immagini. Questi strumenti riescono a interrogare fluidamente il Data Lake, ridando valore a documenti che in un sistema relazionale classico non troverebbero spazio.
+\end{enumerate}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Da verificare (generalmente associata all'introduzione o ai silos informativi)
+% Tipo: Schema architetturale / Diagramma concettuale
+% Descrizione: Eventuale schema che mostra l'architettura di un Data Lake con le fonti eterogenee in ingresso.
+% Punto di inserimento: In questa posizione.
+% File da inserire: schema_architettura_datalake
+
+\section{Caratteristiche Principali del Data Lake}
+\label{sec:caratteristiche-dl}
+
+Un Data Lake si distingue per alcune caratteristiche architetturali e funzionali specifiche:
+
+\begin{itemize}
+    \item \textbf{Salvataggio di \emph{tutti} i dati:} Mentre la progettazione di un Data Warehouse obbliga a decidere rigorosamente quali dati includere e quali scartare, il Data Lake include anche dati che potrebbero tornare utili "un giorno" (\textit{someday}). Non viene effettuata una selezione a priori.
+    \item \textbf{Gestione di tutti i tipi di dato:} Indipendentemente dal formato, dalla provenienza o dalla strutturazione, tutto confluisce nello stesso ambiente.
+    \item \textbf{Fornitura di servizi a tutti gli utenti:} Permette l'accesso a tipologie di dati molto diverse, consentendo di formulare e rispondere a nuove domande di business o di ricerca.
+    \item \textbf{Forte adattabilità ai cambiamenti:} Poiché il dato è salvato nella sua forma grezza originaria, esso è sempre accessibile e inalterato. Questo "empowerment" permette agli utenti di esplorare l'informazione in modi sempre nuovi, senza essere vincolati dalle scelte fatte in fase di ingegnerizzazione.
+    \item \textbf{Insight più rapidi, ma a un prezzo:} La fase di caricamento dei dati è velocissima perché non ci sono i "colli di bottiglia" dovuti alla pulizia e trasformazione iniziale. Tuttavia, questo accesso precoce (\textit{early access}) ha un costo: la pulizia e la gestione del dato vengono spostate al momento dell'utilizzo.
+\end{itemize}
+
+\section{Confronto: Data Warehouse vs Data Lake}
+\label{sec:dw-vs-dl}
+
+Per comprendere a fondo il Data Lake, è fondamentale confrontarlo con il Data Warehouse, evidenziando in particolare il cambio di paradigma relativo alla definizione dello schema e all'utenza di riferimento. Non si tratta di stabilire quale tecnologia sia migliore in assoluto, poiché rispondono a destinazioni d'uso differenti; in molti contesti aziendali complessi, queste due soluzioni coesistono.
+
+\subsection{Il Data Warehouse: il paradigma \textit{Schema-on-write}}
+Il Data Warehouse (DW) colleziona dati puramente relazionali provenienti da sistemi transazionali, database operativi (OLTP) e applicazioni di business. 
+Il suo principio fondante è lo \textbf{schema-on-write}: lo schema dati, i vincoli e le relazioni devono essere rigorosamente progettati \emph{prima} dell'implementazione e della scrittura dei dati.
+
+Questo porta a una serie di conseguenze:
+\begin{itemize}
+    \item \textbf{Efficienza e struttura:} I dati sono organizzati in tabelle relazionali altamente strutturate. Le query sono estremamente efficienti e permettono aggregazioni rapide.
+    \item \textbf{Qualità e verità centralizzata:} I dati subiscono pesanti processi di pulizia a monte. Il DW agisce come "versione centrale della verità" (\textit{central version of the truth}) per l'azienda.
+    \item \textbf{Costi elevati:} Lo storage per basi di dati così strutturate ha costi maggiori.
+    \item \textbf{Utenti finali (End-user):} Sono principalmente \textbf{Business Analyst} e dirigenti. Grazie alla strutturazione a monte fatta dai reparti IT, un utente privo di competenze tecniche in \textit{data management} può facilmente interrogare i dati tramite cruscotti (\textit{dashboard}), sistemi di Business Intelligence (BI) e report automatizzati.
+\end{itemize}
+
+\subsection{Il Data Lake: il paradigma \textit{Schema-on-read}}
+Il Data Lake accoglie flussi dati eterogenei (IoT, siti web, app mobili, social media) e si basa sul principio opposto: lo \textbf{schema-on-read}.
+Non esiste una struttura imposta al momento del salvataggio. L'infrastruttura si limita a catalogare minimamente i dati per garantirne l'accessibilità. Lo schema, i vincoli e le regole di processamento vengono definiti dall'utente \emph{solo nel momento in cui i dati vengono letti e analizzati}.
+
+Le conseguenze dirette di questo paradigma sono:
+\begin{itemize}
+    \item \textbf{Costi ridotti:} Si utilizzano sistemi di archiviazione molto economici.
+    \item \textbf{Qualità incerta:} Essendo dati grezzi (\textit{raw data}), non vi è garanzia a priori sulla loro pulizia, coerenza e completezza.
+    \item \textbf{Utenti finali (End-user):} L'assenza di struttura rigida rende difficile l'uso di classiche dashboard. L'utente tipo diventa il \textbf{Data Scientist} o il Data Developer. Questi profili possiedono le competenze necessarie per estrarre informazioni da documenti o immagini, processare dati non strutturati, gestire eventuali incongruenze (pulizia on-the-fly) e applicare algoritmi di Machine Learning, analisi predittiva e profilazione. Il reparto IT, un tempo fondamentale per preparare i dati nel DW, è qui meno coinvolto nell'utilizzo finale.
+\end{itemize}
+
+\subsection{Tabella Riassuntiva del Confronto}
+Di seguito, una sintesi delle principali differenze illustrate dal professore:
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|p{0.25\textwidth}|p{0.35\textwidth}|p{0.35\textwidth}|}
+        \hline
+        \textbf{Caratteristica} & \textbf{Data Warehouse} & \textbf{Data Lake} \\
+        \hline
+        \textbf{Dati} & Relazionali (da OLTP, app di business) & Strutturati e Non Relazionali (IoT, Web, PDF, immagini, email) \\
+        \hline
+        \textbf{Schema} & \textbf{Schema-on-write} (definito prima della scrittura) & \textbf{Schema-on-read} (definito al momento dell'analisi) \\
+        \hline
+        \textbf{Storage} & Costo elevato & Basso costo \\
+        \hline
+        \textbf{Data Quality} & Altamente curata (Versione centrale della verità) & Incerta (Dati grezzi, raw data) \\
+        \hline
+        \textbf{Utenti} & Business Analyst, profili non tecnici & Data Scientist, Data Developer \\
+        \hline
+        \textbf{Analytics} & Business Intelligence (BI), Data Visualization, Batch Reporting & Machine Learning, Ricerca full-text (NLP/RAG), Analisi predittiva \\
+        \hline
+    \end{tabular}
+    \caption{Confronto diretto tra architetture Data Warehouse e Data Lake.}
+    \label{tab:dw-vs-dl}
+\end{table}
+
+\section{Vantaggi e Svantaggi dei Data Lake}
+\label{sec:pro-contro-dl}
+
+La scelta di adottare un Data Lake porta con sé notevoli opportunità ma anche significativi rischi aziendali, che richiedono un'attenta analisi dei requisiti d'uso (\textit{business purpose}).
+
+\subsection{Vantaggi (Pros)}
+\begin{itemize}
+    \item \textbf{Integrazione rapida di enormi volumi di dati:} È possibile sfruttare più dati, provenienti da più fonti in tempi molto più brevi, poiché l'integrazione avviene \emph{fuori} dall'ambiente di storage, ritardando i colli di bottiglia tipici dei sistemi ETL.
+    \item \textbf{Flessibilità estrema:} Le strutture dei dati e i requisiti di business non devono essere noti a priori. Vengono definiti solo quando sorge un'effettiva necessità analitica.
+    \item \textbf{Self-service analytics in ambiente protetto:} I Data Scientist dispongono di vere e proprie \textit{sandbox} (ambienti isolati) dove possono fare esperimenti, fare wrangling dei dati grezzi e collaborare, il tutto con un coinvolgimento minimo dei reparti IT.
+\end{itemize}
+
+\subsection{Svantaggi e Rischi (Cons)}
+\begin{itemize}
+    \item \textbf{Mancanza di supervisione sui contenuti:} I dati grezzi vengono memorizzati senza un vero controllo a monte. Non vi sono garanzie matematiche o strutturali che il dato estratto non sia corrotto, mancante o errato.
+    \item \textbf{Difficoltà per gli utenti di business:} Poiché i dati sono grezzi, i business analyst o gli utenti aziendali tradizionali, che non hanno le competenze, il tempo o la volontà di imparare tecniche di wrangling, faticano a estrarre valore in autonomia. Manca il passaggio "masticato" garantito in precedenza dal reparto IT.
+    \item \textbf{Co-locazione, non integrazione:} I dati all'interno di un Data Lake sono stati messi nello stesso posto (co-locati), ma non sono necessariamente integrati o semanticamente coerenti.
+    \item \textbf{Rischio infrastrutturale:} Interrogazioni (\textit{rogue queries}) mal scritte o mal calcolate lanciate su cluster di dati enormi possono causare crash o rallentamenti severi ai sistemi di elaborazione.
+    \item \textbf{Il falso mito dello stoccaggio:} Archiviare dati, di per sé, non produce alcun valore di business se non vi è una strategia per estrarne conoscenza. È necessaria una forte \textbf{Data Governance}, una coerenza semantica e, soprattutto, meccanismi solidi per la \textbf{catalogazione dei dati}.
+\end{itemize}
+
+\section{Dal Data Lake al Data Swamp (La Palude dei Dati)}
+\label{sec:data-swamp}
+
+La domanda centrale da porsi quando si valuta l'implementazione di un Data Lake è: \emph{raccogliere e archiviare dati senza uno scopo di business predefinito è davvero una buona idea?}
+
+Se la progettazione iniziale è assente, se manca la manutenzione e non si implementano sistemi di catalogazione (\textit{data catalog}), il Data Lake si trasforma rapidamente in un \textbf{Data Swamp} (una palude di dati). 
+Il Data Swamp rappresenta un massiccio repository di informazioni completamente inaccessibile, ingestibile e inutilizzabile per l'utente finale. L'azienda si ritrova a possedere una mole enorme di dati, ma:
+\begin{itemize}
+    \item non sa esattamente come sono organizzati;
+    \item non sa se è possibile raccoglierli e incrociarli in modo coerente;
+    \item non può certificare che le analisi condotte su di essi siano veritiere e affidabili.
+\end{itemize}
+
+Questo scenario rappresenta il rischio maggiore in ambito aziendale. Quando i sistemi diventano grandi e ingestibili, e i dati sono stati raccolti senza una chiara strategia per ottenerne valore, l'esito più comune è l'abbandono del progetto a causa dei tagli al budget (\textit{budget cut}). La reazione estrema in questi casi di fallimento è spesso il tentativo disperato di convogliare la "palude" verso un Data Warehouse tradizionale, vanificando i vantaggi iniziali.
+
+\textbf{Soluzione proposta:} Per evitare di "annegare" nel proprio Data Lake, la regola pratica e fondamentale è, perlomeno all'inizio, quella di \emph{raccogliere meno dati}, mantenendo il focus sulla tracciabilità, sulla governance e su casi d'uso concreti e ben definiti.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Slide 9/10
+% Tipo: Schema concettuale
+% Descrizione: Rappresentazione visiva della transizione da Data Lake a Data Swamp, se presente nelle slide del professore.
+% Punto di inserimento: Alla fine del paragrafo relativo al Data Swamp.
+% File da inserire: schema_datalake_to_dataswamp

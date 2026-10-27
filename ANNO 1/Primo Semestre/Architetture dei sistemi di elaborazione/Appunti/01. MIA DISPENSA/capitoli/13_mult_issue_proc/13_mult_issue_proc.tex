@@ -1,4 +1,240 @@
-\chapter{Sistemi di ingresso e uscita}
-\section{Periferiche}
-\section{Interrupt}
-\section{Accesso diretto alla memoria}
+\chapter{Processori Multiple-Issue}
+
+\section{Introduzione ai Processori Multiple-Issue}
+Nello studio delle architetture dei calcolatori, le tecniche di base introdotte per ridurre gli effetti delle dipendenze sui dati e sui controlli (come il forwarding e la previsione dei salti) permettono, nel caso ideale, di avvicinarsi a un parametro CPI (Cicli per Istruzione) pari a 1. Tuttavia, per incrementare ulteriormente le prestazioni e ottenere un \textbf{CPI inferiore a 1} (ovvero eseguire in media più di un'istruzione per ogni ciclo di clock), è necessario un salto di paradigma: il processore deve essere in grado di emettere (\textit{issue}) ed eseguire simultaneamente più istruzioni nello stesso ciclo di clock.
+
+Esistono due categorie principali di processori in grado di operare in questo modo, entrambe caratterizzate fisicamente dalla presenza di \textbf{unità funzionali multiple}:
+\begin{itemize}
+    \item \textbf{Processori Superscalari}: Possono gestire l'emissione multipla delle istruzioni basandosi su uno scheduling che può essere \textit{statico} (determinato a tempo di compilazione dal compilatore) oppure \textit{dinamico} (gestito dall'hardware a tempo di esecuzione).
+    \item \textbf{Processori VLIW (Very Long Instruction Word)}: Architetture in cui il compilatore raggruppa esplicitamente istruzioni indipendenti in una singola "parola istruzione" molto lunga, demandando totalmente al software l'onere dello scheduling.
+\end{itemize}
+
+In questo capitolo analizzeremo nel dettaglio il funzionamento dei processori superscalari, sia con scheduling statico che dinamico.
+
+\section{Scheduling Statico Multiple-Issue}
+L'implementazione di un processore superscalare in cui lo scheduling delle istruzioni è deciso in modo statico dal compilatore rappresenta una soluzione relativamente semplice e dal costo hardware contenuto, motivo per cui è largamente diffusa nel mercato dei sistemi embedded. In questo approccio, il processore si limita a prelevare le istruzioni e verificare se le condizioni statiche per l'emissione simultanea sono rispettate, senza riordinarle hardware.
+
+\subsection{Architettura Superscalare RISC-V a Scheduling Statico}
+Per comprendere il funzionamento, consideriamo una versione superscalare dell'architettura RISC-V capace di eseguire \textbf{due istruzioni per ciclo di clock}. 
+Questa architettura può emettere due istruzioni simultaneamente solo se viene rispettata una precisa condizione sulla tipologia delle operazioni:
+\begin{itemize}
+    \item La prima istruzione deve essere una \textbf{Load, Store, Branch, oppure un'operazione ALU su interi}.
+    \item La seconda istruzione deve essere una \textbf{qualsiasi operazione in virgola mobile (FP)}, con l'eccezione delle Load/Store FP, le quali ricadono nella prima categoria (utilizzando l'unità di calcolo degli indirizzi e l'accesso alla memoria).
+\end{itemize}
+
+A ogni ciclo di clock, la pipeline esegue il fetch e la decodifica di due istruzioni contemporaneamente (pari a 64 bit totali, assumendo istruzioni standard da 32 bit). Affinché ciò avvenga correttamente, le due istruzioni devono essere allineate a un limite di 64 bit (64-bit boundary) in memoria. Questa coppia di istruzioni prende il nome di \textbf{issue packet} (pacchetto di emissione).
+
+\paragraph{Ordine delle istruzioni nel pacchetto di emissione}
+Nei processori superscalari di vecchia generazione, il formato dell'issue packet era rigido: si richiedeva, ad esempio, che l'istruzione intera fosse sempre la prima del pacchetto e quella floating-point sempre la seconda. Nei processori attuali, questa limitazione hardware è stata generalmente rimossa, conferendo maggiore flessibilità al compilatore nella generazione del codice.
+
+\paragraph{Il Fetching delle istruzioni}
+Il caricamento (fetch) di due istruzioni per ciclo solleva alcune sfide architetturali. Il processore deve leggere 64 bit dalla memoria istruzioni (tipicamente dalla cache di primo livello). Se per caso le due istruzioni richieste si trovano a cavallo di due blocchi di cache differenti (cache blocks), molti processori, per semplicità hardware, si limitano a prelevare soltanto la prima istruzione, rimandando la seconda al ciclo successivo. Inoltre, per non complicare eccessivamente la gestione del flusso di controllo, si impone che un issue packet contenga al massimo \textbf{una singola istruzione di salto (branch)}.
+
+\paragraph{Requisiti delle Unità Floating Point}
+Dal momento che l'architettura permette di eseguire operazioni FP in parallelo ad altre operazioni, per ottenere un reale beneficio prestazionale le unità di calcolo in virgola mobile (FP Units) non possono rappresentare un collo di bottiglia. Esse devono pertanto essere fortemente \textbf{pipelined} (permettere l'inizio di una nuova operazione a ogni ciclo) oppure \textbf{multiple e indipendenti} all'interno dell'architettura.
+
+\subsection{Esecuzione Ideale in Pipeline}
+Quando il codice è perfettamente ottimizzato e non vi sono conflitti, la pipeline raggiunge la massima efficienza elaborando un issue packet intero a ogni ciclo. 
+Assumendo per semplicità che tutte le istruzioni Floating Point richiedano esattamente 3 cicli di clock nella fase di Execution (EX), lo schema ideale di esecuzione risulta essere il seguente:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{l c c c c c c c c}
+    \hline
+    \textbf{Tipo di Istruzione} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} \\
+    \hline
+    Istruzione Intera & IF & ID & EX & MEM & WB & & & \\
+    Istruzione FP & IF & ID & EX & EX & EX & WB & & \\
+    \hline
+    Istruzione Intera & & IF & ID & EX & MEM & WB & & \\
+    Istruzione FP & & IF & ID & EX & EX & EX & WB & \\
+    \hline
+    Istruzione Intera & & & IF & ID & EX & MEM & WB & \\
+    Istruzione FP & & & IF & ID & EX & EX & EX & WB \\
+    \hline
+    Istruzione Intera & & & & IF & ID & EX & MEM & WB \\
+    Istruzione FP & & & & IF & ID & EX & EX & EX \\
+    \hline
+    \end{tabular}
+    \caption{Pipeline ideale a 2 vie: le colonne indicano i cicli di clock. Ogni riga orizzontale delimitata separa i pacchetti di emissione (\textit{issue packet}) prelevati ciclicamente.}
+    \label{tab:pipeline_ideale}
+\end{table}
+
+Come si osserva dalla Tabella \ref{tab:pipeline_ideale}, le istruzioni FP impiegano tre stadi EX consecutivi, ma grazie alla pipeline è possibile iniziare una nuova istruzione FP a ogni ciclo di clock.
+
+\subsection{Conflitti, Criticità e Slot di Ritardo}
+Il parallelismo estremo comporta l'insorgere di problematiche specifiche legate alle dipendenze (hazard), che il compilatore deve gestire attraverso l'inserimento di istruzioni indipendenti o istruzioni NOP.
+
+\paragraph{Contesa del Register File FP (Structural Hazard)}
+Se la prima istruzione del pacchetto è un'operazione di accesso alla memoria per i registri floating point (come una Load, una Store o una Move FP), la seconda istruzione potrebbe aver bisogno di accedere allo stesso Register File nello stesso istante, creando una contesa per le porte di accesso (Register port contention). 
+Le soluzioni hardware possibili sono due:
+\begin{enumerate}
+    \item Costringere la prima istruzione a essere eseguita da sola (perdendo quindi la possibilità di issue parallelo in quel ciclo).
+    \item Fornire al Register File FP una porta hardware aggiuntiva, aumentandone la complessità ma garantendo le prestazioni.
+\end{enumerate}
+
+\paragraph{Rischio di dipendenze RAW (Read-After-Write)}
+Un altro scenario critico si verifica quando la prima istruzione è, ad esempio, una Load FP che scrive in un registro, e la seconda istruzione del medesimo pacchetto ha bisogno di leggere quello stesso registro. Questo genera un \textit{RAW hazard} intrinseco nel pacchetto: la seconda istruzione non può essere emessa nello stesso momento e deve essere obbligatoriamente ritardata di almeno un ciclo di clock.
+
+\paragraph{Load Delay e Branch Delay}
+In una classica pipeline RISC-V a singola emissione, un'istruzione di Load ha una latenza di 1 ciclo (i dati diventano disponibili dallo stadio MEM allo stadio EX della successiva). Ciò significa che il risultato non può essere usato nel ciclo immediatamente successivo. 
+In un processore superscalare a 2 vie, questo concetto subisce una trasformazione quantitativa: poiché in ogni ciclo di clock vengono processate due istruzioni, il \textit{delay slot} di un singolo ciclo di clock corrisponde spazialmente a \textbf{tre istruzioni} successive nel codice. Il compilatore dovrà quindi trovare tre istruzioni indipendenti da posizionare tra la Load e l'istruzione che ne utilizza il risultato.
+
+Vediamo nel dettaglio il meccanismo del \textbf{Load Delay}:
+Il dato letto in memoria diventa disponibile al termine dello stadio MEM (es. ciclo 4) e inoltrato allo stadio EX. L'istruzione che può utilizzarlo senza andare in stallo non potrà essere quella emessa nel ciclo 2, ma dovrà essere emessa nel ciclo 3 (arrivando così in EX al ciclo 5). Tra la prima Load (istruzione 1 del ciclo 1) e l'istruzione dipendente (istruzione 1 del ciclo 3) intercorrono esattamente l'istruzione FP del ciclo 1, e le due istruzioni del ciclo 2. In totale, un divario (delay slot) di 3 istruzioni.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{l c c c c c c c c}
+    \hline
+    \textbf{Tipo di Istruzione} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} \\
+    \hline
+    Istruzione Intera (Load) & IF & ID & EX & \textbf{MEM} & WB & & & \\
+    Istruzione FP & IF & ID & EX & EX & EX & WB & & \\
+    \hline
+    Istruzione Intera & & IF & ID & EX & MEM & WB & & \\
+    Istruzione FP & & IF & ID & EX & EX & EX & WB & \\
+    \hline
+    Istruzione Intera (Dip.) & & & IF & ID & \textbf{EX} & MEM & WB & \\
+    Istruzione FP & & & IF & ID & EX & EX & EX & WB \\
+    \hline
+    \end{tabular}
+    \caption{Load Delay in uno scheduling statico: il dato è pronto in MEM e utilizzabile nello stadio EX dell'istruzione intera del pacchetto successivo-al-prossimo.}
+\end{table}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 12
+% Tipo: Tabella con annotazione (freccia rossa)
+% Descrizione: La tabella mostra l'avanzamento della pipeline con un cerchio rosso sullo stadio MEM della prima istruzione intera e una freccia che punta allo stadio EX della prima istruzione intera del terzo issue packet (ciclo 5), illustrando visivamente il Load Delay.
+% Punto di inserimento: In alternativa o a rinforzo della tabella generata sopra.
+% File da inserire: placeholder_load_delay_slide12
+
+Il medesimo ragionamento si applica al \textbf{Branch Delay}:
+L'esito di un salto (branch outcome) in RISC-V viene calcolato e reso disponibile tipicamente al termine dello stadio ID (ciclo 2 nell'esempio). L'istruzione corretta da caricare dal nuovo indirizzo (fetch) può iniziare solo nel ciclo 3. Ancora una volta, intercorrono tre istruzioni tra il branch e il nuovo target, comportando un \textit{branch delay slot} pari a tre istruzioni.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{l c c c c c c c c}
+    \hline
+    \textbf{Tipo di Istruzione} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} \\
+    \hline
+    Istruzione Intera (Branch)& IF & \textbf{ID} & EX & MEM & WB & & & \\
+    Istruzione FP & IF & ID & EX & EX & EX & WB & & \\
+    \hline
+    Istruzione Intera & & IF & ID & EX & MEM & WB & & \\
+    Istruzione FP & & IF & ID & EX & EX & EX & WB & \\
+    \hline
+    Istruzione Intera (Target)& & & \textbf{IF} & ID & EX & MEM & WB & \\
+    Istruzione FP & & & IF & ID & EX & EX & EX & WB \\
+    \hline
+    \end{tabular}
+    \caption{Branch Delay in uno scheduling statico: l'esito calcolato in ID è disponibile per la fase di IF dell'istruzione del pacchetto successivo-al-prossimo.}
+\end{table}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 13
+% Tipo: Tabella con annotazione (freccia rossa)
+% Descrizione: La tabella mostra l'avanzamento della pipeline evidenziando un cerchio rosso attorno allo stadio ID della prima istruzione intera e una freccia che scende verso lo stadio IF della prima istruzione intera del terzo issue packet (ciclo 3), chiarendo la meccanica del Branch Delay.
+% Punto di inserimento: In alternativa o a rinforzo della tabella generata sopra.
+% File da inserire: placeholder_branch_delay_slide13
+
+Lo scheduling statico a emissione multipla, grazie al bilanciamento ottimale tra prestazioni migliorate e hardware mantenuto compatto, è oggi la tecnologia di riferimento adottata per i processori destinati al \textbf{mercato embedded}, come le architetture \textbf{ARM, RISC-V e MIPS}.
+
+\section{Scheduling Dinamico Multiple-Issue}
+Per i processori di fascia più alta, si adotta uno \textbf{scheduling dinamico}, basato su un'espansione e un potenziamento dell'algoritmo di Tomasulo. In questa configurazione è l'hardware a decidere, ciclo per ciclo, quali e quante istruzioni emettere parallelamente ed eseguire fuori ordine (Out-of-Order Execution).
+
+Per mantenere l'implementazione fattibile e non esplodere in complessità circuitale, si impone una regola ferrea sull'inizio della pipeline: \textbf{le istruzioni non vengono mai emesse verso il Reorder Buffer (ROB) e verso le Reservation Station fuori ordine}. L'emissione (Issue) e il ritiro (Commit) rimangono rigorosamente \textit{in-order}, mentre l'esecuzione al centro della pipeline avviene \textit{out-of-order}.
+
+\paragraph{Il collo di bottiglia del Common Data Bus (CDB)}
+In un processore che esegue più istruzioni parallelamente, la criticità principale si sposta sulla fase di scrittura dei risultati (Write CDB). In un dato ciclo di clock, potremmo avere più Reservation Station o unità funzionali pronte a scrivere il proprio risultato. Poiché il Common Data Bus standard può servire \textbf{una sola istruzione alla volta}, questo si trasforma in un collo di bottiglia strutturale severo.
+Per ovviare al problema e fornire prestazioni elevate, la soluzione architetturale standard è \textbf{duplicare il CDB}. Questa scelta incrementa notevolmente le prestazioni globali, al costo di un considerevole overhead in termini di area del chip (maggiore complessità di routing e multiplexing per collegare tutte le stazioni ai bus paralleli).
+
+\subsection{Esempio di Esecuzione: Senza e Con Speculazione}
+Per comprendere l'impatto di un processore ad emissione e ritiro multiplo dinamico (fino a 2 istruzioni per ciclo), analizziamo l'esecuzione del seguente frammento di codice (un classico ciclo per l'aggiornamento in-place degli elementi di un vettore):
+
+\begin{verbatim}
+Loop: ld   x2, 0(x1)      # Carica elemento dell'array in x2
+      addi x2, x2, 1      # Incrementa il valore letto in x2
+      sd   x2, 0(x1)      # Salva il risultato aggiornato in memoria
+      addi x1, x1, 8      # Incrementa il puntatore all'array di 8 byte
+      bne  x2, x3, Loop   # Salta indietro se la condizione non e' fine array
+\end{verbatim}
+
+Analizziamo l'esecuzione in due casi distinti:
+\begin{enumerate}
+    \item \textbf{Senza Speculazione hardware}: L'hardware attende la risoluzione effettiva dei salti prima di elaborare le iterazioni successive.
+    \item \textbf{Con Speculazione hardware}: L'hardware predice il salto e inizia a eseguire le istruzioni delle iterazioni successive fuori ordine, eseguendo poi il commit ordinato tramite il ROB.
+\end{enumerate}
+
+\subsubsection{Caso 1: Scheduling Dinamico Senza Speculazione}
+Nel caso privo di speculazione, ogni iterazione del loop (dopo la prima) viene messa in stallo e subisce un forte ritardo poiché l'emissione e l'esecuzione devono attendere l'esito della \texttt{bne} dell'iterazione precedente (istruzione di salto non risolta). Inoltre, le istruzioni all'interno del loop dipendono linearmente le une dalle altre (\texttt{ld} $\rightarrow$ \texttt{addi} $\rightarrow$ \texttt{sd}).
+
+\begin{table}[H]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{l l c c c c l}
+    \hline
+    \textbf{Iter. N.} & \textbf{Istruzioni} & \textbf{Issue} & \textbf{Execution} & \textbf{Mem. Access} & \textbf{Write CDB} & \textbf{Commento} \\
+    \hline
+    1 & \texttt{ld x2,0(x1)}   & 1 & 2 & 3 & 4 & Prima emissione \\
+    1 & \texttt{addi x2,x2,1}  & 1 & 5 &   & 6 & Attende la \texttt{ld} \\
+    1 & \texttt{sd x2,0(x1)}   & 2 & 3 & 7 &   & Attende la \texttt{addi} \\
+    1 & \texttt{addi x1,x1,8}  & 2 & 3 &   & 4 & Esegue direttamente (no dipendenze su x2) \\
+    1 & \texttt{bne x2,x3,Loop} & 3 & 7 &   &   & Attende la \texttt{addi} (esito calcolato in Ex) \\
+    \hline
+    2 & \texttt{ld x2,0(x1)}   & 4 & 8 & 9 & 10 & \textbf{Attende la bne} (salto non speculato) \\
+    2 & \texttt{addi x2,x2,1}  & 4 & 11&   & 12 & Attende la \texttt{ld} \\
+    2 & \texttt{sd x2,0(x1)}   & 5 & 9 & 13&   & Attende la \texttt{addi} \\
+    2 & \texttt{addi x1,x1,8}  & 5 & 8 &   & 9 & Attende la \texttt{bne} per l'issue \\
+    2 & \texttt{bne x2,x3,Loop} & 6 & 13&   &   & Attende la \texttt{addi} \\
+    \hline
+    3 & \texttt{ld x2,0(x1)}   & 7 & 14& 15& 16 & \textbf{Attende la bne} dell'iter. 2 \\
+    3 & \texttt{addi x2,x2,1}  & 7 & 17&   & 18 & Attende la \texttt{ld} \\
+    3 & \texttt{sd x2,0(x1)}   & 8 & 15& 19&   & Attende la \texttt{addi} \\
+    3 & \texttt{addi x1,x1,8}  & 8 & 14&   & 15 & Attende la \texttt{bne} per l'issue \\
+    3 & \texttt{bne x2,x3,Loop} & 9 & 19&   &   & Attende la \texttt{addi} \\
+    \hline
+    \end{tabular}
+    }
+    \caption{Scheduling Dinamico senza Speculazione: il blocco sull'istruzione branch costringe la pipeline a continui svuotamenti, aumentando sensibilmente i cicli di esecuzione per le iterazioni successive (Slide 18).}
+\end{table}
+
+\subsubsection{Caso 2: Scheduling Dinamico Con Speculazione}
+Introdotta la speculazione tramite l'uso integrato del Branch Predictor e del Reorder Buffer, il processore è libero di prevedere l'esito del loop e caricare, decodificare, emettere ed eseguire in anticipo le istruzioni delle iterazioni successive. Solo la fase di \textit{Commit} verrà forzata a rimanere rigorosamente \textit{in-order}, garantendo la correttezza dello stato architetturale del sistema.
+
+\begin{table}[H]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{l l c c c c c l}
+    \hline
+    \textbf{Iter. N.} & \textbf{Istruzioni} & \textbf{Issue} & \textbf{Exec.} & \textbf{Read Access} & \textbf{Write CDB} & \textbf{Commit} & \textbf{Commento} \\
+    \hline
+    1 & \texttt{ld x2,0(x1)}   & 1 & 2 & 3 & 4 & \textbf{5} & Prima emissione \\
+    1 & \texttt{addi x2,x2,1}  & 1 & 5 &   & 6 & \textbf{7} & Attende la \texttt{ld} \\
+    1 & \texttt{sd x2,0(x1)}   & 2 & 3 &   &   & \textbf{7} & Attende la \texttt{addi} per Commit \\
+    1 & \texttt{addi x1,x1,8}  & 2 & 3 &   & 4 & \textbf{8} & Commit in-order \\
+    1 & \texttt{bne x2,x3,Loop} & 3 & 7 &   &   & \textbf{8} & Attende la \texttt{addi} \\
+    \hline
+    2 & \texttt{ld x2,0(x1)}   & 4 & 5 & 6 & 7 & \textbf{9} & \textbf{Nessun ritardo per l'execute} (Speculazione) \\
+    2 & \texttt{addi x2,x2,1}  & 4 & 8 &   & 9 & \textbf{10}& Attende la \texttt{ld} \\
+    2 & \texttt{sd x2,0(x1)}   & 5 & 6 &   &   & \textbf{10}& Attende la \texttt{addi} \\
+    2 & \texttt{addi x1,x1,8}  & 5 & 6 &   & 7 & \textbf{11}& Commit in-order \\
+    2 & \texttt{bne x2,x3,Loop} & 6 & 10&   &   & \textbf{11}& Attende la \texttt{addi} \\
+    \hline
+    3 & \texttt{ld x2,0(x1)}   & 7 & 8 & 9 & 10& \textbf{12}& Emessa il prima possibile \\
+    3 & \texttt{addi x2,x2,1}  & 7 & 11&   & 12& \textbf{13}& Attende la \texttt{ld} \\
+    3 & \texttt{sd x2,0(x1)}   & 8 & 9 &   &   & \textbf{13}& Attende la \texttt{addi} \\
+    3 & \texttt{addi x1,x1,8}  & 8 & 9 &   & 10& \textbf{14}& Execute nettamente anticipata \\
+    3 & \texttt{bne x2,x3,Loop} & 9 & 13&   &   & \textbf{14}& Attende la \texttt{addi} \\
+    \hline
+    \end{tabular}
+    }
+    \caption{Scheduling Dinamico con Speculazione hardware: grazie alla predizione del salto, l'esecuzione delle istruzioni delle iterazioni future si sovrappone a quella delle correnti. Il ROB assicura che i risultati diventino definitivi (Commit) nel corretto ordine (Slide 19).}
+\end{table}
+
+\paragraph{Valutazione delle Prestazioni (Performance Evaluation)}
+Confrontando le tabelle di esecuzione, emergono con estrema chiarezza i benefici dello scheduling dinamico abbinato alla speculazione in un'architettura dual-issue:
+\begin{itemize}
+    \item Nel \textbf{primo caso (Senza Speculazione)}, completare e validare (o calcolare) i risultati delle prime tre iterazioni richiede \textbf{più di 19 cicli di clock}. Il processore è ostaggio del salto irrisolto.
+    \item Nel \textbf{secondo caso (Con Speculazione hardware e ROB)}, il processore srotola hardware il ciclo e ritira stabilmente i risultati delle prime 3 iterazioni in soli \textbf{14 cicli di clock}. Il grado di sovrapposizione dell'esecuzione compensa le dipendenze sui dati, ottimizzando lo sfruttamento delle risorse interne del microprocessore.
+\end{itemize}

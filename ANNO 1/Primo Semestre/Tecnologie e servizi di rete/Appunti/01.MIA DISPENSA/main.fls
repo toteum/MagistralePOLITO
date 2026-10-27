@@ -275,10 +275,10 @@ INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\lmmi10.tf
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\lmsy10.tfm
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam10.tfm
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm10.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\enc\dvips\lm\lm-mathsy.enc
 OUTPUT main.toc
 INPUT .\capitoli\00 - intro\main.tex
 INPUT .\capitoli\00 - intro\main.tex
-INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\enc\dvips\lm\lm-mathsy.enc
 OUTPUT capitoli\00 - intro\main.aux
 INPUT .\capitoli\00 - intro\main.tex
 INPUT .\capitoli\00 - intro\main.tex
@@ -858,6 +858,111 @@ OUTPUT capitoli\04 - LAN VLAN\main.aux
 INPUT .\capitoli\04 - LAN VLAN\main.tex
 INPUT .\capitoli\04 - LAN VLAN\main.tex
 INPUT capitoli\04 - LAN VLAN\main.tex
+INPUT .\capitoli\04 - LAN VLAN\images\repeater_topology.png
+INPUT .\capitoli\04 - LAN VLAN\images\repeater_topology.png
+INPUT .\capitoli\04 - LAN VLAN\images\repeater_topology.png
+INPUT .\capitoli\04 - LAN VLAN\images\repeater_topology.png
+INPUT .\capitoli\04 - LAN VLAN\images\repeater_topology.png
+INPUT .\capitoli\04 - LAN VLAN\images\repeater_topology.png
+INPUT .\capitoli\04 - LAN VLAN\images\repeater_topology.png
+INPUT .\capitoli\04 - LAN VLAN\images\bridge_interconnection.png
+INPUT .\capitoli\04 - LAN VLAN\images\bridge_interconnection.png
+INPUT .\capitoli\04 - LAN VLAN\images\bridge_interconnection.png
+INPUT .\capitoli\04 - LAN VLAN\images\bridge_interconnection.png
+INPUT .\capitoli\04 - LAN VLAN\images\bridge_interconnection.png
+INPUT .\capitoli\04 - LAN VLAN\images\bridge_interconnection.png
+INPUT .\capitoli\04 - LAN VLAN\images\bridge_interconnection.png
+INPUT .\capitoli\04 - LAN VLAN\images\collision_broadcast_domains.png
+INPUT .\capitoli\04 - LAN VLAN\images\collision_broadcast_domains.png
+INPUT .\capitoli\04 - LAN VLAN\images\collision_broadcast_domains.png
+INPUT .\capitoli\04 - LAN VLAN\images\collision_broadcast_domains.png
+INPUT .\capitoli\04 - LAN VLAN\images\collision_broadcast_domains.png
+INPUT .\capitoli\04 - LAN VLAN\images\collision_broadcast_domains.png
+INPUT .\capitoli\04 - LAN VLAN\images\collision_broadcast_domains.png
+INPUT .\capitoli\04 - LAN VLAN\images\full_duplex.png
+INPUT .\capitoli\04 - LAN VLAN\images\full_duplex.png
+INPUT .\capitoli\04 - LAN VLAN\images\full_duplex.png
+INPUT .\capitoli\04 - LAN VLAN\images\full_duplex.png
+INPUT .\capitoli\04 - LAN VLAN\images\full_duplex.png
+INPUT .\capitoli\04 - LAN VLAN\images\full_duplex.png
+INPUT .\capitoli\04 - LAN VLAN\images\full_duplex.png
+INPUT .\capitoli\04 - LAN VLAN\images\filtering_database.png
+INPUT .\capitoli\04 - LAN VLAN\images\filtering_database.png
+INPUT .\capitoli\04 - LAN VLAN\images\filtering_database.png
+INPUT .\capitoli\04 - LAN VLAN\images\filtering_database.png
+INPUT .\capitoli\04 - LAN VLAN\images\filtering_database.png
+INPUT .\capitoli\04 - LAN VLAN\images\filtering_database.png
+INPUT .\capitoli\04 - LAN VLAN\images\filtering_database.png
+INPUT .\capitoli\04 - LAN VLAN\images\forwarding_flowchart.png
+INPUT .\capitoli\04 - LAN VLAN\images\forwarding_flowchart.png
+INPUT .\capitoli\04 - LAN VLAN\images\forwarding_flowchart.png
+INPUT .\capitoli\04 - LAN VLAN\images\forwarding_flowchart.png
+INPUT .\capitoli\04 - LAN VLAN\images\forwarding_flowchart.png
+INPUT .\capitoli\04 - LAN VLAN\images\forwarding_flowchart.png
+INPUT .\capitoli\04 - LAN VLAN\images\forwarding_flowchart.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_flow.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_flow.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_flow.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_flow.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_flow.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_flow.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_flow.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_learning.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_learning.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_learning.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_learning.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_learning.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_learning.png
+INPUT .\capitoli\04 - LAN VLAN\images\backward_learning.png
+INPUT .\capitoli\04 - LAN VLAN\images\broadcast_storm.png
+INPUT .\capitoli\04 - LAN VLAN\images\broadcast_storm.png
+INPUT .\capitoli\04 - LAN VLAN\images\broadcast_storm.png
+INPUT .\capitoli\04 - LAN VLAN\images\broadcast_storm.png
+INPUT .\capitoli\04 - LAN VLAN\images\broadcast_storm.png
+INPUT .\capitoli\04 - LAN VLAN\images\broadcast_storm.png
+INPUT .\capitoli\04 - LAN VLAN\images\broadcast_storm.png
+INPUT .\capitoli\04 - LAN VLAN\images\spanning_tree.png
+INPUT .\capitoli\04 - LAN VLAN\images\spanning_tree.png
+INPUT .\capitoli\04 - LAN VLAN\images\spanning_tree.png
+INPUT .\capitoli\04 - LAN VLAN\images\spanning_tree.png
+INPUT .\capitoli\04 - LAN VLAN\images\spanning_tree.png
+INPUT .\capitoli\04 - LAN VLAN\images\spanning_tree.png
+INPUT .\capitoli\04 - LAN VLAN\images\spanning_tree.png
+INPUT .\capitoli\04 - LAN VLAN\images\vlan_architecture.png
+INPUT .\capitoli\04 - LAN VLAN\images\vlan_architecture.png
+INPUT .\capitoli\04 - LAN VLAN\images\vlan_architecture.png
+INPUT .\capitoli\04 - LAN VLAN\images\vlan_architecture.png
+INPUT .\capitoli\04 - LAN VLAN\images\vlan_architecture.png
+INPUT .\capitoli\04 - LAN VLAN\images\vlan_architecture.png
+INPUT .\capitoli\04 - LAN VLAN\images\vlan_architecture.png
+INPUT .\capitoli\04 - LAN VLAN\images\8021q_tag.png
+INPUT .\capitoli\04 - LAN VLAN\images\8021q_tag.png
+INPUT .\capitoli\04 - LAN VLAN\images\8021q_tag.png
+INPUT .\capitoli\04 - LAN VLAN\images\8021q_tag.png
+INPUT .\capitoli\04 - LAN VLAN\images\8021q_tag.png
+INPUT .\capitoli\04 - LAN VLAN\images\8021q_tag.png
+INPUT .\capitoli\04 - LAN VLAN\images\8021q_tag.png
+INPUT .\capitoli\04 - LAN VLAN\images\access_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\access_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\access_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\access_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\access_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\access_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\access_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\trunk_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\trunk_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\trunk_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\trunk_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\trunk_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\trunk_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\trunk_ports.png
+INPUT .\capitoli\04 - LAN VLAN\images\pvst.png
+INPUT .\capitoli\04 - LAN VLAN\images\pvst.png
+INPUT .\capitoli\04 - LAN VLAN\images\pvst.png
+INPUT .\capitoli\04 - LAN VLAN\images\pvst.png
+INPUT .\capitoli\04 - LAN VLAN\images\pvst.png
+INPUT .\capitoli\04 - LAN VLAN\images\pvst.png
+INPUT .\capitoli\04 - LAN VLAN\images\pvst.png
 INPUT main.aux
 INPUT .\capitoli\00 - intro\main.aux
 INPUT .\capitoli\00 - intro\main.aux

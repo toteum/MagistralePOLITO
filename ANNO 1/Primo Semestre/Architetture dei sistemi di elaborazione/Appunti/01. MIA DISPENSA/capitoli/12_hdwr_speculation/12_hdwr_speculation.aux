@@ -1,10 +1,32 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {12}Hardware speculation}{74}{chapter.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {12}Speculazione Hardware e Reorder Buffer}{93}{chapter.12}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:speculazione-hardware}{{12}{93}{Speculazione Hardware e Reorder Buffer}{chapter.12}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {12.1}Introduzione e Motivazioni}{93}{section.12.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12.2}Il Concetto di Speculazione Hardware}{93}{section.12.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12.3}Architettura Estesa: Il Reorder Buffer (ROB)}{94}{section.12.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.1}{\ignorespaces Architettura di Tomasulo modificata con il Reorder Buffer. Le istruzioni vengono eseguite fuori ordine, ma il commit avviene in ordine, garantendo la correttezza del programma anche in presenza di speculazione sui salti.}}{95}{figure.12.1}\protected@file@percent }
+\newlabel{fig:tomasulo_rob_architecture}{{12.1}{95}{Architettura di Tomasulo modificata con il Reorder Buffer. Le istruzioni vengono eseguite fuori ordine, ma il commit avviene in ordine, garantendo la correttezza del programma anche in presenza di speculazione sui salti}{figure.12.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3.1}Struttura e Campi del ROB}{95}{subsection.12.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3.2}ROB, Register File e Renaming}{95}{subsection.12.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12.4}Le Quattro Fasi dell'Esecuzione}{96}{section.12.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.4.1}1. Issue (o Dispatch)}{96}{subsection.12.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.4.2}2. Execute}{96}{subsection.12.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.4.3}3. Write Result}{97}{subsection.12.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.4.4}4. Commit (o Completion/Graduation)}{97}{subsection.12.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12.5}Gestione dei Pericoli, della Memoria e delle Eccezioni}{97}{section.12.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.5.1}Azzardi Strutturali e sui Dati (WAW, WAR, RAW)}{97}{subsection.12.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.5.2}Gestione Precisa delle Eccezioni}{98}{subsection.12.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.5.3}Eventi Costosi e Speculazione}{98}{subsection.12.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12.6}Esempi Pratici di Evoluzione delle Istruzioni}{98}{section.12.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.6.1}Esempio 1: Esecuzione FP e Stato del ROB}{98}{subsection.12.6.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12.1}{\ignorespaces Stato del ROB. Si noti come le istruzioni 4 e 6 siano pronte al commit (Write result completato), ma debbano attendere che la 3 finisca e faccia commit per rispettare l'ordine.}}{99}{table.12.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.6.2}Esempio 2: Speculazione sui Salti (Evoluzione temporale)}{99}{subsection.12.6.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12.2}{\ignorespaces Stato dopo la issue di tutte le istruzioni. RAT in questo istante: F0 $\rightarrow $ ROB7, F2 $\rightarrow $ ROB3, F4 $\rightarrow $ ROB5, F10 $\rightarrow $ ROB2.}}{100}{table.12.2}\protected@file@percent }
 \@setckpt{capitoli/12_hdwr_speculation/12_hdwr_speculation}{
-\setcounter{page}{75}
+\setcounter{page}{101}
 \setcounter{equation}{0}
 \setcounter{enumi}{4}
 \setcounter{enumii}{0}
@@ -14,18 +36,18 @@
 \setcounter{mpfootnote}{0}
 \setcounter{part}{0}
 \setcounter{chapter}{12}
-\setcounter{section}{0}
-\setcounter{subsection}{0}
+\setcounter{section}{6}
+\setcounter{subsection}{2}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{0}
-\setcounter{table}{0}
+\setcounter{figure}{1}
+\setcounter{table}{2}
 \setcounter{parentequation}{0}
-\setcounter{lstnumber}{1}
+\setcounter{lstnumber}{10}
 \setcounter{float@type}{8}
 \setcounter{section@level}{2}
-\setcounter{Item}{82}
+\setcounter{Item}{107}
 \setcounter{Hfootnote}{0}
 \setcounter{bookmark@seq@number}{0}
 \setcounter{definizione}{0}

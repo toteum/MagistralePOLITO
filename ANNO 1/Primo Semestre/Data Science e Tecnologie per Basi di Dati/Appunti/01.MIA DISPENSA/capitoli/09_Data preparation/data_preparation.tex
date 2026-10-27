@@ -1,2 +1,386 @@
 \chapter{Data Preparation}
+\section{Tipi di Dato e Proprietà}
+
+\subsection{Oggetti di Dato e Attributi}
+Un \textbf{dataset} è una collezione di \textbf{oggetti di dato} (detti anche record, punti, campioni, istanze o tuple) e dei loro \textbf{attributi} (detti anche variabili, campi, caratteristiche o feature).
+Un attributo è una proprietà o caratteristica di un oggetto (es. il colore degli occhi, la temperatura). 
+
+Occorre distinguere tra l'attributo in sé e i \textbf{valori dell'attributo}, che sono numeri o simboli assegnati a esso. Un medesimo attributo può essere mappato su valori diversi (es. altezza misurata in metri o in piedi), e attributi diversi possono condividere lo stesso insieme di valori ma con proprietà differenti (es. l'età e l'ID matricola sono entrambi numeri interi, ma non possiamo sommare due ID matricola ottenendo un'informazione sensata).
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|c|c|}
+    \hline
+    \rowcolor[HTML]{000080} 
+    \textcolor{white}{\textbf{Tid}} & \textcolor{white}{\textbf{Refund}} & \textcolor{white}{\textbf{Marital Status}} & \textcolor{white}{\textbf{Taxable Income}} & \textcolor{white}{\textbf{Cheat}} \\ \hline
+    1  & Yes & Single   & 125K & No  \\ \hline
+    2  & No  & Married  & 100K & No  \\ \hline
+    3  & No  & Single   & 70K  & No  \\ \hline
+    4  & Yes & Married  & 120K & No  \\ \hline
+    5  & No  & Divorced & 95K  & Yes \\ \hline
+    \end{tabular}
+    \caption{Esempio di dataset tabulare. Le righe rappresentano gli oggetti, le colonne gli attributi.}
+    \label{tab:tabular-data}
+\end{table}
+
+\subsection{Classificazione degli Attributi}
+Gli attributi possono essere classificati in base alle proprietà matematiche e relazionali che possiedono: \textit{distintezza} ($=, \neq$), \textit{ordine} ($<, >$), \textit{addizione} ($+, -$), e \textit{moltiplicazione} ($*, /$). 
+
+\begin{itemize}
+    \item \textbf{Nominali}: godono solo della proprietà di distintezza. (Es. codici ID, CAP, colore degli occhi).
+    \item \textbf{Ordinali}: possiedono distintezza e ordine. (Es. taglie di abbigliamento, valutazioni in scala da 1 a 10).
+    \item \textbf{Intervalli (Interval)}: godono di distintezza, ordine e addizione. Esiste un'unità di misura costante, ma lo zero è arbitrario. (Es. le date del calendario, le temperature in Celsius).
+    \item \textbf{Rapporti (Ratio)}: godono di tutte e quattro le proprietà, possedendo uno zero assoluto. (Es. temperatura in Kelvin, lunghezza, conteggi).
+\end{itemize}
+
+Gli attributi vengono inoltre distinti tra:
+\begin{itemize}
+    \item \textbf{Discreti}: hanno un insieme finito o numerabilmente infinito di valori (es. codici postali, conteggi di parole). Vengono spesso rappresentati con numeri interi. Gli \textit{attributi binari} sono un caso speciale di attributi discreti.
+    \item \textbf{Continui}: assumono valori nei numeri reali (es. temperatura, peso). Praticamente, sono misurati e rappresentati usando numeri a virgola mobile.
+\end{itemize}
+
+\begin{remark}[La semantica degli attributi]
+Le operazioni scelte devono avere senso non solo matematicamente, ma rispetto al dominio applicativo. Durante uno studio sulle certificazioni energetiche, la professoressa ha evidenziato come sia stato necessario impiegare mesi di lavoro multidisciplinare per ridefinire i domini degli attributi relativi alle caldaie: i valori numerici e nominali registrati nel tempo necessitavano di pulizia per eliminare eccezioni isolate e garantire che i dati restanti avessero significato fisico reale per l'analisi.
+\end{remark}
+
+\subsection{Tipologie di Dataset}
+I dati non si presentano soltanto in forma tabulare, ma assumono strutture diverse a seconda dell'informazione modellata:
+\begin{itemize}
+    \item \textbf{Dati Tabulari}: collezioni di record definiti da un set fisso di attributi.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/09_Data preparation/images/tabular_data_example}
+        \caption{Esempio di dataset tabulare. Le righe rappresentano gli oggetti, le colonne gli attributi.}
+        \label{fig:tabular-data}
+    \end{figure}
+
+    \item \textbf{Dati Testuali (Document Data)}: dati semi-strutturati (es. pagine web con tag, documenti con metadati) o non strutturati. Per essere elaborati, i documenti testuali vengono spesso trasformati in matrici termine-documento.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/09_Data preparation/images/text_data_example}
+        \caption{Esempio di dati testuali trasformati in matrice termine-documento.}
+        \label{fig:text-data}
+    \end{figure}
+
+    \item \textbf{Dati Transazionali}: un caso speciale di record in cui ogni riga (transazione) contiene un insieme di elementi (item). È tipico degli scontrini dei supermercati.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/09_Data preparation/images/transaction_data_example}
+        \caption{Esempio di dati transazionali. Ogni riga rappresenta una transazione con un insieme di item acquistati.}
+        \label{fig:transaction-data}
+    \end{figure}
+
+    \item \textbf{Dati a Grafo}: modellano relazioni, come le reti sociali (profili e amicizie) o le pagine web (documenti e link ipertestuali pesati con i clic).
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/09_Data preparation/images/graph_data_example}
+        \caption{Esempio di dati a grafo. I nodi rappresentano gli oggetti e gli archi le relazioni tra di essi.}
+        \label{fig:graph-data}
+    \end{figure}
+
+    \item \textbf{Dati Ordinati}: sequenze spaziali o temporali, come log sequenziali (clic di un utente), serie temporali o mappe geo-spaziali di temperatura.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/09_Data preparation/images/ordered_data_example}
+        \caption{Esempio di dati ordinati (ordered data). Le osservazioni sono organizzate in sequenze spaziali o temporali.}
+        \label{fig:spatio-temporal-data}
+    \end{figure}
+
+\end{itemize}
+
+
+
+
+\section{Qualità del Dato (Data Quality)}
+L'elaborazione dei dati è fortemente influenzata dalla qualità della base di partenza. Problemi di qualità del dato si traducono in modelli errati e decisioni di business fallimentari (una classificazione errata del rischio di credito può far concedere mutui a soggetti insolventi).
+
+\subsection{Rumore (Noise) e Outlier}
+Il \textbf{rumore} (noise) è una distorsione del segnale originale, un errore di rilevazione che peggiora la qualità del dato e che dovrebbe essere rimosso.
+
+Gli \textbf{outlier} sono invece oggetti di dato anomali le cui caratteristiche deviano significativamente dalla distribuzione della maggior parte degli altri dati. Esistono due scenari principali:
+\begin{enumerate}
+    \item \textbf{L'outlier è un elemento di disturbo (Case 1)}: è un dato formalmente corretto ma così isolato che comprometterebbe la convergenza o l'accuratezza del modello. Viene identificato in fase di pre-processing e isolato dall'analisi principale.
+    \item \textbf{L'outlier è l'obiettivo dell'analisi (Case 2)}: algoritmi di \textit{outlier detection} vengono impiegati intenzionalmente per individuare frodi con carte di credito o intrusioni informatiche.
+\end{enumerate}
+
+\subsection{Valori Mancanti (Missing Values)}
+L'assenza di dati può verificarsi perché l'informazione non è stata raccolta (es. campi opzionali in un form) o perché l'attributo non è applicabile (es. il reddito per uno studente non lavoratore).
+Gestire i missing value non ammette regole universali. Si può:
+\begin{itemize}
+    \item \textbf{Eliminare l'attributo o l'oggetto}: se l'80\% di una colonna è mancante, l'attributo va rimosso. Rimuovere le tuple (righe) è invece pericoloso perché rischia di assottigliare eccessivamente il dataset.
+    \item \textbf{Stimare/inferire il valore (Imputation)}: calcolare il valore medio, assegnare il valore più frequente, o usare un algoritmo predittivo per stimare il dato mancante conoscendo gli altri attributi.
+\end{itemize}
+
+\subsection{Dati Duplicati e Errati}
+Soprattutto in fasi di unione da fonti eterogenee, lo stesso ente (es. un cliente) può comparire più volte con anagrafiche leggermente diverse (es. "Street" vs "St."). Questo richiede processi di \textit{data cleaning} (spesso usando logiche di clustering o \textit{join} approssimati) per identificare e riunificare i duplicati prima dell'analisi.
+
+
+\section{Tecniche di Data Preparation (Pre-processing)}
+
+La preparazione dei dati include aggregazione, campionamento, riduzione dimensionale, selezione di feature e discretizzazione.
+
+\subsection{Aggregazione}
+L'aggregazione combina due o più attributi o oggetti in uno solo, per esempio passando da una scala giornaliera a una scala mensile.
+Gli scopi principali sono:
+\begin{itemize}
+    \item \textbf{Data Reduction}: diminuisce il numero di oggetti (righe del dataset).
+    \item \textbf{Cambio di scala temporale o spaziale}.
+    \item \textbf{Maggiore stabilità del dato}: i dati aggregati presentano solitamente minore varianza. Se i dati giornalieri di incasso di un supermercato fluttuano in base ai giorni della settimana, l'aggregato mensile tenderà a essere più stabile, favorendo la rilevazione di pattern di lungo periodo. 
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Slide 27 (Variation of Precipitation)
+% Tipo: Istogrammi a confronto
+% Descrizione: Due istogrammi che confrontano la deviazione standard delle precipitazioni mensili (maggiore variabilità) e annuali (minore variabilità e maggiore stabilità).
+% Punto di inserimento: Qui, per mostrare visivamente il concetto di stabilità derivato dall'aggregazione.
+% File da inserire: precipitation_aggregation
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/09_Data preparation/images/precipitation_aggregation}
+    \caption{Deviazione standard della precipitazione media mensile (sinistra) vs annuale (destra). L'aggregazione annuale riduce drasticamente la variabilità.}
+    \label{fig:aggregation}
+\end{figure}
+
+
+\subsection{Campionamento (Sampling)}
+Quando analizzare l'intero dataset è computazionalmente troppo oneroso, si estrae un campione (\textit{sample}). Ciò è vitale durante la fase di configurazione e messa a punto (iterativa) della pipeline di data science: algoritmi pesanti vengono prima testati su un campione ridotto per valutarne l'efficacia, e solo al termine si esegue il run finale sull'intero database.
+
+La condizione fondamentale è che \textbf{il campione deve essere rappresentativo} della distribuzione e delle caratteristiche del dataset originale, mantenendone intatta la variabilità.
+
+\begin{itemize}
+    \item \textbf{Campionamento Casuale (Simple Random Sampling)}: ogni oggetto ha la stessa probabilità di essere estratto. Può avvenire con o senza reinserimento (\textit{replacement}). Questo metodo funziona bene solo se il dataset originale è estremamente omogeneo.
+    \item \textbf{Campionamento Stratificato (Stratified Sampling)}: il dataset viene partizionato rispetto a uno o più attributi, e da ciascuna partizione si estraggono campioni in modo proporzionale.
+\end{itemize}
+
+\begin{example}[Analisi dei tweet di Sanremo e campionamento stratificato]
+Dovendo analizzare l'engagement social (tweet) durante il Festival di Sanremo per conto della RAI, la professoressa ha illustrato come la distribuzione dei tweet nel tempo non fosse affatto uniforme: volumi trascurabili al mattino, in aumento nel tardo pomeriggio e picchi assoluti durante la diretta televisiva (e oltre la mezzanotte). Un campionamento puramente casuale avrebbe estratto dati irrilevanti. È stato necessario un campionamento stratificato nel tempo: dividere le giornate in fasce orarie e generare un sample che rispecchiasse fedelmente le frequenze delle diverse fasce, calibrando inoltre l'ampiezza degli intervalli temporali in modo esplorativo e iterativo per bilanciare l'efficienza senza perdere dettagli sulle ore cruciali della serata.
+\end{example}
+
+\subsection{Riduzione dimensionale e Curse of Dimensionality}
+Un dataset \textit{high dimensional} possiede un numero elevatissimo di feature. All'aumentare delle variabili utilizzate per descrivere gli oggetti, la distribuzione dei dati diventa via via più \textbf{sparsa}. Questo fenomeno è noto come \textbf{Curse of Dimensionality} (Maledizione della Dimensionalità): i concetti di densità e di distanza perdono significato pratico, compromettendo gravemente algoritmi come il clustering. I modelli generati diventano frammentati e poco robusti.
+
+Ridurre la dimensionalità del dataset permette di:
+\begin{itemize}
+    \item compattare i dati riducendone la sparsità (generando distribuzioni più dense);
+    \item ridurre drasticamente tempo e memoria necessari per il processamento;
+    \item permettere la visualizzazione grafica (fino a 3 dimensioni);
+    \item attenuare l'effetto dei dati rumorosi, che tendono a perdersi nella riduzione.
+\end{itemize}
+
+Tra le tecniche di trasformazione dello spazio, si cita la \textbf{Principal Component Analysis (PCA)} o la \textit{Singular Value Decomposition (SVD)}, le quali mappano i dati su un nuovo spazio formato da combinazioni lineari delle variabili originali, garantendo di catturare la maggior varianza possibile ma perdendo, inevitabilmente, l'interpretabilità diretta delle feature originali.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Slide 36 (PCA Image Example)
+% Tipo: Immagine fotografica
+% Descrizione: Confronto visivo tra un'immagine e la sua riduzione in componenti principali a diversi livelli per mostrare il recupero del pattern visibile a 256 componenti.
+% Punto di inserimento: Esempio di PCA e conservazione dell'informazione.
+% File da inserire: pca_image_reduction
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/09_Data preparation/images/pca_image_reduction}
+    \caption{Applicazione della PCA per la riduzione dimensionale su un'immagine, mostrando come un set ridotto ma adeguato di dimensioni conservi il contenuto informativo.}
+    \label{fig:pca-image}
+\end{figure}
+
+\subsection{Selezione e Creazione di Feature}
+Una tecnica alternativa alla PCA che preserva l'interpretabilità è la \textbf{Feature Subset Selection}, ovvero selezionare dal dataset originale un sottoinsieme di attributi salienti.
+Si rimuovono:
+\begin{itemize}
+    \item \textit{Feature ridondanti}: contengono le stesse informazioni di altre (es. prezzo e IVA);
+    \item \textit{Feature irrilevanti}: non utili per il task specifico (es. la matricola universitaria non serve per predirre la media dei voti).
+\end{itemize}
+Gli approcci di selezione includono: \textit{brute-force} (esplosivo combinatoriamente), \textit{embedded} (la selezione è fatta nativamente dall'algoritmo), \textit{filter} (selezione a monte basata su correlazione, come l'indice di Pearson), e \textit{wrapper} (l'algoritmo di mining viene usato come scatola nera per valutare i subset).
+
+La \textbf{Feature Creation} implica invece combinare funzioni matematiche sugli attributi esistenti per crearne di nuovi, più compatti ed esplicativi (es. calcolare il rendimento complessivo di un edificio aggregando l'efficienza dei singoli impianti).
+
+\subsection{Discretizzazione e Binarizzazione}
+La \textbf{discretizzazione} converte attributi continui in attributi discreti o ordinali. È essenziale per algoritmi che ragionano sul concetto di frequenza (come l'estrazione di regole di associazione): una variabile continua pura (con probabilità quasi zero di trovare due valori identici) paralizzerebbe l'algoritmo.
+
+Esistono due approcci:
+\begin{enumerate}
+    \item \textbf{Discretizzazione Supervised (Supervisionata)}: sfrutta le \textit{etichette di classe} esterne. Ad esempio, analizzando la larghezza dei petali nel dataset \textit{Iris}, le soglie di taglio vengono definite analizzando visivamente i confini che separano le classi (Setosa, Versicolour, Virginica).
+    \item \textbf{Discretizzazione Unsupervised (Non supervisionata)}: senza variabili di classe. Si avvale di tecniche quali:
+    \begin{itemize}
+        \item \textit{Intervalli di uguale ampiezza (Equal width)}: il dominio numerico viene diviso in $N$ secchi (\textit{bucket}) larghi $W = (v_{max}-v_{min})/N$. È un approccio incrementale ma risente enormemente della presenza di outlier.
+        \item \textit{Intervalli di uguale frequenza (Equal frequency)}: gli intervalli sono dimensionati in modo da contenere lo stesso numero di oggetti. È ideale per distribuzioni sparse e per assorbire gli outlier, ma non è incrementale in caso di arrivo di nuovi record.
+        \item \textit{Clustering 1D (K-means)}: partiziona la variabile isolando i raggruppamenti naturali e gestendo bene dati sparsi.
+    \end{itemize}
+\end{enumerate}
+
+La \textbf{Binarizzazione} mappa gli attributi (solitamente categorici) in variabili binarie, spesso usando il meccanismo del \textbf{One-hot encoding}. Se la statura assume valori in $\{$Basso, Medio, Alto$\}$, un individuo Medio verrà modellato da tre variabili binarie come il vettore $(0, 1, 0)$.
+
+\subsection{Trasformazione e Normalizzazione}
+Molti algoritmi (specie quelli basati sul calcolo delle distanze, come il clustering) richiedono che tutti gli attributi numerici abbiano un peso equivalente. A tal fine, i dati vengono scalati su domini uniformi (es. $[-1, 1]$ o $[0, 1]$) tramite \textbf{Normalizzazione}.
+
+Le formule più comuni sono:
+\begin{itemize}
+    \item \textbf{Min-Max Normalization}: mappa i valori in un nuovo range $[new\_min_A, new\_max_A]$.
+    \[
+    v' = \frac{v - min_A}{max_A - min_A} \, (new\_max_A - new\_min_A) + new\_min_A
+    \]
+    \item \textbf{Z-Score Normalization (Standardizzazione)}: sottrae la media e divide per la deviazione standard, utile anche per rimuovere effetti legati a trend macro (come variazioni stagionali in analisi geospaziali).
+    \[
+    v' = \frac{v - mean_A}{stand\_dev_A}
+    \]
+    \item \textbf{Decimal Scaling}: si muove il punto decimale basandosi sul valore assoluto massimo.
+    \[
+    v' = \frac{v}{10^j} \quad \text{dove } j \text{ è il più piccolo intero tale che } \max(|v'|) < 1
+    \]
+\end{itemize}
+
+
+\section{Misure di Similarità, Dissimilarità e Distanza}
+
+Gli algoritmi di clustering operano sfruttando concetti di prossimità per valutare quanto due record siano vicini o lontani nello spazio delle feature. 
+
+\begin{itemize}
+    \item \textbf{Similarità ($s$)}: varia solitamente nell'intervallo $[0, 1]$. È alta ($1$) se gli oggetti sono molto simili (o identici), è bassa ($0$) se differiscono.
+    \item \textbf{Dissimilarità / Distanza ($d$)}: indica la diversità. Il minimo è $0$ (se gli oggetti coincidono), non vi è sempre un limite superiore definito.
+\end{itemize}
+
+\subsection{Proprietà delle Metriche}
+Affinché una funzione $d(\mathbf{x},\mathbf{y})$ possa essere considerata una misura \textbf{metrica} di distanza a tutti gli effetti (es. Distanza Euclidea), deve soddisfare rigorosamente tre proprietà:
+\begin{enumerate}
+    \item \textbf{Positività / Definitezza Positiva}: $d(\mathbf{x},\mathbf{y}) \ge 0$, con $d(\mathbf{x},\mathbf{y}) = 0 \iff \mathbf{x} = \mathbf{y}$.
+    \item \textbf{Simmetria}: $d(\mathbf{x},\mathbf{y}) = d(\mathbf{y},\mathbf{x})$.
+    \item \textbf{Disuguaglianza Triangolare}: $d(\mathbf{x},\mathbf{z}) \le d(\mathbf{x},\mathbf{y}) + d(\mathbf{y},\mathbf{z})$.
+\end{enumerate}
+
+Per la \textbf{similarità} $s(\mathbf{x},\mathbf{y})$, le proprietà imposte sono solitamente due:
+\begin{enumerate}
+    \item $s(\mathbf{x},\mathbf{y}) = 1$ (o similarità massima) solo se $\mathbf{x} = \mathbf{y}$.
+    \item \textbf{Simmetria}: $s(\mathbf{x},\mathbf{y}) = s(\mathbf{y},\mathbf{x})$.
+\end{enumerate}
+
+\subsection{Distanze per Dati Numerici}
+
+\subsubsection{Distanza di Minkowski}
+La Distanza di Minkowski è una generalizzazione parametrizzata dal valore $r$ della distanza geometrica in $n$ dimensioni:
+\[
+d(\mathbf{x},\mathbf{y}) = \left( \sum_{k=1}^{n} \lvert x_k - y_k \rvert^r \right)^{1/r}
+\]
+Casi particolari:
+\begin{itemize}
+    \item $r = 1$: \textbf{City block} / Manhattan ($L_1$ norm). Equivale, su vettori binari, alla distanza di Hamming. Viene spesso preferita in sede d'esame perché calcolabile facilmente a mano.
+    \item $r = 2$: \textbf{Distanza Euclidea} ($L_2$ norm). La distanza spaziale per eccellenza.
+    \item $r \to \infty$: \textbf{Supremum} ($L_{\infty}$ norm). Rappresenta la massima differenza assoluta tra le singole componenti dei due vettori.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc|lcccc}
+\toprule
+\textbf{point} & \textbf{x} & \textbf{y} & & \textbf{L2 (Euclidea)} & \textbf{p1} & \textbf{p2} & \textbf{p3} & \textbf{p4} \\
+\midrule
+p1 & 0 & 2 & & p1 & 0     & 2.828 & 3.162 & 5.099 \\
+p2 & 2 & 0 & & p2 & 2.828 & 0     & 1.414 & 3.162 \\
+p3 & 3 & 1 & & p3 & 3.162 & 1.414 & 0     & 2     \\
+p4 & 5 & 1 & & p4 & 5.099 & 3.162 & 2     & 0     \\
+\bottomrule
+\end{tabular}
+\caption{Punti campione e corrispondente \textit{matrice delle distanze} calcolata con $L_2$ norm (simmetrica con diagonale nulla).}
+\end{table}
+
+
+\subsubsection{Distanza di Mahalanobis}
+In alcuni casi la pura distanza spaziale non è indicativa della reale "distanza statistica", perché ignora la distribuzione effettiva dei dati nello spazio. La \textbf{Distanza di Mahalanobis} corregge questo problema inserendo nella formula la matrice di covarianza $\Sigma$:
+\[
+\mathbf{mahalanobis}(\mathbf{x},\mathbf{y}) = (\mathbf{x}-\mathbf{y})^T \, \Sigma^{-1} \, (\mathbf{x}-\mathbf{y})
+\]
+\begin{example}
+Considerando una densa nuvola allungata di punti su un asse obliquo: due punti molto distanti dal punto di vista euclideo alle estremità della nuvola, saranno in realtà relativamente "vicini" in termini di Mahalanobis (es. distanza passa da 14.7 a 6), perché seguono il trend generale (la covarianza) dell'intero dataset. Al contrario, un punto apparentemente vicino dal punto di vista euclideo ma ortogonale al trend risulterà avere una distanza di Mahalanobis molto elevata.
+\end{example}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/09_Data preparation/images/mahalanobis_distance} 
+    \caption{Esempio di calcolo della distanza di Mahalanobis. I punti A e B sono lontani in termini euclidei ma vicini statisticamente, mentre il punto C è vicino euclideamente ma lontano statisticamente.}  
+    \label{fig:mahalanobis_distance}
+\end{figure}
+
+
+\subsection{Similarità per Vettori Binari e Testuali}
+
+\subsubsection{Simple Matching e Coefficiente di Jaccard}
+I documenti di testo spesso subiscono una forma di binarizzazione (una matrice con $1$ se la parola è presente nel documento, $0$ se assente) che porta a vettori sparsissimi (pieni di zeri). Date le sequenze binarie $p$ e $q$, identifichiamo:
+\begin{itemize}
+    \item $M_{11}$ = attributi in cui sia $p$ che $q$ valgono 1;
+    \item $M_{00}$ = attributi in cui sia $p$ che $q$ valgono 0;
+    \item $M_{01}$ e $M_{10}$ = attributi asimmetrici (divergenza tra $p$ e $q$).
+\end{itemize}
+
+Il \textbf{Simple Matching Coefficient (SMC)} conta tutte le concordanze:
+\[
+SMC = \frac{M_{11} + M_{00}}{M_{01} + M_{10} + M_{11} + M_{00}}
+\]
+Tuttavia, l'SMC sovrastima enormemente la similarità tra testi (due testi che \textit{non} possiedono il 99\% delle parole del dizionario risulteranno uguali al 99\%).
+Si utilizza quindi il \textbf{Coefficiente di Jaccard ($J$)}, che ignora la concordanza sugli zeri:
+\[
+J = \frac{M_{11}}{M_{01} + M_{10} + M_{11}}
+\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/09_Data preparation/images/jaccard_similarity}
+    \caption{Esempio di calcolo del coefficiente SMC e di Jaccard tra due vettori binari. La presenza di zeri (assenza di parole) non influisce sul calcolo di Jaccard, mentre SMC li considera, sovrastimando la similarità.}
+    \label{fig:jaccard_similarity}
+\end{figure}
+
+La professoressa precisa che Jaccard è essenziale in tutte le situazioni derivanti da \textit{one-hot encoding}. Se mappiamo categorie su vettori binari in cui c'è un solo $1$ e tutti gli altri bit sono $0$, l'assenza del fenomeno (lo zero) non porta vera informazione, quindi il parametro di match $M_{00}$ va scartato per non falsare l'analisi.
+
+\subsubsection{Cosine Similarity}
+Per i vettori testuali strutturati come frequenze di comparsa di termini (non booleani ma continui), si ricorre alla \textbf{Cosine Similarity}, la quale calcola l'angolo tra i due vettori tramite prodotto scalare:
+\[
+\cos(d_1,d_2) = \frac{d_1 \bullet d_2}{\lVert d_1 \rVert \, \lVert d_2 \rVert}
+\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/09_Data preparation/images/cosine_similarity}
+    \caption{Esempio di calcolo della Cosine Similarity tra due vettori. L'angolo $\theta$ tra i vettori determina la similarità: più è piccolo, più i vettori sono simili.}
+    \label{fig:cosine_similarity}
+\end{figure}
+
+\subsection{Combinazione Ponderata di Metriche di Similarità}
+Quando si analizzano record formati da tipologie miste di attributi (es. coordinate spaziali, campi testo e valori binari), non è possibile usare una singola metrica grezza per l'intero record. La soluzione è un approccio composito:
+\[
+\text{similarity}(\mathbf{x},\mathbf{y}) = \frac{\sum_{k=1}^{n} \omega_k \, \delta_k \, s_k(\mathbf{x},\mathbf{y})}{\sum_{k=1}^{n} \omega_k \, \delta_k}
+\]
+In questa formula, $s_k$ è la funzione di similarità specifica per il $k$-esimo attributo e $\delta_k$ un indicatore (che vale $0$ se il dato è mancante o asimmetrico per quello specifico record). Infine $\omega_k$ definisce un \textbf{peso} (weight).
+La professoressa cita come esempio un paper sui tweet: un tweet ha la localizzazione GPS (distanza spaziale), un testo (Cosine similarity) e il profilo utente (vettori categorici, Jaccard). A causa della frequente mancanza dei dati GPS (che venivano parzialmente inferiti), il peso $\omega_k$ associato alla spazialità fu ridotto rispetto a quello del testo, per premiare il dato certo penalizzando la stima.
+
+\section{Analisi di Correlazione}
+Nella fase di esplorazione si controlla se esiste una dipendenza lineare tra gli attributi numerici. Se due feature sono fortemente correlate (linearmente), apportano lo stesso contributo informativo. Ai fini della \textit{feature selection}, una delle due (solitamente la meno interpretabile a livello di dominio) viene eliminata, risparmiando carico computazionale.
+
+Il grado di correlazione lineare si valuta costruendo la matrice di correlazione tramite il coefficiente di \textbf{Pearson}:
+\[
+\mathrm{corr}(\mathbf{x},\mathbf{y}) = \frac{\mathrm{covariance}(\mathbf{x},\mathbf{y})}{\mathrm{standard\_deviation}(\mathbf{x}) * \mathrm{standard\_deviation}(\mathbf{y})} = \frac{s_{xy}}{s_x \, s_y}
+\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/09_Data preparation/images/correlation_example}
+    \caption{Esempio di correlazione positiva e negativa tra due variabili.}
+\end{figure}
+
+\begin{itemize}
+    \item Una correlazione \textbf{positiva} tende a $1$.
+    \item Una correlazione \textbf{negativa} (inversa) tende a $-1$.
+    \item Come \textit{regola pratica}, attributi con $|\mathrm{corr}| \ge 0.7 / 0.8$ vengono considerati statisticamente dipendenti (correlati) e uno viene rimosso.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/09_Data preparation/images/correlation_matrix}
+    \caption{Esempio di calcolo della matrice di correlazione}
+\end{figure}
+
+\begin{remark}[Limiti di Pearson e relazioni non lineari]
+Cosa accade per valori prossimi allo $0$? Il coefficiente di Pearson misura unicamente la correlazione \textit{lineare}. Se due variabili presentassero una relazione forte ma di ordine superiore, ad esempio quadratica ($y = x^2$), applicando alla cieca la formula di Pearson si otterrebbe un valore di correlazione $\mathrm{corr} \approx 0$. Pertanto, per valori prossimi a zero è necessario un approfondimento visivo o analitico, mantenendo la feature fino a prova contraria.
+\end{remark}
 

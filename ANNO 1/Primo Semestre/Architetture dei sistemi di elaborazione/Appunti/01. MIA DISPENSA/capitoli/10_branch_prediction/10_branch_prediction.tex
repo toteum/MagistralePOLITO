@@ -1,3 +1,328 @@
-\chapter{Branch prediction}
+\chapter{Tecniche di Predizione dei Salti}
 
-Questo capitolo è riservato allo studio della predizione dei salti.
+\section{Introduzione e Motivazioni}
+Nei processori con architettura pipeline, le istruzioni di salto (branch) rappresentano una delle cause principali di stallo e di perdita di prestazioni. Come visto nello studio delle pipeline, l'incertezza sulla direzione del salto (preso o non preso) e sull'indirizzo di destinazione (target) costringe il processore a interrompere o ritardare il fetch delle istruzioni successive. 
+
+Nel caso del nostro processore RISC-V di base, la penalità per un salto errato può limitarsi a un solo colpo di clock (poiché il salto viene risolto in fase di decodifica). Tuttavia, in architetture reali con pipeline molto più profonde (come quelle dei moderni laptop o smartphone), la penalità può arrivare a 18-20 cicli di clock o più. Non possiamo permetterci di sprecare una tale quantità di cicli.
+Per mitigare questo problema, si ricorre a tecniche di \textbf{predizione dei salti} (branch prediction), il cui obiettivo è scommettere (speculare) sull'esito del salto prima ancora che questo venga risolto, riducendo così la probabilità che le dipendenze di controllo causino stalli.
+
+Le tecniche di predizione si dividono in due grandi famiglie:
+\begin{itemize}
+    \item \textbf{Tecniche statiche:} gestite dal compilatore attraverso un'analisi preliminare del codice, prima dell'esecuzione (fase di deploy).
+    \item \textbf{Tecniche dinamiche:} implementate in hardware, basate sul comportamento effettivo del codice a tempo di esecuzione.
+\end{itemize}
+
+\section{Tecniche di Predizione Statica}
+Le tecniche statiche sono spesso utilizzate nei sistemi embedded, dove i vincoli di costo e di area sul silicio impediscono l'inserimento di hardware dedicato complesso. Queste tecniche possono essere combinate con altre ottimizzazioni a tempo di compilazione, come l'abilitazione dei \textit{delay branch} (che inseriscono un'istruzione utile subito dopo il salto, anche se questo comporta complicanze come la gestione dei contatori nei cicli) e il ricalendariamento (rescheduling) delle istruzioni per evitare data hazard.
+
+Tuttavia, il compilatore può anche effettuare delle vere e proprie predizioni sull'esito dei salti secondo tre approcci principali:
+
+\subsection{Predizione fissa (sempre Taken / Not Taken)}
+L'approccio più semplice consiste nel predire che tutti i salti verranno sempre presi (\textit{Always Taken}) oppure mai presi (\textit{Always Not Taken}). 
+Attualmente, l'architettura base del nostro RISC-V adotta implicitamente una predizione \textit{Not Taken}: se il salto non viene preso, il processore esegue l'istruzione successiva già prelevata senza perdere cicli di clock.
+Tuttavia, se analizziamo i programmi reali (come i benchmark SPEC92) assumendo una predizione fissa \textit{Always Taken}, i risultati mostrano:
+\begin{itemize}
+    \item Un tasso medio di misprediction (predizione errata) del \textbf{34\%}.
+    \item Una grandissima variabilità da programma a programma: in alcuni casi l'errore scende al 9\%, in altri sfiora il 59\%.
+\end{itemize}
+Questa eccessiva variabilità rende la predizione fissa poco affidabile per processori general-purpose.
+
+\subsection{Predizione basata sulla direzione del salto}
+Una strategia leggermente più raffinata sfrutta la direzione del salto rispetto al Program Counter (PC):
+\begin{itemize}
+    \item I \textbf{salti in avanti} (forward branches) vengono solitamente predetti come \textit{Not Taken}.
+    \item I \textbf{salti all'indietro} (backward branches) vengono predetti come \textit{Taken}.
+\end{itemize}
+La motivazione risiede nella struttura dei cicli (\texttt{for}, \texttt{while}): in linguaggio assembly, l'iterazione di un ciclo comporta un controllo alla fine del blocco di codice e un salto all'indietro all'inizio del blocco. Poiché un ciclo viene iterato molte volte, il salto all'indietro sarà preso quasi sempre, tranne che nell'ultima iterazione.
+
+\subsection{Predizione basata sul Profiling}
+Questa tecnica richiede di "profilare" il programma prima della sua installazione definitiva:
+\begin{enumerate}
+    \item Si identifica una sequenza tipica di dati di ingresso (stimoli) per il programma.
+    \item Si esegue il programma un numero limitato di volte con questi dati.
+    \item Si raccolgono statistiche sul comportamento di ogni singolo salto.
+    \item In fase di compilazione definitiva, si utilizza questa statistica per associare una predizione fissa a ogni specifico salto (alcune architetture, come ARM, permettono di inserire nei bit dell'istruzione un suggerimento del compilatore sulla direzione attesa).
+\end{enumerate}
+
+L'efficacia del profiling dipende fortemente dalla tipologia di programma:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lc|lc}
+        \hline
+        \textbf{Programmi Interi} & \textbf{Misprediction} & \textbf{Programmi Floating Point} & \textbf{Misprediction} \\
+        \hline
+        compress & 12\% & doduc & 5\% \\
+        eqntott & 22\% & ear & 6\% \\
+        espresso & 18\% & hydro2d & 9\% \\
+        gcc & 11\% & mdljdp & 10\% \\
+        li & 12\% & su2cor & 15\% \\
+        \hline
+        \textbf{Media} & \textbf{15\%} & \textbf{Media} & \textbf{9\%} \\
+        \hline
+    \end{tabular}
+    \caption{Tassi di misprediction con tecniche basate su profiling (SPEC92).}
+\end{table}
+
+Come si evince dalla tabella, i programmi Floating Point ottengono risultati nettamente migliori (9\% di errore medio contro il 15\% dei programmi interi). Il professore chiarisce che ciò è dovuto alla natura degli algoritmi scientifici: essi presentano solitamente grandi cicli (es. moltiplicazione di matrici) in cui i salti dipendono dalla struttura iterativa dell'algoritmo stesso e non dal valore dei dati di ingresso. Nei programmi interi, invece, i salti (come gli \texttt{if}) dipendono fortemente dai dati, rendendo la statistica preliminare meno rappresentativa della realtà.
+
+\section{Tecniche di Predizione Dinamica}
+Le tecniche dinamiche si affidano all'hardware del processore per apprendere e predire il comportamento dei salti durante l'esecuzione del programma. Questo comporta un costo in termini di area sul chip, ma permette di adattarsi ai dati in tempo reale. Tutte queste tecniche utilizzano l'indirizzo dell'istruzione di salto (o una sua parte) per indicizzare strutture di memoria interne contenenti informazioni statistiche.
+
+\subsection{Branch History Table (BHT)}
+Il metodo più semplice di predizione dinamica è la \textit{Branch History Table} (BHT). 
+La BHT è una piccola memoria indicizzata dalla porzione inferiore dell'indirizzo dell'istruzione di salto. Ogni elemento (entry) della tabella contiene uno o più bit che registrano il comportamento recente di quel salto.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Branch Prediction Techniques - Slide 12
+% Tipo: Diagramma a blocchi
+% Descrizione: Implementazione hardware della BHT, con logica di decodifica dell'indirizzo (Ind) e uscita Taken/Not Taken.
+% Punto di inserimento: Qui.
+% File da inserire: placeholder_bht_architecture.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/10_branch_prediction/images/bht_architecture.png}
+    \caption{Architettura di una Branch History Table (BHT).}
+\end{figure}
+
+Il funzionamento generale prevede che:
+\begin{enumerate}
+    \item Quando un salto viene decodificato (Fase di Decode), si utilizza l'indice (i bit meno significativi del PC, scartando i due bit meno significativi che sono sempre \texttt{00} per via dell'allineamento a 4 byte) per accedere alla tabella.
+    \item Si legge la predizione e il processore si comporta di conseguenza per il fetch successivo.
+    \item Quando l'esito reale del salto viene risolto (in Execute o Decode a seconda della pipeline), si aggiorna la entry corrispondente nella BHT.
+\end{enumerate}
+
+\textbf{Il problema dell'Aliasing:}
+Poiché la BHT è indicizzata solo dai bit meno significativi, salti diversi situati a indirizzi distanti (che condividono la stessa parte meno significativa) accederanno alla stessa cella della tabella, "sporcandosi" le predizioni a vicenda. Questo fenomeno, noto come aliasing, limita le prestazioni ma, come dimostrato empiricamente, non distrugge del tutto l'utilità del predittore.
+
+\subsubsection{Predittore Bimodale a 1 bit}
+Se ogni entry della BHT contiene un solo bit, la predizione indica semplicemente l'esito dell'ultima esecuzione (\texttt{1} = Taken, \texttt{0} = Not Taken).
+Questo approccio ha un grave difetto nei cicli. Consideriamo un ciclo di 10 iterazioni:
+\begin{itemize}
+    \item Prima iterazione: Il bit è \texttt{0}. La predizione è Not Taken. Sbaglia (perché il ciclo itera e salta). Il bit viene aggiornato a \texttt{1}.
+    \item Iterazioni 2-9: Il bit è \texttt{1}. Predizione Taken. Corretta.
+    \item Decima iterazione: Il ciclo finisce, non deve saltare. Il bit è \texttt{1}. Predice Taken e sbaglia. Il bit torna a \texttt{0}.
+\end{itemize}
+Risultato: su 10 iterazioni, si commettono \textbf{due errori} (il primo e l'ultimo salto). Peggio ancora, se il programma rientra nello stesso ciclo poco dopo, ripartirà da \texttt{0} e commetterà \textit{sempre} due errori.
+
+\subsubsection{Schema di predizione a 2 bit (Contatore a Saturazione)}
+Per ovviare al problema dell'errore sistematico all'inizio di ogni esecuzione del ciclo, si utilizza uno schema a 2 bit noto come \textbf{contatore a saturazione}. Questo predittore richiede che l'esito differisca dalla predizione per \textit{due volte consecutive} prima di cambiare definitivamente idea.
+
+Gli stati del contatore sono quattro:
+\begin{itemize}
+    \item \texttt{00}: Strongly Not Taken (Fortemente non preso)
+    \item \texttt{01}: Weakly Not Taken (Debolmente non preso)
+    \item \texttt{10}: Weakly Taken (Debolmente preso)
+    \item \texttt{11}: Strongly Taken (Fortemente preso)
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/10_branch_prediction/images/2bit_counter.png}
+    \caption{Diagramma di transizione del contatore a saturazione a 2 bit.}
+    \label{fig:2bit_counter}
+\end{figure}
+
+Il salto viene predetto come \textit{Taken} se il contatore è maggiore della metà del fondo scala (ovvero \texttt{10} o \texttt{11}), e come \textit{Not Taken} se è inferiore (\texttt{00} o \texttt{01}). In hardware, questa decisione è immediata: \textbf{basta osservare il bit più significativo del contatore}. Se è \texttt{1}, la predizione è Taken; se è \texttt{0}, è Not Taken.
+
+Consideriamo lo stesso ciclo ripetuto nel tempo con un contatore a 2 bit:
+\begin{itemize}
+    \item \textbf{Prima esecuzione del ciclo:} Il contatore parte da \texttt{00} (Not Taken). Sbaglia il primo salto (diventa \texttt{01}), sbaglia il secondo salto (diventa \texttt{10}), dal terzo al penultimo indovina, poi sbaglia l'ultimo (il ciclo finisce, il salto non è preso, quindi da \texttt{11} scende a \texttt{10}). Nella prima esecuzione commettiamo 3 errori.
+    \item \textbf{Esecuzioni successive del ciclo:} Il contatore è rimasto a \texttt{10} (Weakly Taken). Quando il ciclo ricomincia, il primo salto è predetto correttamente come Taken (e il contatore sale a \texttt{11}). Tutti i salti saranno indovinati, tranne l'ultimo (che riporterà il contatore a \texttt{10}). Dalla seconda esecuzione in poi commettiamo \textbf{un solo errore} per intero ciclo (invece di due).
+\end{itemize}
+
+\textbf{Impatto delle prestazioni e utilità per RISC-V}
+L'efficacia della BHT dipende dalla dimensione del buffer. I benchmark mostrano che passare da 4096 entry (1 KB di memoria per contatori a 2 bit) a un numero illimitato di entry (zero aliasing) migliora l'accuratezza solo in modo marginale. 
+Tuttavia, il professore precisa una condizione fondamentale: \textbf{nel nostro processore RISC-V didattico a 5 stadi, la BHT non porta alcun vantaggio prestazionale}. Questo perché la BHT deve essere interrogata sapendo che l'istruzione è un salto, cosa che avviene nella fase di Decode. Nel nostro RISC-V, il salto viene già calcolato e risolto del tutto in fase di Decode. La predizione sarebbe pronta nello stesso istante in cui si conosce il risultato reale. La BHT diventa essenziale in pipeline più profonde, dove il fetch e il decode richiedono molti stadi prima che il salto venga effettivamente valutato.
+
+\subsection{Branch Target Buffer (BTB)}
+Un limite della Branch History Table è che predice \textit{se} salteremo, ma non ci dice \textit{dove} salteremo. Finché non calcoliamo l'indirizzo di destinazione (Target Address), il processore non può effettuare il fetch della nuova istruzione, perdendo cicli di clock.
+
+Il \textbf{Branch Target Buffer (BTB)} risolve questo problema comportandosi come una vera e propria cache accessibile già nella fase di \textbf{Fetch}.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Branch Prediction Techniques - Slide 25
+% Tipo: Diagramma
+% Descrizione: Architettura del Branch Target Buffer (PC -> Buffer -> Target PC + Prediction).
+% Punto di inserimento: Qui.
+% File da inserire: placeholder_btb_architecture.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/10_branch_prediction/images/btb_architecture.png}
+    \caption{Architettura del Branch Target Buffer.}
+\end{figure}
+
+Il BTB salva per ogni riga:
+\begin{enumerate}
+    \item L'indirizzo completo dell'istruzione di salto (circa 30 bit effettivi, scartando i due meno significativi).
+    \item L'indirizzo target a cui l'istruzione punta (altri 30 bit).
+    \item (Opzionale) I bit di predizione (es. contatore a saturazione a 2 bit).
+\end{enumerate}
+In totale, ogni entry costa almeno 60-62 bit, contro gli 8 bit di una riga di predittore BHT correlato. A causa di questo enorme costo hardware (fino a 10 volte superiore), il numero di righe di un BTB è solitamente ridotto, specialmente in sistemi embedded (il professore cita processori automotive con una singola riga o al massimo otto righe di BTB).
+
+\textbf{Comportamento in Fetch:}
+Mentre si effettua il fetch di una qualsiasi istruzione (di cui non si conosce ancora la natura), il PC viene inviato contemporaneamente alla memoria e al BTB.
+\begin{itemize}
+    \item \textbf{Hit (Trovato):} L'istruzione è un salto conosciuto. Se la predizione associata indica \textit{Taken}, il processore carica immediatamente nel PC il \textit{Target Address} fornito dal BTB. Al ciclo di clock successivo, il processore esegue il fetch direttamente alla destinazione corretta. \textbf{Penalità = 0 cicli}.
+    \item \textbf{Miss:} Si procede normalmente. Se in Decode si scopre che era un salto \textit{Taken}, si dovrà pagare la penalità standard e aggiornare il BTB.
+\end{itemize}
+Se il BTB hit predice \textit{Taken} ma il salto reale risulta \textit{Not Taken}, occorre annullare le istruzioni prelevate in modo errato, ripristinare il PC e aggiornare il BTB. In questo caso la penalità si aggira (nell'esempio delle slide) a 2 cicli di clock.
+
+\textbf{Calcolo delle Prestazioni del BTB}
+Consideriamo i seguenti parametri: accuratezza della predizione = 90\%; Hit rate nel buffer = 90\%; Salti Taken sul totale = 60\%; Penalità per errore = 2 cicli di clock.
+\begin{align*}
+    \text{Penalità media} &= (\text{Hit Rate} \times \text{Misprediction Rate} \times \text{Penalità}) \\
+    &\quad + ((1 - \text{Hit Rate}) \times \text{Branch Taken} \times \text{Penalità}) \\
+    &= (0.90 \times 0.10 \times 2) + (0.10 \times 0.60 \times 2) \\
+    &= 0.18 + 0.12 = \textbf{0.30 cicli di clock per salto.}
+\end{align*}
+Questo valore è nettamente inferiore ai classici 0.5 o più cicli di penalità medi ottenibili con tecniche meno avanzate.
+
+\subsection{Predittori Correlati (Predizione a 2 livelli)}
+I predittori visti finora (come la BHT) sono detti \textbf{predittori locali}, poiché decidono basandosi esclusivamente sulla storia passata del singolo salto.
+Tuttavia, l'esito di un salto dipende spesso dall'esito di salti precedenti nel codice, a causa delle correlazioni sui dati, come mostrato in questo esempio C:
+\begin{lstlisting}[language=C]
+if (aa == 2)
+    aa = 0;
+if (bb == 2)
+    bb = 0;
+if (aa != bb)
+    { ... }
+\end{lstlisting}
+L'esito del terzo \texttt{if} dipende fortemente da cosa è successo nei primi due.
+
+I \textbf{Predittori Correlati} (o a due livelli) sfruttano questa dipendenza tracciando globalmente l'esito degli ultimi $M$ salti eseguiti nel programma. 
+Si definisce \textbf{predittore $(m,n)$} un sistema che utilizza il comportamento degli ultimi $m$ salti per scegliere tra $2^m$ predittori indipendenti, ciascuno dei quali è un contatore a $n$ bit.
+
+L'hardware richiede:
+\begin{itemize}
+    \item Uno \textbf{Shift Register} a $m$ bit che memorizza la storia globale recente (\texttt{1}=Taken, \texttt{0}=Not Taken). A ogni nuovo salto, il valore scorre verso sinistra e il nuovo esito viene inserito.
+    \item Una memoria indicizzata dalla concatenazione (o combinazione) dell'indirizzo del salto e del valore dello Shift Register.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Branch Prediction Techniques - Slide 22
+% Tipo: Diagramma a blocchi
+% Descrizione: Implementazione del predittore correlato (2,2) con Shift Register globale.
+% Punto di inserimento: Qui.
+% File da inserire: placeholder_correlated_2_2.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/10_branch_prediction/images/correlated_2_2.png}
+    \caption{Architettura di un predittore correlato $(2,2)$.}
+\end{figure}
+
+Ad esempio, in un predittore $(2,2)$, si tengono a mente i due salti precedenti (stati dello shift register: \texttt{00}, \texttt{01}, \texttt{10}, \texttt{11}). Per ogni singola riga della tabella (cioè per ogni singolo salto del programma) esisteranno \textbf{quattro contatori separati a 2 bit}. Il processore guarderà il PC per trovare la riga, e guarderà lo Shift Register per capire quale delle quattro colonne (contatori) consultare.
+
+\textbf{G-Select e G-Share}
+Il modo in cui si combina l'indirizzo del salto con la storia globale definisce due varianti:
+\begin{itemize}
+    \item \textbf{G-Select:} I bit del PC e quelli dello Shift Register vengono semplicemente concatenati per formare l'indice della memoria.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{capitoli/10_branch_prediction/images/gselect.png}
+        \caption{Schema di predizione G-Select.}
+        \label{fig:gselect}
+    \end{figure}
+    
+    \item \textbf{G-Share:} I bit della storia globale vengono combinati tramite operazione logica \textbf{XOR} con i bit dell'indirizzo del salto. Questo permette di comprimere l'informazione di una storia molto lunga (es. 10 salti precedenti) senza richiedere una tabella di dimensioni astronomiche. Come mostrato empiricamente nei benchmark, la tecnica G-Share tende a comportarsi meglio rispetto alla BHT standard e alla G-Select, ottimizzando l'aliasing.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{capitoli/10_branch_prediction/images/gshare.png}
+        \caption{Schema di predizione G-Share.}
+        \label{fig:gshare}
+    \end{figure}
+
+\end{itemize}
+
+
+
+\subsection{Predittori Tournament}
+Poiché in alcune situazioni i predittori locali performano meglio, mentre in altre eccellono i predittori globali correlati, le moderne architetture (es. server e processori ad alte prestazioni) utilizzano i \textbf{Tournament Predictors}.
+Un predittore Tournament affianca un predittore locale, un predittore globale e un \textbf{Selettore}. Il selettore è a sua volta un contatore a saturazione a 2 bit, indicizzato dal PC del salto, il cui compito non è predire l'esito, ma \textit{scegliere quale predittore ascoltare}.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Branch Prediction Techniques - Slide 34
+% Tipo: Diagramma
+% Descrizione: Diagramma del Tournament Predictor con selettore (mux).
+% Punto di inserimento: Qui.
+% File da inserire: placeholder_tournament.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/10_branch_prediction/images/tournament.png}
+    \caption{Architettura di un Tournament Predictor.}
+\end{figure}
+
+Se il predittore locale continua a indovinare, il selettore lo favorisce. Se inizia a sbagliare ripetutamente, il selettore cambia stato (dopo due errori) e inizia a smistare le richieste al predittore globale. Come riportato a lezione, il Tournament Predictor abbatte il tasso asintotico di errore fino a un eccellente 2.6\%.
+
+\section{Esempi Pratici: Analisi del comportamento dei Predittori}
+
+Per comprendere a fondo le criticità e i punti di forza dei predittori visti, analizziamo in dettaglio un caso di studio proposto a lezione.
+
+\subsection{Presentazione del problema e Codice Assembly}
+Consideriamo il frammento di codice C già menzionato e la sua ipotetica traduzione in assembly RISC-V, eseguito all'interno di un ciclo da 100 iterazioni.
+
+\begin{lstlisting}[language=C]
+for(i=1; i<=100; i++){
+  read_data();
+  if (aa == 2)
+    aa = 0;
+  if (bb == 2)
+    bb = 0;
+  if (aa == bb)
+  { ... }
+}
+\end{lstlisting}
+
+\begin{verbatim}
+L0: ...
+    addi x3, x1, -2       # if (aa == 2) -> (aa-2 == 0)
+    bnez x3, L1           # Salta se diverso (aa != 2)
+    add  x1, x0, x0       # aa = 0
+L1: addi x3, x2, -2       # if (bb == 2) -> (bb-2 == 0)
+    bnez x3, L2           # Salta se diverso (bb != 2)
+    add  x2, x0, x0       # bb = 0
+L2: sub  x3, x1, x2       # if (aa == bb) -> (aa-bb == 0)
+    bnez x3, L3           # Salta se diverso (aa != bb)
+    ...
+L3: ...
+    addi x4, x4, -1       # i = i - 1
+    bnez x4, L0           # Ciclo for: salta indietro se i != 0
+    ...
+\end{verbatim}
+
+Analizzeremo il comportamento dei salti considerando contatori a 2 bit (\texttt{0} e \texttt{1} = Not Taken; \texttt{2} e \texttt{3} = Taken). I salti del programma (a \texttt{L1}, \texttt{L2}, \texttt{L3} e \texttt{L0}) si posizioneranno in indirizzi diversi, indicizzando linee separate nella BHT.
+
+\subsection{Analisi con Branch History Table (BHT a 2 bit)}
+Supponiamo una BHT di 1024 entry. Tutti i contatori iniziano a \texttt{0} (Strongly Not Taken).
+
+\textbf{CASO 1: I valori letti di \texttt{aa} e \texttt{bb} sono sempre diversi da 2 e diversi tra loro (es. \texttt{aa=4}, \texttt{bb=3}).}
+Poiché le variabili sono sempre diverse da 2, le condizioni di uguaglianza sono false e i salti in assembly (costruiti con la logica "salta se diverso") \textbf{vengono presi sempre}. 
+Nelle prime esecuzioni, la BHT predice "Not Taken", sbagliando sistematicamente su tutti i salti interni e incrementando i contatori. Alla terza iterazione, i contatori saturano verso il valore \texttt{3} (Strongly Taken) e da lì in avanti le predizioni saranno tutte corrette. L'unico salto a sbagliare alla fine sarà quello di uscita dal ciclo all'iterazione 100.
+In 100 iterazioni (400 salti totali valutati), il sistema commetterà 8 errori iniziali (fase di riscaldamento) più 1 errore finale, per un totale di \textbf{9 errori su 400 (Tasso di misprediction = 2.25\%)}. Questo è uno scenario ideale in cui la BHT eccelle.
+
+\textbf{CASO 2 (Lo Scenario Critico): I valori si alternano. Nelle iterazioni dispari sono diversi da 2, nelle iterazioni pari sono uguali a 2 (es. \texttt{aa=2}, \texttt{bb=2}).}
+Quando i dati sono \texttt{aa=2} e \texttt{bb=2}, i salti interni (che controllano il "diverso") \textbf{non vengono presi}. Questo causa il collasso della BHT:
+\begin{itemize}
+    \item Iterazione 1 (Dati diversi): I salti interni vengono presi, ma il predittore indicava Not Taken. Sbaglia e incrementa.
+    \item Iterazione 2 (Dati = 2): I predittori si sono portati a Weakly Not Taken. I salti interni questa volta NON vengono presi. Il predittore casualmente "indovina", e i contatori vengono riportati a 0.
+    \item Iterazione 3 (Dati diversi): I salti interni vengono presi di nuovo, ma i contatori sono a 0. Sbaglia tutto di nuovo.
+\end{itemize}
+In questo scenario alternato, la BHT non riesce mai a saturare i contatori per i salti interni: sbaglierà sistematicamente la metà dei salti. Alla fine delle 100 iterazioni, la BHT registrerà \textbf{153 errori su 400 (Tasso di misprediction = 38.25\%)}. L'inadeguatezza del predittore locale per pattern dipendenti dai dati è palese.
+
+\subsection{Analisi con Predittore Correlato (2,2)}
+Vediamo come il predittore a due livelli $(2,2)$ si comporta di fronte allo \textbf{Scenario Critico (CASO 2 alternato)}.
+Il sistema ha uno Shift Register globale a 2 bit inizializzato a \texttt{00}. Ad ogni salto, il risultato (1=Taken, 0=Not Taken) scorre nello Shift Register da destra a sinistra. Per ogni salto, non c'è più un solo contatore, ma 4 colonne tra cui scegliere in base allo stato dello Shift Register.
+
+L'effetto principale di questa architettura è che il \textbf{periodo di riscaldamento (warmup) è più lungo}: lo stesso salto, affrontato in iterazioni diverse, andrà a modificare contatori (colonne) diversi della stessa riga. 
+
+Tuttavia, dopo le prime 7-8 iterazioni di assestamento, emerge il tracciamento globale:
+\begin{itemize}
+    \item Nelle \textbf{iterazioni dispari}, quando il programma deve prendere i salti, lo Shift Register si porta rapidamente in stati come \texttt{01} o \texttt{11}. I contatori associati a queste specifiche colonne si "addestreranno" a predire Taken.
+    \item Nelle \textbf{iterazioni pari}, l'alternanza dei dati porta i salti a non essere presi. Lo Shift Register assumerà pattern come \texttt{10} o \texttt{00}. Il processore andrà a consultare colonne diverse rispetto a prima, le quali si addestreranno gradualmente a predire Not Taken.
+\end{itemize}
+
+A regime, il predittore correlato riesce a sbrogliare la dipendenza alternata perché riconosce i "pattern" dei salti precedenti (ad esempio: "se i due salti precedenti non sono stati presi, anche io non sarò preso").
+Il calcolo finale sui 400 salti, includendo il maggiore periodo di riscaldamento iniziale, mostra che il predittore commette in totale solo \textbf{13 errori su 400}. Il tasso di misprediction crolla al \textbf{3.25\%} (rispetto al disastroso 38.25\% della BHT locale). 
+Il professore nota come questo meccanismo dinamico si adatti perfettamente ai pattern complessi dei dati, a patto di avere un programma abbastanza lungo da superare la fase di riscaldamento iniziale.

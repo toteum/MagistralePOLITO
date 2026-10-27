@@ -266,8 +266,7 @@ Le finestre di calcolo permettono di evitare la riscrittura del codice e l'uso d
 Richiesta: Visualizzare importo corrente, importo totale per città, e importo totale assoluto di tutte le città.
 \begin{verbatim}
 SELECT Città, Mese, Importo, 
-       SUM(Importo) OVER (PARTITION BY Città) AS ImpTotaleCitta,
-       SUM(Importo) OVER () AS ImpComplessivoAssoluto
+       SUM(Importo) OVER (PARTITION BY Città) AS ImpTotale,
 FROM Vendite;
 \end{verbatim}
 

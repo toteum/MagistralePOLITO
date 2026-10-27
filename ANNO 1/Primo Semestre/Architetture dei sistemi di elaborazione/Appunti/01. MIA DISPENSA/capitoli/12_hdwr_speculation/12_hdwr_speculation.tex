@@ -1,3 +1,246 @@
-\chapter{Hardware speculation}
+\chapter{Speculazione Hardware e Reorder Buffer}
+\label{chap:speculazione-hardware}
 
-Questo capitolo è riservato allo studio della speculazione hardware.
+\section{Introduzione e Motivazioni}
+Nelle lezioni precedenti abbiamo analizzato l'evoluzione delle unità funzionali all'interno dei processori al fine di permettere una parallelizzazione di tutto il flusso delle istruzioni. Siamo partiti da processori in grado di eseguire un'istruzione alla volta, per poi spezzettare le diverse funzionalità e parallelizzare l'esecuzione all'interno dello stesso processore. In seguito, abbiamo introdotto l'algoritmo di Tomasulo, che permette di parallelizzare la fase di esecuzione (grazie a unità funzionali multiple, come quelle in virgola mobile) e di migliorare la fase di decodifica (tramite la \emph{issue} verso le Reservation Station). 
+
+Nonostante questo successo, basato sull'allocazione delle istruzioni in base alla disponibilità dei dati, manca ancora un elemento fondamentale per massimizzare le prestazioni: la \textbf{speculazione basata sull'hardware} (\textit{Hardware-based Speculation}). 
+Il problema principale risiede nelle dipendenze di controllo (i salti). Anche se utilizziamo tecniche di predizione dei salti, perdere tempo a causa di una predizione errata è estremamente costoso. In una pipeline corta (es. 5 stadi) il costo è limitato, ma in processori avanzati con pipeline profonde (15-20 stadi), un salto sbagliato significa dover scartare decine di istruzioni di cui avevamo già fatto il fetch, la decodifica e magari iniziato l'esecuzione.
+
+Per risolvere questo problema, dobbiamo mettere insieme tutte le tecniche affrontate finora: predizione dei salti, scheduling dinamico e speculazione.
+Fino ad ora, l'uso di un \emph{Branch Target Buffer} (BTB) ci ha aiutato, ma con un costo hardware notevole (salvare l'indirizzo dell'istruzione di salto e quello di destinazione richiede circa 60-64 bit per ogni linea, rendendo le tabelle molto pesanti rispetto a semplici predittori a 2 bit). Tuttavia, per i processori ad alte prestazioni (server, laptop, smartphone di fascia alta), questi costi hardware sono giustificati.
+
+Il nostro nuovo obiettivo è quindi quello di riuscire non solo a prevedere i salti e fare il fetch delle istruzioni, ma ad \textbf{eseguirle speculativamente} calcolando i risultati, mantenendo però la capacità di annullare tutto in modo pulito nel caso in cui la predizione si riveli errata.
+
+\section{Il Concetto di Speculazione Hardware}
+La speculazione basata sull'hardware è una tecnica per ridurre gli effetti delle dipendenze di controllo nei processori che implementano lo scheduling dinamico.
+Se un processore supporta la predizione dei salti combinata con lo scheduling dinamico, esso fa il fetch e la \emph{issue} delle istruzioni come se la predizione fosse sempre corretta. Con l'aggiunta della speculazione hardware, il processore si spinge oltre: \textbf{esegue} effettivamente queste istruzioni prima di sapere con certezza se il salto è stato predetto correttamente.
+
+Questo approccio combina tre idee fondamentali:
+\begin{itemize}
+    \item \textbf{Predizione dinamica dei salti} (Dynamic branch prediction).
+    \item \textbf{Scheduling dinamico} (Dynamic scheduling, es. Tomasulo).
+    \item \textbf{Speculazione} (Speculation).
+\end{itemize}
+
+In questo modo, il processore implementa una \textbf{Data Flow Execution}: le operazioni vengono eseguite non appena i loro operandi sono disponibili, indipendentemente dall'ordine del programma.
+
+Tra i processori reali che implementano la speculazione basata sull'hardware estendendo l'architettura di Tomasulo troviamo: PowerPC 603/604/G3/G4, MIPS R10000/R12000, Intel Pentium II/III/4, Alpha 21264, AMD K5/K6/Athlon e la famiglia ARM Cortex-A9. (L'unica eccezione sono i sistemi embedded o automotive a basso consumo, che spesso preferiscono pipeline più semplici a 5 stadi senza questa complessità).
+
+\section{Architettura Estesa: Il Reorder Buffer (ROB)}
+Qual era il problema principale dell'architettura di Tomasulo base? Non permetteva la speculazione sicura perché, non appena la fase di \emph{Execute} terminava, i risultati venivano immediatamente scritti sui registri o in memoria (\emph{Write Result}). Se avevamo eseguito un'istruzione basandoci su un salto predetto male, avevamo ormai "sporcato" lo stato del sistema salvando dati errati.
+
+Per rimediare, dobbiamo dividere l'esecuzione in due fasi distinte. L'architettura di base di Tomasulo viene mantenuta, ma estesa con una nuova struttura hardware chiamata \textbf{Reorder Buffer (ROB)}.
+Le due fasi diventano:
+\begin{enumerate}
+    \item \textbf{Calcolo dei risultati}: calcolo effettivo ed invio (\emph{bypassing}) temporaneo dei risultati ad altre istruzioni dipendenti.
+    \item \textbf{Aggiornamento dello stato (Commit)}: scrittura nel Register File e in memoria. Questo avviene \textbf{solo} quando l'istruzione non è più speculativa, garantendo così un \textbf{in-order commitment} (completamento in ordine).
+\end{enumerate}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Slide 8 (e 14 della seconda presentazione)
+% Tipo: Diagramma a blocchi
+% Descrizione: Schema a blocchi dell'architettura di Tomasulo modificata con il Reorder Buffer. Mostra FP Op Queue, Reservation Stations, FP adders/multipliers, Register File, Reorder Buffer e il Common Data Bus (CDB).
+% Punto di inserimento: Qui, dopo l'introduzione del ROB.
+% File da inserire: tomasulo_rob_architecture
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/12_hdwr_speculation/images/tomasulo_rob_architecture}
+    \caption{Architettura di Tomasulo modificata con il Reorder Buffer. Le istruzioni vengono eseguite fuori ordine, ma il commit avviene in ordine, garantendo la correttezza del programma anche in presenza di speculazione sui salti.}
+    \label{fig:tomasulo_rob_architecture}
+\end{figure}
+
+\subsection{Struttura e Campi del ROB}
+Il ROB è una struttura dati che contiene i risultati delle istruzioni fintanto che queste non hanno ancora fatto il \emph{commit}.
+Fisicamente, il ROB è implementato come un \textbf{buffer circolare}. In un processore reale possiede tipicamente una trentina di linee (\emph{entries}), ma per scopi didattici e di esame lo supporremo spesso infinitamente capiente.
+
+Oltre a fornire registri virtuali aggiuntivi, il ROB \textbf{integra e sostituisce lo Store Buffer} che esisteva nell'architettura di Tomasulo originale, centralizzando il controllo delle scritture.
+
+Ogni linea (entry) del ROB contiene tipicamente oltre un centinaio di bit (rendendolo un componente hardware piuttosto grande e costoso) e include quattro campi fondamentali:
+\begin{itemize}
+    \item \textbf{Instruction type}: Indica il tipo di istruzione (salto, store, o operazione su registri). Questo serve al ROB per capire che tipo di elaborazione finale eseguire.
+    \item \textbf{Destination}: L'indirizzo di memoria (per le store) o il numero del registro di destinazione in cui andrà scritto il risultato definitivo.
+    \item \textbf{Value}: Il valore calcolato dall'istruzione (salvato temporaneamente in attesa del commit).
+    \item \textbf{Ready}: Un flag che indica se l'istruzione ha completato la sua esecuzione (il risultato è calcolato e presente nel campo \textit{Value}).
+\end{itemize}
+
+\subsection{ROB, Register File e Renaming}
+Con l'introduzione del ROB, cambia profondamente il modo in cui gestiamo il \textbf{Register Renaming}. 
+Nell'architettura originale, la Reservation Station rinominava i registri: il Register File puntava alla Reservation Station che avrebbe prodotto il dato.
+Ora, i dati calcolati possono essere letti da due posti:
+\begin{itemize}
+    \item dal \textbf{Register File}, se l'istruzione che ha prodotto il dato ha già fatto il commit (dato definitivo).
+    \item dal \textbf{ROB}, se l'istruzione ha completato l'esecuzione ma non ha ancora fatto il commit.
+\end{itemize}
+Pertanto, al momento della \emph{issue}, non si cerca più la Reservation Station, ma si rinomina il registro di destinazione con la \textbf{linea del ROB} assegnata a quell'istruzione. Questo viene tracciato attraverso una \textbf{Register Alias Table (RAT)}, che mappa i registri architetturali sulle entry fisiche del ROB.
+
+\section{Le Quattro Fasi dell'Esecuzione}
+Con l'introduzione del ROB, la pipeline si espande da 3 a 4 fasi principali: \emph{Issue}, \emph{Execute}, \emph{Write result} e \emph{Commit}.
+
+\subsection{1. Issue (o Dispatch)}
+Le istruzioni vengono estratte in ordine dalla coda delle istruzioni (\emph{Instruction queue}).
+Un'istruzione può fare la issue \textbf{se e solo se}:
+\begin{enumerate}
+    \item C'è una \textbf{Reservation Station libera} per il suo tipo di operazione.
+    \item C'è uno \textbf{slot (entry) libero nel Reorder Buffer}.
+\end{enumerate}
+Se una di queste due risorse manca, la \emph{issue} va in stallo strutturale (structural stall).
+
+In questa fase:
+\begin{itemize}
+    \item Vengono inviati alla Reservation Station gli operandi sorgente, se già disponibili (prelevandoli dal Register File o dal ROB).
+    \item Viene inviato alla Reservation Station il numero (tag) della linea del ROB appena allocata per questa istruzione. Questo tag marchierà il risultato finale sul bus.
+    \item La RAT (Register Alias Table) viene aggiornata per far puntare il registro di destinazione dell'istruzione alla nuova linea allocata nel ROB.
+\end{itemize}
+
+\subsection{2. Execute}
+L'esecuzione inizia (fuori ordine) non appena tutti gli operandi necessari sono pronti nella Reservation Station.
+Questo meccanismo elimina alla radice gli azzardi \textbf{RAW (Read After Write)}, poiché l'operazione attende passivamente i dati.
+Se un dato non era pronto al momento della \emph{issue}, verrà prelevato direttamente dal \textbf{Common Data Bus (CDB)} (\emph{forwarding}) non appena l'istruzione precedente lo produrrà.
+La durata di questa fase dipende dal tipo di istruzione (es. solitamente 1 colpo di clock per interi, 2 per somme in virgola mobile, 10 per moltiplicazioni, fino a 40 per le divisioni, e 2 per le Load).
+
+\subsection{3. Write Result}
+Non appena il risultato viene calcolato dall'unità funzionale, esso viene messo sul \textbf{CDB} accompagnato dal tag (il numero della linea del ROB associata).
+Da questo bus il dato viaggia verso due destinazioni principali:
+\begin{enumerate}
+    \item Va al \textbf{Reorder Buffer}, che salva il valore nel campo \textit{Value} della riga corrispondente e imposta il flag \textit{Ready} a vero.
+    \item Va alle \textbf{Reservation Station} che erano in attesa di quel tag specifico per poter avviare la loro fase di esecuzione.
+\end{enumerate}
+\textbf{Attenzione:} in questa fase NON si aggiornano né i registri, né la memoria. Inoltre, la Reservation Station che ha terminato l'operazione viene liberata in questo momento, rendendosi disponibile per nuove \emph{issue}.
+
+\subsection{4. Commit (o Completion/Graduation)}
+Questa è la fase finale che ci assicura la correttezza del programma. Il ROB è ordinato in modo sequenziale (secondo l'ordine originale del programma).
+La fase di commit viene eseguita \textbf{strettamente in ordine}, verificando l'istruzione che si trova in cima (\emph{head}) al buffer circolare del ROB.
+
+Quando un'istruzione raggiunge la cima (top) del ROB:
+\begin{itemize}
+    \item Se l'istruzione è andata a buon fine ed è pronta (Ready = Yes), il suo risultato (\textit{Value}) viene scritto definitivamente nel \textbf{Register File} o, nel caso di una Store, in \textbf{Memoria}.
+    \item \textbf{Se l'istruzione è un salto predetto in modo errato}: il buffer viene svuotato (flush). Tutte le istruzioni successive al salto (che magari avevano già completato l'esecuzione in modo speculativo) vengono brutalmente scartate dal ROB senza mai scrivere nei registri o in memoria. Il processore fa quindi il fetch dell'istruzione target corretta, pagando la penalità in tempo ma garantendo la consistenza dei dati.
+    \item In ogni caso, dopo il commit o il flush, la linea del ROB viene etichettata come libera, rendendosi disponibile per la coda circolare.
+\end{itemize}
+
+\section{Gestione dei Pericoli, della Memoria e delle Eccezioni}
+
+\subsection{Azzardi Strutturali e sui Dati (WAW, WAR, RAW)}
+Gli azzardi \textbf{WAW} (Write After Write) e \textbf{WAR} (Write After Read) sono completamente eliminati. Il motivo è duplice:
+\begin{itemize}
+    \item Il \textbf{Dynamic Renaming} fatto in fase di \emph{issue} (creando tante copie virtuali dei registri quante sono le linee del ROB allocate).
+    \item L'aggiornamento definitivo in memoria e nei registri avviene strettamente in ordine nella fase di \emph{commit}.
+\end{itemize}
+
+I \textbf{RAW (Read After Write) attraverso la memoria} sono i più insidiosi (due istruzioni potrebbero accedere allo stesso indirizzo non noto a priori). Per prevenirli:
+\begin{itemize}
+    \item Le istruzioni di Load e Store eseguono il calcolo dell'\textbf{indirizzo effettivo in ordine}, durante la loro fase di esecuzione.
+    \item Una Load non può accedere alla memoria se nel ROB è presente una Store precedente che ha come indirizzo di destinazione lo stesso indirizzo della Load (fino a quando la Store non rende disponibile il dato o non viene elaborata).
+\end{itemize}
+
+Le istruzioni di \textbf{Store} calcolano l'indirizzo durante l'Execute, ma \textbf{scrivono fisicamente in memoria soltanto nella fase di Commit}. Questo significa che l'operando di ingresso per una Store serve realmente solo al momento del commit (spesso richiedendo un campo addizionale nel ROB per indicare da dove debba provenire).
+
+\subsection{Gestione Precisa delle Eccezioni}
+Il ROB rappresenta una soluzione elegantissima al problema delle eccezioni (es. divisione per zero, page fault).
+In pipeline complesse, un'istruzione lenta potrebbe sollevare un'eccezione mentre istruzioni successive (più veloci) hanno già completato la loro esecuzione. Se salvassimo subito i dati (come in Tomasulo senza ROB), l'eccezione lascerebbe il processore in uno stato inconsistente.
+
+Con il ROB è garantita la \textbf{gestione precisa delle eccezioni (Fully precise exception handling)}.
+Se un'istruzione genera un'eccezione durante la fase di Execute, l'eccezione non viene gestita immediatamente. Invece, viene annotato un flag nel ROB.
+L'eccezione viene materialmente "scatenata" \textbf{solo quando l'istruzione raggiunge la fase di Commit}. 
+A quel punto:
+\begin{enumerate}
+    \item Il processore se ne accorge, non esegue il commit.
+    \item Si effettua un \emph{flush} di tutte le istruzioni successive nel ROB (cancellando così qualsiasi modifica temporanea generata dalle istruzioni successive, anche se avevano completato la loro fase di execute).
+    \item Si passa il controllo alla routine del sistema operativo per la gestione dell'eccezione.
+    \item Al ritorno, si riprenderà l'esecuzione a partire da uno stato del processore pulito e perfettamente congruente.
+\end{enumerate}
+Se l'istruzione che solleva l'eccezione viene scartata (flush) prima ancora di arrivare al commit (ad esempio perché era successiva a un salto predetto male), l'eccezione viene semplicemente ignorata (e giustamente, dato che quell'istruzione non avrebbe mai dovuto essere eseguita).
+
+\subsection{Eventi Costosi e Speculazione}
+Quando si verifica un evento "costoso" (come un miss nella cache L2 o L3, o un miss del TLB - Translation Lookaside Buffer) in modo speculativo, la penalità di stallo è talmente lunga che alcuni processori preferiscono fermare l'esecuzione finché l'evento non diviene non-speculativo. Al contrario, eventi a basso costo (come un miss in cache L1, che si risolve in una ventina di colpi di clock per accedere alla L2), vengono normalmente proseguiti e risolti in via speculativa grazie al ROB.
+
+\section{Esempi Pratici di Evoluzione delle Istruzioni}
+
+\subsection{Esempio 1: Esecuzione FP e Stato del ROB}
+Consideriamo questo frammento di codice in virgola mobile:
+\begin{verbatim}
+fld    f6, 32(x2)
+fld    f2, 44(x3)
+fmul.d f0, f2, f4
+fsub.d f8, f2, f6
+fdiv.d f0, f0, f6
+fadd.d f6, f8, f2
+\end{verbatim}
+Ipotizziamo latenze di: Add = 2, Mul = 10, Div = 40 cicli.
+Immaginiamo la situazione in cui le due `fld` hanno fatto \emph{Commit}. La `fmul` sta finendo, mentre `fsub` e `fadd` hanno già completato il calcolo (essendo molto più veloci della divisione o moltiplicazione) e aspettano nel ROB. La `fdiv` sta eseguendo.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Slide 16-18 (prima presentazione)
+% Tipo: Tabelle (ROB, Reservation Stations, FP Registers)
+% Descrizione: Stato del ROB, Reservation Stations e Registri per l'esempio 1.
+% Punto di inserimento: Qui
+% File da inserire: table_rob_example_1
+
+Essendo uno schema molto chiaro, riproduciamo nativamente in LaTeX la situazione del \textbf{Reorder Buffer} corrispondente a questo preciso istante per evidenziarne i concetti:
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{ccclllc}
+\toprule
+\textbf{Entry} & \textbf{Busy} & \textbf{Instruction} & \textbf{Dest} & \textbf{State} & \textbf{Value} \\
+\midrule
+1 & No & fld f6,32(x2) & f6 & Commit & Mem[32 + Regs[x2]] \\
+2 & No & fld f2,44(x3) & f2 & Commit & Mem[44 + Regs[x3]] \\
+3 & Yes & fmul.d f0,f2,f4 & f0 & Write result & \#2 $\times$ Regs[f4] \\
+4 & Yes & fsub.d f8,f2,f6 & f8 & Write result & \#2 - \#1 \\
+5 & Yes & fdiv.d f0,f0,f6 & f0 & Execute & \\
+6 & Yes & fadd.d f6,f8,f2 & f6 & Write result & \#4 + \#2 \\
+\bottomrule
+\end{tabular}}
+\caption{Stato del ROB. Si noti come le istruzioni 4 e 6 siano pronte al commit (Write result completato), ma debbano attendere che la 3 finisca e faccia commit per rispettare l'ordine.}
+\end{table}
+
+\subsection{Esempio 2: Speculazione sui Salti (Evoluzione temporale)}
+Consideriamo un secondo esempio più incentrato sul ciclo dinamico e sull'aggiornamento della \textbf{Register Alias Table (RAT)}:
+\begin{verbatim}
+1. LD   F0, 10(R2)
+2. ADDD F10, F4, F0
+3. DIVD F2, F10, F6
+4. BNE  F2, <LAB01>
+5. LD   F4, 0(R3)
+6. ADDD F0, F4, F6
+7. ADDD F0, F4, F6
+<LAB01>
+\end{verbatim}
+Analizziamo alcuni step salienti di questo flusso (le istruzioni 6 e 7 sono volutamente ripetute per mostrare la sovrascrittura di RAT su F0):
+
+\textbf{Fase di Issue Speculativa (Cicli 4-7)}:
+Il processore incontra il salto (`BNE`). Invece di fermarsi, il predittore ipotizza che il salto NON verrà preso. Il processore alloca le istruzioni 5, 6 e 7 nel ROB in modo \emph{speculativo}.
+Nella tabella RAT, il registro F0 viene aggiornato in sequenza. Quando l'istruzione 6 entra nel ROB alla riga \textit{ROB6}, il RAT mappa `F0 $\rightarrow$ ROB6`. Nel colpo di clock successivo, la \emph{issue} dell'istruzione 7 (che scrive anch'essa su F0) aggiorna nuovamente la RAT a `F0 $\rightarrow$ ROB7`. Da questo momento, qualsiasi istruzione successiva che necessiti di F0 leggerà dal tag ROB7.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lclll}
+\toprule
+\textbf{ROB Entry} & \textbf{Dest} & \textbf{Instruction} & \textbf{Done?} \\
+\midrule
+ROB1 & F0 & LD F0, 10(R2) & No \\
+ROB2 & F10 & ADDD F10, F4, F0 & No \\
+ROB3 & F2 & DIVD F2, F10, F6 & No \\
+ROB4 & -- & BNE F2, <LAB01> & No \\
+ROB5 & F4 & LD F4, 0(R3) & No \\
+ROB6 & F0 & ADDD F0, F4, F6 & No \\
+ROB7 & F0 & ADDD F0, F4, F6 & No \\
+\bottomrule
+\end{tabular}
+\caption{Stato dopo la issue di tutte le istruzioni. RAT in questo istante: F0 $\rightarrow$ ROB7, F2 $\rightarrow$ ROB3, F4 $\rightarrow$ ROB5, F10 $\rightarrow$ ROB2.}
+\end{table}
+
+\textbf{Completamento fuori ordine (Out-of-order execution)}:
+Poiché le Load e le Addizioni sono molto più veloci della Divisione (`DIVD`), esse terminano la fase di execute ed aggiornano il ROB col flag \textit{Done=Yes} (Write Result effettuato). Tuttavia NON possono fare il commit perché bloccate dalle istruzioni più vecchie.
+La Load alla entry \textit{ROB5} finisce, seguita a ruota dalle due ADDD (\textit{ROB6} e \textit{ROB7}). Il risultato viene posizionato nel ROB ma non nel Register File.
+Se il salto alla \textit{ROB4} fosse stato predetto male, l'esecuzione di 5, 6 e 7 verrebbe invalidata (\emph{flushed}) e F0 manterrebbe il vecchio valore che aveva prima del ramo, salvandoci da uno stato corrotto.
+
+\textbf{Commit e Risoluzione della Speculazione}:
+Le istruzioni 1 e 2 completano e fanno il \emph{Commit} (il valore passa dal ROB al Register file e la riga ROB viene liberata).
+Successivamente, la \textit{ROB3} (DIVD) finalmente calcola e fa il commit, sbloccando la validazione del salto.
+L'istruzione \textit{ROB4} (BNE) calcola la condizione e certifica che il salto non doveva essere preso: la speculazione ha avuto successo! Il flag di \emph{commit} scatta e si procede a fare il commit per le istruzioni 5, 6 e 7 in sequenza, le quali finalmente aggiornano i registri architetturali (F4 diviene M[10], F0 assumerà prima $<$val2$>$ generato da ROB6 e istantaneamente sovrascritto col $<$val3$>$ generato da ROB7).
+

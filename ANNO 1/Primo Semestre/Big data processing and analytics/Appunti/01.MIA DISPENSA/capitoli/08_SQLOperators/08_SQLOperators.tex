@@ -1,0 +1,264 @@
+\chapter{Operazioni di Algebra Relazionale con MapReduce}
+
+\section{Introduzione all'Algebra Relazionale in MapReduce}
+
+Il framework MapReduce, così come Spark, viene utilizzato molto di frequente per pre-elaborare i dati, ad esempio all'interno di processi ETL (Extract, Transform, Load) nei Data Warehouse, oppure come fase di preparazione dei dati prima dell'applicazione di algoritmi di Machine Learning. Spesso, se i dati sono rappresentati sotto forma di tabelle relazionali, questa pre-elaborazione richiede l'esecuzione di operazioni tipiche dell'algebra relazionale o interrogazioni in stile SQL.
+
+L'algebra relazionale e il linguaggio SQL mettono a disposizione diversi operatori fondamentali:
+\begin{itemize}
+    \item Selezione (Selection)
+    \item Proiezione (Projection)
+    \item Unione, Intersezione e Differenza (operazioni insiemistiche)
+    \item Join
+    \item Aggregazioni e raggruppamenti (Group by)
+\end{itemize}
+
+\subsection{Efficienza e vincoli sui dati}
+È importante sottolineare un aspetto legato alle prestazioni: l'implementazione di questi operatori tramite MapReduce è realmente efficiente solo quando è necessaria una \textbf{scansione completa} (full scan) delle tabelle di input. Questo significa che l'approccio è ottimale per interrogazioni \textit{non selettive}, che devono elaborare grandi moli di dati. Al contrario, query altamente selettive (che restituiscono solo un piccolo sottoinsieme di tuple rispetto al database originale) sono generalmente inefficienti se implementate con un approccio MapReduce puro, poiché il costo di avvio dei task e di lettura del dato distribuito supera i benefici.
+
+Nel contesto di Hadoop, le relazioni (tabelle), anche quelle di grandissime dimensioni, sono memorizzate nel file system distribuito HDFS. Esse vengono suddivise in blocchi e distribuite sui vari server del cluster.
+Come convenzione fondamentale, derivata dalla teoria dei database relazionali, \textbf{le tabelle non devono contenere record duplicati}. Questo vincolo deve essere rigorosamente garantito:
+\begin{enumerate}
+    \item nei file di input (si assume che non vi siano righe identiche all'interno della stessa tabella);
+    \item nei file di output generati dalle nostre applicazioni MapReduce.
+\end{enumerate}
+
+\section{Operazioni su Singola Tabella}
+
+Le prime due operazioni fondamentali operano su una singola tabella, selezionandone un sottoinsieme di righe (Selezione) o di colonne (Proiezione). Si assume in questo caso che l'input sia costituito da un singolo grande file associato alla tabella.
+
+\subsection{Selezione (Selection)}
+
+L'operatore di selezione, denotato formalmente come \( \sigma_{C}(R) \), applica un predicato (o condizione) logico \( C \) a ciascun record della tabella \( R \). Il risultato è una nuova relazione che contiene esclusivamente i record che soddisfano il predicato \( C \).
+Poiché il vincolo viene valutato a livello di singolo record (top-level), questa operazione equivale a una clausola \texttt{WHERE} in SQL e può essere implementata utilizzando il \textbf{Filtering pattern} (pattern di filtraggio).
+
+\subsubsection{Esempio di Selezione}
+Consideriamo una tabella \texttt{Courses} e supponiamo di voler estrarre solo i corsi erogati nel secondo semestre, ovvero applicare l'operazione \( \sigma_{\text{Semester}=2}(\text{Courses}) \).
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|c|l|}
+        \hline
+        \textbf{CCode} & \textbf{CName} & \textbf{Semester} & \textbf{ProfID} \\
+        \hline
+        M2170 & Computer science & 1 & D102 \\
+        \textit{M4880} & \textit{Digital systems} & \textit{2} & \textit{D104} \\
+        F1401 & Electronics & 1 & D104 \\
+        \textit{F0410} & \textit{Databases} & \textit{2} & \textit{D102} \\
+        \hline
+    \end{tabular}
+    \caption{Tabella di input \texttt{Courses}. Le righe in corsivo soddisfano la condizione.}
+\end{table}
+
+Il risultato atteso sarà composto solo dalle righe selezionate:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|c|l|}
+        \hline
+        \textbf{CCode} & \textbf{CName} & \textbf{Semester} & \textbf{ProfID} \\
+        \hline
+        M4880 & Digital systems & 2 & D104 \\
+        F0410 & Databases & 2 & D102 \\
+        \hline
+    \end{tabular}
+    \caption{Risultato della selezione \( \sigma_{\text{Semester}=2}(\text{Courses}) \).}
+\end{table}
+
+\subsubsection{Implementazione MapReduce}
+La selezione può essere implementata come un \textbf{Map-only job} (senza fase di reduce), poiché non richiede il raggruppamento di dati. 
+Il metodo \texttt{map} viene invocato per ogni linea del file di input (che rappresenta un record).
+\begin{itemize}
+    \item Il mapper verifica se il record in input soddisfa la condizione \( C \).
+    \item Se la condizione è verificata, emette una coppia chiave-valore dove la chiave è l'intero record e il valore è \texttt{NullWritable}.
+    \item Se la condizione non è verificata, il record viene semplicemente ignorato (scartato).
+\end{itemize}
+In questo modo, il file di output conterrà unicamente i record di interesse.
+
+\subsection{Proiezione (Projection)}
+
+L'operatore di proiezione, denotato come \( \pi_{S}(R) \), seleziona per ogni record della tabella \( R \) soltanto il sottoinsieme di attributi (colonne) specificato in \( S \).
+Questa operazione produce una relazione con uno schema ridotto (uguale a \( S \)). 
+A differenza della selezione, in cui i record completi garantiscono l'assenza di duplicati intrinseca (se non presenti in input), estraendo solo alcune colonne potremmo generare record identici. Per rispettare la definizione algebrica, \textbf{la proiezione deve rimuovere i duplicati}. In SQL, questo equivale a un'operazione \texttt{SELECT DISTINCT} piuttosto che a una semplice \texttt{SELECT}.
+
+\subsubsection{Esempio di Proiezione}
+Data la tabella \texttt{Professors}, vogliamo estrarre i soli cognomi di tutti i professori: \( \pi_{\text{PSurname}}(\text{Professors}) \).
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \textbf{ProfId} & \textbf{PSurname} & \textbf{Department} \\
+        \hline
+        D102 & \textit{Smith} & Computer engineering \\
+        D105 & \textit{Jones} & Computer engineering \\
+        D104 & \textit{Smith} & Electronics \\
+        \hline
+    \end{tabular}
+    \caption{Tabella di input \texttt{Professors}.}
+\end{table}
+
+Estraendo la colonna \texttt{PSurname}, il cognome "Smith" comparirebbe due volte. Il risultato corretto rimuove la duplicazione:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|}
+        \hline
+        \textbf{PSurname} \\
+        \hline
+        Smith \\
+        Jones \\
+        \hline
+    \end{tabular}
+    \caption{Risultato della proiezione \( \pi_{\text{PSurname}}(\text{Professors}) \).}
+\end{table}
+
+\subsubsection{Implementazione MapReduce}
+Per implementare la proiezione e contestualmente eliminare i duplicati, utilizziamo una variazione del pattern di rimozione dei duplicati, necessitando sia della fase di Map che della fase di Reduce.
+\begin{itemize}
+    \item \textbf{Fase di Map:} Il mapper analizza un record \( r \) per volta. Estrae i valori degli attributi desiderati (l'insieme \( S \)) scartando gli altri, formando così un nuovo record \( r' \) "ridotto". Il mapper emette la coppia chiave-valore dove la chiave è \( r' \) e il valore è \texttt{NullWritable}.
+    \item \textbf{Fase di Reduce:} Il framework di shuffle and sort raggrupperà tutte le chiavi identiche. Se un record proiettato compare più volte (es. "Smith"), il metodo \texttt{reduce} riceverà la chiave "Smith" e un iterabile contenente tanti oggetti \texttt{NullWritable} quante sono state le occorrenze in input. Il reducer, a prescindere dal numero di valori nell'iterabile, emetterà in output esattamente \textbf{una sola copia} della chiave (coppia \texttt{<r', NullWritable>}).
+\end{itemize}
+In questo modo, la deduplicazione è garantita a livello di attributo e non di record completo.
+
+\section{Operazioni Insiemistiche su Due Tabelle}
+
+Le operazioni insiemistiche (Unione, Intersezione, Differenza) operano su due tabelle di input \( R \) ed \( S \). 
+Affinché queste operazioni siano applicabili, vi è un vincolo forte: \textbf{le due tabelle devono avere lo stesso schema} (stesso numero e tipo di attributi). 
+Poiché dobbiamo leggere i dati da due sorgenti/tabelle differenti per processarli nello stesso job MapReduce, sfruttiamo la funzionalità \texttt{MultipleInputs} di Hadoop. Questa permette di assegnare una specifica classe Mapper a ciascun file/tabella di input. L'output di tutti i mapper deve però essere coerente, producendo lo stesso tipo di coppie chiave-valore per alimentare correttamente un'unica tipologia di Reducer.
+
+\subsection{Unione (Union)}
+
+L'operatore di unione \( R \cup S \) produce una relazione contenente tutti i record che compaiono in \( R \), in \( S \), o in entrambi. Come sempre in algebra relazionale, se un record è presente in entrambe le tabelle, \textbf{nel risultato finale ne deve comparire una sola copia}.
+
+\subsubsection{Esempio di Unione}
+Consideriamo due tabelle contenenti rispettivamente i professori dei corsi triennali (\texttt{DegreeCourseProf}) e magistrali (\texttt{MasterCourseProf}). Vogliamo unire questi due insiemi.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \multicolumn{3}{|c|}{\textbf{DegreeCourseProf (R)}} \\
+        \hline
+        \textbf{ProfID} & \textbf{PSurname} & \textbf{Department} \\
+        \hline
+        D102 & Smith & Computer engineering \\
+        D105 & Jones & Computer engineering \\
+        D104 & White & Electronics \\
+        \hline
+    \end{tabular}
+    \quad
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \multicolumn{3}{|c|}{\textbf{MasterCourseProf (S)}} \\
+        \hline
+        \textbf{ProfID} & \textbf{PSurname} & \textbf{Department} \\
+        \hline
+        D102 & Smith & Computer engineering \\
+        D101 & Red & Electronics \\
+        \hline
+    \end{tabular}
+    \caption{Tabelle di input. Il professore D102 "Smith" è presente in entrambe.}
+\end{table}
+
+Il risultato atteso manterrà una sola riga per D102:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \textbf{ProfID} & \textbf{PSurname} & \textbf{Department} \\
+        \hline
+        D102 & Smith & Computer engineering \\
+        D105 & Jones & Computer engineering \\
+        D104 & White & Electronics \\
+        D101 & Red & Electronics \\
+        \hline
+    \end{tabular}
+    \caption{Risultato di \texttt{DegreeCourseProf} $\cup$ \texttt{MasterCourseProf}.}
+\end{table}
+
+\subsubsection{Implementazione MapReduce}
+\begin{itemize}
+    \item \textbf{Fase di Map:} Vengono usate due classi Mapper distinte. Entrambe, per ogni record in input \( t \), emettono una coppia chiave-valore con chiave il record \( t \) e valore \texttt{NullWritable}.
+    \item \textbf{Fase di Reduce:} Il reducer verrà invocato una volta per ogni record distinto (chiave). Se il record apparteneva solo a una tabella, la lista dei valori conterrà un solo \texttt{NullWritable}. Se apparteneva ad entrambe, la lista ne conterrà due. Il reducer semplicemente emette \textbf{una singola copia} della chiave ignorando il numero di valori presenti nell'iterabile. Questo realizza di fatto una deduplicazione globale, soddisfacendo la condizione di Unione.
+\end{itemize}
+
+\subsection{Intersezione (Intersection)}
+
+L'intersezione \( R \cap S \) produce una relazione contenente \textbf{solo} i record che appaiono contemporaneamente sia in \( R \) sia in \( S \).
+
+\subsubsection{Esempio di Intersezione}
+Basandoci sull'esempio precedente, vogliamo trovare solo i professori che insegnano in \textit{entrambi} i livelli di corso. 
+Risulta evidente che l'unico record a soddisfare la condizione è quello associato a D102 ("Smith").
+
+\subsubsection{Implementazione MapReduce}
+In questo caso abbiamo bisogno di tracciare la provenienza di ogni record per capire se si trovava in entrambe le tabelle.
+\begin{itemize}
+    \item \textbf{Fase di Map:} Anche qui si usano due classi Mapper.
+    \begin{itemize}
+        \item Il Mapper assegnato ad \( R \) emette: chiave = record \( t \), valore = la stringa \texttt{"R"}.
+        \item Il Mapper assegnato ad \( S \) emette: chiave = record \( t \), valore = la stringa \texttt{"S"}.
+    \end{itemize}
+    \item \textbf{Fase di Reduce:} Il reducer viene invocato per ogni chiave distinta. Come decidiamo se emettere il record?
+    Vi è un'intuizione fondamentale: poiché sappiamo dalle ipotesi iniziali che le singole tabelle di input non contengono duplicati interni, \textbf{un record può apparire al massimo due volte} (una volta proveniente da \( R \), una volta da \( S \)). Di conseguenza, non è strettamente necessario iterare per verificare se la lista contiene sia "R" che "S". È sufficiente \textbf{contare gli elementi dell'iterabile}: se l'iterabile contiene esattamente due valori, significa inequivocabilmente che il record era presente in entrambe le tabelle. In questo caso (e solo in questo), il reducer emette la coppia \texttt{<t, NullWritable>}.
+\end{itemize}
+
+\subsection{Differenza (Difference)}
+
+L'operazione di differenza \( R - S \) seleziona tutti e soli i record che sono presenti in \( R \) ma \textbf{non} sono presenti in \( S \). 
+A differenza di Unione e Intersezione, l'ordine delle relazioni è fondamentale: \( R - S \neq S - R \).
+
+\subsubsection{Esempio di Differenza}
+Vogliamo trovare i professori che insegnano nei corsi triennali (\( R \)), ma \textit{non} in quelli magistrali (\( S \)). Dalla tabella iniziale dobbiamo escludere "Smith" perché presente anche in magistrale, mantenendo solo "Jones" e "White".
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \textbf{ProfID} & \textbf{PSurname} & \textbf{Department} \\
+        \hline
+        D105 & Jones & Computer engineering \\
+        D104 & White & Electronics \\
+        \hline
+    \end{tabular}
+    \caption{Risultato della differenza \texttt{DegreeCourseProf} $-$ \texttt{MasterCourseProf}.}
+\end{table}
+
+\subsubsection{Implementazione MapReduce}
+Come per l'intersezione, tracciamo la provenienza:
+\begin{itemize}
+    \item \textbf{Fase di Map:} Utilizzando il \texttt{MultipleInputs}, il Mapper di \( R \) emette il record con valore \texttt{"R"}, e il Mapper di \( S \) emette il record con valore \texttt{"S"}.
+    \item \textbf{Fase di Reduce:} L'obiettivo è tenere solo ciò che sta in \( R \) in via esclusiva. Il reducer analizza l'iterabile dei valori per la chiave \( t \). Il record \( t \) fa parte del risultato finale se e solo se l'iterabile contiene \textbf{un solo elemento}, e questo elemento \textbf{è pari a "R"}. Se l'iterabile contiene "S", o contiene sia "R" che "S", il record viene scartato.
+\end{itemize}
+
+\section{Altre Operazioni SQL (Join e Aggregazioni)}
+
+Oltre alle selezioni, proiezioni e operazioni insiemistiche, le query SQL classiche prevedono la combinazione di più attributi e il calcolo di statistiche.
+
+\subsection{Join}
+L'operazione di Join relazionale viene affrontata sfruttando pattern dedicati all'interno di MapReduce. A seconda della dimensione delle tabelle, si sceglie tra:
+\begin{itemize}
+    \item \textbf{Reduce-side Join:} utilizzato quando entrambe le tabelle sono troppo grandi per essere contenute in memoria. Sfrutta il framework di sort e shuffle per far convergere i record con la stessa chiave di join allo stesso reducer.
+    \item \textbf{Map-side Join:} utilizzato quando una delle tabelle è sufficientemente piccola da poter essere caricata nella memoria principale (Distributed Cache) di tutti i task mapper, rendendo l'operazione di join estremamente più veloce saltando completamente la fase di shuffle e reduce.
+\end{itemize}
+
+\subsection{Aggregazioni e Group By}
+Le operazioni SQL come \texttt{SELECT COUNT(*) FROM table} (aggregazione semplice sull'intero dataset) o interrogazioni contenenti la clausola \texttt{GROUP BY} (come \texttt{SELECT att1, SUM(att2) FROM table GROUP BY att1}) si implementano in MapReduce facendo riferimento ai \textbf{Summarization patterns} (pattern di sintesi dei dati).
+La chiave generata dal mapper corrisponderà agli attributi inseriti nella clausola \texttt{GROUP BY}, in modo che il reducer riceva l'iterabile di tutti i valori associati a quel particolare gruppo e possa applicarvi la funzione di aggregazione desiderata (conteggio, somma, media, massimo, ecc.).
+
+\subsubsection{Combinazione di pattern}
+Il professore sottolinea un aspetto pratico fondamentale di programmazione: questi pattern possono essere combinati. Se dobbiamo implementare un'interrogazione che prevede sia un filtro (\texttt{WHERE}) sia un'aggregazione (\texttt{GROUP BY}), non occorre scrivere due job MapReduce consecutivi. È sufficiente applicare la logica del \textit{Filtering pattern} all'interno del blocco iniziale del metodo \texttt{map}: un'istruzione \texttt{if} verificherà la condizione di filtro. Se questa è soddisfatta, il mapper estrarrà le chiavi di raggruppamento e i valori da aggregare, emettendoli per innescare logicamente il \textit{Summarization pattern} demandando i calcoli al reducer. Questo approccio ibrido ottimizza pesantemente i tempi di computazione.
+
+% ==========================================
+% SEZIONE: IMMAGINI DA RECUPERARE
+% ==========================================
+% Nessuna immagine esterna da recuperare. 
+% Tutte le tabelle mostrate nelle slide del professore sono state interamente 
+% ricreate in formato vettoriale LaTeX nelle sezioni corrispondenti, 
+% come esplicitamente richiesto e consentito dalle direttive.
+
+% ==========================================
+% SEZIONE: PROBLEMI DA VERIFICARE
+% ==========================================
+% Nessun problema riscontrato: le descrizioni del codice MapReduce (mappers/reducers) 
+% presenti nella trascrizione orale sono coerenti con gli esempi teorici delle slide.

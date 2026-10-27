@@ -1,1 +1,412 @@
-\chapter{LAN VLAN}
+% NOTA PER L'UTENTE: Se questo materiale fa parte di un capitolo già esistente, 
+% modifica \chapter in \section e adatta i livelli successivi di conseguenza.
+% Richiede i pacchetti: \usepackage{graphicx}, \usepackage{float}, \usepackage{booktabs} (per le tabelle).
+
+\chapter{Tecnologie per Reti Locali (LAN) e Livello 2}
+
+\section{Introduzione Storica e Differenze tra LAN e WAN}
+Le reti informatiche hanno seguito percorsi di evoluzione differenti a seconda del loro scopo originario. Le reti geografiche (\textit{Wide Area Network}, WAN) sono nate per prime, intorno agli anni '60, principalmente per scopi militari e di ricerca. L'obiettivo principale era collegare fra loro centri remoti e distanti, permettendo la condivisione dei costi di risorse estremamente costose, come i primi grandi mainframe. All'inizio, in ambito WAN e nella telefonia, si utilizzava la commutazione di circuito, dove le risorse venivano riservate per tutta la durata della comunicazione, un approccio in seguito soppiantato dalla commutazione a pacchetto con l'avvento di IP.
+
+Le reti locali (\textit{Local Area Network}, LAN) nascono in un secondo momento, tra la fine degli anni '70 e l'inizio degli anni '80, spinte dall'introduzione dei minicomputer e, successivamente, dei Personal Computer. A livello locale, l'esigenza non era più collegare nodi a migliaia di chilometri di distanza, ma condividere risorse all'interno di uno stesso gruppo di lavoro, dipartimento o azienda (es. mainframe per simulazioni scientifiche o macchine dotate di GPU costose da far utilizzare a studenti e ricercatori in modo condiviso, oppure semplicemente una stampante di piano).
+
+A causa di questa genesi, LAN e WAN si sono evolute in modo indipendente, con tecnologie e protocolli sviluppati da enti diversi:
+\begin{itemize}
+    \item \textbf{WAN e Internet:} Gestite a livello protocollare (es. IP) e di telecomunicazioni dall'IETF (\textit{Internet Engineering Task Force}) tramite gli RFC, pensate fin da subito per l'interconnessione globale.
+    \item \textbf{LAN:} Nascono fin dal principio con l'idea della \textit{commutazione a pacchetto}, senza alcun bisogno di creare o riservare circuiti logici tra i nodi della stessa stanza. La standardizzazione di tecnologie fisiche e di livello 2 (Data Link) è affidata all'IEEE (\textit{Institute of Electrical and Electronics Engineers}), in particolare con la famiglia di standard \textbf{IEEE 802} (es. 802.3 per Ethernet, 802.11 per il Wi-Fi). Il cablaggio strutturato è invece definito da standard come EIA/TIA 568 e ISO/IEC 11801.
+\end{itemize}
+
+Oggi il mondo LAN e WAN converge grazie all'adozione universale del protocollo IP a livello di rete (Livello 3), ma le dinamiche di livello fisico (Livello 1) e di collegamento (Livello 2) delle LAN rimangono profondamente diverse da quelle geografiche.
+
+\section{Dispositivi di Interconnessione}
+Nelle reti locali, per collegare i vari host e segmenti di rete, si utilizzano dispositivi che operano a diversi livelli della pila protocollare ISO/OSI. All'aumentare del livello, aumenta "l'intelligenza" del dispositivo e la sua capacità di separare il traffico.
+
+\subsection{Livello 1: Repeater e Hub}
+Il \textbf{Repeater} (o \textit{Relay}) è un dispositivo hardware che opera esclusivamente al \textbf{Livello 1 (Fisico)}.
+La sua funzione è molto semplice: riceve un segnale su una porta (una sequenza di bit), lo rigenera dal punto di vista elettrico o elettromagnetico e lo propaga sull'altra porta.
+Non esegue alcuna elaborazione sui dati, né controlla gli header dei pacchetti. 
+
+Viene utilizzato principalmente per superare i limiti fisici del mezzo trasmissivo (es. degradazione del segnale su lunghi cavi Ethernet o estensione del segnale Wi-Fi in case a più piani). 
+Per definizione, un repeater deve operare:
+\begin{itemize}
+    \item \textbf{Sulla stessa tecnologia di accesso (MAC):} Un repeater Ethernet propaga verso Ethernet, un repeater Wi-Fi verso Wi-Fi.
+    \item \textbf{Alla stessa velocità di trasmissione (Capacità):} Se da un lato abbiamo un link a $100 \text{ Mbps}$, anche dall'altro deve essere a $100 \text{ Mbps}$. Se le velocità fossero diverse, il repeater dovrebbe memorizzare i bit (bufferizzarli) in attesa che il link più lento si liberi, ma un repeater non dispone di memoria né di intelligenza algoritmica per farlo.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Argomento Repeater
+% Tipo: schema
+% Descrizione: Schema di interconnessione con repeater tra host e segmenti fisici.
+% Punto di inserimento: qui
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/04 - LAN VLAN/images/repeater_topology.png}
+    \caption{Esempio di interconnessione tramite Repeater per estendere il livello fisico.}
+    \label{fig:repeater_topology}
+\end{figure}
+
+L'\textbf{Hub} non è altro che un \textit{repeater multiporta} (con più di 2 interfacce). Riceve il segnale da una porta e lo ritrasmette a tutte le altre porte attive in formato broadcast fisico. Oggi gli Hub sono pressoché scomparsi nelle reti cablate, rimpiazzati dagli switch per ragioni economiche e di prestazioni, ma il concetto sopravvive nei \textit{repeater/extender Wi-Fi}.
+
+\subsection{Livello 2: Bridge e Switch}
+Introdotto inizialmente da DEC nel 1983 sotto forma di software su PC, il \textbf{Bridge} opera al \textbf{Livello 2 (Data Link)}. Oggi, quando parliamo di un bridge multiporta implementato in hardware, ci riferiamo allo \textbf{Switch}.
+Lavorando al Livello 2, il bridge/switch analizza le \textit{trame} (frame) di rete ed esegue un inoltro più intelligente.
+
+A differenza del repeater, lo switch può operare tra tecnologie diverse (es. Ethernet e Wi-Fi, oppure tra Ethernet a Token Ring) e, soprattutto, tra link a \textbf{velocità diverse} (es. da $10 \text{ Mbps}$ a $100 \text{ Mbps}$ o $1 \text{ Gbps}$).
+Questo è possibile grazie al meccanismo \textbf{Store and Forward}:
+\begin{enumerate}
+    \item Il dispositivo \textbf{riceve} l'intera trama in ingresso e la \textbf{memorizza} (Store) in un buffer temporaneo.
+    \item Effettua un'eventuale \textbf{conversione/modifica} del formato se passa tra protocolli di Livello 2 differenti (es. Ethernet $\rightarrow$ Token Ring).
+    \item Verifica che il canale di uscita sia libero e successivamente \textbf{inoltra} (Forward) la trama sulla porta di destinazione, inviandola alla velocità del link in uscita.
+\end{enumerate}
+
+Questo meccanismo di memoria svincola le porte dalla necessità di funzionare in modo sincrono e alla stessa velocità, aumentando le performance e le estensioni massime della rete.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Argomento Bridge
+% Tipo: diagramma
+% Descrizione: Esempio di interconnessione tra LAN Ethernet a 10Mbps e backbone FDDI tramite Bridge.
+% Punto di inserimento: qui
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/04 - LAN VLAN/images/bridge_interconnection.png}
+    \caption{Interconnessione tra tecnologie di Livello 2 diverse (Ethernet e anello FDDI) tramite Bridge.}
+    \label{fig:bridge_fddi}
+\end{figure}
+
+
+\section{Domini di Collisione e Domini di Broadcast}
+Per comprendere il vantaggio di uno switch rispetto a un hub, è fondamentale distinguere due concetti chiave nelle LAN:
+
+\begin{description}
+    \item[Dominio di Collisione:] È l'area logica/fisica in cui opera un singolo algoritmo di accesso al mezzo (come il CSMA/CD). Se due host appartenenti allo stesso dominio di collisione trasmettono contemporaneamente, si verifica una collisione e i pacchetti vengono persi e ritrasmessi. Spesso indicato come \textit{segmento di rete}.
+    \item[Dominio di Broadcast:] È l'area entro la quale viene propagata una trama inviata in broadcast (es. un pacchetto ARP Request con MAC di destinazione \texttt{FF:FF:FF:FF:FF:FF}).
+\end{description}
+
+Il comportamento dei dispositivi di rete rispetto a questi domini è il seguente:
+\begin{itemize}
+    \item \textbf{Repeater/Hub:} \textit{Estendono} il dominio di collisione. Se due host inviano dati contemporaneamente su porte diverse di un hub, i segnali si scontrano.
+    \item \textbf{Bridge/Switch:} \textit{Separano} i domini di collisione, ma \textit{estendono} il dominio di broadcast. Grazie allo "Store and Forward", se due host su porte diverse tentano di comunicare contemporaneamente, lo switch salva le trame in memoria e le inoltra una per volta sul link di uscita. Le collisioni tra porte diverse sono evitate. Tuttavia, un pacchetto broadcast viene comunque inoltrato su tutte le porte.
+    \item \textbf{Router (Livello 3):} \textit{Separa} i domini di broadcast. Il router non propaga i pacchetti MAC in broadcast, bloccando (fortunatamente) l'inondazione di richieste come gli ARP a livello globale.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Collision and broadcast domains (2)
+% Tipo: schema
+% Descrizione: Disegno con ellissi che isolano i domini di collisione (separati da switch) e un'ellisse grande per il dominio di broadcast.
+% Punto di inserimento: qui
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/04 - LAN VLAN/images/collision_broadcast_domains.png}
+    \caption{Separazione dei domini di collisione (grazie al bridge) e del dominio di broadcast.}
+    \label{fig:domains}
+\end{figure}
+
+\section{Modalità Duplex e la Rete "Switched Ethernet"}
+La gestione delle collisioni in Ethernet (basata su cavo coassiale condiviso) avveniva tramite l'algoritmo \textbf{CSMA/CD} (\textit{Carrier Sense Multiple Access with Collision Detection}):
+\begin{itemize}
+    \item \textbf{CS (Carrier Sense):} Si "ascolta" il canale (verificando il livello di potenza/voltaggio) per assicurarsi che sia libero prima di trasmettere.
+    \item \textbf{MA (Multiple Access):} Più host sono collegati allo stesso mezzo condiviso.
+    \item \textbf{CD (Collision Detection):} Durante l'invio, si ascolta per rilevare distorsioni del segnale causate dalla trasmissione simultanea di un altro nodo.
+\end{itemize}
+
+Questa modalità operativa si definisce \textbf{Half Duplex}: sullo stesso mezzo trasmissivo non è possibile inviare (TX) e ricevere (RX) contemporaneamente, altrimenti il segnale si sovrappone e genera una collisione.
+
+Con l'evoluzione verso Fast Ethernet (e i cavi in rame a doppino intrecciato, dove i canali di TX e RX sono fisicamente separati in cavi distinti all'interno dello stesso cavo Ethernet), è stata introdotta la modalità \textbf{Full Duplex}.
+Nel Full Duplex la trasmissione e la ricezione possono avvenire in modo simultaneo e indipendente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/04 - LAN VLAN/images/full_duplex.png}
+    \caption{Rappresentazione concettuale delle modalità Half e Full Duplex, con canali TX e RX separati nel Full Duplex.}
+    \label{fig:full_duplex}
+\end{figure}
+
+\subsection{I veri vantaggi del Full Duplex}
+In via teorica, il Full Duplex raddoppia il throughput (es. un cavo a $100 \text{ Mbps}$ Full Duplex offre teoricamente $100 \text{ Mbps}$ in uplink e $100 \text{ Mbps}$ in downlink). Nella pratica, questo raddoppio non viene quasi mai sfruttato appieno a causa della profonda asimmetria del traffico LAN (gli utenti scaricano dati dai server o da Internet in misura nettamente maggiore rispetto all'upload).
+
+Il \textbf{vero, fondamentale vantaggio del Full Duplex abbinato agli Switch} è un altro: \textbf{elimina completamente la possibilità di collisioni}.
+Dato che i canali TX e RX sono separati e su ogni segmento punto-punto (tra host e switch) c'è un solo trasmettitore e un solo ricevitore, l'algoritmo CSMA/CD non serve più.
+Senza CSMA/CD decadono tutte le limitazioni fisiche storiche di Ethernet dettate dal rilevamento delle collisioni:
+\begin{itemize}
+    \item Non c'è più un limite massimo rigido all'estensione della rete (il limite storico di 200 metri per Fast Ethernet).
+    \item Non c'è più l'obbligo di mantenere una dimensione minima della trama.
+\end{itemize}
+A partire dallo standard Gigabit Ethernet in poi, il CSMA/CD è stato formalmente abbandonato nello standard IEEE 802.3. Oggi le \textbf{Switched Ethernet} (LAN cablate moderne) si basano esclusivamente su topologie a stella (hub-and-spoke) con \textit{Switch}, in Full Duplex, prive di collisioni logiche e operanti a velocità dell'ordine dei Gigabit (o anche $400 \text{ Gbps}$ in reti data center specializzate per GPU). 
+\textit{Nota:} Nelle reti Wi-Fi (802.11), il mezzo è intrinsecamente condiviso (etere), quindi si utilizza ancora una logica Half Duplex basata su CSMA/CA (Collision Avoidance).
+
+\section{Switch Trasparenti: Il Processo di Inoltro e il Filtering Database}
+Negli scenari Ethernet, i bridge o gli switch sono definiti \textbf{trasparenti} (\textit{plug and play}).
+Ciò significa che per gli end-host la presenza dello switch è completamente invisibile. La configurazione di rete degli host (IP, Subnet, Default Gateway) non cambia a prescindere dal fatto che siano connessi a uno switch, a un hub o a nulla.
+Le trame Ethernet inviate dall'host non subiscono alterazioni: l'indirizzo MAC sorgente e di destinazione rimangono gli stessi degli end-host comunicanti (se appartenenti alla stessa LAN). 
+\textit{Questa è una differenza enorme rispetto ai Router}, i quali non sono trasparenti (per instradare al di fuori della LAN, il MAC di destinazione deve coincidere con il MAC del router stesso).
+
+Uno switch può avere un proprio MAC address e un IP, ma questi servono esclusivamente per il management del dispositivo (es. accesso remoto via SSH da parte dell'amministratore), mai per l'inoltro dei dati da parte degli host.
+
+\subsection{L'intelligenza dello Switch: il Filtering Database}
+Per effettuare l'inoltro intelligente (solo sulla porta in cui si trova la destinazione, per i messaggi \textit{unicast}), lo switch necessita di una tabella interna, chiamata tradizionalmente \textbf{Filtering Database} (o \textit{Forwarding Table}).
+La tabella mappa l'indirizzo MAC di una stazione alla porta fisica su cui essa è raggiungibile, tenendo traccia della freschezza dell'informazione tramite un timer.
+
+Una voce della tabella tipica è strutturata così:
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+\textbf{MAC Address} & \textbf{Destination Port} & \textbf{Aging Time (Timer)} \\
+\midrule
+\texttt{00:00:86:1A:A6:44} & 1/1 & 300 s \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Il campo \textbf{Aging Time} (solitamente configurato a 300 secondi, ovvero 5 minuti) indica la scadenza dell'informazione. Se per 5 minuti non arrivano pacchetti da quel MAC, lo switch deduce che l'host potrebbe essersi spostato o spento, e cancella la riga tramite un processo in background.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/04 - LAN VLAN/images/filtering_database.png} 
+    \caption{Esempio di Filtering Database di uno switch, con MAC address, porta di destinazione e timer di scadenza.}
+\end{figure}
+
+Le voci possono essere inserite:
+\begin{itemize}
+    \item \textbf{Staticamente:} Configurate a mano dall'amministratore (es. per il default gateway o i server, che non cambiano mai porta).
+    \item \textbf{Dinamicamente:} Apprese automaticamente dallo switch. I database solitamente supportano tra le $2.000$ e le $64.000$ entry dinamiche, numero più che sufficiente per una LAN, dato che le voci inattive scartano ogni 5 minuti. A livello hardware, per velocizzare le ricerche, gli switch e i router impiegano spesso memorie \textbf{TCAM} (\textit{Ternary Content-Addressable Memory}), che permettono di verificare in tempo costante $O(1)$ la presenza di un MAC cercando l'indirizzo in parallelo su tutte le celle della memoria.
+\end{itemize}
+
+\subsection{Algoritmo di Inoltro (Forwarding)}
+Quando uno switch riceve una trama su una determinata porta di ingresso ($X$), esegue un algoritmo di smistamento estremamente semplice, composto da pochi controlli condizionali (motivo per cui gli switch sono veloci e costano poco rispetto ai router):
+\begin{enumerate}
+    \item Controlla se ci sono errori (tramite FCS/CRC). In caso affermativo, la trama viene scartata.
+    \item Verifica l'indirizzo \textbf{MAC di Destinazione} nel Filtering Database.
+    \item Se c'è un \textit{match} (la destinazione è nota):
+    \begin{itemize}
+        \item Se la porta di destinazione indicata in tabella \textit{coincide} con la porta di ricezione ($X$), la trama viene \textbf{scartata} (il segmento di rete attaccato alla porta $X$ ha già ricevuto il pacchetto).
+        \item Altrimenti, inoltra la trama \textbf{esclusivamente} sulla porta indicata in tabella (Unicast Forwarding).
+    \end{itemize}
+    \item Se \textbf{NON} c'è un \textit{match} (MAC ignoto), oppure se il MAC di destinazione è Broadcast/Multicast, esegue il \textbf{Flooding}: invia una copia della trama su \textbf{tutte le porte} attive ad eccezione della porta $X$ di provenienza.
+\end{enumerate}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Forwarding process
+% Tipo: diagramma di flusso
+% Descrizione: Diagramma di flusso dell'algoritmo di inoltro (forwarding) dello switch, con controllo errori, lookup MAC dest, flooding e inoltro unicast.
+% Punto di inserimento: qui
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/04 - LAN VLAN/images/forwarding_flowchart.png}
+    \caption{Diagramma di flusso del processo di Forwarding basato sul MAC di destinazione.}
+    \label{fig:forwarding_flowchart}
+\end{figure}
+
+
+\section{Auto-Apprendimento (Backward Learning) e Gestione della Mobilità}
+L'obiettivo degli switch Ethernet è funzionare senza configurazione umana (\textit{plug and play}). Per popolare dinamicamente il Filtering Database, gli switch utilizzano l'algoritmo di \textbf{Backward Learning}.
+
+\subsection{Funzionamento del Backward Learning}
+L'algoritmo si basa su un principio fondamentale: \textit{si analizza sempre il MAC Sorgente della trama ricevuta per imparare la provenienza dell'host.}
+Quando uno switch riceve una trama sulla porta $P1$ avente un MAC sorgente \texttt{H1}, assume logicamente che l'host \texttt{H1} sia raggiungibile, a ritroso, attraverso la porta $P1$.
+L'algoritmo è il seguente:
+\begin{itemize}
+    \item Estrae il MAC sorgente della trama in ingresso.
+    \item Se il MAC \textit{è già presente} nel Filtering Database: aggiorna il numero di porta (nel caso l'host si sia spostato) e reimposta a zero il timer di \textit{Aging}.
+    \item Se il MAC \textit{NON è presente}: aggiunge una nuova entry (riga) indicando il MAC appreso, la porta di ingresso e attivando il timer di \textit{Aging}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/04 - LAN VLAN/images/backward_flow.png}
+    \caption{Diagramma di flusso del processo di Backward Learning.}
+    \label{fig:backward_flowchart}
+\end{figure}
+
+\textbf{Esempio Pratico del Transitorio di Apprendimento:}
+Immaginiamo una rete con più switch appena accesi (tabella vuota). L'host H1 invia una trama a H2.
+\begin{enumerate}
+    \item Lo switch S1 riceve la trama da H1. Apprende (\textit{Backward Learning}) che H1 è sulla sua porta 1. Cerca il MAC destinazione H2 nel database; non lo trova, quindi fa \textbf{Flooding} inviandolo a tutti gli switch connessi (S2, S3, ecc.).
+    \item Anche gli switch successivi ricevono la trama in Flooding. In base alla porta in cui la ricevono, \textit{imparano} anche loro la posizione di H1. Anche loro non conoscono H2 e fanno Flooding.
+    \item La trama raggiunge finalmente H2. A questo punto, tutti gli switch della rete hanno imparato dove si trova H1.
+    \item Quando H2 risponde a H1, il percorso di andata è già tracciato nei database degli switch. S2 impara la posizione di H2 (dal MAC sorgente della risposta) e inoltra in via \textit{Unicast} direttamente verso S1 (senza flooding), poiché sa dove si trova H1. Anche S1 impara H2.
+    \item Nota importante: in questo scenario, gli switch laterali (es. S3) che non sono coinvolti nel ritorno Unicast tra H2 e H1, \textbf{non apprenderanno l'esistenza di H2}. Per ovviare a questo, affinché tutti gli switch conoscano la topologia, è sufficiente che l'host invii una richiesta broadcast (es. pacchetto ARP): il broadcast scatena il Flooding su tutta la rete e aggiorna il Backward Learning di tutti i dispositivi simultaneamente.
+\end{enumerate}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Backward learning (3) (o precedente/successiva relativa alla topologia con H1 e H2)
+% Tipo: schema
+% Descrizione: Topologia con S1, S2, H1 e H2 che illustra l'apprendimento e il flooding iniziale.
+% Punto di inserimento: qui
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/04 - LAN VLAN/images/backward_learning.png}
+    \caption{Transitorio iniziale: inoltro della trama e popolamento delle tabelle tramite Backward Learning.}
+    \label{fig:backward_learning}
+\end{figure}
+
+\subsection{Mobilità degli Host}
+Cosa succede quando un host (es. un computer portatile) cambia aula e si attacca a uno switch diverso?
+Bisogna fare una distinzione a seconda del comportamento dell'host:
+\begin{itemize}
+    \item \textbf{L'host è "chiacchierone" (genera traffico Broadcast/Multicast all'inserimento):} Molti sistemi operativi (come Windows) emettono autonomamente pacchetti (es. richieste DHCP, ARP, traffico NetBIOS) appena connessi. Un singolo pacchetto Broadcast scatena il Flooding: tutti gli switch aggiornano istantaneamente la loro associazione MAC-Porta, garantendo continuità alla mobilità.
+    \item \textbf{L'host genera solo traffico Unicast:} Aggiornerà il percorso solo sugli switch attraversati dalla comunicazione, lasciando vecchi percorsi (errati) nei database degli altri switch, che crederanno l'host ancora nella vecchia posizione.
+    \item \textbf{L'host è silenzioso (non genera traffico):} Sistemi come Linux tendono a non inviare pacchetti non necessari. In questo caso, lo switch vecchio conserverà la posizione di H2 per \textbf{5 minuti} (Aging Time). Durante questo periodo, l'host risulterà \textit{irraggiungibile} per le stazioni che tentano di contattarlo sulla vecchia tratta, perché lo switch inoltrerà le trame verso la porta non più connessa. Dopo 5 minuti, l'entry scade e i successivi tentativi andranno in Flooding, raggiungendo finalmente H2 nella sua nuova posizione.
+\end{itemize}
+
+Un caso critico di mobilità e aggiornamento riguarda le \textbf{NIC (Network Interface Card) Fault Tolerant}, interfacce di rete costose (utilizzate sui server) che gestiscono due link fisici verso switch diversi per garantire ridondanza. Se il link primario si guasta, la NIC deve far capire immediatamente all'infrastruttura Layer 2 di commutare il traffico sul link di riserva (senza attendere 5 minuti). Per farlo, il driver della NIC emette di proposito alcune trame MAC fittizie in broadcast (o con MAC multicast), forzando così l'aggiornamento immediato del Filtering Database sull'intera LAN.
+
+\subsection{Attacchi al Filtering Database (MAC Flooding Attack)}
+Se un utente malintenzionato o una macchina compromessa volesse sabotare le performance della rete, potrebbe sfruttare la debolezza intrinseca del Backward Learning tramite un attacco di \textbf{MAC Flooding}.
+Tramite script (es. poche righe di Python), l'attaccante genera centinaia di migliaia di pacchetti Ethernet falsificando (spoofing) il MAC sorgente, inviandoli in rapidissima successione.
+Lo switch innesterà la procedura di Backward Learning per ogni pacchetto, riempiendo nel giro di millisecondi la capacità massima del Filtering Database (che di solito tiene al massimo 64.000 entry). 
+Quando la memoria è piena, lo switch non può più immagazzinare l'indirizzo delle stazioni legittime e degenera in una modalità provvisoria: si comporterà come un vecchio Hub, effettuando \textbf{Flooding sistematico} su tutte le trame in ingresso, causando rallentamenti immensi sulla rete e permettendo all'attaccante di effettuare l'intercettazione (\textit{sniffing}) di tutto il traffico LAN, perdendo ogni vantaggio in termini di sicurezza e performance proprio degli switch.
+Una difesa comune da implementare sui moderni switch (Port Security) prevede di limitare il numero massimo di indirizzi MAC auto-appresi per ogni porta fisica (es. max 10.000 MAC), disabilitando la porta qualora si superi la soglia in modo anomalo.
+
+\section{Il Problema dei Loop e lo Spanning Tree Protocol}
+Sebbene il broadcast sia utile per il Backward Learning (e per ARP), rappresenta anche la vulnerabilità più grave in caso di maglie chiuse (Loop) nella topologia di Livello 2.
+
+Se colleghiamo per errore in circolo tre switch (o se li colleghiamo intenzionalmente per avere link di ridondanza), e una stazione manda una singola trama Broadcast (es. un \texttt{ARP Request}), si genera una \textbf{Tempesta di Broadcast (Broadcast Storm)}.
+Analizziamo il comportamento in presenza di loop (es. S1 collegato a S2, S2 collegato a S3, S3 collegato a S1):
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/04 - LAN VLAN/images/broadcast_storm.png}
+    \caption{Esempio di topologia con loop tra tre switch e la propagazione di una trama broadcast che genera una tempesta.}
+    \label{fig:broadcast_storm}
+\end{figure}
+
+\begin{enumerate}
+    \item La trama broadcast arriva in S1, che esegue Flooding su S2 e S3.
+    \item S2 riceve la trama e per le regole del Flooding la rilancia su tutte le porte tranne quella da cui l'ha ricevuta, inviandola quindi a S3 e viceversa.
+    \item Contemporaneamente l'algoritmo di Backward Learning impazzisce: ogni switch vede apparire il MAC sorgente da porte diverse, costringendolo ad aggiornare continuamente e inutilmente la propria tabella.
+    \item A Livello 2, nell'Header Ethernet, \textbf{non esiste un campo TTL (Time to Live)} come nel protocollo IP (Livello 3). Pertanto, i pacchetti in loop non vengono mai scartati, ma si moltiplicano a dismisura intasando del tutto la rete fino a fermarla (saturazione dei link e del processore degli switch).
+\end{enumerate}
+
+L'unico modo per risolvere fisicamente la tempesta è scollegare un cavo a mano, aprendo il circuito.
+Tuttavia, disporre di percorsi ridondati è molto utile per sopperire a eventuali guasti fisici dei cavi. La soluzione elegante e algoritmica è lo \textbf{Spanning Tree Protocol (STP)} (standard IEEE 802.1D, ideato storicamente da Radia Perlman).
+
+L'STP crea un albero di copertura (Span Tree) comunicando preventivamente tra gli switch e prendendo decisioni di consenso per \textbf{disabilitare logicamente (mettere in stato di blocco) determinati link fisici} in modo da spezzare tutti i loop, trasformando ogni topologia complessa in un albero logico. Se un link attivo dell'albero si guasta fisicamente, il protocollo se ne accorge, ricalcola i percorsi e \textbf{riabilita} uno dei link precedentemente disabilitati, ripristinando in breve tempo la connettività.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/04 - LAN VLAN/images/spanning_tree.png}
+    \caption{Esempio di topologia con loop tra tre switch e l'azione dello Spanning Tree Protocol che disabilita un link per evitare la tempesta di broadcast.}
+    \label{fig:spanning_tree}
+\end{figure}
+
+\textbf{Configurazione dello STP:} Negli switch industriali/enterprise il protocollo è attivo di default ed è sostanzialmente plug-and-play, ma per un funzionamento ottimale è necessario configurare dei parametri. Ad esempio, se abbiamo un loop costituito da un link lento a $100 \text{ Mbps}$ e due fibre veloci a $10 \text{ Gbps}$, se affidato puramente al caso, l'STP potrebbe disabilitare inavvertitamente una fibra veloce. Tramite la configurazione si può forzare l'algoritmo a bloccare il cavo più scarso, ottimizzando la rete. (Gli switch domestici economici, non disponendo dell'STP, sono estremamente esposti ai loop fisici).
+
+\section{Virtual LAN (VLAN)}
+Tutto il funzionamento degli switch (trasparenza, flessibilità, mobilità) suggerisce che il Livello 2 sia ottimo. Ma perché, al crescere della rete (es. da una stanza a scala cittadina o nazionale), siamo costretti a passare al Livello 3 (Router, Indirizzi IP) introducendo oneri gestionali enormi?
+Le ragioni per cui non possiamo mantenere una gigantesca rete LAN globale sono:
+\begin{itemize}
+    \item \textbf{Lo Spanning Tree non è adatto a scale geografiche:} Su una topologia geografica complessa in fibra ottica, lo STP spegnerebbe preziosi link costati milioni di euro per evitare loop.
+    \item \textbf{Il problema del Broadcast:} Una singola ARP request inonderebbe tutta Italia, paralizzando la banda.
+    \item \textbf{Privacy e Sicurezza:} In una rete di Livello 2 enorme, ogni nodo condivide lo stesso dominio di broadcast. Gli attacchi MAC Flooding e l'intercettazione di traffico e password in broadcast diventano facili se tutti (es. studenti e amministrazione universitaria) sono logicamente e fisicamente sullo stesso strato isolato, senza policy di firewall intermedio.
+\end{itemize}
+
+Per migliorare sicurezza, management e scalabilità di una rete locale aziendale/universitaria (es. campus) limitando la diffusione del traffico e proteggendo segmenti critici (es. PC delle segreterie contro quelli degli studenti o di dipartimenti diversi), l'approccio ideale sarebbe installare switch hardware separati per ciascun team. Ma questo comporterebbe cavi doppi, switch doppi, investimenti colossali.
+
+La soluzione si chiama \textbf{Virtual LAN (VLAN)}.
+Le VLAN permettono di \textbf{condividere la stessa infrastruttura fisica} (un solo switch, un solo cavo backbone in fibra) applicando una \textbf{separazione logica}. All'interno dello switch gireranno molteplici istanze separate del processo di "filtering database" e "backward learning", isolando domini di broadcast separati. 
+Una macchina nella VLAN "Studenti" non potrà \textit{mai} inoltrare una trama MAC alla VLAN "Amministrazione", anche se sono attaccate fisicamente vicine allo stesso switch (le trame non passano tra database VLAN isolati).
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Virtual LANs (2) o VLAN: switch architecture
+% Tipo: schema concettuale / architettura switch
+% Descrizione: Rappresentazione di uno switch singolo che opera su 2 o 3 VLAN distinte, con host colorati in base al raggruppamento e partizioni di RAM.
+% Punto di inserimento: qui
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/04 - LAN VLAN/images/vlan_architecture.png}
+    \caption{Condivisione dell'infrastruttura fisica con separazione logica (VLAN) attraverso partizioni della memoria dello switch.}
+    \label{fig:vlan_arch}
+\end{figure}
+
+\subsection{Interconnessione tra VLAN e "Router on a stick"}
+Essendo le VLAN di fatto due LAN (e quindi due domini di broadcast) distinti, se un utente nella VLAN verde deve parlare con un server nella VLAN gialla ha necessariamente bisogno di un dispositivo di \textbf{Livello 3}, ovvero un \textbf{Router}.
+Inoltre, gli host di due VLAN diverse devono necessariamente appartenere a due \textbf{sottoreti IP diverse} (Subnet IP distinte).
+
+Anziché collegare fisicamente il router allo switch utilizzando tanti cavi quante sono le VLAN, si usa la tecnica del \textbf{One-arm router} (\textit{Router on a stick}): il router si collega allo switch tramite un unico cavo \textit{promiscuo} (capace di portare il traffico di tutte le VLAN mischiato logicamente), riducendo drasticamente il costo dell'infrastruttura. 
+A questo scopo l'industria ha inventato anche lo \textbf{L3 Switch (Switch di Livello 3)}, un apparato che integra dentro la stessa scocca l'hardware di commutazione Layer 2 con l'hardware di routing Layer 3 (il one-arm router diventa virtuale e integrato all'interno).
+
+\subsection{Identificare a quale VLAN appartiene la trama: Tagging (IEEE 802.1Q)}
+Se su un singolo cavo passano trame appartenenti a VLAN diverse (es. per il backbone aziendale, o per collegare lo switch al router promiscuo), occorre un modo matematico per colorarle e riconoscerle. 
+La tecnica standardizzata a tale scopo è l'inserimento di un \textbf{Tag} all'interno della trama Ethernet: lo standard \textbf{IEEE 802.1Q}.
+
+Questo standard prevede l'inserimento di un nuovo header di \textbf{4 Byte} ($32 \text{ bit}$) subito dopo il MAC Sorgente della trama originale Ethernet. All'interno di questi 32 bit, \textbf{12 bit} sono dedicati all'identificativo \textbf{VLAN ID (VID)}. L'utilizzo di 12 bit consente teoricamente fino a $4096$ identificativi, sufficienti per le necessità di policy di un'azienda locale.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: IEEE 802.1Q Tag Encoding (2)
+% Tipo: diagramma
+% Descrizione: Formato della trama Ethernet prima e dopo l'inserimento del Tag 802.1Q a 4 byte (TPID e TCI con VLAN ID).
+% Punto di inserimento: qui
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/04 - LAN VLAN/images/8021q_tag.png}
+    \caption{Inserimento dell'header 802.1Q all'interno di una trama Ethernet per identificare la VLAN.}
+    \label{fig:8021q_tag}
+\end{figure}
+
+L'introduzione di questo tag \textbf{incrementa la lunghezza massima} del pacchetto (aumentando la \textit{MTU} - Maximum Transmission Unit del pacchetto intero a $1522 \text{ byte}$ invece dei classici $1518$), un dettaglio che in passato obbligava a riconfigurare server o router per evitare la frammentazione non necessaria. Un approccio alternativo all'802.1Q nativo è l'uso dell'incapsulamento \textit{LLC SNAP}, meno utilizzato ma citato nello standard IEEE.
+
+\subsection{Tipologie di Porte: Access e Trunk}
+Poiché gli host finali (come i computer personali) ignorano del tutto il concetto di VLAN e inviano sempre trame Ethernet classiche, occorre gestire l'aggiunta e la rimozione del tag. Esistono due stati di configurazione per le porte di uno switch VLAN-Aware (ossia capace di supportare 802.1Q):
+\begin{itemize}
+    \item \textbf{Porta di Accesso (Access Port):} La porta riceve e trasmette trame \textbf{Untagged} (prive di etichetta/colore). L'associazione alla VLAN è stabilita per configurazione sullo switch (es. l'amministratore imposta la porta 1 appartenente alla VLAN 10). Quando l'host invia una trama normale, lo switch che la riceve la classifica come "VLAN 10" e agisce di conseguenza internamente, \textbf{applicando il tag} (es. 802.1Q) prima di instradarla sui link di backbone condivisi. In uscita, lo switch di destinazione riceve la trama taggata, vede che deve andare a un host sulla VLAN 10 collegato a una porta Access, la spoglia del tag (decapsulamento) e la invia pulita all'host. Tutto resta \textit{trasparente} all'end-user.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\textwidth]{capitoli/04 - LAN VLAN/images/access_ports.png}
+        \caption{Schema con porte Access (Untagged)}
+        \label{fig:access_ports}
+    \end{figure}
+    
+    \item \textbf{Porta Trunk (Trunk Port):} La porta riceve e trasmette trame \textbf{Tagged} (con il tag 802.1Q). Si usano per i collegamenti promiscui e backbone, per connettere due switch tra loro (trasportando decine di VLAN) o per connettere un server o un router di infrastruttura. Occorre un'esplicita configurazione (es. nei comandi Cisco si abilita l'elenco delle VLAN permesse su quel trunk). Se si attacca a questa porta una porta errata, configurata come Access di una VLAN specifica, l'infrastruttura scarterà i pacchetti poiché non comprende l'incapsulamento o mismatch del tag.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\textwidth]{capitoli/04 - LAN VLAN/images/trunk_ports.png}
+        \caption{Schema con porte Trunk (Tagged)}
+        \label{fig:access_trunk_ports}
+    \end{figure}
+
+\end{itemize}
+
+\subsection{Metodi di Assegnazione degli Host alle VLAN}
+Esistono diverse politiche per associare gli utenti/host alla corretta VLAN, con trade-off tra semplicità di gestione e sicurezza:
+\begin{enumerate}
+    \item \textbf{Port-based VLAN (Assegnazione per porta):} Il metodo più comune. Configurazione statica sullo switch: "La porta X appartiene alla VLAN Amministrazione". Facilissimo da gestire (trasparente per l'host), ma problematico a livello di sicurezza (chiunque, es. un addetto alle pulizie, attacchi un portatile in quella specifica presa a muro acquisisce i privilegi della segreteria). E invalida lo smart-working interno in quanto il privilegio è legato fisicamente all'ufficio.
+    \item \textbf{MAC-based VLAN (Assegnazione su MAC Address):} L'infrastruttura associa la VLAN al MAC dell'host. Supporta la mobilità dell'utente, poiché si lega alla macchina fisica. Richiede di mantenere un database centrale costantemente aggiornato per incrociare MAC e VLAN. Presenta ancora il limite che, in caso di PC incustodito, qualsiasi passante acquisisce i diritti.
+    \item \textbf{Autenticazione basata su Utente (IEEE 802.1x):} Il metodo più sicuro e solido. Si basa sull'identificazione reale della persona tramite Username/Password abbinati a Token. L'infrastruttura autentica le credenziali in un database server dedicato e abbina la sessione dell'utente a una precisa VLAN. (È la tecnologia usata, ad esempio, per accedere alla rete eduroam negli atenei). Onerosissimo per il team IT, ma inespugnabile per chi usurpa prese fisiche.
+    \item \textbf{Approccio Cooperativo (Host-driven):} La porta dello switch è configurata come \textit{Trunk} e ci si affida all'host per generare autonomamente pacchetti dotati dell'header 802.1Q. Usato solo per host di totale fiducia come i server di backend aziendali. Altamente sconsigliato ed esposto a manomissioni se assegnato a PC clienti (un utente mediamente abile potrebbe cambiare il VLAN ID nello header del pacchetto accedendo alla rete amministrativa).
+\end{enumerate}
+
+\subsection{Spanning Tree e VLAN (Per-VLAN Spanning Tree)}
+In una rete virtualizzata in VLAN l'infrastruttura fisica e logica devono convivere con il protocollo STP, che blocca rami e cavi per evitare loop. Si possono percorrere due filosofie:
+\begin{itemize}
+    \item Un singolo Spanning Tree per tutta l'infrastruttura.
+    \item \textbf{Per-VLAN Spanning Tree (PVST):} Avviare un'istanza STP distinta per ciascuna VLAN. (Approccio spesso predefinito per il vendor Cisco). Questo meccanismo è molto vantaggioso, poiché permette di fare \textit{Load Balancing} manuale: configurando opportunamente le priorità sui rami, un cavo fisico può essere messo in blocco unicamente per il traffico della VLAN verde, ma essere attivo e smistare il traffico della VLAN gialla. Mantiene tutti i link fisici accesi con traffico ripartito.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/04 - LAN VLAN/images/pvst.png}
+    \caption{Schema con Per-VLAN Spanning Tree}
+    \label{fig:pvst}
+\end{figure}
+
+\textbf{Avvertenza di sicurezza:} Le VLAN non garantiscono isolamento del 100\% per le performance di traffico e Broadcast Storm. Un attacco broadcast inondante innescato nella VLAN "Amministrazione" costringe l'intero link di backbone \textit{Trunk} (e le CPU degli switch) a processare gigabit di informazione che poi scarterà. Poiché le risorse infrastrutturali (fibre o backplane) sono fisicamente condivise, il congesto di un segmento \textit{Trunk} saturerà lo switch rendendo invisibile o lenta perfino la VLAN "Studenti" che concettualmente dovrebbe essere isolata. Soluzioni hardware come il "Round-robin per VLAN (QoS - Quality of Service)" contribuiscono a mitigare il problema allocando code dedicate.
+
+\subsection{Breve esempio di Configurazione di Switch Cisco (Annex)}
+La configurazione di switch professionali non avviene più con interfacce "plug and play". In un ambiente Cisco (iOS), per assegnare le VLAN a una porta in \textit{Access mode}, la prassi prevede la creazione del dominio VLAN e la successiva assegnazione della porta all'interfaccia. Esempio essenziale dei passaggi da terminale:
+\begin{verbatim}
+Switch# configure terminal
+Switch(config)# interface FastEthernet 0/1
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 2
+Switch(config-if)# exit
+\end{verbatim}
+Per configurare un link di backbone come \textit{Trunk}:
+\begin{verbatim}
+Switch# configure terminal
+Switch(config)# interface FastEthernet 0/2
+Switch(config-if)# switchport mode trunk
+Switch(config-if)# switchport trunk allowed vlan add 1,2
+Switch(config-if)# exit
+\end{verbatim}
+

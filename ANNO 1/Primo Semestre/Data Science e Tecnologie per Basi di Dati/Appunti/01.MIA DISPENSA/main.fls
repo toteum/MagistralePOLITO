@@ -102,6 +102,9 @@ INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\graphics-cfg\color.
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\graphics\mathcolor.ltx
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\graphics\mathcolor.ltx
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\graphics\mathcolor.ltx
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\colortbl\colortbl.sty
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\colortbl\colortbl.sty
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\graphics\color.sty
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\listings\listings.sty
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\listings\listings.sty
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\listings\lstpatch.sty
@@ -170,7 +173,6 @@ INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\lm\t1lmr.fd
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\lm\t1lmr.fd
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\lm\t1lmr.fd
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmr10.tfm
-INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\graphics\color.sty
 INPUT .\main.aux
 INPUT .\main.aux
 INPUT main.aux
@@ -300,6 +302,7 @@ INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\lm\t1lmtt.fd
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\lm\t1lmtt.fd
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\lm\t1lmtt.fd
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmtt10.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmri10.tfm
 OUTPUT main.toc
 INPUT .\capitoli\introduzione\introduzione.tex
 INPUT .\capitoli\introduzione\introduzione.tex
@@ -323,7 +326,6 @@ INPUT .\capitoli\01_Data Science_introduzione\data_science_introduzione.tex
 INPUT capitoli\01_Data Science_introduzione\data_science_introduzione.tex
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmr17.tfm
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmbx12.tfm
-INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmri10.tfm
 INPUT .\capitoli\01_Data Science_introduzione\images\fig_pope_election_2005_2013.png
 INPUT .\capitoli\01_Data Science_introduzione\images\fig_pope_election_2005_2013.png
 INPUT .\capitoli\01_Data Science_introduzione\images\fig_pope_election_2005_2013.png
@@ -616,18 +618,102 @@ OUTPUT capitoli\07_Data lakes\data_lakes.aux
 INPUT .\capitoli\07_Data lakes\data_lakes.tex
 INPUT .\capitoli\07_Data lakes\data_lakes.tex
 INPUT capitoli\07_Data lakes\data_lakes.tex
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmbxi10.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmbxi10.tfm
 INPUT .\capitoli\08_Data mining process\data_mining_process.tex
 INPUT .\capitoli\08_Data mining process\data_mining_process.tex
 OUTPUT capitoli\08_Data mining process\data_mining_process.aux
 INPUT .\capitoli\08_Data mining process\data_mining_process.tex
 INPUT .\capitoli\08_Data mining process\data_mining_process.tex
 INPUT capitoli\08_Data mining process\data_mining_process.tex
+INPUT .\capitoli\08_Data mining process\images\kdd_process.png
+INPUT .\capitoli\08_Data mining process\images\kdd_process.png
+INPUT .\capitoli\08_Data mining process\images\kdd_process.png
+INPUT .\capitoli\08_Data mining process\images\kdd_process.png
+INPUT .\capitoli\08_Data mining process\images\kdd_process.png
+INPUT .\capitoli\08_Data mining process\images\kdd_process.png
 INPUT .\capitoli\09_Data preparation\data_preparation.tex
 INPUT .\capitoli\09_Data preparation\data_preparation.tex
 OUTPUT capitoli\09_Data preparation\data_preparation.aux
 INPUT .\capitoli\09_Data preparation\data_preparation.tex
 INPUT .\capitoli\09_Data preparation\data_preparation.tex
 INPUT capitoli\09_Data preparation\data_preparation.tex
+INPUT .\capitoli\09_Data preparation\images\tabular_data_example.png
+INPUT .\capitoli\09_Data preparation\images\tabular_data_example.png
+INPUT .\capitoli\09_Data preparation\images\tabular_data_example.png
+INPUT .\capitoli\09_Data preparation\images\tabular_data_example.png
+INPUT .\capitoli\09_Data preparation\images\tabular_data_example.png
+INPUT .\capitoli\09_Data preparation\images\tabular_data_example.png
+INPUT .\capitoli\09_Data preparation\images\text_data_example.png
+INPUT .\capitoli\09_Data preparation\images\text_data_example.png
+INPUT .\capitoli\09_Data preparation\images\text_data_example.png
+INPUT .\capitoli\09_Data preparation\images\text_data_example.png
+INPUT .\capitoli\09_Data preparation\images\text_data_example.png
+INPUT .\capitoli\09_Data preparation\images\text_data_example.png
+INPUT .\capitoli\09_Data preparation\images\transaction_data_example.png
+INPUT .\capitoli\09_Data preparation\images\transaction_data_example.png
+INPUT .\capitoli\09_Data preparation\images\transaction_data_example.png
+INPUT .\capitoli\09_Data preparation\images\transaction_data_example.png
+INPUT .\capitoli\09_Data preparation\images\transaction_data_example.png
+INPUT .\capitoli\09_Data preparation\images\transaction_data_example.png
+INPUT .\capitoli\09_Data preparation\images\graph_data_example.png
+INPUT .\capitoli\09_Data preparation\images\graph_data_example.png
+INPUT .\capitoli\09_Data preparation\images\graph_data_example.png
+INPUT .\capitoli\09_Data preparation\images\graph_data_example.png
+INPUT .\capitoli\09_Data preparation\images\graph_data_example.png
+INPUT .\capitoli\09_Data preparation\images\graph_data_example.png
+INPUT .\capitoli\09_Data preparation\images\ordered_data_example.png
+INPUT .\capitoli\09_Data preparation\images\ordered_data_example.png
+INPUT .\capitoli\09_Data preparation\images\ordered_data_example.png
+INPUT .\capitoli\09_Data preparation\images\ordered_data_example.png
+INPUT .\capitoli\09_Data preparation\images\ordered_data_example.png
+INPUT .\capitoli\09_Data preparation\images\ordered_data_example.png
+INPUT .\capitoli\09_Data preparation\images\precipitation_aggregation.png
+INPUT .\capitoli\09_Data preparation\images\precipitation_aggregation.png
+INPUT .\capitoli\09_Data preparation\images\precipitation_aggregation.png
+INPUT .\capitoli\09_Data preparation\images\precipitation_aggregation.png
+INPUT .\capitoli\09_Data preparation\images\precipitation_aggregation.png
+INPUT .\capitoli\09_Data preparation\images\precipitation_aggregation.png
+INPUT .\capitoli\09_Data preparation\images\pca_image_reduction.png
+INPUT .\capitoli\09_Data preparation\images\pca_image_reduction.png
+INPUT .\capitoli\09_Data preparation\images\pca_image_reduction.png
+INPUT .\capitoli\09_Data preparation\images\pca_image_reduction.png
+INPUT .\capitoli\09_Data preparation\images\pca_image_reduction.png
+INPUT .\capitoli\09_Data preparation\images\pca_image_reduction.png
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\rm-lmbx10.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\rm-lmbx8.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\rm-lmbx6.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\enc\dvips\lm\lm-mathex.enc
+INPUT .\capitoli\09_Data preparation\images\mahalanobis_distance.png
+INPUT .\capitoli\09_Data preparation\images\mahalanobis_distance.png
+INPUT .\capitoli\09_Data preparation\images\mahalanobis_distance.png
+INPUT .\capitoli\09_Data preparation\images\mahalanobis_distance.png
+INPUT .\capitoli\09_Data preparation\images\mahalanobis_distance.png
+INPUT .\capitoli\09_Data preparation\images\mahalanobis_distance.png
+INPUT .\capitoli\09_Data preparation\images\jaccard_similarity.png
+INPUT .\capitoli\09_Data preparation\images\jaccard_similarity.png
+INPUT .\capitoli\09_Data preparation\images\jaccard_similarity.png
+INPUT .\capitoli\09_Data preparation\images\jaccard_similarity.png
+INPUT .\capitoli\09_Data preparation\images\jaccard_similarity.png
+INPUT .\capitoli\09_Data preparation\images\jaccard_similarity.png
+INPUT .\capitoli\09_Data preparation\images\cosine_similarity.png
+INPUT .\capitoli\09_Data preparation\images\cosine_similarity.png
+INPUT .\capitoli\09_Data preparation\images\cosine_similarity.png
+INPUT .\capitoli\09_Data preparation\images\cosine_similarity.png
+INPUT .\capitoli\09_Data preparation\images\cosine_similarity.png
+INPUT .\capitoli\09_Data preparation\images\cosine_similarity.png
+INPUT .\capitoli\09_Data preparation\images\correlation_example.png
+INPUT .\capitoli\09_Data preparation\images\correlation_example.png
+INPUT .\capitoli\09_Data preparation\images\correlation_example.png
+INPUT .\capitoli\09_Data preparation\images\correlation_example.png
+INPUT .\capitoli\09_Data preparation\images\correlation_example.png
+INPUT .\capitoli\09_Data preparation\images\correlation_example.png
+INPUT .\capitoli\09_Data preparation\images\correlation_matrix.png
+INPUT .\capitoli\09_Data preparation\images\correlation_matrix.png
+INPUT .\capitoli\09_Data preparation\images\correlation_matrix.png
+INPUT .\capitoli\09_Data preparation\images\correlation_matrix.png
+INPUT .\capitoli\09_Data preparation\images\correlation_matrix.png
+INPUT .\capitoli\09_Data preparation\images\correlation_matrix.png
 INPUT .\capitoli\10_Data mining_association rules\data_mining_association_rules.tex
 INPUT .\capitoli\10_Data mining_association rules\data_mining_association_rules.tex
 OUTPUT capitoli\10_Data mining_association rules\data_mining_association_rules.aux
@@ -658,6 +744,8 @@ OUTPUT ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_ware
 INPUT .\ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.tex
 INPUT .\ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.tex
 INPUT ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.tex
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmbx8.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmbx6.tfm
 INPUT main.aux
 INPUT .\capitoli\introduzione\introduzione.aux
 INPUT .\capitoli\introduzione\introduzione.aux
@@ -708,8 +796,14 @@ INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx10.
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx12.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx12.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbxi10.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbxi10.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmex10.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmex10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi10.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi8.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi8.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmr10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmr10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmr12.pfb
@@ -724,6 +818,8 @@ INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmri10.
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmri10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmsy10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmsy10.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmsy8.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmsy8.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmtk10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmtk10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmtt10.pfb

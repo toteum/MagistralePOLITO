@@ -1,12 +1,63 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {8}LAN VLAN}{78}{chapter.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {8}Tecnologie per Reti Locali (LAN) e Livello 2}{79}{chapter.8}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {8.1}Introduzione Storica e Differenze tra LAN e WAN}{79}{section.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.2}Dispositivi di Interconnessione}{80}{section.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.1}Livello 1: Repeater e Hub}{80}{subsection.8.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.1}{\ignorespaces Esempio di interconnessione tramite Repeater per estendere il livello fisico.}}{80}{figure.8.1}\protected@file@percent }
+\newlabel{fig:repeater_topology}{{8.1}{80}{Esempio di interconnessione tramite Repeater per estendere il livello fisico}{figure.8.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.2}Livello 2: Bridge e Switch}{80}{subsection.8.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.2}{\ignorespaces Interconnessione tra tecnologie di Livello 2 diverse (Ethernet e anello FDDI) tramite Bridge.}}{81}{figure.8.2}\protected@file@percent }
+\newlabel{fig:bridge_fddi}{{8.2}{81}{Interconnessione tra tecnologie di Livello 2 diverse (Ethernet e anello FDDI) tramite Bridge}{figure.8.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8.3}Domini di Collisione e Domini di Broadcast}{81}{section.8.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.3}{\ignorespaces Separazione dei domini di collisione (grazie al bridge) e del dominio di broadcast.}}{82}{figure.8.3}\protected@file@percent }
+\newlabel{fig:domains}{{8.3}{82}{Separazione dei domini di collisione (grazie al bridge) e del dominio di broadcast}{figure.8.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8.4}Modalità Duplex e la Rete "Switched Ethernet"}{82}{section.8.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.4}{\ignorespaces Rappresentazione concettuale delle modalità Half e Full Duplex, con canali TX e RX separati nel Full Duplex.}}{82}{figure.8.4}\protected@file@percent }
+\newlabel{fig:full_duplex}{{8.4}{82}{Rappresentazione concettuale delle modalità Half e Full Duplex, con canali TX e RX separati nel Full Duplex}{figure.8.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.1}I veri vantaggi del Full Duplex}{82}{subsection.8.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.5}Switch Trasparenti: Il Processo di Inoltro e il Filtering Database}{83}{section.8.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.5.1}L'intelligenza dello Switch: il Filtering Database}{83}{subsection.8.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.5}{\ignorespaces Esempio di Filtering Database di uno switch, con MAC address, porta di destinazione e timer di scadenza.}}{84}{figure.8.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.5.2}Algoritmo di Inoltro (Forwarding)}{84}{subsection.8.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.6}{\ignorespaces Diagramma di flusso del processo di Forwarding basato sul MAC di destinazione.}}{85}{figure.8.6}\protected@file@percent }
+\newlabel{fig:forwarding_flowchart}{{8.6}{85}{Diagramma di flusso del processo di Forwarding basato sul MAC di destinazione}{figure.8.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8.6}Auto-Apprendimento (Backward Learning) e Gestione della Mobilità}{85}{section.8.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.6.1}Funzionamento del Backward Learning}{85}{subsection.8.6.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.7}{\ignorespaces Diagramma di flusso del processo di Backward Learning.}}{86}{figure.8.7}\protected@file@percent }
+\newlabel{fig:backward_flowchart}{{8.7}{86}{Diagramma di flusso del processo di Backward Learning}{figure.8.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8.8}{\ignorespaces Transitorio iniziale: inoltro della trama e popolamento delle tabelle tramite Backward Learning.}}{87}{figure.8.8}\protected@file@percent }
+\newlabel{fig:backward_learning}{{8.8}{87}{Transitorio iniziale: inoltro della trama e popolamento delle tabelle tramite Backward Learning}{figure.8.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.6.2}Mobilità degli Host}{87}{subsection.8.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.6.3}Attacchi al Filtering Database (MAC Flooding Attack)}{87}{subsection.8.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.7}Il Problema dei Loop e lo Spanning Tree Protocol}{88}{section.8.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.9}{\ignorespaces Esempio di topologia con loop tra tre switch e la propagazione di una trama broadcast che genera una tempesta.}}{88}{figure.8.9}\protected@file@percent }
+\newlabel{fig:broadcast_storm}{{8.9}{88}{Esempio di topologia con loop tra tre switch e la propagazione di una trama broadcast che genera una tempesta}{figure.8.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8.10}{\ignorespaces Esempio di topologia con loop tra tre switch e l'azione dello Spanning Tree Protocol che disabilita un link per evitare la tempesta di broadcast.}}{89}{figure.8.10}\protected@file@percent }
+\newlabel{fig:spanning_tree}{{8.10}{89}{Esempio di topologia con loop tra tre switch e l'azione dello Spanning Tree Protocol che disabilita un link per evitare la tempesta di broadcast}{figure.8.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8.8}Virtual LAN (VLAN)}{89}{section.8.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.11}{\ignorespaces Condivisione dell'infrastruttura fisica con separazione logica (VLAN) attraverso partizioni della memoria dello switch.}}{90}{figure.8.11}\protected@file@percent }
+\newlabel{fig:vlan_arch}{{8.11}{90}{Condivisione dell'infrastruttura fisica con separazione logica (VLAN) attraverso partizioni della memoria dello switch}{figure.8.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.8.1}Interconnessione tra VLAN e "Router on a stick"}{90}{subsection.8.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.8.2}Identificare a quale VLAN appartiene la trama: Tagging (IEEE 802.1Q)}{90}{subsection.8.8.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.12}{\ignorespaces Inserimento dell'header 802.1Q all'interno di una trama Ethernet per identificare la VLAN.}}{91}{figure.8.12}\protected@file@percent }
+\newlabel{fig:8021q_tag}{{8.12}{91}{Inserimento dell'header 802.1Q all'interno di una trama Ethernet per identificare la VLAN}{figure.8.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.8.3}Tipologie di Porte: Access e Trunk}{91}{subsection.8.8.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.13}{\ignorespaces Schema con porte Access (Untagged)}}{91}{figure.8.13}\protected@file@percent }
+\newlabel{fig:access_ports}{{8.13}{91}{Schema con porte Access (Untagged)}{figure.8.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8.14}{\ignorespaces Schema con porte Trunk (Tagged)}}{92}{figure.8.14}\protected@file@percent }
+\newlabel{fig:access_trunk_ports}{{8.14}{92}{Schema con porte Trunk (Tagged)}{figure.8.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.8.4}Metodi di Assegnazione degli Host alle VLAN}{92}{subsection.8.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.8.5}Spanning Tree e VLAN (Per-VLAN Spanning Tree)}{92}{subsection.8.8.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8.15}{\ignorespaces Schema con Per-VLAN Spanning Tree}}{93}{figure.8.15}\protected@file@percent }
+\newlabel{fig:pvst}{{8.15}{93}{Schema con Per-VLAN Spanning Tree}{figure.8.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.8.6}Breve esempio di Configurazione di Switch Cisco (Annex)}{93}{subsection.8.8.6}\protected@file@percent }
 \@setckpt{capitoli/04 - LAN VLAN/main}{
-\setcounter{page}{79}
+\setcounter{page}{94}
 \setcounter{equation}{0}
-\setcounter{enumi}{5}
+\setcounter{enumi}{4}
 \setcounter{enumii}{0}
 \setcounter{enumiii}{0}
 \setcounter{enumiv}{0}
@@ -14,18 +65,18 @@
 \setcounter{mpfootnote}{0}
 \setcounter{part}{0}
 \setcounter{chapter}{8}
-\setcounter{section}{0}
-\setcounter{subsection}{0}
+\setcounter{section}{8}
+\setcounter{subsection}{6}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{0}
+\setcounter{figure}{15}
 \setcounter{table}{0}
 \setcounter{parentequation}{0}
 \setcounter{lstnumber}{1}
 \setcounter{float@type}{8}
 \setcounter{section@level}{2}
-\setcounter{Item}{91}
+\setcounter{Item}{111}
 \setcounter{Hfootnote}{0}
 \setcounter{bookmark@seq@number}{0}
 \setcounter{definizione}{0}

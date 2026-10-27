@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  19 OCT 2026 16:05
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  27 OCT 2026 23:40
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -625,7 +625,7 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.43 ...e Complemento a Due}{21}{subsection.3.2.1}
+l.43 ...e Complemento a Due}{22}{subsection.3.2.1}
                                                   % [1
 
 ]
@@ -637,48 +637,48 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `lmtt' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
- [2] [3])
+ [2] [3] [4])
 \tf@toc=\write3
 \openout3 = `main.toc'.
 
- [4]
+ [5]
 \openout2 = `capitoli/introduzione/introduzione.aux'.
 
  (capitoli/introduzione/introduzione.tex
 LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 9.
  (C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex/latex/lm\ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-) [5
+) [6
 
 
-{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ts1.enc}{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc}{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}]) [6]
+{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ts1.enc}{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc}{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}]) [7]
 \openout2 = `capitoli/01_computer_design_introduction/01_computer_design_introduction.aux'.
 
  (capitoli/01_computer_design_introduction/01_computer_design_introduction.tex
 Capitolo 1.
-[7
+[8
 
 
 
 
 ]
-<capitoli/01_computer_design_introduction/images/image.png, id=350, 1395.2125pt x 961.5925pt>
+<capitoli/01_computer_design_introduction/images/image.png, id=462, 1395.2125pt x 961.5925pt>
 File: capitoli/01_computer_design_introduction/images/image.png Graphic file (type png)
 <use capitoli/01_computer_design_introduction/images/image.png>
 Package pdftex.def Info: capitoli/01_computer_design_introduction/images/image.png  used on input line 49.
 (pdftex.def)             Requested size: 394.35236pt x 271.78244pt.
- [8 <./capitoli/01_computer_design_introduction/images/image.png (PNG copy)>]
-<capitoli/01_computer_design_introduction/images/bathtube.png, id=360, 858.70813pt x 507.8975pt>
+ [9 <./capitoli/01_computer_design_introduction/images/image.png (PNG copy)>]
+<capitoli/01_computer_design_introduction/images/bathtube.png, id=472, 858.70813pt x 507.8975pt>
 File: capitoli/01_computer_design_introduction/images/bathtube.png Graphic file (type png)
 <use capitoli/01_computer_design_introduction/images/bathtube.png>
 Package pdftex.def Info: capitoli/01_computer_design_introduction/images/bathtube.png  used on input line 79.
 (pdftex.def)             Requested size: 262.90604pt x 155.50137pt.
- [9 <./capitoli/01_computer_design_introduction/images/bathtube.png>] [10] [11{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathex.enc}] [12]) [13]
+ [10 <./capitoli/01_computer_design_introduction/images/bathtube.png>] [11] [12{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathex.enc}] [13]) [14]
 \openout2 = `capitoli/02_intro_to_instruction-set/02_intro_to_instruction-set.aux'.
 
  (capitoli/02_intro_to_instruction-set/02_intro_to_instruction-set.tex
 Capitolo 2.
-[14
+[15
 
 
 
@@ -688,12 +688,12 @@ Overfull \hbox (3.62091pt too wide) in paragraph at lines 36--37
 []\T1/lmr/bx/n/10.95 (-20) Registro-Registro (Load-Store)\T1/lmr/m/n/10.95 (-20) : \T1/lmtt/m/n/10.95 load R1, A\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 load R2, B\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 add R3, R1, R2\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 store
  []
 
-[15]
+[16]
 Overfull \hbox (24.27786pt too wide) in paragraph at lines 65--74
  [][] 
  []
 
-[16]
+[17]
 Underfull \hbox (badness 10000) in paragraph at lines 111--111
 []|\T1/lmr/bx/n/10.95 (+20) Compare and
  []
@@ -703,235 +703,235 @@ Underfull \hbox (badness 10000) in paragraph at lines 111--111
 []|\T1/lmr/m/n/10.95 (+20) RISC-V, PA-
  []
 
-<capitoli/02_intro_to_instruction-set/images/data.png, id=425, 909.89937pt x 465.23813pt>
+<capitoli/02_intro_to_instruction-set/images/data.png, id=537, 909.89937pt x 465.23813pt>
 File: capitoli/02_intro_to_instruction-set/images/data.png Graphic file (type png)
 <use capitoli/02_intro_to_instruction-set/images/data.png>
 Package pdftex.def Info: capitoli/02_intro_to_instruction-set/images/data.png  used on input line 142.
 (pdftex.def)             Requested size: 350.53915pt x 179.23436pt.
-[17] [18 <./capitoli/02_intro_to_instruction-set/images/data.png>]
-<capitoli/02_intro_to_instruction-set/images/image.png, id=440, 749.80125pt x 494.34688pt>
+[18] [19 <./capitoli/02_intro_to_instruction-set/images/data.png>]
+<capitoli/02_intro_to_instruction-set/images/image.png, id=552, 749.80125pt x 494.34688pt>
 File: capitoli/02_intro_to_instruction-set/images/image.png Graphic file (type png)
 <use capitoli/02_intro_to_instruction-set/images/image.png>
 Package pdftex.def Info: capitoli/02_intro_to_instruction-set/images/image.png  used on input line 178.
 (pdftex.def)             Requested size: 394.35236pt x 260.00366pt.
-) [19 <./capitoli/02_intro_to_instruction-set/images/image.png>]
+) [20 <./capitoli/02_intro_to_instruction-set/images/image.png>]
 \openout2 = `capitoli/03_RISC-V_Introduction/03_RISC-V_Introduction.aux'.
 
  (capitoli/03_RISC-V_Introduction/03_RISC-V_Introduction.tex
 Capitolo 3.
-[20
+[21
 
 
 
 
 ]
-<capitoli/03_RISC-V_Introduction/images/riscv_length.png, id=455, 858.20625pt x 157.08687pt>
+<capitoli/03_RISC-V_Introduction/images/riscv_length.png, id=567, 858.20625pt x 157.08687pt>
 File: capitoli/03_RISC-V_Introduction/images/riscv_length.png Graphic file (type png)
 <use capitoli/03_RISC-V_Introduction/images/riscv_length.png>
 Package pdftex.def Info: capitoli/03_RISC-V_Introduction/images/riscv_length.png  used on input line 51.
 (pdftex.def)             Requested size: 306.71924pt x 56.14134pt.
-<capitoli/03_RISC-V_Introduction/images/complemento_due.png, id=456, 1563.8425pt x 581.17125pt>
+<capitoli/03_RISC-V_Introduction/images/complemento_due.png, id=568, 1563.8425pt x 581.17125pt>
 File: capitoli/03_RISC-V_Introduction/images/complemento_due.png Graphic file (type png)
 <use capitoli/03_RISC-V_Introduction/images/complemento_due.png>
 Package pdftex.def Info: capitoli/03_RISC-V_Introduction/images/complemento_due.png  used on input line 72.
 (pdftex.def)             Requested size: 350.53915pt x 130.27014pt.
- [21 <./capitoli/03_RISC-V_Introduction/images/riscv_length.png>]
-<capitoli/03_RISC-V_Introduction/images/ieee754_format.png, id=464, 682.04813pt x 490.83376pt>
+ [22 <./capitoli/03_RISC-V_Introduction/images/riscv_length.png>]
+<capitoli/03_RISC-V_Introduction/images/ieee754_format.png, id=576, 682.04813pt x 490.83376pt>
 File: capitoli/03_RISC-V_Introduction/images/ieee754_format.png Graphic file (type png)
 <use capitoli/03_RISC-V_Introduction/images/ieee754_format.png>
 Package pdftex.def Info: capitoli/03_RISC-V_Introduction/images/ieee754_format.png  used on input line 90.
 (pdftex.def)             Requested size: 219.08614pt x 157.66168pt.
-<capitoli/03_RISC-V_Introduction/images/riscv_extensions_table.png, id=465, 635.87563pt x 650.43pt>
+<capitoli/03_RISC-V_Introduction/images/riscv_extensions_table.png, id=577, 635.87563pt x 650.43pt>
 File: capitoli/03_RISC-V_Introduction/images/riscv_extensions_table.png Graphic file (type png)
 <use capitoli/03_RISC-V_Introduction/images/riscv_extensions_table.png>
 Package pdftex.def Info: capitoli/03_RISC-V_Introduction/images/riscv_extensions_table.png  used on input line 110.
 (pdftex.def)             Requested size: 306.71924pt x 313.75111pt.
- [22 <./capitoli/03_RISC-V_Introduction/images/complemento_due.png (PNG copy)> <./capitoli/03_RISC-V_Introduction/images/ieee754_format.png>]
+ [23 <./capitoli/03_RISC-V_Introduction/images/complemento_due.png (PNG copy)> <./capitoli/03_RISC-V_Introduction/images/ieee754_format.png>]
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10.95> not available
 (Font)              Font shape `T1/lmtt/b/n' tried instead on input line 118.
-<capitoli/03_RISC-V_Introduction/images/riscv_registers_abi.png, id=473, 1087.06125pt x 481.8pt>
+<capitoli/03_RISC-V_Introduction/images/riscv_registers_abi.png, id=585, 1087.06125pt x 481.8pt>
 File: capitoli/03_RISC-V_Introduction/images/riscv_registers_abi.png Graphic file (type png)
 <use capitoli/03_RISC-V_Introduction/images/riscv_registers_abi.png>
 Package pdftex.def Info: capitoli/03_RISC-V_Introduction/images/riscv_registers_abi.png  used on input line 132.
 (pdftex.def)             Requested size: 394.35236pt x 174.78586pt.
- [23 <./capitoli/03_RISC-V_Introduction/images/riscv_extensions_table.png>] [24 <./capitoli/03_RISC-V_Introduction/images/riscv_registers_abi.png>]
-<capitoli/03_RISC-V_Introduction/images/riscv_formats.png, id=492, 820.56563pt x 218.8175pt>
+ [24 <./capitoli/03_RISC-V_Introduction/images/riscv_extensions_table.png>] [25 <./capitoli/03_RISC-V_Introduction/images/riscv_registers_abi.png>]
+<capitoli/03_RISC-V_Introduction/images/riscv_formats.png, id=604, 820.56563pt x 218.8175pt>
 File: capitoli/03_RISC-V_Introduction/images/riscv_formats.png Graphic file (type png)
 <use capitoli/03_RISC-V_Introduction/images/riscv_formats.png>
 Package pdftex.def Info: capitoli/03_RISC-V_Introduction/images/riscv_formats.png  used on input line 169.
 (pdftex.def)             Requested size: 394.35236pt x 105.15808pt.
- [25 <./capitoli/03_RISC-V_Introduction/images/riscv_formats.png>]) [26]
+ [26 <./capitoli/03_RISC-V_Introduction/images/riscv_formats.png>]) [27]
 \openout2 = `capitoli/04_gem5/04_gem5.aux'.
 
  (capitoli/04_gem5/04_gem5.tex
 Capitolo 4.
-<capitoli/04_gem5/images/riscv_pipeline.png, id=511, 772.8875pt x 650.43pt>
+<capitoli/04_gem5/images/riscv_pipeline.png, id=623, 772.8875pt x 650.43pt>
 File: capitoli/04_gem5/images/riscv_pipeline.png Graphic file (type png)
 <use capitoli/04_gem5/images/riscv_pipeline.png>
 Package pdftex.def Info: capitoli/04_gem5/images/riscv_pipeline.png  used on input line 29.
 (pdftex.def)             Requested size: 262.90604pt x 221.25244pt.
-[27
+[28
 
 
 
 
 ]
-<capitoli/04_gem5/images/riscv_vs_8086.png, id=522, 729.22438pt x 393.47pt>
+<capitoli/04_gem5/images/riscv_vs_8086.png, id=634, 729.22438pt x 393.47pt>
 File: capitoli/04_gem5/images/riscv_vs_8086.png Graphic file (type png)
 <use capitoli/04_gem5/images/riscv_vs_8086.png>
 Package pdftex.def Info: capitoli/04_gem5/images/riscv_vs_8086.png  used on input line 56.
 (pdftex.def)             Requested size: 350.53915pt x 189.13962pt.
- [28 <./capitoli/04_gem5/images/riscv_pipeline.png>]
-<capitoli/04_gem5/images/ase_studio_interface.png, id=531, 926.46124pt x 418.56375pt>
+ [29 <./capitoli/04_gem5/images/riscv_pipeline.png>]
+<capitoli/04_gem5/images/ase_studio_interface.png, id=643, 926.46124pt x 418.56375pt>
 File: capitoli/04_gem5/images/ase_studio_interface.png Graphic file (type png)
 <use capitoli/04_gem5/images/ase_studio_interface.png>
 Package pdftex.def Info: capitoli/04_gem5/images/ase_studio_interface.png  used on input line 99.
 (pdftex.def)             Requested size: 394.35236pt x 178.16505pt.
- [29 <./capitoli/04_gem5/images/riscv_vs_8086.png>]
+ [30 <./capitoli/04_gem5/images/riscv_vs_8086.png>]
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <12> not available
 (Font)              Font shape `T1/lmtt/b/n' tried instead on input line 116.
- [30 <./capitoli/04_gem5/images/ase_studio_interface.png>]) [31]
+ [31 <./capitoli/04_gem5/images/ase_studio_interface.png>]) [32]
 \openout2 = `capitoli/05_pipelining_base/05_pipelining_base.aux'.
 
  (capitoli/05_pipelining_base/05_pipelining_base.tex
 Capitolo 5.
-<capitoli/05_pipelining_base/images/overlapping_fdew.png, id=556, 1205.50375pt x 696.6025pt>
+<capitoli/05_pipelining_base/images/overlapping_fdew.png, id=668, 1205.50375pt x 696.6025pt>
 File: capitoli/05_pipelining_base/images/overlapping_fdew.png Graphic file (type png)
 <use capitoli/05_pipelining_base/images/overlapping_fdew.png>
 Package pdftex.def Info: capitoli/05_pipelining_base/images/overlapping_fdew.png  used on input line 12.
 (pdftex.def)             Requested size: 219.08614pt x 126.59477pt.
-[32
+[33
 
 
 
 
  <./capitoli/05_pipelining_base/images/overlapping_fdew.png (PNG copy)>]
-<capitoli/05_pipelining_base/images/datapath_unpipelined.png, id=563, 799.98875pt x 456.70625pt>
+<capitoli/05_pipelining_base/images/datapath_unpipelined.png, id=675, 799.98875pt x 456.70625pt>
 File: capitoli/05_pipelining_base/images/datapath_unpipelined.png Graphic file (type png)
 <use capitoli/05_pipelining_base/images/datapath_unpipelined.png>
 Package pdftex.def Info: capitoli/05_pipelining_base/images/datapath_unpipelined.png  used on input line 56.
 (pdftex.def)             Requested size: 394.35236pt x 225.13298pt.
- [33]
-<capitoli/05_pipelining_base/images/datapath_pipelined.png, id=573, 768.37062pt x 397.98688pt>
+ [34]
+<capitoli/05_pipelining_base/images/datapath_pipelined.png, id=685, 768.37062pt x 397.98688pt>
 File: capitoli/05_pipelining_base/images/datapath_pipelined.png Graphic file (type png)
 <use capitoli/05_pipelining_base/images/datapath_pipelined.png>
 Package pdftex.def Info: capitoli/05_pipelining_base/images/datapath_pipelined.png  used on input line 91.
 (pdftex.def)             Requested size: 394.35236pt x 204.26411pt.
- [34 <./capitoli/05_pipelining_base/images/datapath_unpipelined.png>]
-<capitoli/05_pipelining_base/images/evolution_in_time.png, id=581, 672.01062pt x 410.03188pt>
+ [35 <./capitoli/05_pipelining_base/images/datapath_unpipelined.png>]
+<capitoli/05_pipelining_base/images/evolution_in_time.png, id=693, 672.01062pt x 410.03188pt>
 File: capitoli/05_pipelining_base/images/evolution_in_time.png Graphic file (type png)
 <use capitoli/05_pipelining_base/images/evolution_in_time.png>
 Package pdftex.def Info: capitoli/05_pipelining_base/images/evolution_in_time.png  used on input line 101.
 (pdftex.def)             Requested size: 394.35236pt x 240.61534pt.
- [35 <./capitoli/05_pipelining_base/images/datapath_pipelined.png> <./capitoli/05_pipelining_base/images/evolution_in_time.png>]
-<capitoli/05_pipelining_base/images/impossible_forwarding.png, id=591, 1503.6175pt x 937.5025pt>
+ [36 <./capitoli/05_pipelining_base/images/datapath_pipelined.png> <./capitoli/05_pipelining_base/images/evolution_in_time.png>]
+<capitoli/05_pipelining_base/images/impossible_forwarding.png, id=704, 1503.6175pt x 937.5025pt>
 File: capitoli/05_pipelining_base/images/impossible_forwarding.png Graphic file (type png)
 <use capitoli/05_pipelining_base/images/impossible_forwarding.png>
 Package pdftex.def Info: capitoli/05_pipelining_base/images/impossible_forwarding.png  used on input line 136.
 (pdftex.def)             Requested size: 262.90604pt x 163.92233pt.
-<capitoli/05_pipelining_base/images/bubble_stall.png, id=592, 787.44188pt x 416.05438pt>
+<capitoli/05_pipelining_base/images/bubble_stall.png, id=705, 787.44188pt x 416.05438pt>
 File: capitoli/05_pipelining_base/images/bubble_stall.png Graphic file (type png)
 <use capitoli/05_pipelining_base/images/bubble_stall.png>
 Package pdftex.def Info: capitoli/05_pipelining_base/images/bubble_stall.png  used on input line 137.
 (pdftex.def)             Requested size: 262.90604pt x 138.90453pt.
- [36]
-<capitoli/05_pipelining_base/images/lost_cycles.png, id=603, 780.41562pt x 296.60812pt>
+ [37]
+<capitoli/05_pipelining_base/images/lost_cycles.png, id=715, 780.41562pt x 296.60812pt>
 File: capitoli/05_pipelining_base/images/lost_cycles.png Graphic file (type png)
 <use capitoli/05_pipelining_base/images/lost_cycles.png>
 Package pdftex.def Info: capitoli/05_pipelining_base/images/lost_cycles.png  used on input line 148.
 (pdftex.def)             Requested size: 262.90604pt x 99.92213pt.
- [37 <./capitoli/05_pipelining_base/images/impossible_forwarding.png> <./capitoli/05_pipelining_base/images/bubble_stall.png> <./capitoli/05_pipelining_base/images/lost_cycles.png>]
-<capitoli/05_pipelining_base/images/early_branch.png, id=612, 772.8875pt x 431.11063pt>
+ [38 <./capitoli/05_pipelining_base/images/impossible_forwarding.png> <./capitoli/05_pipelining_base/images/bubble_stall.png> <./capitoli/05_pipelining_base/images/lost_cycles.png>]
+<capitoli/05_pipelining_base/images/early_branch.png, id=724, 772.8875pt x 431.11063pt>
 File: capitoli/05_pipelining_base/images/early_branch.png Graphic file (type png)
 <use capitoli/05_pipelining_base/images/early_branch.png>
 Package pdftex.def Info: capitoli/05_pipelining_base/images/early_branch.png  used on input line 167.
 (pdftex.def)             Requested size: 262.90604pt x 146.64803pt.
-) [38 <./capitoli/05_pipelining_base/images/early_branch.png>]
+) [39 <./capitoli/05_pipelining_base/images/early_branch.png>]
 \openout2 = `capitoli/06_pipelining_multicycle/06_pipelining_multicycle.aux'.
 
  (capitoli/06_pipelining_multicycle/06_pipelining_multicycle.tex
 Capitolo 6.
-<capitoli/06_pipelining_multicycle/images/fp_pipeline_extension.png, id=621, 568.1225pt x 381.425pt>
+<capitoli/06_pipelining_multicycle/images/fp_pipeline_extension.png, id=733, 568.1225pt x 381.425pt>
 File: capitoli/06_pipelining_multicycle/images/fp_pipeline_extension.png Graphic file (type png)
 <use capitoli/06_pipelining_multicycle/images/fp_pipeline_extension.png>
 Package pdftex.def Info: capitoli/06_pipelining_multicycle/images/fp_pipeline_extension.png  used on input line 26.
 (pdftex.def)             Requested size: 350.53915pt x 235.35196pt.
-[39
+[40
 
 
 
 
-] [40 <./capitoli/06_pipelining_multicycle/images/fp_pipeline_extension.png>]
-<capitoli/06_pipelining_multicycle/images/fp_pipelined_units.png, id=636, 766.865pt x 399.4925pt>
+] [41 <./capitoli/06_pipelining_multicycle/images/fp_pipeline_extension.png>]
+<capitoli/06_pipelining_multicycle/images/fp_pipelined_units.png, id=748, 766.865pt x 399.4925pt>
 File: capitoli/06_pipelining_multicycle/images/fp_pipelined_units.png Graphic file (type png)
 <use capitoli/06_pipelining_multicycle/images/fp_pipelined_units.png>
 Package pdftex.def Info: capitoli/06_pipelining_multicycle/images/fp_pipelined_units.png  used on input line 79.
 (pdftex.def)             Requested size: 394.35236pt x 205.4392pt.
- [41 <./capitoli/06_pipelining_multicycle/images/fp_pipelined_units.png>]
-<capitoli/06_pipelining_multicycle/images/register_file_hazards.png, id=644, 1590.94376pt x 702.625pt>
+ [42 <./capitoli/06_pipelining_multicycle/images/fp_pipelined_units.png>]
+<capitoli/06_pipelining_multicycle/images/register_file_hazards.png, id=757, 1590.94376pt x 702.625pt>
 File: capitoli/06_pipelining_multicycle/images/register_file_hazards.png Graphic file (type png)
 <use capitoli/06_pipelining_multicycle/images/register_file_hazards.png>
 Package pdftex.def Info: capitoli/06_pipelining_multicycle/images/register_file_hazards.png  used on input line 96.
 (pdftex.def)             Requested size: 350.53915pt x 154.80312pt.
- [42 <./capitoli/06_pipelining_multicycle/images/register_file_hazards.png (PNG copy)>]) [43]
+ [43 <./capitoli/06_pipelining_multicycle/images/register_file_hazards.png (PNG copy)>]) [44]
 \openout2 = `capitoli/07_pipelining_exceptions/07_pipelining_exceptions.aux'.
 
  (capitoli/07_pipelining_exceptions/07_pipelining_exceptions.tex
 Capitolo 7.
-[44
+[45
 
 
 
 
-] [45] [46]
+] [46] [47]
 Overfull \hbox (39.55151pt too wide) in paragraph at lines 123--132
  [][] 
  []
 
-<capitoli/07_pipelining_exceptions/images/contemporary_exceptions.png, id=690, 655.44875pt x 224.33812pt>
+<capitoli/07_pipelining_exceptions/images/contemporary_exceptions.png, id=802, 655.44875pt x 224.33812pt>
 File: capitoli/07_pipelining_exceptions/images/contemporary_exceptions.png Graphic file (type png)
 <use capitoli/07_pipelining_exceptions/images/contemporary_exceptions.png>
 Package pdftex.def Info: capitoli/07_pipelining_exceptions/images/contemporary_exceptions.png  used on input line 144.
 (pdftex.def)             Requested size: 350.53915pt x 119.97691pt.
-[47]
-<capitoli/07_pipelining_exceptions/images/exception_order.png, id=697, 578.66188pt x 127.97812pt>
+[48]
+<capitoli/07_pipelining_exceptions/images/exception_order.png, id=810, 578.66188pt x 127.97812pt>
 File: capitoli/07_pipelining_exceptions/images/exception_order.png Graphic file (type png)
 <use capitoli/07_pipelining_exceptions/images/exception_order.png>
 Package pdftex.def Info: capitoli/07_pipelining_exceptions/images/exception_order.png  used on input line 157.
 (pdftex.def)             Requested size: 350.53915pt x 77.5256pt.
- [48 <./capitoli/07_pipelining_exceptions/images/contemporary_exceptions.png> <./capitoli/07_pipelining_exceptions/images/exception_order.png>]) [49]
+ [49 <./capitoli/07_pipelining_exceptions/images/contemporary_exceptions.png> <./capitoli/07_pipelining_exceptions/images/exception_order.png>]) [50]
 \openout2 = `capitoli/08_ILP/08_ILP.aux'.
 
  (capitoli/08_ILP/08_ILP.tex
 Capitolo 8.
-<capitoli/08_ILP/images/basic_block_generic.png, id=711, 313.67188pt x 129.98563pt>
+<capitoli/08_ILP/images/basic_block_generic.png, id=823, 313.67188pt x 129.98563pt>
 File: capitoli/08_ILP/images/basic_block_generic.png Graphic file (type png)
 <use capitoli/08_ILP/images/basic_block_generic.png>
 Package pdftex.def Info: capitoli/08_ILP/images/basic_block_generic.png  used on input line 33.
 (pdftex.def)             Requested size: 175.26622pt x 72.63277pt.
-[50
+[51
 
 
 
 
 ]
-<capitoli/08_ILP/images/basic_block_example.png, id=717, 665.48625pt x 453.19313pt>
+<capitoli/08_ILP/images/basic_block_example.png, id=829, 665.48625pt x 453.19313pt>
 File: capitoli/08_ILP/images/basic_block_example.png Graphic file (type png)
 <use capitoli/08_ILP/images/basic_block_example.png>
 Package pdftex.def Info: capitoli/08_ILP/images/basic_block_example.png  used on input line 52.
 (pdftex.def)             Requested size: 306.71924pt x 208.87936pt.
- [51 <./capitoli/08_ILP/images/basic_block_generic.png> <./capitoli/08_ILP/images/basic_block_example.png>]
-<capitoli/08_ILP/images/non_rescheduling_example.png, id=728, 1526.70375pt x 662.475pt>
+ [52 <./capitoli/08_ILP/images/basic_block_generic.png> <./capitoli/08_ILP/images/basic_block_example.png>]
+<capitoli/08_ILP/images/non_rescheduling_example.png, id=840, 1526.70375pt x 662.475pt>
 File: capitoli/08_ILP/images/non_rescheduling_example.png Graphic file (type png)
 <use capitoli/08_ILP/images/non_rescheduling_example.png>
 Package pdftex.def Info: capitoli/08_ILP/images/non_rescheduling_example.png  used on input line 107.
 (pdftex.def)             Requested size: 219.08614pt x 95.06071pt.
-<capitoli/08_ILP/images/rescheduling_example.png, id=729, 652.4375pt x 303.1325pt>
+<capitoli/08_ILP/images/rescheduling_example.png, id=841, 652.4375pt x 303.1325pt>
 File: capitoli/08_ILP/images/rescheduling_example.png Graphic file (type png)
 <use capitoli/08_ILP/images/rescheduling_example.png>
 Package pdftex.def Info: capitoli/08_ILP/images/rescheduling_example.png  used on input line 108.
 (pdftex.def)             Requested size: 219.08614pt x 101.79169pt.
- [52] [53 <./capitoli/08_ILP/images/non_rescheduling_example.png (PNG copy)> <./capitoli/08_ILP/images/rescheduling_example.png>] [54]
+ [53] [54 <./capitoli/08_ILP/images/non_rescheduling_example.png (PNG copy)> <./capitoli/08_ILP/images/rescheduling_example.png>] [55]
 Overfull \hbox (21.72641pt too wide) in paragraph at lines 196--196
 []\T1/lmtt/m/n/10.95 fadd.d f6, f0, f8   <-- Legge f6 per future operazioni (Output dep.) e lo scrive[] 
  []
@@ -941,175 +941,248 @@ Overfull \hbox (10.22894pt too wide) in paragraph at lines 196--196
 []\T1/lmtt/m/n/10.95 fmul.d f6, f10, f8  <-- Antidipendenza su f8 (letto sopra) e Output dep. su f6[] 
  []
 
-) [55]
+) [56]
 \openout2 = `capitoli/09_cache_memories/09_cache_memories.aux'.
 
  (capitoli/09_cache_memories/09_cache_memories.tex
 Capitolo 9.
-<capitoli/09_cache_memories/images/von_neumann_architecture.png, id=763, 322.20375pt x 325.215pt>
+<capitoli/09_cache_memories/images/von_neumann_architecture.png, id=875, 322.20375pt x 325.215pt>
 File: capitoli/09_cache_memories/images/von_neumann_architecture.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/von_neumann_architecture.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/von_neumann_architecture.png  used on input line 17.
 (pdftex.def)             Requested size: 175.26622pt x 176.90866pt.
-[56
+[57
 
 
 
 
 ]
-<capitoli/09_cache_memories/images/harvard_architecture.png, id=768, 711.65875pt x 744.7825pt>
+<capitoli/09_cache_memories/images/harvard_architecture.png, id=880, 711.65875pt x 744.7825pt>
 File: capitoli/09_cache_memories/images/harvard_architecture.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/harvard_architecture.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/harvard_architecture.png  used on input line 26.
 (pdftex.def)             Requested size: 175.26622pt x 183.42224pt.
- [57 <./capitoli/09_cache_memories/images/von_neumann_architecture.png> <./capitoli/09_cache_memories/images/harvard_architecture.png>]
-<capitoli/09_cache_memories/images/memory_hierarchy.png, id=778, 912.40875pt x 480.29437pt>
+ [58 <./capitoli/09_cache_memories/images/von_neumann_architecture.png> <./capitoli/09_cache_memories/images/harvard_architecture.png>]
+<capitoli/09_cache_memories/images/memory_hierarchy.png, id=890, 912.40875pt x 480.29437pt>
 File: capitoli/09_cache_memories/images/memory_hierarchy.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/memory_hierarchy.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/memory_hierarchy.png  used on input line 54.
 (pdftex.def)             Requested size: 350.53915pt x 184.5218pt.
- [58 <./capitoli/09_cache_memories/images/memory_hierarchy.png>]
-<capitoli/09_cache_memories/images/cache_organization.png, id=789, 797.98125pt x 412.54124pt>
+ [59 <./capitoli/09_cache_memories/images/memory_hierarchy.png>]
+<capitoli/09_cache_memories/images/cache_organization.png, id=901, 797.98125pt x 412.54124pt>
 File: capitoli/09_cache_memories/images/cache_organization.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/cache_organization.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/cache_organization.png  used on input line 104.
 (pdftex.def)             Requested size: 350.53915pt x 181.22284pt.
- [59]
-<capitoli/09_cache_memories/images/cpu_address.png, id=797, 352.81813pt x 75.28125pt>
+ [60]
+<capitoli/09_cache_memories/images/cpu_address.png, id=910, 352.81813pt x 75.28125pt>
 File: capitoli/09_cache_memories/images/cpu_address.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/cpu_address.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/cpu_address.png  used on input line 127.
 (pdftex.def)             Requested size: 175.26622pt x 37.39699pt.
- [60 <./capitoli/09_cache_memories/images/cache_organization.png> <./capitoli/09_cache_memories/images/cpu_address.png>]
-<capitoli/09_cache_memories/images/cache_lookup.png, id=809, 587.69562pt x 473.26813pt>
+ [61 <./capitoli/09_cache_memories/images/cache_organization.png> <./capitoli/09_cache_memories/images/cpu_address.png>]
+<capitoli/09_cache_memories/images/cache_lookup.png, id=921, 587.69562pt x 473.26813pt>
 File: capitoli/09_cache_memories/images/cache_lookup.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/cache_lookup.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/cache_lookup.png  used on input line 148.
 (pdftex.def)             Requested size: 306.71924pt x 246.9963pt.
-<capitoli/09_cache_memories/images/cache_positioning.png, id=810, 1033.8625pt x 684.5575pt>
+<capitoli/09_cache_memories/images/cache_positioning.png, id=922, 1033.8625pt x 684.5575pt>
 File: capitoli/09_cache_memories/images/cache_positioning.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/cache_positioning.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/cache_positioning.png  used on input line 163.
 (pdftex.def)             Requested size: 306.71924pt x 203.0917pt.
- [61 <./capitoli/09_cache_memories/images/cache_lookup.png>]
-<capitoli/09_cache_memories/images/cache_mapping.png, id=823, 1509.64pt x 823.075pt>
+ [62 <./capitoli/09_cache_memories/images/cache_lookup.png>]
+<capitoli/09_cache_memories/images/cache_mapping.png, id=935, 1509.64pt x 823.075pt>
 File: capitoli/09_cache_memories/images/cache_mapping.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/cache_mapping.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/cache_mapping.png  used on input line 173.
 (pdftex.def)             Requested size: 306.71924pt x 167.22437pt.
- [62 <./capitoli/09_cache_memories/images/cache_positioning.png (PNG copy)> <./capitoli/09_cache_memories/images/cache_mapping.png (PNG copy)>]
-<capitoli/09_cache_memories/images/direct_mapping.png, id=830, 1301.86375pt x 864.22874pt>
+ [63 <./capitoli/09_cache_memories/images/cache_positioning.png (PNG copy)> <./capitoli/09_cache_memories/images/cache_mapping.png (PNG copy)>]
+<capitoli/09_cache_memories/images/direct_mapping.png, id=942, 1301.86375pt x 864.22874pt>
 File: capitoli/09_cache_memories/images/direct_mapping.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/direct_mapping.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/direct_mapping.png  used on input line 190.
 (pdftex.def)             Requested size: 306.71924pt x 203.60808pt.
-<capitoli/09_cache_memories/images/set_associative.png, id=831, 688.5725pt x 328.22626pt>
+<capitoli/09_cache_memories/images/set_associative.png, id=943, 688.5725pt x 328.22626pt>
 File: capitoli/09_cache_memories/images/set_associative.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/set_associative.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/set_associative.png  used on input line 212.
 (pdftex.def)             Requested size: 306.71924pt x 146.20296pt.
- [63 <./capitoli/09_cache_memories/images/direct_mapping.png>]
-<capitoli/09_cache_memories/images/fully_associative.png, id=838, 596.72937pt x 350.81062pt>
+ [64 <./capitoli/09_cache_memories/images/direct_mapping.png>]
+<capitoli/09_cache_memories/images/fully_associative.png, id=950, 596.72937pt x 350.81062pt>
 File: capitoli/09_cache_memories/images/fully_associative.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/fully_associative.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/fully_associative.png  used on input line 232.
 (pdftex.def)             Requested size: 219.08614pt x 128.79689pt.
- [64 <./capitoli/09_cache_memories/images/set_associative.png> <./capitoli/09_cache_memories/images/fully_associative.png>]
-<capitoli/09_cache_memories/images/lru_replacement.png, id=847, 225.84375pt x 251.94125pt>
+ [65 <./capitoli/09_cache_memories/images/set_associative.png> <./capitoli/09_cache_memories/images/fully_associative.png>]
+<capitoli/09_cache_memories/images/lru_replacement.png, id=959, 225.84375pt x 251.94125pt>
 File: capitoli/09_cache_memories/images/lru_replacement.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/lru_replacement.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/lru_replacement.png  used on input line 244.
 (pdftex.def)             Requested size: 175.26622pt x 195.52924pt.
-<capitoli/09_cache_memories/images/fifo_second_chance.png, id=848, 266.9975pt x 323.70938pt>
+<capitoli/09_cache_memories/images/fifo_second_chance.png, id=960, 266.9975pt x 323.70938pt>
 File: capitoli/09_cache_memories/images/fifo_second_chance.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/fifo_second_chance.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/fifo_second_chance.png  used on input line 264.
 (pdftex.def)             Requested size: 175.26622pt x 212.5029pt.
- [65 <./capitoli/09_cache_memories/images/lru_replacement.png>]
-<capitoli/09_cache_memories/images/plru_tree.png, id=855, 237.88875pt x 268.50313pt>
+ [66 <./capitoli/09_cache_memories/images/lru_replacement.png>]
+<capitoli/09_cache_memories/images/plru_tree.png, id=968, 237.88875pt x 268.50313pt>
 File: capitoli/09_cache_memories/images/plru_tree.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/plru_tree.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/plru_tree.png  used on input line 281.
 (pdftex.def)             Requested size: 175.26622pt x 197.82881pt.
-<capitoli/09_cache_memories/images/plru_tree_A.png, id=856, 295.60437pt x 194.7275pt>
+<capitoli/09_cache_memories/images/plru_tree_A.png, id=969, 295.60437pt x 194.7275pt>
 File: capitoli/09_cache_memories/images/plru_tree_A.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/plru_tree_A.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/plru_tree_A.png  used on input line 293.
 (pdftex.def)             Requested size: 175.26622pt x 115.4587pt.
- [66 <./capitoli/09_cache_memories/images/fifo_second_chance.png> <./capitoli/09_cache_memories/images/plru_tree.png>]
-<capitoli/09_cache_memories/images/plru_tree_B.png, id=866, 288.07625pt x 188.705pt>
+ [67 <./capitoli/09_cache_memories/images/fifo_second_chance.png> <./capitoli/09_cache_memories/images/plru_tree.png>]
+<capitoli/09_cache_memories/images/plru_tree_B.png, id=978, 288.07625pt x 188.705pt>
 File: capitoli/09_cache_memories/images/plru_tree_B.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/plru_tree_B.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/plru_tree_B.png  used on input line 302.
 (pdftex.def)             Requested size: 175.26622pt x 114.8133pt.
-<capitoli/09_cache_memories/images/plru_tree_C.png, id=867, 283.0575pt x 199.24437pt>
+<capitoli/09_cache_memories/images/plru_tree_C.png, id=979, 283.0575pt x 199.24437pt>
 File: capitoli/09_cache_memories/images/plru_tree_C.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/plru_tree_C.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/plru_tree_C.png  used on input line 311.
 (pdftex.def)             Requested size: 175.26622pt x 123.37213pt.
-<capitoli/09_cache_memories/images/plru_tree_D.png, id=868, 271.51437pt x 190.21063pt>
+<capitoli/09_cache_memories/images/plru_tree_D.png, id=980, 271.51437pt x 190.21063pt>
 File: capitoli/09_cache_memories/images/plru_tree_D.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/plru_tree_D.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/plru_tree_D.png  used on input line 320.
 (pdftex.def)             Requested size: 175.26622pt x 122.78793pt.
- [67 <./capitoli/09_cache_memories/images/plru_tree_A.png> <./capitoli/09_cache_memories/images/plru_tree_B.png> <./capitoli/09_cache_memories/images/plru_tree_C.png>]
-<capitoli/09_cache_memories/images/multi_core_coherence.png, id=883, 849.67438pt x 448.67625pt>
+ [68 <./capitoli/09_cache_memories/images/plru_tree_A.png> <./capitoli/09_cache_memories/images/plru_tree_B.png> <./capitoli/09_cache_memories/images/plru_tree_C.png>]
+<capitoli/09_cache_memories/images/multi_core_coherence.png, id=995, 849.67438pt x 448.67625pt>
 File: capitoli/09_cache_memories/images/multi_core_coherence.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/multi_core_coherence.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/multi_core_coherence.png  used on input line 353.
 (pdftex.def)             Requested size: 219.08614pt x 115.68774pt.
- [68 <./capitoli/09_cache_memories/images/plru_tree_D.png>] [69 <./capitoli/09_cache_memories/images/multi_core_coherence.png>]
-<capitoli/09_cache_memories/images/fig_example2_memory_layout.png, id=897, 1848.9075pt x 1276.77pt>
+ [69 <./capitoli/09_cache_memories/images/plru_tree_D.png>] [70 <./capitoli/09_cache_memories/images/multi_core_coherence.png>]
+<capitoli/09_cache_memories/images/fig_example2_memory_layout.png, id=1009, 1848.9075pt x 1276.77pt>
 File: capitoli/09_cache_memories/images/fig_example2_memory_layout.png Graphic file (type png)
 <use capitoli/09_cache_memories/images/fig_example2_memory_layout.png>
 Package pdftex.def Info: capitoli/09_cache_memories/images/fig_example2_memory_layout.png  used on input line 411.
 (pdftex.def)             Requested size: 219.08614pt x 151.27707pt.
- [70 <./capitoli/09_cache_memories/images/fig_example2_memory_layout.png (PNG copy)>]) [71]
+ [71 <./capitoli/09_cache_memories/images/fig_example2_memory_layout.png (PNG copy)>]) [72]
 \openout2 = `capitoli/10_branch_prediction/10_branch_prediction.aux'.
 
  (capitoli/10_branch_prediction/10_branch_prediction.tex
 Capitolo 10.
-) [72
+[73
 
 
 
 
 ]
+Overfull \hbox (5.45578pt too wide) in paragraph at lines 50--63
+ [][] 
+ []
+
+[74]
+<capitoli/10_branch_prediction/images/bht_architecture.png, id=1042, 781.92125pt x 375.4025pt>
+File: capitoli/10_branch_prediction/images/bht_architecture.png Graphic file (type png)
+<use capitoli/10_branch_prediction/images/bht_architecture.png>
+Package pdftex.def Info: capitoli/10_branch_prediction/images/bht_architecture.png  used on input line 83.
+(pdftex.def)             Requested size: 372.4491pt x 178.81639pt.
+ [75 <./capitoli/10_branch_prediction/images/bht_architecture.png>]
+<capitoli/10_branch_prediction/images/2bit_counter.png, id=1052, 486.81876pt x 258.9675pt>
+File: capitoli/10_branch_prediction/images/2bit_counter.png Graphic file (type png)
+<use capitoli/10_branch_prediction/images/2bit_counter.png>
+Package pdftex.def Info: capitoli/10_branch_prediction/images/2bit_counter.png  used on input line 120.
+(pdftex.def)             Requested size: 219.08614pt x 116.54219pt.
+ [76 <./capitoli/10_branch_prediction/images/2bit_counter.png>]
+<capitoli/10_branch_prediction/images/btb_architecture.png, id=1061, 584.68437pt x 407.02063pt>
+File: capitoli/10_branch_prediction/images/btb_architecture.png Graphic file (type png)
+<use capitoli/10_branch_prediction/images/btb_architecture.png>
+Package pdftex.def Info: capitoli/10_branch_prediction/images/btb_architecture.png  used on input line 150.
+(pdftex.def)             Requested size: 262.90604pt x 183.02095pt.
+ [77 <./capitoli/10_branch_prediction/images/btb_architecture.png>] (C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty
+File: lstlang1.sty 2025/11/14 1.11b listings language file
+) (C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstmisc.sty
+File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
+)
+<capitoli/10_branch_prediction/images/correlated_2_2.png, id=1071, 442.65375pt x 355.82938pt>
+File: capitoli/10_branch_prediction/images/correlated_2_2.png Graphic file (type png)
+<use capitoli/10_branch_prediction/images/correlated_2_2.png>
+Package pdftex.def Info: capitoli/10_branch_prediction/images/correlated_2_2.png  used on input line 210.
+(pdftex.def)             Requested size: 219.08614pt x 176.11707pt.
+ [78]
+<capitoli/10_branch_prediction/images/gselect.png, id=1085, 455.20062pt x 291.0875pt>
+File: capitoli/10_branch_prediction/images/gselect.png Graphic file (type png)
+<use capitoli/10_branch_prediction/images/gselect.png>
+Package pdftex.def Info: capitoli/10_branch_prediction/images/gselect.png  used on input line 223.
+(pdftex.def)             Requested size: 219.08614pt x 140.10239pt.
+<capitoli/10_branch_prediction/images/gshare.png, id=1086, 443.15562pt x 352.81813pt>
+File: capitoli/10_branch_prediction/images/gshare.png Graphic file (type png)
+<use capitoli/10_branch_prediction/images/gshare.png>
+Package pdftex.def Info: capitoli/10_branch_prediction/images/gshare.png  used on input line 232.
+(pdftex.def)             Requested size: 219.08614pt x 174.42747pt.
+ [79 <./capitoli/10_branch_prediction/images/correlated_2_2.png> <./capitoli/10_branch_prediction/images/gselect.png>]
+<capitoli/10_branch_prediction/images/tournament.png, id=1095, 303.1325pt x 221.82875pt>
+File: capitoli/10_branch_prediction/images/tournament.png Graphic file (type png)
+<use capitoli/10_branch_prediction/images/tournament.png>
+Package pdftex.def Info: capitoli/10_branch_prediction/images/tournament.png  used on input line 253.
+(pdftex.def)             Requested size: 219.08614pt x 160.32582pt.
+ [80 <./capitoli/10_branch_prediction/images/gshare.png> <./capitoli/10_branch_prediction/images/tournament.png>] [81]) [82]
 \openout2 = `capitoli/11_dyn_scheduling/11_dyn_scheduling.aux'.
 
  (capitoli/11_dyn_scheduling/11_dyn_scheduling.tex
 Capitolo 11.
-) [73
+[83
 
 
 
 
-]
+] [84]
+<capitoli/11_dyn_scheduling/images/tomasulo_arch.png, id=1134, 705.13437pt x 431.11063pt>
+File: capitoli/11_dyn_scheduling/images/tomasulo_arch.png Graphic file (type png)
+<use capitoli/11_dyn_scheduling/images/tomasulo_arch.png>
+Package pdftex.def Info: capitoli/11_dyn_scheduling/images/tomasulo_arch.png  used on input line 94.
+(pdftex.def)             Requested size: 306.71924pt x 187.52502pt.
+ [85] [86 <./capitoli/11_dyn_scheduling/images/tomasulo_arch.png>]
+<capitoli/11_dyn_scheduling/images/tomasulo_cdb.png, id=1150, 611.28375pt x 425.08812pt>
+File: capitoli/11_dyn_scheduling/images/tomasulo_cdb.png Graphic file (type png)
+<use capitoli/11_dyn_scheduling/images/tomasulo_cdb.png>
+Package pdftex.def Info: capitoli/11_dyn_scheduling/images/tomasulo_cdb.png  used on input line 129.
+(pdftex.def)             Requested size: 306.71924pt x 213.28946pt.
+ [87 <./capitoli/11_dyn_scheduling/images/tomasulo_cdb.png>] [88] [89] [90] [91]) [92]
 \openout2 = `capitoli/12_hdwr_speculation/12_hdwr_speculation.aux'.
 
  (capitoli/12_hdwr_speculation/12_hdwr_speculation.tex
 Capitolo 12.
-) [74
+[93
 
 
 
 
 ]
+<capitoli/12_hdwr_speculation/images/tomasulo_rob_architecture.png, id=1194, 526.96875pt x 457.71pt>
+File: capitoli/12_hdwr_speculation/images/tomasulo_rob_architecture.png Graphic file (type png)
+<use capitoli/12_hdwr_speculation/images/tomasulo_rob_architecture.png>
+Package pdftex.def Info: capitoli/12_hdwr_speculation/images/tomasulo_rob_architecture.png  used on input line 49.
+(pdftex.def)             Requested size: 306.71924pt x 266.42183pt.
+ [94] [95 <./capitoli/12_hdwr_speculation/images/tomasulo_rob_architecture.png>] [96] [97] [98] [99]) [100]
 \openout2 = `capitoli/13_mult_issue_proc/13_mult_issue_proc.aux'.
 
  (capitoli/13_mult_issue_proc/13_mult_issue_proc.tex
 Capitolo 13.
-) [75
+[101
 
 
 
 
-]
+] [102] [103] [104]
+Overfull \hbox (4.48021pt too wide) in paragraph at lines 161--161
+[]      \T1/lmtt/m/n/10.95 bne  x2, x3, Loop   # Salta indietro se la condizione non e' fine array[] 
+ []
+
+[105]) [106]
 \openout2 = `capitoli/14_Exmpl_i7_A8/14_Exmpl_i7_A8.aux'.
 
  (capitoli/14_Exmpl_i7_A8/14_Exmpl_i7_A8.tex
 Capitolo 14.
-) [76
+) [107
 
 
 
@@ -1119,7 +1192,7 @@ Capitolo 14.
 
  (capitoli/15_vliw/15_vliw.tex
 Capitolo 15.
-) [77
+) [108
 
 
 
@@ -1129,14 +1202,14 @@ Capitolo 15.
 
  (capitoli/16_tlp/16_tlp.tex
 Capitolo 16.
-) [78
+) [109
 
 
 
 
 ]
 Capitolo 17.
-[79
+[110
 
 
 
@@ -1145,27 +1218,27 @@ Capitolo 17.
 
  (ESERCIZI/ex1/ex1.tex
 Capitolo 18.
-[80
+[111
 
 
-] [81] [82] [83]) [84] [85] (main.aux (capitoli/introduzione/introduzione.aux) (capitoli/01_computer_design_introduction/01_computer_design_introduction.aux) (capitoli/02_intro_to_instruction-set/02_intro_to_instruction-set.aux) (capitoli/03_RISC-V_Introduction/03_RISC-V_Introduction.aux) (capitoli/04_gem5/04_gem5.aux) (capitoli/05_pipelining_base/05_pipelining_base.aux) (capitoli/06_pipelining_multicycle/06_pipelining_multicycle.aux) (capitoli/07_pipelining_exceptions/07_pipelining_exceptions.aux) (capitoli/08_ILP/08_ILP.aux) (capitoli/09_cache_memories/09_cache_memories.aux) (capitoli/10_branch_prediction/10_branch_prediction.aux) (capitoli/11_dyn_scheduling/11_dyn_scheduling.aux) (capitoli/12_hdwr_speculation/12_hdwr_speculation.aux) (capitoli/13_mult_issue_proc/13_mult_issue_proc.aux) (capitoli/14_Exmpl_i7_A8/14_Exmpl_i7_A8.aux) (capitoli/15_vliw/15_vliw.aux) (capitoli/16_tlp/16_tlp.aux) (ESERCIZI/ex1/ex1.aux))
+] [112] [113] [114]) [115] (main.aux (capitoli/introduzione/introduzione.aux) (capitoli/01_computer_design_introduction/01_computer_design_introduction.aux) (capitoli/02_intro_to_instruction-set/02_intro_to_instruction-set.aux) (capitoli/03_RISC-V_Introduction/03_RISC-V_Introduction.aux) (capitoli/04_gem5/04_gem5.aux) (capitoli/05_pipelining_base/05_pipelining_base.aux) (capitoli/06_pipelining_multicycle/06_pipelining_multicycle.aux) (capitoli/07_pipelining_exceptions/07_pipelining_exceptions.aux) (capitoli/08_ILP/08_ILP.aux) (capitoli/09_cache_memories/09_cache_memories.aux) (capitoli/10_branch_prediction/10_branch_prediction.aux) (capitoli/11_dyn_scheduling/11_dyn_scheduling.aux) (capitoli/12_hdwr_speculation/12_hdwr_speculation.aux) (capitoli/13_mult_issue_proc/13_mult_issue_proc.aux) (capitoli/14_Exmpl_i7_A8/14_Exmpl_i7_A8.aux) (capitoli/15_vliw/15_vliw.aux) (capitoli/16_tlp/16_tlp.aux) (ESERCIZI/ex1/ex1.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 21814 strings out of 467871
- 441461 string characters out of 5418376
- 832630 words of memory out of 5000000
- 49490 multiletter control sequences out of 15000+600000
- 720764 words of font info for 251 fonts, out of 8000000 for 9000
+ 22537 strings out of 467871
+ 452664 string characters out of 5418376
+ 1046845 words of memory out of 5000000
+ 50006 multiletter control sequences out of 15000+600000
+ 729123 words of font info for 270 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 80i,12n,83p,1123b,1402s stack positions out of 10000i,1000n,20000p,200000b,200000s
-<C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmex10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr17.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr6.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtk10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb>
-Output written on main.pdf (86 pages, 8841024 bytes).
+ 80i,15n,83p,1123b,1402s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmex10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr17.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr6.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtk10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb>
+Output written on main.pdf (116 pages, 10490789 bytes).
 PDF statistics:
- 1615 PDF objects out of 1728 (max. 8388607)
- 451 named destinations out of 1000 (max. 500000)
- 53155 words of extra memory for PDF output out of 61914 (max. 10000000)
+ 2162 PDF objects out of 2487 (max. 8388607)
+ 624 named destinations out of 1000 (max. 500000)
+ 58245 words of extra memory for PDF output out of 61914 (max. 10000000)
 
