@@ -1,10 +1,37 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {16}Riepilogo}{109}{chapter.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {16}Thread Level Parallelism (TLP)}{124}{chapter.16}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {16.1}Introduzione e Limiti dell'Instruction Level Parallelism}{124}{section.16.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.1.1}Il Concetto di Thread}{124}{subsection.16.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.1.2}Sfruttare il TLP}{124}{subsection.16.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {16.2}Multithreading: Unire ILP e TLP}{125}{section.16.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.2.1}Requisiti hardware per il Multithreading}{125}{subsection.16.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {16.3}Strategie di Multithreading}{125}{section.16.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.3.1}Fine-Grained Multithreading (Multithreading a grana fine)}{125}{subsection.16.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.3.2}Coarse-Grained Multithreading (Multithreading a grana grossa)}{126}{subsection.16.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.3.3}Simultaneous Multithreading (SMT)}{126}{subsection.16.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.3.4}Confronto visivo dell'occupazione del processore}{126}{subsection.16.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {16.1}{\ignorespaces Confronto dell'occupazione degli slot di issue nei diversi modelli di esecuzione.}}{126}{figure.16.1}\protected@file@percent }
+\newlabel{fig:smt-slots}{{16.1}{126}{Confronto dell'occupazione degli slot di issue nei diversi modelli di esecuzione}{figure.16.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {16.4}Implementazione e Prestazioni del SMT}{127}{section.16.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.4.1}Implementazione architetturale SMT}{127}{subsection.16.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.4.2}Prestazioni: SMT rispetto a Single-Thread (ST)}{127}{subsection.16.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {16.1}{\ignorespaces Speedup stimato dell'architettura SMT rispetto a ST per diversi benchmark.}}{128}{table.16.1}\protected@file@percent }
+\newlabel{tab:smt_speedup}{{16.1}{128}{Speedup stimato dell'architettura SMT rispetto a ST per diversi benchmark}{table.16.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {16.5}Esempi di Processori e Tendenze di Mercato}{128}{section.16.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.5.1}Esempi storici di architetture SMT}{128}{subsection.16.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {16.2}{\ignorespaces Confronto di caratteristiche fisiche ed architetturali di processori di fascia alta.}}{128}{table.16.2}\protected@file@percent }
+\newlabel{tab:cpu_examples}{{16.2}{128}{Confronto di caratteristiche fisiche ed architetturali di processori di fascia alta}{table.16.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.5.2}Tendenze dell'industria}{128}{subsection.16.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {16.6}Caso di Studio: Processore Sun T1 (Niagara)}{129}{section.16.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.6.1}Architettura del Core T1}{129}{subsection.16.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.6.2}Struttura globale del chip}{129}{subsection.16.6.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {16.2}{\ignorespaces Schema architetturale del chip Sun T1 con 8 core, Crossbar Switch, e 4 cache L2.}}{130}{figure.16.2}\protected@file@percent }
+\newlabel{fig:t1-arch}{{16.2}{130}{Schema architetturale del chip Sun T1 con 8 core, Crossbar Switch, e 4 cache L2}{figure.16.2}{}}
 \@setckpt{capitoli/16_tlp/16_tlp}{
-\setcounter{page}{110}
+\setcounter{page}{131}
 \setcounter{equation}{0}
 \setcounter{enumi}{2}
 \setcounter{enumii}{0}
@@ -14,18 +41,18 @@
 \setcounter{mpfootnote}{0}
 \setcounter{part}{0}
 \setcounter{chapter}{16}
-\setcounter{section}{0}
-\setcounter{subsection}{0}
+\setcounter{section}{6}
+\setcounter{subsection}{2}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{0}
-\setcounter{table}{0}
+\setcounter{figure}{2}
+\setcounter{table}{2}
 \setcounter{parentequation}{0}
-\setcounter{lstnumber}{10}
+\setcounter{lstnumber}{18}
 \setcounter{float@type}{8}
-\setcounter{section@level}{1}
-\setcounter{Item}{113}
+\setcounter{section@level}{2}
+\setcounter{Item}{129}
 \setcounter{Hfootnote}{0}
 \setcounter{bookmark@seq@number}{0}
 \setcounter{definizione}{0}

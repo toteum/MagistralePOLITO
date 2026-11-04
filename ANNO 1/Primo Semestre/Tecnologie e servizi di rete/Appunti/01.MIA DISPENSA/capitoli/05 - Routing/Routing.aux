@@ -1,0 +1,104 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {9}Algoritmi e Protocolli di Routing}{95}{chapter.9}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {9.1}Introduzione: Routing e Forwarding}{95}{section.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1.1}Routing (Control Plane)}{95}{subsection.9.1.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.1}{\ignorespaces Control Plane: il router calcola i percorsi ottimi e aggiorna la Routing Table, che funge da "cartello stradale" per il forwarding.}}{96}{figure.9.1}\protected@file@percent }
+\newlabel{fig:control-plane}{{9.1}{96}{Control Plane: il router calcola i percorsi ottimi e aggiorna la Routing Table, che funge da "cartello stradale" per il forwarding}{figure.9.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1.2}Forwarding (Data Plane)}{96}{subsection.9.1.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.2}{\ignorespaces Data Plane: il router calcola i percorsi ottimi e aggiorna la Routing Table, che funge da "cartello stradale" per il forwarding.}}{96}{figure.9.2}\protected@file@percent }
+\newlabel{fig:data-plane}{{9.2}{96}{Data Plane: il router calcola i percorsi ottimi e aggiorna la Routing Table, che funge da "cartello stradale" per il forwarding}{figure.9.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.3}{\ignorespaces Analogia tra il routing (posizionamento dei cartelli stradali) e il forwarding (il veicolo che segue i cartelli).}}{97}{figure.9.3}\protected@file@percent }
+\newlabel{fig:routing-cartelli}{{9.3}{97}{Analogia tra il routing (posizionamento dei cartelli stradali) e il forwarding (il veicolo che segue i cartelli)}{figure.9.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1.3}Routing Information Base (RIB) e Forwarding Information Base (FIB)}{97}{subsection.9.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.2}Tassonomia degli Algoritmi di Routing}{98}{section.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.1}Algoritmi Non Adattativi (Statici)}{98}{subsection.9.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.2}Algoritmi Adattativi (Dinamici)}{98}{subsection.9.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.3}Obiettivi e Metriche del Routing Distribuito}{99}{section.9.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3.1}Gli Obiettivi: Coerenza e Automazione}{99}{subsection.9.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.4}{\ignorespaces Esempio di coerenza nell'instradamento: tutti i nodi concordano sulla direzione del flusso per evitare la formazione di loop.}}{99}{figure.9.4}\protected@file@percent }
+\newlabel{fig:routing-coerenza}{{9.4}{99}{Esempio di coerenza nell'instradamento: tutti i nodi concordano sulla direzione del flusso per evitare la formazione di loop}{figure.9.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3.2}La Scelta delle Metriche (Costi)}{99}{subsection.9.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.4}Algoritmo Distance Vector}{100}{section.9.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.1}Principio di funzionamento ed Equazione di Bellman-Ford}{100}{subsection.9.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.5}{\ignorespaces Rappresentazione topologica per il calcolo di Bellman-Ford sul nodo $U$ verso la destinazione $Z$.}}{101}{figure.9.5}\protected@file@percent }
+\newlabel{fig:dv-bellman-ford}{{9.5}{101}{Rappresentazione topologica per il calcolo di Bellman-Ford sul nodo $U$ verso la destinazione $Z$}{figure.9.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.2}Gestione dei guasti}{101}{subsection.9.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.3}Problemi intrinseci del Distance Vector}{101}{subsection.9.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.6}{\ignorespaces Problema del Count-to-Infinity: il costo tra B e C rimbalza incrementandosi a causa della visione parziale della rete.}}{102}{figure.9.6}\protected@file@percent }
+\newlabel{fig:dv-count-infinity}{{9.6}{102}{Problema del Count-to-Infinity: il costo tra B e C rimbalza incrementandosi a causa della visione parziale della rete}{figure.9.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.4}Soluzioni al Count-to-Infinity}{102}{subsection.9.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.7}{\ignorespaces Split Horizon: C non annuncia la destinazione A a B, evitando che B cada nel Count-to-Infinity.}}{103}{figure.9.7}\protected@file@percent }
+\newlabel{fig:dv-split-horizon}{{9.7}{103}{Split Horizon: C non annuncia la destinazione A a B, evitando che B cada nel Count-to-Infinity}{figure.9.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.8}{\ignorespaces Path Hold-Down: B ignora gli annunci di C per la destinazione A, evitando il Count-to-Infinity ma bloccando anche percorsi alternativi.}}{103}{figure.9.8}\protected@file@percent }
+\newlabel{fig:dv-path-hold-down}{{9.8}{103}{Path Hold-Down: B ignora gli annunci di C per la destinazione A, evitando il Count-to-Infinity ma bloccando anche percorsi alternativi}{figure.9.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.9}{\ignorespaces Poison Reverse: C annuncia la destinazione A a B con costo infinito, evitando il Count-to-Infinity e mantenendo la dimensione dei messaggi costante.}}{104}{figure.9.9}\protected@file@percent }
+\newlabel{fig:dv-poison-reverse}{{9.9}{104}{Poison Reverse: C annuncia la destinazione A a B con costo infinito, evitando il Count-to-Infinity e mantenendo la dimensione dei messaggi costante}{figure.9.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.5}L'evoluzione: Path Vector}{104}{subsection.9.4.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.10}{\ignorespaces Path Vector: il router comunica l'intero percorso verso la destinazione, evitando loop e Count-to-Infinity.}}{104}{figure.9.10}\protected@file@percent }
+\newlabel{fig:dv-path-vector}{{9.10}{104}{Path Vector: il router comunica l'intero percorso verso la destinazione, evitando loop e Count-to-Infinity}{figure.9.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.5}Algoritmo Link State}{104}{section.9.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.11}{\ignorespaces Link State: ogni router comunica solo i propri link diretti e i relativi costi, permettendo a tutti di ricostruire la topologia completa.}}{105}{figure.9.11}\protected@file@percent }
+\newlabel{fig:ls-link-state}{{9.11}{105}{Link State: ogni router comunica solo i propri link diretti e i relativi costi, permettendo a tutti di ricostruire la topologia completa}{figure.9.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.5.1}Selective Flooding e Topologia Globale}{105}{subsection.9.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.5.2}Algoritmo di Dijkstra}{105}{subsection.9.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.12}{\ignorespaces Alberi dei cammini minimi distinti calcolati da nodi diversi (A e D) sulla medesima topologia Link State.}}{106}{figure.9.12}\protected@file@percent }
+\newlabel{fig:ls-dijkstra}{{9.12}{106}{Alberi dei cammini minimi distinti calcolati da nodi diversi (A e D) sulla medesima topologia Link State}{figure.9.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.5.3}Gestione dei Guasti: Messaggi HELLO e aggiornamenti}{106}{subsection.9.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.6}Architettura di Internet: Routing Gerarchico e Autonomous System}{106}{section.9.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.6.1}Il limite degli approcci piatti}{106}{subsection.9.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.6.2}Autonomous System (AS)}{107}{subsection.9.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.7}Routing Intra-Dominio (IGP)}{107}{section.9.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.1}Il Protocollo OSPF}{107}{subsection.9.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.2}OSPF Gerarchico}{107}{subsection.9.7.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.13}{\ignorespaces Architettura gerarchica di OSPF: la divisione in aree limita il flooding e velocizza i tempi di convergenza.}}{108}{figure.9.13}\protected@file@percent }
+\newlabel{fig:ospf-hierarchical}{{9.13}{108}{Architettura gerarchica di OSPF: la divisione in aree limita il flooding e velocizza i tempi di convergenza}{figure.9.13}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.8}Routing Inter-Dominio (EGP)}{108}{section.9.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.8.1}Le Policy di Routing}{108}{subsection.9.8.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.14}{\ignorespaces Architettura BGP: iBGP diffonde le rotte interne, mentre eBGP gestisce le sessioni tra AS adiacenti.}}{109}{figure.9.14}\protected@file@percent }
+\newlabel{fig:bgp-architecture}{{9.14}{109}{Architettura BGP: iBGP diffonde le rotte interne, mentre eBGP gestisce le sessioni tra AS adiacenti}{figure.9.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.8.2}Il Protocollo BGP: eBGP e iBGP}{109}{subsection.9.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.8.3}Attributi del BGP: AS-PATH e NEXT-HOP}{109}{subsection.9.8.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.15}{\ignorespaces Propagazione dei prefissi di rete e aggiornamento dell'attributo AS-PATH tra diversi Autonomous System nel protocollo BGP.}}{110}{figure.9.15}\protected@file@percent }
+\newlabel{fig:bgp-as-path}{{9.15}{110}{Propagazione dei prefissi di rete e aggiornamento dell'attributo AS-PATH tra diversi Autonomous System nel protocollo BGP}{figure.9.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.8.4}Interconnessioni: Transit, Peering e IXP}{110}{subsection.9.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.8.5}Hot Potato Routing nel BGP}{110}{subsection.9.8.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.16}{\ignorespaces Hot Potato Routing: l'AS X instrada il traffico verso l'AS Y attraverso il router di confine più vicino, minimizzando i costi interni.}}{110}{figure.9.16}\protected@file@percent }
+\newlabel{fig:bgp-hot-potato}{{9.16}{110}{Hot Potato Routing: l'AS X instrada il traffico verso l'AS Y attraverso il router di confine più vicino, minimizzando i costi interni}{figure.9.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.8.6}Vulnerabilità: BGP Hijacking}{111}{subsection.9.8.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.9}Gestione dei Protocolli IPv4 e IPv6}{111}{section.9.9}\protected@file@percent }
+\@setckpt{capitoli/05 - Routing/Routing}{
+\setcounter{page}{112}
+\setcounter{equation}{1}
+\setcounter{enumi}{2}
+\setcounter{enumii}{0}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{9}
+\setcounter{section}{9}
+\setcounter{subsection}{0}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{16}
+\setcounter{table}{0}
+\setcounter{parentequation}{0}
+\setcounter{lstnumber}{1}
+\setcounter{float@type}{8}
+\setcounter{section@level}{1}
+\setcounter{Item}{122}
+\setcounter{Hfootnote}{0}
+\setcounter{bookmark@seq@number}{0}
+\setcounter{definizione}{0}
+\setcounter{teorema}{0}
+\setcounter{esempio}{0}
+\setcounter{definition}{0}
+\setcounter{example}{1}
+\setcounter{remark}{0}
+\setcounter{lstlisting}{0}
+}

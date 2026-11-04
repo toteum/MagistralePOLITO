@@ -1,39 +1,39 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {4}Comunicazione Multicast in IPv4}{26}{chapter.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Comunicazione Multicast in IPv4}{27}{chapter.4}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {4.1}Introduzione al Multicast}{26}{section.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.1}Confronto con Broadcast e Unicast}{26}{subsection.4.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.2}Principi di Funzionamento e Vantaggi}{26}{subsection.4.1.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Principio di instradamento Multicast: la sorgente invia un singolo pacchetto, che viene duplicato dai router unicamente sui percorsi necessari per raggiungere le destinazioni.}}{27}{figure.4.1}\protected@file@percent }
-\newlabel{fig:multicast-tree}{{4.1}{27}{Principio di instradamento Multicast: la sorgente invia un singolo pacchetto, che viene duplicato dai router unicamente sui percorsi necessari per raggiungere le destinazioni}{figure.4.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.2}Indirizzamento Multicast a Livello IP}{27}{section.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.1}Le Classi di Indirizzi e la Classe D}{27}{subsection.4.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.2}Indirizzi Riservati e Ambiti d'Uso}{27}{subsection.4.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.3}Gestione dei Gruppi a Livello Locale: IGMP}{28}{section.4.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Schema di funzionamento del protocollo IGMP: gli host inviano messaggi di join e leave ai router per iscriversi o abbandonare un gruppo Multicast.}}{28}{figure.4.2}\protected@file@percent }
-\newlabel{fig:igmp-join-leave}{{4.2}{28}{Schema di funzionamento del protocollo IGMP: gli host inviano messaggi di join e leave ai router per iscriversi o abbandonare un gruppo Multicast}{figure.4.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Iscrizione e Abbandono di un Gruppo}{28}{subsection.4.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Il Problema dell'Abbandono Silenzioso e le Query del Router}{29}{subsection.4.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.4}Multicast a Livello di Collegamento (IEEE 802)}{29}{section.4.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.1}Mappatura degli Indirizzi da IPv4 a MAC}{29}{subsection.4.4.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Costruzione di un indirizzo MAC Multicast a partire da un indirizzo IP di Classe D (RFC 7042).}}{30}{figure.4.3}\protected@file@percent }
-\newlabel{fig:mac-mapping}{{4.3}{30}{Costruzione di un indirizzo MAC Multicast a partire da un indirizzo IP di Classe D (RFC 7042)}{figure.4.3}{}}
-\@writefile{toc}{\contentsline {subsubsection}{Significato tecnico del byte iniziale e collisioni}{30}{section*.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.2}Comportamento delle Schede di Rete (NIC)}{30}{subsection.4.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.3}Gestione del Multicast negli Switch: IGMP Snooping vs Flooding}{30}{subsection.4.4.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces Schema di funzionamento dell'IGMP Snooping: lo switch "sbircia" i messaggi IGMP per costruire una mappa delle porte interessate a ciascun gruppo Multicast, inoltrando i pacchetti solo dove necessario.}}{31}{figure.4.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.5}Multicast su Scala Geografica}{31}{section.4.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.1}Protocolli di Routing Multicast}{31}{subsection.4.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.6}Esempi Applicativi e Stato di Adozione}{31}{section.4.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.1}Multicast DNS (mDNS) per la Scoperta dei Servizi}{31}{subsection.4.6.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.5}{\ignorespaces Esempio di funzionamento del protocollo mDNS: un host invia una query Multicast per scoprire i servizi disponibili, e i dispositivi che offrono tali servizi rispondono al gruppo.}}{32}{figure.4.5}\protected@file@percent }
-\newlabel{fig:mdns}{{4.5}{32}{Esempio di funzionamento del protocollo mDNS: un host invia una query Multicast per scoprire i servizi disponibili, e i dispositivi che offrono tali servizi rispondono al gruppo}{figure.4.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.2}Limiti del Multicast e Scarsa Adozione su Scala Globale}{32}{subsection.4.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.3}Incompatibilità con il Protocollo TCP}{33}{subsection.4.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Introduzione al Multicast}{27}{section.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.1}Confronto con Broadcast e Unicast}{27}{subsection.4.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.2}Principi di Funzionamento e Vantaggi}{27}{subsection.4.1.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Principio di instradamento Multicast: la sorgente invia un singolo pacchetto, che viene duplicato dai router unicamente sui percorsi necessari per raggiungere le destinazioni.}}{28}{figure.4.1}\protected@file@percent }
+\newlabel{fig:multicast-tree}{{4.1}{28}{Principio di instradamento Multicast: la sorgente invia un singolo pacchetto, che viene duplicato dai router unicamente sui percorsi necessari per raggiungere le destinazioni}{figure.4.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Indirizzamento Multicast a Livello IP}{28}{section.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.1}Le Classi di Indirizzi e la Classe D}{28}{subsection.4.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.2}Indirizzi Riservati e Ambiti d'Uso}{28}{subsection.4.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Gestione dei Gruppi a Livello Locale: IGMP}{29}{section.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Schema di funzionamento del protocollo IGMP: gli host inviano messaggi di join e leave ai router per iscriversi o abbandonare un gruppo Multicast.}}{29}{figure.4.2}\protected@file@percent }
+\newlabel{fig:igmp-join-leave}{{4.2}{29}{Schema di funzionamento del protocollo IGMP: gli host inviano messaggi di join e leave ai router per iscriversi o abbandonare un gruppo Multicast}{figure.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Iscrizione e Abbandono di un Gruppo}{29}{subsection.4.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Il Problema dell'Abbandono Silenzioso e le Query del Router}{30}{subsection.4.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Multicast a Livello di Collegamento (IEEE 802)}{30}{section.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.1}Mappatura degli Indirizzi da IPv4 a MAC}{30}{subsection.4.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Costruzione di un indirizzo MAC Multicast a partire da un indirizzo IP di Classe D (RFC 7042).}}{31}{figure.4.3}\protected@file@percent }
+\newlabel{fig:mac-mapping}{{4.3}{31}{Costruzione di un indirizzo MAC Multicast a partire da un indirizzo IP di Classe D (RFC 7042)}{figure.4.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Significato tecnico del byte iniziale e collisioni}{31}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.2}Comportamento delle Schede di Rete (NIC)}{31}{subsection.4.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.3}Gestione del Multicast negli Switch: IGMP Snooping vs Flooding}{31}{subsection.4.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces Schema di funzionamento dell'IGMP Snooping: lo switch "sbircia" i messaggi IGMP per costruire una mappa delle porte interessate a ciascun gruppo Multicast, inoltrando i pacchetti solo dove necessario.}}{32}{figure.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.5}Multicast su Scala Geografica}{32}{section.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.1}Protocolli di Routing Multicast}{32}{subsection.4.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.6}Esempi Applicativi e Stato di Adozione}{32}{section.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.1}Multicast DNS (mDNS) per la Scoperta dei Servizi}{32}{subsection.4.6.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.5}{\ignorespaces Esempio di funzionamento del protocollo mDNS: un host invia una query Multicast per scoprire i servizi disponibili, e i dispositivi che offrono tali servizi rispondono al gruppo.}}{33}{figure.4.5}\protected@file@percent }
+\newlabel{fig:mdns}{{4.5}{33}{Esempio di funzionamento del protocollo mDNS: un host invia una query Multicast per scoprire i servizi disponibili, e i dispositivi che offrono tali servizi rispondono al gruppo}{figure.4.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.2}Limiti del Multicast e Scarsa Adozione su Scala Globale}{33}{subsection.4.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.3}Incompatibilità con il Protocollo TCP}{34}{subsection.4.6.3}\protected@file@percent }
 \@setckpt{capitoli/01f - IPv4Multicast/main}{
-\setcounter{page}{34}
+\setcounter{page}{35}
 \setcounter{equation}{0}
 \setcounter{enumi}{3}
 \setcounter{enumii}{0}

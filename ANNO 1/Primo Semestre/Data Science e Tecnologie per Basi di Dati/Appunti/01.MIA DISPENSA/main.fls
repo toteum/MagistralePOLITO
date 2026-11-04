@@ -720,6 +720,58 @@ OUTPUT capitoli\10_Data mining_association rules\data_mining_association_rules.a
 INPUT .\capitoli\10_Data mining_association rules\data_mining_association_rules.tex
 INPUT .\capitoli\10_Data mining_association rules\data_mining_association_rules.tex
 INPUT capitoli\10_Data mining_association rules\data_mining_association_rules.tex
+INPUT .\capitoli\10_Data mining_association rules\images\lattice_candidates.png
+INPUT .\capitoli\10_Data mining_association rules\images\lattice_candidates.png
+INPUT .\capitoli\10_Data mining_association rules\images\lattice_candidates.png
+INPUT .\capitoli\10_Data mining_association rules\images\lattice_candidates.png
+INPUT .\capitoli\10_Data mining_association rules\images\lattice_candidates.png
+INPUT .\capitoli\10_Data mining_association rules\images\lattice_candidates.png
+INPUT .\capitoli\10_Data mining_association rules\images\lattice_candidates.png
+INPUT .\capitoli\10_Data mining_association rules\images\transactional_database.png
+INPUT .\capitoli\10_Data mining_association rules\images\transactional_database.png
+INPUT .\capitoli\10_Data mining_association rules\images\transactional_database.png
+INPUT .\capitoli\10_Data mining_association rules\images\transactional_database.png
+INPUT .\capitoli\10_Data mining_association rules\images\transactional_database.png
+INPUT .\capitoli\10_Data mining_association rules\images\transactional_database.png
+INPUT .\capitoli\10_Data mining_association rules\images\transactional_database.png
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ts1-lmbx10.tfm
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_1.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_1.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_1.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_1.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_1.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_1.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_1.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_2.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_2.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_2.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_2.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_2.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_2.png
+INPUT .\capitoli\10_Data mining_association rules\images\fptree_construction_2.png
+INPUT .\capitoli\10_Data mining_association rules\images\final_fptree.png
+INPUT .\capitoli\10_Data mining_association rules\images\final_fptree.png
+INPUT .\capitoli\10_Data mining_association rules\images\final_fptree.png
+INPUT .\capitoli\10_Data mining_association rules\images\final_fptree.png
+INPUT .\capitoli\10_Data mining_association rules\images\final_fptree.png
+INPUT .\capitoli\10_Data mining_association rules\images\final_fptree.png
+INPUT .\capitoli\10_Data mining_association rules\images\final_fptree.png
+INPUT .\capitoli\10_Data mining_association rules\images\vertical_layout.png
+INPUT .\capitoli\10_Data mining_association rules\images\vertical_layout.png
+INPUT .\capitoli\10_Data mining_association rules\images\vertical_layout.png
+INPUT .\capitoli\10_Data mining_association rules\images\vertical_layout.png
+INPUT .\capitoli\10_Data mining_association rules\images\vertical_layout.png
+INPUT .\capitoli\10_Data mining_association rules\images\vertical_layout.png
+INPUT .\capitoli\10_Data mining_association rules\images\vertical_layout.png
+INPUT .\capitoli\10_Data mining_association rules\images\maximal_closed.png
+INPUT .\capitoli\10_Data mining_association rules\images\maximal_closed.png
+INPUT .\capitoli\10_Data mining_association rules\images\maximal_closed.png
+INPUT .\capitoli\10_Data mining_association rules\images\maximal_closed.png
+INPUT .\capitoli\10_Data mining_association rules\images\maximal_closed.png
+INPUT .\capitoli\10_Data mining_association rules\images\maximal_closed.png
+INPUT .\capitoli\10_Data mining_association rules\images\maximal_closed.png
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmbx8.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmbx6.tfm
 INPUT .\capitoli\11_Data mining_classificazione\data_mining_classificazione.tex
 INPUT .\capitoli\11_Data mining_classificazione\data_mining_classificazione.tex
 OUTPUT capitoli\11_Data mining_classificazione\data_mining_classificazione.aux
@@ -744,8 +796,6 @@ OUTPUT ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_ware
 INPUT .\ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.tex
 INPUT .\ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.tex
 INPUT ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.tex
-INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmbx8.tfm
-INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmbx6.tfm
 INPUT main.aux
 INPUT .\capitoli\introduzione\introduzione.aux
 INPUT .\capitoli\introduzione\introduzione.aux

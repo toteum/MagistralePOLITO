@@ -1,3 +1,209 @@
-\chapter{VLIW}
+\chapter{Processori VLIW (Very Long Instruction Word)}
 
-Questo capitolo è riservato allo studio delle architetture VLIW.
+\section{Introduzione}
+L'evoluzione dei processori superscalari ha portato allo sviluppo di architetture estremamente complesse. Per poter eseguire più istruzioni per ciclo di clock, i processori superscalari si affidano a un hardware sofisticato dedicato a:
+\begin{itemize}
+    \item rilevamento e gestione dinamica delle dipendenze tra le istruzioni;
+    \item scheduling dinamico (es. tramite \textit{Reservation Station} e \textit{Reorder Buffer});
+    \item predizione dei salti ed esecuzione speculativa.
+\end{itemize}
+Questa architettura, pur essendo efficiente, incrementa notevolmente la complessità e i consumi del processore. 
+
+Come alternativa a questo approccio fortemente dinamico, sono state esplorate soluzioni basate su un approccio completamente statico: i processori \textbf{LIW} (\textit{Long Instruction Word}) e \textbf{VLIW} (\textit{Very Long Instruction Word}).
+L'idea fondamentale dei processori VLIW è quella di fornire alla fase di \textit{issue}, a ogni colpo di clock, una singola "istruzione lunga" (chiamata anche pacchetto o \textit{instruction packet}) che codifica al suo interno diverse operazioni indipendenti, le quali vengono inviate in parallelo alle rispettive unità funzionali.
+
+Oggi i processori VLIW trovano ampia applicazione in segmenti di mercato specifici, come i sistemi \textit{embedded}, il Digital Signal Processing (DSP) per l'elaborazione di segnali audio/video, e le applicazioni aerospaziali, dove la prevedibilità dell'esecuzione e la semplificazione dell'hardware giocano un ruolo chiave.
+
+\section{Caratteristiche Fondamentali dei Processori VLIW}
+
+A differenza dei processori superscalari, dove l'onere di parallelizzare il codice ricade sull'hardware durante l'esecuzione, nei processori VLIW questo compito è interamente delegato al software, ovvero al \textbf{compilatore}.
+
+\subsection{Complessità del Software e Semplificazione dell'Hardware}
+In un'architettura VLIW il compilatore ha un ruolo cruciale. Deve analizzare il codice, individuare le operazioni eseguibili in parallelo, risolvere le dipendenze e "impacchettare" queste operazioni all'interno della stessa istruzione lunga. Il compilatore si occupa di:
+\begin{itemize}
+    \item raggruppare istruzioni indipendenti per massimizzare il parallelismo;
+    \item effettuare l'unrolling dei cicli (\textit{loop unrolling});
+    \item schedulare il codice anche attraverso i \textit{basic block}.
+\end{itemize}
+Di contro, \textbf{l'hardware risulta notevolmente semplificato}. Il processore non effettua alcun controllo dinamico sulle dipendenze tra le istruzioni: si fida ciecamente della sequenza preparata dal compilatore. Mancando tutta la logica di controllo dinamico e risoluzione degli hazard, si riducono l'area del chip e i consumi.
+
+\subsection{Gestione degli Stalli}
+La semplificazione dell'hardware porta a una criticità nella gestione degli imprevisti. Qualora una specifica operazione all'interno dell'istruzione lunga richieda uno stallo (ad esempio, a causa di una lettura lenta in memoria o di un \textit{cache miss}), \textbf{l'intero pacchetto di istruzioni deve essere bloccato}. 
+Tutte le unità funzionali si fermano e attendono in modo sincronizzato il recupero del dato mancante, poiché l'avanzamento indipendente di una singola unità altererebbe il flusso di esecuzione statico pianificato dal compilatore.
+
+\subsection{Dimensione delle Istruzioni (Instruction Size)}
+La necessità di codificare molteplici operazioni in un unico fetch incrementa notevolmente la dimensione della singola istruzione.
+Se ipotizziamo un processore dotato di 5 unità funzionali, e consideriamo che per controllare ciascuna unità sono necessari da 16 a 24 bit, una singola istruzione VLIW avrà una dimensione compresa tra \textbf{80 e 120 bit}.
+Come vedremo, questo comporta la necessità di adeguare la larghezza di banda e la struttura della memoria.
+
+\section{Esempio di Esecuzione in un Processore VLIW}
+
+Per comprendere il funzionamento e il lavoro del compilatore in un processore VLIW, analizziamo un classico programma basato su un ciclo e vediamo come viene parallelizzato. 
+
+\subsection{L'architettura di riferimento}
+Ipotizziamo un processore VLIW che, ad ogni ciclo di clock, può effettuare l'\textit{issue} di 5 operazioni parallele, disponendo delle seguenti unità funzionali:
+\begin{itemize}
+    \item 2 unità per riferimenti in memoria (\textit{Load/Store});
+    \item 2 unità per operazioni Floating Point (FP);
+    \item 1 unità per operazioni intere o salti (\textit{Branch}).
+\end{itemize}
+Nell'esempio, per semplicità, non considereremo il \textit{branch delay slot} e assumeremo che le latenze delle varie operazioni in virgola mobile siano uniformi (nella realtà variano in base all'operazione specifica).
+
+\subsection{Il Codice Originale}
+Il ciclo di partenza in assembly è il seguente:
+\begin{verbatim}
+loop: fld    f0, 0(x1)
+      fadd.d f4, f0, f2
+      fsd    f4, 0(x1)
+      addi   x1, x1, -8
+      bne    x1, x2, loop
+\end{verbatim}
+Questo frammento legge un valore reale dalla memoria, vi somma il contenuto del registro \texttt{f2}, salva il risultato nella stessa posizione di memoria, aggiorna il puntatore \texttt{x1} decrementandolo di 8 byte e verifica la condizione di terminazione del ciclo.
+
+\subsection{Srotolamento del Ciclo (Loop Unrolling) e Schedulazione}
+Il compilatore, per sfruttare i 5 slot disponibili in ogni istruzione lunga, deve estrarre parallelismo. Poiché una singola iterazione ha operazioni fortemente dipendenti l'una dall'altra, il compilatore deve \textbf{srotolare il ciclo} (\textit{loop unrolling}). Durante questo processo, esso deve:
+\begin{itemize}
+    \item rinominare i registri (es. utilizzando \texttt{f6, f10, f14}, ecc. al posto di \texttt{f0}) per evitare sovrascritture distruttive (\textit{name dependence});
+    \item modificare in modo statico gli spiazzamenti (\textit{displacement}) degli indirizzi di memoria (es. \texttt{-8, -16, -24}) in modo da raggruppare la gestione degli indici ed evitare conflitti.
+\end{itemize}
+
+Il risultato della schedulazione è mostrato nella Tabella \ref{tab:vliw_example}.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|l|l|l|l|l|}
+\hline
+\textbf{Mem Reference 1} & \textbf{Mem Reference 2} & \textbf{FP operation 1} & \textbf{FP operation 2} & \textbf{Int op/branch} \\ \hline
+fld f0, 0(x1) & fld f6, -8(x1) & & & \\ \hline
+fld f10, -16(x1) & fld f14, -24(x1) & & & \\ \hline
+fld f18, -32(x1) & fld f22, -40(x1) & fadd.d f4, f0, f2 & fadd.d f8, f6, f2 & \\ \hline
+fld f26, -48(x1) & & fadd.d f12, f0, f2 & fadd.d f16, f14, f2 & \\ \hline
+& & fadd.d f20, f18, f2 & fadd.d f24, f22, f2 & \\ \hline
+fsd f4, 0(x1) & fsd f8, -8(x1) & fadd.d f28, f26, f24 & & \\ \hline
+fsd f12, -16(x1) & fsd f16, -24(x1) & & & addi x1, x1, -56 \\ \hline
+fsd f20, 24(x1) & fsd f24, 16(x1) & & & \\ \hline
+fsd f28, 8(x1) & & & & bne x1, x2, loop \\ \hline
+\end{tabular}
+}
+\caption{Esecuzione schedulata dal compilatore per un processore VLIW. Il ciclo è stato srotolato 7 volte.}
+\label{tab:vliw_example}
+\end{table}
+
+\textbf{Analisi dell'esecuzione:}
+\begin{itemize}
+    \item Nei primi cicli, il processore sfrutta entrambe le unità di memoria per caricare anticipatamente i dati (fino a 7 valori letti in totale).
+    \item A partire dal terzo ciclo di clock, iniziano le somme. Il dato \texttt{f0} letto nel ciclo 1 è ormai disponibile, così come \texttt{f6}. Entrambe le unità FP ricevono dati simultaneamente.
+    \item Nel sesto ciclo di clock appaiono le prime istruzioni \texttt{fsd} (Store). Il compilatore sa che la latenza della \texttt{fadd.d} avviata al ciclo 3 richiederà alcuni colpi di clock (es. 3 cicli), pertanto posiziona la Store nel momento in cui il dato calcolato è sicuramente pronto. Nello stesso ciclo, la settima somma viene inviata alla prima unità FP.
+    \item Alla fine, l'indirizzo base \texttt{x1} viene aggiornato in un colpo solo (\texttt{-56}, corrispondente a $7 \times 8$ byte) e il salto viene valutato. Si noti come gli spiazzamenti delle Store finali (es. \texttt{24(x1), 8(x1)}) siano stati adattati per compensare l'aggiornamento anticipato di \texttt{x1}.
+\end{itemize}
+
+\subsection{Prestazioni ed Efficienza}
+Analizzando il blocco di codice srotolato generato dal compilatore emergono i seguenti risultati:
+\begin{itemize}
+    \item Il ciclo è stato srotolato per \textbf{7 iterazioni} e viene eseguito in \textbf{9 cicli di clock}.
+    \item Questo porta a un costo di $\frac{9}{7} = \mathbf{1.29}$ \textbf{cicli di clock per elemento} del vettore elaborato.
+    \item In media, il processore esegue $\frac{23 \text{ operazioni}}{9 \text{ cicli}} \approx \mathbf{2.5}$ \textbf{operazioni per ciclo di clock}.
+    \item \textbf{Efficienza (circa 50\%):} In un'architettura VLIW, se il compilatore non trova istruzioni indipendenti per tutte le unità funzionali in un dato colpo di clock, deve inserire dei "buchi" (NOP, \textit{No Operation}). Nel nostro esempio, il 50\% degli slot disponibili (9 cicli $\times$ 5 slot = 45 slot totali) è vuoto. 
+    \item \textbf{Pressione sui registri:} Sono necessari \textbf{15 registri FP} per mantenere le variabili rinominate, contro i soli 3 necessari per il processore pipeline base, i 5 della versione unrolled base, e i 6 del superscalare.
+\end{itemize}
+
+\section{Limitazioni dei Processori VLIW}
+
+Nonostante l'evidente vantaggio di una logica di controllo semplificata (che non richiede hardware per la rilevazione degli hazard), i processori VLIW presentano limitazioni significative che ne hanno ristretto l'uso in ambito \textit{general purpose}.
+
+\subsection{Limitazioni intrinseche all'ILP (Instruction Level Parallelism)}
+All'interno di un programma, un blocco di base (\textit{basic block}) contiene mediamente solo da 4 a 7 istruzioni. Estrapolare un alto numero di istruzioni tra loro indipendenti è un'operazione matematicamente complessa, resa ancora più ostica dalla latenza delle unità funzionali (pipeline).
+Per evitare stalli e sfruttare appieno un processore VLIW, il numero di operazioni indipendenti necessarie è approssimabile dalla seguente formula:
+\[
+\text{Operazioni indipendenti} \approx \text{Profondità media della pipeline} \times \text{Numero di Unità Funzionali}
+\]
+Ipotizzando 5 unità funzionali e una latenza media della pipeline di 4 colpi di clock, occorrono ben \textbf{20 istruzioni indipendenti}, un numero difficile da raggiungere sistematicamente dal compilatore.
+
+\subsection{Costo Hardware: Data Path e Memoria}
+Aumentando le unità funzionali non si deve solo duplicare la ALU o la FPU, ma si crea un pesantissimo collo di bottiglia nei percorsi dei dati:
+\begin{itemize}
+    \item \textbf{Banco dei registri (\textit{Register File}):} Deve gestire un numero maggiore di letture e scritture simultanee, richiedendo molte più porte (porting) e risultando estremamente complesso e costoso.
+    \item \textbf{Accesso alla Memoria:} Passare dal fetch di una istruzione di 32 bit al fetch di un pacchetto di 120 bit richiede memorie molto più sofisticate. Inoltre, l'accesso concorrente ai dati per le due unità di Load/Store aggrava la situazione. I \textit{cache miss} sono penalizzanti perché fermano tutto il processore.
+\end{itemize}
+Le soluzioni architetturali adottate per la memoria includono tecniche quali \textit{memory interleaving} (suddividere la memoria in banchi paralleli letti simultaneamente), memorie multiporta o memorie in grado di servire più accessi per ciclo di clock, tutte soluzioni che incrementano costi e complessità circuitale.
+
+\subsection{Dimensione del Codice (Code Size)}
+I programmi compilati per VLIW tendono ad essere notevolmente più grandi rispetto alle architetture pipeline o superscalari. I fattori determinanti sono due:
+\begin{enumerate}
+    \item l'uso massiccio del \textit{loop unrolling} per estrarre parallelismo, che espande il testo del codice;
+    \item gli slot vuoti all'interno delle istruzioni lunghe, che occupano bit pur non svolgendo operazioni.
+\end{enumerate}
+Per mitigare il problema, spesso le istruzioni vengono conservate in memoria compresse e vengono espanse dall'hardware solo al momento del caricamento nel processore.
+
+\subsection{Compatibilità del Codice Binario}
+È forse lo svantaggio principale. Qualsiasi modifica dell'implementazione hardware del processore VLIW (ad esempio, l'aggiunta di una nuova unità funzionale o la semplice variazione della latenza di una ALU esistente) rende il codice macchina precedente inutilizzabile, richiedendo una \textbf{ricompilazione totale}.
+Nei processori superscalari questo non avviene: lo stesso binario x86 può girare su processori diversi, perché è l'hardware a schedulare dinamicamente. Nel VLIW, poiché lo scheduling è fissato in modo statico per una geometria hardware specifica, la retrocompatibilità si perde, a meno di non usare costosi sistemi di emulazione o traduzione dinamica.
+
+\section{Esempi Architetturali e Campi di Applicazione}
+
+\subsection{Trimedia TM32 e Transmeta Crusoe}
+Alcuni esempi storici di processori che hanno tentato la strada del VLIW sono:
+\begin{itemize}
+    \item \textbf{Trimedia TM32 (NXP/Philips, 2000 ca.):} Sviluppato specificatamente per applicazioni multimediali (es. compressione e decompressione audio/video MPEG). Offre 5 operazioni per istruzione con scheduling 100\% statico e nessun rilevamento di hazard a livello hardware.
+    \item \textbf{Transmeta Crusoe (2000):} Orientato al mercato low-power e dei dispositivi mobili. La sua particolarità consisteva nell'offrire compatibilità hardware con il set di istruzioni x86 (Intel) attraverso uno strato di software di traduzione dinamica (\textit{code morphing}). Le istruzioni assumevano due dimensioni: 64 bit (2 operazioni) e 128 bit (4 operazioni). L'architettura interna prevedeva pipeline di 6 stadi per gli interi e 10 per i reali.
+\end{itemize}
+Altri esempi includono processori dedicati al DSP come il \textbf{SHARC} (Analog Devices), il \textbf{C6000} (Texas Instruments) e l'\textbf{ST200} (STMicroelectronics).
+
+\subsection{L'uso nel settore Aerospaziale}
+Oggi, l'approccio VLIW trova una collocazione di successo in applicazioni satellitari e aerospaziali (spesso implementati su FPGA). 
+In questi ambienti, i requisiti di affidabilità sono stringenti e le radiazioni cosmiche possono causare malfunzionamenti. Un'architettura VLIW, essendo priva di reti hardware complesse per le dipendenze dinamiche, si presta molto bene a strategie di tolleranza ai guasti: è più facile, in caso di errore rilevato, arrestare l'esecuzione in modo sincrono, ri-inizializzare e riconfigurare singoli moduli dell'hardware senza alterare lo stato predittivo (che non esiste). Inoltre, il parallelismo è completamente deterministico e definito a compile-time.
+
+\section{L'Architettura EPIC e la Classificazione dei Processori}
+
+Verso la fine degli anni '90, HP e Intel tentarono di unire i vantaggi del VLIW (scheduling efficiente a compile-time) con la flessibilità dei processori superscalari, introducendo l'architettura \textbf{EPIC} (\textit{Explicitly Parallel Instruction Computing}). Il processore di punta fu l'Intel Itanium (rivolto a server e high-end processor).
+Nell'EPIC le istruzioni parallele sono raggruppate esplicitamente dal compilatore, ma l'hardware conserva una certa tolleranza e dinamicità per affrontare imprevisti (come i cache miss). L'approccio, tuttavia, non ebbe il successo commerciale sperato nel mercato mainstream.
+
+\subsection{Tassonomia del Parallelismo a livello di Istruzione}
+L'esecuzione di istruzioni in parallelo si basa su tre compiti fondamentali (\textit{task}):
+\begin{enumerate}
+    \item \textbf{Raggruppamento (Grouping):} controllare le dipendenze per capire quali istruzioni possono essere inviate insieme.
+    \item \textbf{Assegnazione alle Unità Funzionali (Fn unit asgn):} indirizzare ogni operazione all'hardware corretto.
+    \item \textbf{Inizio esecuzione (Initiation):} determinare il momento in cui l'istruzione deve partire.
+\end{enumerate}
+A seconda di chi esegue questi task (Hardware o Compilatore), i processori si classificano come illustrato nella Tabella \ref{tab:classification_tasks}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Architettura} & \textbf{Raggruppamento} & \textbf{Assegnazione Unità} & \textbf{Avvio Esecuzione} \\
+\midrule
+\textbf{Superscalare} & Hardware & Hardware & Hardware \\
+\textbf{EPIC}         & Compilatore & Hardware & Hardware \\
+\textbf{Dynamic VLIW} & Compilatore & Compilatore & Hardware \\
+\textbf{VLIW}         & Compilatore & Compilatore & Compilatore \\
+\bottomrule
+\end{tabular}
+\caption{Classificazione delle architetture in base all'assegnazione dei compiti di parallelizzazione.}
+\label{tab:classification_tasks}
+\end{table}
+
+Nella tabella \ref{tab:classification_features} è infine riportato un quadro riassuntivo che contrappone le principali architetture basate su Instruction Level Parallelism.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{p{3cm}p{2cm}p{3cm}p{3cm}p{3cm}p{3cm}}
+\toprule
+\textbf{Nome} & \textbf{Issue} & \textbf{Rilevamento Hazard} & \textbf{Scheduling} & \textbf{Caratteristiche Distintive} & \textbf{Esempi} \\
+\midrule
+\textbf{Superscalare (statico)} & Dinamico & Hardware & Statico & Esecuzione in ordine (in-order) & Ambito embedded: MIPS, ARM (es. Cortex-A53) \\
+\textbf{Superscalare (dinamico)} & Dinamico & Hardware & Dinamico & Esecuzione fuori ordine (OoO) senza speculazione & Nessuno attualmente \\
+\textbf{Superscalare (speculativo)} & Dinamico & Hardware & Dinamico con speculazione & Esecuzione fuori ordine e speculazione & Intel Core i3, i5, i7; AMD Phenom; IBM Power 7 \\
+\textbf{VLIW / LIW} & Statico & Principalmente Software & Statico & Tutti gli hazard risolti dal compilatore & DSP come TI C6x \\
+\textbf{EPIC} & Principalmente statico & Principalmente Software & Principalmente statico & Parallelismo indicato esplicitamente dal compilatore & Itanium \\
+\bottomrule
+\end{tabular}
+}
+\caption{Confronto completo tra le architetture superscalari, VLIW ed EPIC.}
+\label{tab:classification_features}
+\end{table}
+
+\vspace{1cm}
+% FINE CODICE LATEX

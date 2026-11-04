@@ -1,2 +1,458 @@
-\chapter{Data Mining: Association Rules}
+\chapter{Estrazione delle Regole di Associazione}
+\label{chap:regole_associazione}
 
+In questo capitolo esploriamo l'estrazione delle regole di associazione, una tecnica di data mining non supervisionata (unsupervised) il cui obiettivo è individuare pattern, correlazioni frequenti o regole di co-occorrenza all'interno di un database transazionale. Questa tecnica, pur essendo nata originariamente per risolvere problemi logistici legati all'analisi del carrello della spesa (market basket analysis, ad esempio per la catena Walmart), è di natura esplorativa e può essere applicata a qualsiasi tipologia di dato, purché opportunamente pre-processata.
+
+\section{Introduzione e Formato dei Dati}
+
+\subsection{Il Database Transazionale}
+Per applicare gli algoritmi di estrazione delle regole di associazione, il dataset deve essere rappresentato in un \textbf{formato transazionale}. In questo modello, ogni riga rappresenta una transazione, identificata da un identificatore univoco (TID), ed è composta da un insieme non ordinato di \textit{oggetti} (o \textit{item}). 
+
+Le transazioni hanno tipicamente una lunghezza variabile. Ad esempio, nel caso dello scontrino di un supermercato, una transazione contiene l'elenco dei prodotti acquistati:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cl}
+        \toprule
+        \textbf{TID} & \textbf{Items (Oggetti)} \\
+        \midrule
+        1 & Pane, Coca Cola, Latte \\
+        2 & Birra, Pane \\
+        3 & Birra, Coca Cola, Pannolini, Latte \\
+        4 & Birra, Pane, Pannolini, Latte \\
+        5 & Coca Cola, Pannolini, Latte \\
+        \dots & \dots \\
+        \bottomrule
+    \end{tabular}
+    \caption{Esempio di database transazionale per scontrini di un supermercato.}
+    \label{tab:market_basket}
+\end{table}
+
+Il pattern che desideriamo estrarre assume la forma di un'implicazione logica del tipo:
+\[ \text{Insieme di oggetti } X \implies \text{Insieme di oggetti } Y \]
+Ad esempio: \(\{\text{Pannolini}\} \implies \{\text{Birra}\}\).
+Questa freccia non indica un legame di causalità (comprare i pannolini non causa l'acquisto della birra), ma una \textbf{co-occorrenza}: gli oggetti compaiono frequentemente insieme. 
+
+\subsection{Mappatura di dati non transazionali}
+Poiché il metodo si applica a qualsiasi tipo di dato, il professore sottolinea l'importanza della fase di \textit{data preparation} per convertire dataset complessi in un formato transazionale:
+
+\begin{itemize}
+    \item \textbf{Dati Testuali (Documenti):} Un documento testuale può essere visto come una transazione in cui gli item sono le \textit{parole chiave} rilevanti contenute al suo interno. Poiché i documenti hanno lunghezze diverse, conterranno un numero variabile di item. Un'estrazione su questi dati potrebbe produrre regole come: \(\{\text{Customer, Relationship}\} \implies \{\text{Data, Mining}\}\).
+    \item \textbf{Dati Strutturati (Tabelle relazionali):} Una riga di una tabella (record) rappresenta una transazione. Gli item sono formati dalle coppie \texttt{Attributo = Valore}. Si costruisce un dizionario che mappa ogni coppia in un oggetto del database transazionale. Ad esempio, la riga con \texttt{Refund=No} e \texttt{MaritalStatus=Married} diventa una transazione formata dagli item corrispondenti a queste esatte assegnazioni.
+\end{itemize}
+
+\textbf{Osservazione sulla discretizzazione:} Come precisato a lezione, se un database strutturato contiene variabili continue o variabili intere con moltissimi valori distinti (ad esempio, il voto di laurea da 66 a 110, oppure il reddito esatto), l'uso del valore puntuale frammenterebbe eccessivamente le frequenze (il supporto sarebbe bassissimo per ogni singolo voto). In questi casi, prima di creare il dizionario, è fondamentale applicare un processo di \textbf{discretizzazione} o \textit{bucketization}, raggruppando i valori in fasce (es. voto da 101 a 105, reddito \(< 80K\)) in modo da ottenere frequenze significative.
+
+\section{Definizioni Fondamentali e Metriche di Qualità}
+
+Definiamo ora formalmente gli elementi su cui operano gli algoritmi.
+
+\subsection{Itemset e Frequenza}
+\begin{itemize}
+    \item \textbf{Itemset:} È un insieme contenente uno o più oggetti. Ad esempio, l'insieme \(\{\text{Birra, Pannolini}\}\).
+    \item \textbf{k-itemset:} È un itemset la cui cardinalità (numero di oggetti) è pari a \(k\).
+    \item \textbf{Support count (\#):} Rappresenta la frequenza assoluta, ovvero il numero esatto di transazioni all'interno del database che contengono un determinato itemset.
+    \item \textbf{Support (Supporto):} È la frazione (o percentuale) delle transazioni totali che contiene l'itemset. Se \(|T|\) è il numero totale di transazioni nel database, il supporto di un itemset \(X\) è:
+    \[ \text{sup}(X) = \frac{\#X}{|T|} \]
+    \item \textbf{Itemset frequente:} Un itemset si definisce frequente se il suo supporto è maggiore o uguale a una specifica soglia minima, definita dall'utente, chiamata \textbf{minsup}. 
+\end{itemize}
+
+Il professore fa notare che nei contesti reali (milioni di scontrini), la soglia di \textit{minsup} è tipicamente molto bassa (es. 1\% o 2\%). Una soglia troppo alta filtrerebbe via regole preziose ma fisiologicamente poco diffuse (es. acquisto di beni di lusso), restituendo solo associazioni ovvie (es. l'acquisto di beni di primissima necessità). La scelta della soglia dipende quindi dalla \textit{sparsità} o \textit{densità} dei dati.
+
+\subsection{Metriche della Regola: Supporto e Confidenza}
+Data una regola di associazione \(A \implies B\) (dove \(A\) è il corpo e \(B\) è la testa della regola), misuriamo la sua "qualità" principalmente tramite due indicatori:
+
+\begin{definition}[Supporto della regola]
+Misura la probabilità a priori dell'itemset congiunto \(A \cup B\) e indica la frequenza della regola nell'intero database:
+\[ \text{sup}(A \implies B) = \frac{\#(A \cup B)}{|T|} \]
+\end{definition}
+
+\begin{definition}[Confidenza della regola]
+Misura la probabilità condizionata di trovare \(B\) avendo già trovato \(A\). Rappresenta la "forza" dell'implicazione logica: "Dati i carrelli che contengono \(A\), quanti di essi contengono anche \(B\)?".
+\[ \text{conf}(A \implies B) = \frac{\text{sup}(A \cup B)}{\text{sup}(A)} = \frac{\#(A \cup B)}{\#A} \]
+\end{definition}
+
+\textbf{Esempio pratico:}
+Facendo riferimento alla Tabella \ref{tab:market_basket}, analizziamo gli item \textit{Latte} e \textit{Pannolini}. L'itemset congiunto \(\{\text{Latte, Pannolini}\}\) compare nelle transazioni 3, 4 e 5. Essendoci 5 transazioni totali, il \textbf{supporto} è \(3/5 = 60\%\).
+
+Se deriviamo le regole, osserviamo che la confidenza non è simmetrica:
+\begin{itemize}
+    \item Regola \textbf{Latte} \(\implies\) \textbf{Pannolini}: 
+    \[ \text{conf} = \frac{\#\{\text{Latte, Pannolini}\}}{\#\{\text{Latte}\}} = \frac{3}{4} = 75\% \]
+    \item Regola \textbf{Pannolini} \(\implies\) \textbf{Latte}: 
+    \[ \text{conf} = \frac{\#\{\text{Latte, Pannolini}\}}{\#\{\text{Pannolini}\}} = \frac{3}{3} = 100\% \]
+\end{itemize}
+
+\section{Il Processo di Estrazione e le Sfide Computazionali}
+
+L'obiettivo dell'estrazione è trovare tutte le regole (in modo \textbf{completo} e \textbf{corretto}) che soddisfino contemporaneamente due vincoli imposti dall'utente:
+\begin{enumerate}
+    \item Supporto \(\ge \text{minsup}\)
+    \item Confidenza \(\ge \text{minconf}\)
+\end{enumerate}
+
+Un approccio \textit{brute-force} prevederebbe l'enumerazione di tutte le possibili permutazioni degli oggetti, calcolando per ognuna supporto e confidenza, per poi applicare i tagli (pruning). Se abbiamo \(d\) oggetti distinti nel database, i possibili candidati itemset sono \(2^d\). In scenari reali in cui i supermercati gestiscono migliaia di articoli, la complessità \(O(|T| 2^d w)\) (con \(w\) larghezza della transazione) rende questo approccio computazionalmente impraticabile.
+
+Per rendere il problema trattabile, il processo viene diviso in due fasi sequenziali:
+\begin{enumerate}
+    \item \textbf{Estrazione degli itemset frequenti:} Trovare tutti gli itemset il cui supporto supera la soglia di \textit{minsup}. Questa è in assoluto la \textbf{fase più onerosa} da un punto di vista computazionale.
+    \item \textbf{Generazione delle regole:} A partire dagli itemset frequenti trovati (che soddisfano già il requisito di supporto), si generano tutte le possibili partizioni binarie e si scartano quelle che non superano la soglia di \textit{minconf}.
+\end{enumerate}
+La ricerca della comunità scientifica si è concentrata quasi interamente sull'ottimizzazione del primo step. In questa dispensa analizzeremo i due algoritmi che rappresentano le pietre miliari di questo campo: \textbf{Apriori} e \textbf{FP-Growth}.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 14 (Frequent Itemset Generation) e 17 (The Apriori Principle)
+% Tipo: Lattice (reticolo) dei candidati
+% Descrizione: Reticolo che mostra tutte le combinazioni possibili di un itemset di 5 elementi e l'effetto a cascata (pruning) quando un nodo risulta non frequente.
+% Punto di inserimento: In questa sezione che discute lo spazio di esplorazione 2^d.
+% File da inserire: placeholder_lattice_candidates.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/10_Data mining_association rules/images/lattice_candidates.png}
+    \caption{Reticolo delle combinazioni dei candidati e illustrazione dei tagli basati sul supporto.}
+    \label{fig:candidate_lattice}
+\end{figure}
+
+\section{L'Algoritmo Apriori}
+
+L'algoritmo Apriori (Agrawal, 1994) si basa su una proprietà antimonotona del calcolo del supporto per ridurre drasticamente lo spazio dei candidati.
+
+\subsection{Il Principio di Apriori}
+\begin{teorema}[Principio di Apriori]
+Se un itemset è frequente, allora \textbf{tutti i suoi sottoinsiemi} devono necessariamente essere frequenti.
+\end{teorema}
+Dal punto di vista pratico (e computazionale), la regola è molto più utile letta al contrario: \textbf{se un itemset risulta essere infrequente, allora tutti i suoi sovrainsiemi saranno sicuramente infrequenti} e possono essere scartati (pruned) senza dover accedere ai dati per calcolarne la frequenza.
+
+Se l'algoritmo scopre che la coppia \(\{A, B\}\) non raggiunge il \textit{minsup}, può escludere automaticamente la generazione e il conteggio di triple quali \(\{A, B, C\}\), \(\{A, B, D\}\), ecc.
+
+\subsection{Funzionamento dell'algoritmo (Approccio Level-wise)}
+Apriori procede a livelli (level-wise). All'iterazione \(k\), l'algoritmo elabora gli itemset di cardinalità \(k\). Ogni livello si compone di due passaggi logici:
+
+\begin{enumerate}
+    \item \textbf{Generazione dei Candidati (\(C_{k}\)):} Si costruisce la lista dei potenziali itemset frequenti di lunghezza \(k\).
+    \begin{itemize}
+        \item \textit{Join step (Self-join):} I candidati lunghi \(k\) si generano a partire dagli itemset frequenti del livello precedente (\(L_{k-1}\)). Si combinano in OR (\textit{join}) tutte le coppie di itemset di \(L_{k-1}\) che condividono lo stesso prefisso lungo \(k-2\).
+        \item \textit{Prune step:} \textbf{Applicazione del Principio di Apriori.} Prima ancora di leggere il database, si analizza ogni candidato generato. Se anche un solo sottoinsieme di lunghezza \(k-1\) di questo candidato \textbf{non} è presente nella lista \(L_{k-1}\), il candidato viene eliminato.
+    \end{itemize}
+    \item \textbf{Generazione degli Itemset Frequenti (\(L_k\)):} Si esegue una \textbf{scansione completa del database} per calcolare il supporto esatto dei candidati rimasti in \(C_k\). Quelli che non superano il \textit{minsup} vengono scartati. L'insieme risultante è \(L_k\).
+\end{enumerate}
+Il processo si ferma quando non vengono più generati itemset frequenti in un determinato livello.
+
+\subsection{Esempio dettagliato di esecuzione}
+Il professore rimarca che la comprensione dei passaggi intermedi è oggetto di frequenti quesiti d'esame (es. richiedere "quanti candidati sopravvivono al pruning" o "la lista degli itemset frequenti di lunghezza 3").
+
+Supponiamo di avere il seguente database transazionale con soglia \textbf{minsup > 1} (quindi l'itemset deve apparire \textbf{almeno 2 volte} per essere frequente).
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cl}
+        \toprule
+        \textbf{TID} & \textbf{Items} \\
+        \midrule
+        1 & \{A, B\} \\
+        2 & \{B, C, D\} \\
+        3 & \{A, C, D, E\} \\
+        4 & \{A, D, E\} \\
+        5 & \{A, B, C\} \\
+        6 & \{A, B, C, D\} \\
+        7 & \{B, C\} \\
+        8 & \{A, B, C\} \\
+        9 & \{A, B, D\} \\
+        10 & \{B, C, E\} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Database di riferimento per l'esecuzione di Apriori.}
+\end{table}
+
+\textbf{Passo 1: Generazione di \(C_1\) e \(L_1\)}\\
+Effettuiamo la \textit{prima scansione} del database per estrarre tutti gli oggetti distinti e calcolarne la frequenza assoluta (support count):
+\begin{itemize}
+    \item \(A: 7,\; B: 8,\; C: 7,\; D: 5,\; E: 3\)
+\end{itemize}
+Poiché tutte le frequenze sono \(>1\), nessuno viene escluso dal vincolo. L'insieme degli itemset frequenti lunghi 1 (\(L_1\)) coincide con i candidati iniziali.
+
+\textbf{Passo 2: Generazione dei candidati \(C_2\) e pruning}\\
+Tramite il self-join di \(L_1 \times L_1\) (con ordine lessicografico per evitare duplicati), otteniamo tutte le possibili coppie (\(C_2\)):
+\{A,B\}, \{A,C\}, \{A,D\}, \{A,E\}, \{B,C\}, \{B,D\}, \{B,E\}, \{C,D\}, \{C,E\}, \{D,E\}.
+Trattandosi di coppie, i loro sottoinsiemi di lunghezza 1 sono tutti ovviamente in \(L_1\), quindi il \textit{prune step} teorico non elimina nulla.
+
+\textbf{Passo 3: Calcolo delle frequenze per \(C_2\) e generazione di \(L_2\)}\\
+Effettuiamo la \textit{seconda scansione} del database per contare la frequenza di queste coppie:
+\begin{itemize}
+    \item sup(\{A,B\}) = 5; sup(\{A,C\}) = 4; sup(\{A,D\}) = 4; sup(\{A,E\}) = 2
+    \item sup(\{B,C\}) = 6; sup(\{B,D\}) = 3; \textbf{sup(\{B,E\}) = 1} (scartato)
+    \item sup(\{C,D\}) = 3; sup(\{C,E\}) = 2; sup(\{D,E\}) = 2
+\end{itemize}
+L'itemset \{B,E\} ha supporto 1 (non è strettamente maggiore di 1). L'insieme \(L_2\) conterrà tutte le coppie ad eccezione di \{B,E\}.
+
+\textbf{Passo 4: Generazione dei candidati \(C_3\) (Join + Pruning)}\\
+Applichiamo il \textbf{self-join} su \(L_2\). Uniamo le coppie che condividono il primo item:
+\begin{itemize}
+    \item Da prefisso A: \{A,B,C\}, \{A,B,D\}, \{A,B,E\}*, \{A,C,D\}, \{A,C,E\}, \{A,D,E\}
+    \item Da prefisso B: \{B,C,D\}
+    \item Da prefisso C: \{C,D,E\}
+\end{itemize}
+Applichiamo ora il \textbf{prune step} sfruttando il principio di Apriori. Prendiamo, ad esempio, la tripletta \{A,B,E\}*. I suoi sottoinsiemi di lunghezza 2 sono: \{A,B\}, \{A,E\}, \textbf{\{B,E\}}. 
+Poiché \{B,E\} \textbf{non appartiene} ad \(L_2\) (è infrequente), deduciamo matematicamente che l'intera tripletta non può raggiungere la soglia. La scartiamo senza leggere il DB. 
+L'insieme dei candidati validi (\(C_3\)) diventa: 
+\{A,B,C\}, \{A,B,D\}, \{A,C,D\}, \{A,C,E\}, \{A,D,E\}, \{B,C,D\}, \{C,D,E\}. (7 candidati).
+
+\textbf{Passo 5: Calcolo delle frequenze per \(C_3\) e generazione di \(L_3\)}\\
+\textit{Terza scansione} del DB sui 7 candidati rimasti.
+\begin{itemize}
+    \item sup(\{A,B,C\}) = 3; sup(\{A,B,D\}) = 2; sup(\{A,C,D\}) = 2
+    \item \textbf{sup(\{A,C,E\}) = 1 (scartato)}; sup(\{A,D,E\}) = 2
+    \item sup(\{B,C,D\}) = 2; \textbf{sup(\{C,D,E\}) = 1 (scartato)}
+\end{itemize}
+Otteniamo \(L_3\): \{A,B,C\}, \{A,B,D\}, \{A,C,D\}, \{A,D,E\}, \{B,C,D\}.
+
+\textbf{Passo 6: Generazione candidati \(C_4\)}\\
+Il self-join su \(L_3\) (stesso prefisso di 2 elementi) genera solo la quadrupletta: \{A,B,C,D\}. 
+Il \textit{prune step} verifica i sottoinsiemi lunghi 3 (es. \{A,B,C\}, \{A,C,D\}, \{B,C,D\}). Sono tutti presenti in \(L_3\). Il candidato supera il pruning.
+Effettuiamo la \textit{quarta scansione}: sup(\{A,B,C,D\}) = 1. Dato che la frequenza non è maggiore di 1, viene scartato. \(L_4\) è vuoto, l'algoritmo termina.
+
+Il totale degli itemset estratti è l'unione di \(L_1, L_2\) e \(L_3\) (19 itemset frequenti in totale).
+
+\subsection{Limiti di Performance e Ottimizzazioni di Apriori}
+Il professore evidenzia i due colli di bottiglia fondamentali di Apriori:
+\begin{enumerate}
+    \item \textbf{Generazione di un numero enorme di candidati}, in particolare per gli itemset di lunghezza 2 (\(C_2\)). Se un supermercato ha migliaia di prodotti frequenti, il join lessicografico produce milioni di coppie che devono essere tenute in memoria.
+    \item \textbf{L'algoritmo è I/O bound:} richiede tante \textbf{scansioni complete del disco} (per leggere il database) quanti sono i livelli \(k\) massimi di profondità generati. Questo è disastroso su basi dati da milioni di record.
+\end{enumerate}
+
+Le performance sono fortemente influenzate da:
+\begin{itemize}
+    \item \textbf{Minsup:} Valori bassi esplodono il numero di candidati e allungano l'algoritmo (ma sono necessari in distribuzioni sparse). Valori alti favoriscono tagli precoci, riducendo l'I/O.
+    \item \textbf{Numero di item distinti e lunghezza delle transazioni:} Transazioni più lunghe (tipiche dei dataset densi) implicano un maggiore potenziale di estrazione combinatoria all'interno di ogni singola transazione.
+\end{itemize}
+
+Tra le tecniche proposte in letteratura per mitigare questi problemi troviamo:
+\begin{itemize}
+    \item \textbf{Hash-based itemset counting:} L'uso di strutture dati ad albero di hash per immagazzinare e contare simultaneamente più candidati, scartando i \textit{bucket} sotto soglia prima del conteggio esatto.
+    \item \textbf{Transaction reduction:} Una volta che una transazione non contiene alcun k-itemset frequente, è matematicamente impossibile che possa contenere itemset frequenti di dimensioni maggiori. Può essere esclusa dalle scansioni successive, riducendo la taglia del DB man mano che si avanza nei livelli.
+    \item \textbf{Partitioning e Sampling:} Rispettivamente dividere il DB in porzioni elaborabili in RAM, oppure effettuare le analisi solo su un campione rappresentativo (mitigato da correzioni statistiche).
+\end{itemize}
+
+\section{Algoritmo FP-Growth}
+
+L'algoritmo FP-Growth (Frequent Pattern Growth, Han 2000) è stato introdotto come una soluzione "rivoluzionaria" per eliminare la necessità della generazione esplicita dei candidati (il primo problema di Apriori) e per ridurre l'I/O riducendo le scansioni complete del database ad \textbf{esattamente due} letture (risolvendo il secondo problema).
+
+\subsection{L'Innovazione Architetturale: L'FP-Tree in Memoria}
+FP-Growth basa le sue prestazioni sulla creazione di una struttura dati molto compatta in memoria principale (RAM), chiamata \textbf{FP-Tree} (Frequent Pattern Tree). Il professore sottolinea che la potenza risiede in tre caratteristiche:
+\begin{enumerate}
+    \item \textbf{Pruning implicito (Filtraggio):} Non importa se il DB originale occupa decine di Gigabyte. L'FP-Tree contiene \textit{solo} gli item che superano il \textit{minsup}. Tutti gli elementi infrequenti vengono scartati durante la costruzione, abbattendo la dimensione dei dati utili.
+    \item \textbf{Condivisione dei prefissi (Prefix Tree):} L'albero sfrutta un forte riutilizzo dei cammini (path). Più le transazioni presentano schemi simili e si sovrappongono, più i nodi dell'albero si fondono condividendo il ramo padre. Su distribuzioni \textit{dense}, il livello di compressione in memoria è altissimo.
+    \item \textbf{Assenza di accessi al disco nelle iterazioni successive:} Tutta l'esplorazione combinatoria avviene visitando i puntatori dell'FP-Tree in RAM.
+\end{enumerate}
+
+Per far funzionare efficientemente le letture nell'albero, si affianca una \textbf{Header Table}, che contiene l'elenco dei singoli item ordinati per supporto decrescente, e le \textbf{Node link chains}, catene di puntatori che permettono di saltare direttamente e in modo orizzontale attraverso la struttura dell'albero per legare assieme tutte le istanze dello stesso item sparse per i rami.
+
+\subsection{Costruzione dell'FP-Tree: Esempio Passo-Passo}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\textwidth]{capitoli/10_Data mining_association rules/images/transactional_database.png}
+    \caption{Database transazionale di esempio.}
+    \label{fig:fptree_construction}
+\end{figure}
+
+Consideriamo lo stesso database transazionale usato in precedenza con \textit{minsup > 1}. L'algoritmo procede in due fasi costruttive:
+
+\textbf{Fase 1: Costruzione della Header Table (1° Scansione DB)}\\
+L'algoritmo legge tutto il DB e calcola la frequenza dei singoli oggetti. Elimina quelli sotto soglia (nessuno, nel nostro esempio). A differenza di Apriori, ora \textbf{ordina gli item in modo decrescente} per supporto, definendo un ordine rigido di importanza globale. A parità di supporto si adotta un ordine alfabetico:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cc}
+        \toprule
+        \textbf{Item} & \textbf{Supporto} \\
+        \midrule
+        B & 8 \\
+        A & 7 \\
+        C & 7 \\
+        D & 5 \\
+        E & 3 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Header Table ordinata.}
+\end{table}
+
+\textbf{Fase 2: Costruzione dell'albero prefissato (2° Scansione DB)}\\
+Si rilegge il DB transazione per transazione. 
+Per ogni transazione, si eliminano gli item infrequenti (se presenti) e \textbf{si riordinano gli item rimasti rispettando rigorosamente l'ordine della Header Table}. Questa forzatura assicura che item frequentissimi come B siano sempre vicini alla radice, massimizzando la probabilità di condividere lunghi cammini con le altre transazioni.
+
+Inseriamo le prime transazioni:
+\begin{itemize}
+    \item \textbf{Transazione 1:} \{A, B\}. Riordinata in base alla Header Table: \textbf{\{B, A\}}.
+    Partendo dalla radice (nodo vuoto), non ci sono figli "B". Si crea il nodo \texttt{B:1} (il numero indica il \textit{supporto locale}). Sotto di esso si crea il figlio \texttt{A:1}.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{capitoli/10_Data mining_association rules/images/fptree_construction_1.png}
+        \caption{Costruzione dell'FP-Tree con la prima transazione.}
+        \label{fig:fptree_construction_1}
+    \end{figure}
+
+    \item \textbf{Transazione 2:} \{B, C, D\}. Già ordinata. 
+    L'algoritmo parte dalla radice. Esiste un figlio "B"? Sì, è stato appena creato. L'algoritmo percorre quel ramo, ne condivide il prefisso, e \textbf{incrementa il supporto locale} (\texttt{B:2}). Sotto a "B", non esiste un ramo "C", quindi si dirama generando \texttt{C:1} e, a cascata, \texttt{D:1}.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.55\textwidth]{capitoli/10_Data mining_association rules/images/fptree_construction_2.png}
+        \caption{Costruzione dell'FP-Tree con la seconda transazione.}
+        \label{fig:fptree_construction_2}
+    \end{figure}
+
+\end{itemize}
+
+Ripetendo il processo per tutte le transazioni, aggiornando i contatori sui rami condivisi e diramandosi per nuovi cammini, si ottiene la struttura finale dell'albero. Il professore sottolinea che la somma dei contatori locali di un dato item in tutto l'albero coincide sempre con la frequenza globale riportata nella Header Table.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 49 (Final FP-tree)
+% Tipo: Grafo / Rappresentazione gerarchica dell'albero 
+% Descrizione: La visualizzazione dell'FP-Tree finale al termine dell'inserimento delle 10 transazioni, inclusa la Header Table laterale con le node-link chains.
+% Punto di inserimento: Alla fine della spiegazione della costruzione dell'albero.
+% File da inserire: placeholder_final_fptree.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/10_Data mining_association rules/images/final_fptree.png}
+    \caption{Costruzione finale dell'FP-Tree in memoria con le corrispondenti catene di puntatori (node link chains).}
+    \label{fig:final_fptree}
+\end{figure}
+
+\subsection{Estrazione degli Itemset Frequenti (Algoritmo Recursivo)}
+Per l'estrazione, FP-Growth esegue un processo di partizionamento strategico noto come logica \textit{Divide et Impera}, leggendo la Header Table \textbf{dal basso verso l'alto} (dall'item meno frequente al più frequente).
+Il principio base è isolare (condizionare) tutte le frequenze assumendo fissa la presenza dell'item sotto indagine.
+
+Prendiamo in esame l'estrazione relativa all'item \textbf{D} come descritto in dettaglio a lezione.
+\begin{enumerate}
+    \item \textbf{Lettura dei percorsi (Conditional Pattern Base):} Tramite i puntatori (Node link chain), l'algoritmo individua tutti i nodi "D" nell'albero e risale i rami verso la radice. Registra tutti i prefissi, assegnando loro come "peso" il supporto locale del nodo D da cui sono partiti. 
+    Per "D", estraiamo i percorsi: \(\{B, A, C\}: 1;\; \{B, A\}: 1;\; \{B, C\}: 1;\; \{A, C\}: 1;\; \{A\}: 1\).
+    Questa tabella è la \textbf{Conditional Pattern Base (CPB) condizionata a D}.
+    
+    \item \textbf{Filtraggio condizionato e nuovo albero:}
+    L'algoritmo somma le frequenze dei singoli elementi all'interno di questa CPB. Ottiene A=4, B=3, C=3. Tutti superano la soglia (minsup > 1). Genera quindi una "Header Table condizionata a D" e costruisce su di essa un \textbf{piccolo FP-Tree locale condizionato a D}.
+
+    \item \textbf{Chiamata Ricorsiva:} 
+    Ora l'algoritmo riapplica ricorsivamente se stesso su questo mini-albero. Ad esempio, partendo dall'ultimo elemento della nuova Header Table (C), costruirà la CPB condizionata alla combinazione \textbf{DC}. 
+    Se dalla sotto-esplorazione non emergono elementi che superano il supporto (come nel caso del prefisso DCB-CPB in cui l'item A rimane solo con supporto 1 e viene scartato), \textbf{la ricorsione fa "backtracking"} (ritorna al livello precedente per esplorare le altre combinazioni come DCA e DB).
+\end{enumerate}
+Attraverso questo metodo, le combinazioni vengono stampate progressivamente (es. \(\{D, B\}, \{D, A, B\}, \{D, A\}\), ecc.) ricostruendo tutti gli itemset frequenti che terminano con "D". Al termine, si passa all'item successivo nella Header Table globale (C).
+
+\subsection{Confronto di impiego: Apriori vs FP-Growth}
+Come esplicitato a lezione, sebbene FP-Growth sia globalmente molto più efficiente computazionalmente:
+\begin{itemize}
+    \item I tempi di FP-Growth peggiorano severamente in dataset \textbf{estesamente sparsi} e immensi. In queste situazioni l'FP-Tree non riesce a condividere sufficienti prefissi, gonfiandosi e richiedendo memoria oltre la RAM disponibile (causando \textit{swapping} distruttivo su disco).
+    \item \textbf{Apriori è preferibile} qualora l'analista sia interessato esclusivamente a itemset fino a una determinata lunghezza (es. pattern di lunghezza strettamente inferiore a 4). Essendo un approccio a livelli, può essere interrotto al livello desiderato.
+    \item \textbf{FP-Growth è di gran lunga preferibile} se si vogliono cercare pattern specificamente condizionati ad un dato oggetto (es. "Voglio sapere cosa comprano gli utenti che visualizzano la pagina X"). FP-Growth può avviare la ricerca direttamente dalla CPB dell'oggetto richiesto, mentre Apriori non permette questa scorciatoia architetturale ed esplorerebbe comunque l'intero spazio.
+\end{itemize}
+
+\section{Rappresentazioni Compatte della Conoscenza}
+
+In dataset densi, le metriche producono un gran numero di regole e itemset (a volte persino maggiori delle transazioni originali stesse), generando un problema di sovraccarico informativo per chi deve analizzarle. 
+
+Il professore introduce due approcci metodologici per la gestione di questa vasta conoscenza.
+
+\subsection{Approcci Verticali}
+Alcuni algoritmi memorizzano i dati usando un \textit{Vertical Data Layout}. Anziché avere la lista degli item per ogni transazione, si dispone di una colonna per ogni item, indicando a fianco l'elenco degli ID delle transazioni (TIDset) che lo contengono. Per calcolare il supporto di \(\{A, B\}\), l'algoritmo fa un'operazione di intersezione in memoria tra il TIDset di A e il TIDset di B, conteggiandone le occorrenze. È molto efficiente per basi di dati parse.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 71 (Other approaches)
+% Tipo: Tabella a confronto
+% Descrizione: Mostra visivamente la trasformazione tra layout transazionale (orizzontale) e layout verticale (TID list).
+% Punto di inserimento: Sezione Rappresentazioni Compatte - Sotto-sezione Approcci Verticali.
+% File da inserire: placeholder_vertical_layout.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/10_Data mining_association rules/images/vertical_layout.png}
+    \caption{Rappresentazione di base orizzontale vs. layout verticale dei dati (TID List).}
+    \label{fig:vertical_layout}
+\end{figure}
+
+\subsection{Itemset Massimali e Chiusi}
+Per esplorare il dataset senza annegare nei risultati (con una tecnica paragonabile al \textit{drill-down} / \textit{roll-up} nei Data Warehouse), è possibile filtrare la generazione mantenendo solo le forme matematicamente più "compatte". L'informazione degli altri subset è implicitamente recuperabile qualora interessasse approfondire (drill-down).
+
+\begin{definition}[Itemset Massimale Frequente - Maximal Frequent Itemset]
+Un itemset è \textit{massimale} se nessuno dei suoi immediati superset (sovrainsiemi) supera la soglia di frequenza (è frequente). 
+In termini visivi sul reticolo (lattice), rappresentano il "bordo" estremo di separazione tra la zona degli itemset di interesse (frequenti) e la zona inutile (infrequenti). Estrarre solo i massimali restituisce un numero molto limitato di risultati (le associazioni lunghe), utilissimo per una prima occhiata di massima.
+\end{definition}
+
+\begin{definition}[Itemset Chiuso - Closed Itemset]
+Un itemset si definisce \textit{chiuso} se nessuno dei suoi immediati sovrainsiemi possiede esattamente il \textbf{suo stesso valore di supporto}. 
+Aggiungendo il vincolo specifico del mantenimento del supporto, la definizione è meno restrittiva dei massimali, offrendo uno spettro più dettagliato ma pur sempre de-duplicato (rappresentazione compatta senza ridondanze perfette).
+\end{definition}
+Dal punto di vista della cardinalità degli insiemi di output, si ha sempre:
+\(\text{Numero di Massimali} \le \text{Numero di Chiusi} \le \text{Numero di Itemset Frequenti}\).
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 77 e 78 (Maximal vs Closed Frequent Itemsets)
+% Tipo: Lattice (reticolo)
+% Descrizione: Reticolo che evidenzia la catalogazione degli itemset (in verde/rosso a seconda della natura) in normali, chiusi e massimali. Insiemi nidificati.
+% Punto di inserimento: Al termine delle due definizioni di itemset chiusi e massimali.
+% File da inserire: placeholder_maximal_closed.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/10_Data mining_association rules/images/maximal_closed.png}
+    \caption{Relazione logica e spaziale tra Itemset frequenti, Chiusi e Massimali.}
+    \label{fig:maximal_closed}
+\end{figure}
+
+
+\section{Valutazione delle Regole: Misure di Interesse Oggettive}
+
+Oltre all'impostazione "soggettiva" da parte dell'analista di dominio (il quale potrebbe trovare una regola interessante o banale a seconda del contesto di business), occorre integrare indicatori statistici oggettivi che vadano a sopperire ai limiti matematici della metrica Confidenza.
+
+\subsection{I Limiti della Confidenza e il Rischio di Distorsione}
+Durante la lezione il professore illustra l'anomalia statistica con un esempio emblematico su abitudini studentesche. Si supponga di avere un database con 5000 studenti, da cui estraiamo:
+\begin{itemize}
+    \item Studenti che \textbf{giocano a basket}: 3000
+    \item Studenti che \textbf{mangiano cereali}: 3750 (Supporto totale = 75\%)
+    \item Studenti che giocano a basket \textbf{e} mangiano cereali: 2000
+\end{itemize}
+
+Consideriamo la regola: \textit{"Giocare a basket \(\implies\) Mangiare cereali"}.
+\begin{itemize}
+    \item Supporto = 2000 / 5000 = 40\%
+    \item Confidenza = 2000 / 3000 = 66.7\%
+\end{itemize}
+Apparentemente, la regola sembra valida. Tuttavia, un'attenta analisi rivela un messaggio distorto (misleading). La confidenza (66.7\%) è \textbf{inferiore} alla probabilità a priori (supporto) che un qualunque studente mangi cereali (75\%). 
+Questo accade quando l'item in testa alla regola è intrinsecamente \textbf{molto frequente} nell'intera popolazione. Giocare a basket, paradossalmente, non incrementa la probabilità di mangiare cereali, ma denota una \textit{correlazione negativa}.
+
+\subsection{La Metrica Correlazione o Lift}
+Per neutralizzare questa distorsione si introduce la metrica di "Lift" (o correlazione), che rapporta l'influenza della regola tenendo conto della reale frequenza della testa (B).
+
+\[ \text{Lift (Correlazione)} = \frac{\text{conf}(A \implies B)}{\text{sup}(B)} = \frac{\text{sup}(A \cup B)}{\text{sup}(A) \cdot \text{sup}(B)} \]
+
+L'interpretazione si struttura su tre fasce:
+\begin{itemize}
+    \item \textbf{Lift = 1 (o Intorno di 1): Indipendenza statistica.} Le transazioni di \(A\) e \(B\) occorrono insieme in modo casuale, la regola non convoglia reale conoscenza predittiva e deve essere ignorata. Il limite di questo intorno ("quanto ci discostiamo dall'1 per definirlo non interessante") va imposto in base ai dati (es. da 0.95 a 1.05).
+    \item \textbf{Lift > 1: Correlazione positiva.} Questa è un'implicazione robusta e interessante. L'accadimento di \(A\) aumenta concretamente le probabilità matematiche che si verifichi anche \(B\). Vanno mantenute e ordinate per importanza decrescente.
+    \item \textbf{Lift < 1: Correlazione negativa.} Indica che la co-occorrenza è inferiore al caso casuale. Il professore sottolinea che regole con Lift negativo marcato non sono spazzatura, ma denotano una regola utile nella forma: \textbf{\(A \implies \text{Non } B\)}. Si inverte la testa e si trasforma in informazione di repulsione tra i due eventi.
+\end{itemize}
+Nell'esempio precedente, il Lift di "Basket \(\implies\) Cereali" è 0.89 (negativo), mentre esplorando la correlazione "Basket \(\implies\) Non(Cereali)" si otterrebbe un robusto 1.34.
+
+\section{Estensioni delle Regole di Associazione}
+
+Nella parte finale, l'obiettivo applicativo si distacca dalla semplice analisi del tempo di permanenza al supermercato, aprendosi a sfide data science moderne dove il contesto (costo, spazio, temporale, semantico) riveste un'importanza fondamentale.
+
+\subsection{Regole di Associazione Pesate (Weighted Association Rules)}
+Se l'analista desidera pianificare sconti o massimizzare i profitti, un carrello contenente beni di altissimo valore intrinseco (es. tv al plasma) o multipli acquisti (es. tre paia di scarpe identiche) diviene economicamente preponderante rispetto a prodotti banali di largo consumo (es. un pacchetto di caramelle a 1 euro). 
+Questa problematica viene aggirata mediante l'introduzione di una \textbf{funzione peso} a livello pre-processing. Le regole estratte su \textit{Weighted Datasets} non utilizzeranno più la semplice "frequenza" come contatore assoluto, ma rimpiazzeranno le operazioni matematiche di aggregazione (count) con operazioni \textit{Weighted Support} e \textit{Weighted Confidence}, calcolate sulle somme, sulle medie, sui valori massimi o minimi (\texttt{MAX, MIN, AVG}) dei pesi assegnati alle transazioni.
+
+\subsection{Regole di Associazione Generalizzate e Tassonomie}
+Come emerso in classe attraverso esempi concreti portati dal docente (applicazioni mobile contestuali per suggerimento di servizi, e analisi su 3500 pazienti affetti da complicanze diabetiche), analizzare dati "grezzi e puntuali" può far deragliare l'utilità del data mining, per via della \textbf{troppa sparsità del dato}.
+
+\begin{itemize}
+    \item \textit{Contesto Mobile:} Se si traccia l'uso di un'app basandosi sull'ora esatta (10:01, 10:03) e le coordinate GPS perfette, non emergerà mai nessuna co-occorrenza frequente. Il dato va pre-elaborato raggruppandolo tramite \textit{tassonomie} (es. intervallo "prima mattinata" o "zona territoriale"), sacrificando il dettaglio per permettere ai pattern di superare il \textit{minsup}.
+    \item \textit{Contesto Medico:} Tracciare gli esami medici specifici e decine di fasce d'età rendeva il dataset così variegato che, impostando la soglia, o produceva 0 regole (soglia alta) o oltre 10 milioni (soglia minima ingestibile 0.005\%).
+\end{itemize}
+
+Introducendo delle \textbf{gerarchie (o tassonomie)}, non si fa altro che definire strutturalmente una discretizzazione gerarchica (\textit{is-a} hierarchy), iniettando conoscenza semantica di dominio. Ad esempio, il valore singolo e iper-specifico presente nel DB ("Gocciole 500g" per il carrello, "Esame V64.0" per i pazienti) costituisce la \textit{foglia}. Risalendo i livelli si definiscono i macro-concetti generalizzati ("Biscotti al Cioccolato", "Valutazione Fegato").
+
+Il processo di mining generalizzato, pertanto, elaborerà record in modo misto e si interfaccerà con regole classificabili in tre livelli d'astrazione logica:
+\begin{enumerate}
+    \item \textbf{High Level Rules:} Contengono solo item generici. (es. \textit{"(Categoria Fegato) \(\implies\) (Categoria Rene)"}). Offrono visioni aziendali a spanne.
+    \item \textbf{Cross Level Rules:} Le più insidiose ma potenti. Mescolano concetti astratti nel corpo della regola con foglioline (dati puntuali estratti dal record originale) nella testa della regola. (es. \textit{"(Categoria Fegato) \(\implies\) (Esame specifico Acido Urico)"}). Offrono un forte potere predittivo.
+    \item \textbf{Low-Level Rules:} Solo regole con dati iper-specifici originari. Se superano la selezione e la densità necessaria, identificano pattern ristretti e chirurgici su una minuscola porzione d'utenza, garantendo insight preziosissimi impossibili da intercettare globalmente.
+\end{enumerate}
+
+Le estensioni generalizzate chiudono quindi idealmente il cerchio concettuale introdotto nei data warehouse, sfruttando la navigazione semantica gerarchica per adattare e modulare l'output in base allo scopo decisionale desiderato.

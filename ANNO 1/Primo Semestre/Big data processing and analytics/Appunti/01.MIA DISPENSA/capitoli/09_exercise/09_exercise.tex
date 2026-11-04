@@ -1,0 +1,253 @@
+\chapter{MapReduce: Pattern Avanzati e Job Concatenati}
+
+In questo capitolo verranno affrontati problemi complessi di analisi dati mediante l'utilizzo del framework Hadoop MapReduce. In particolare, analizzeremo casi di studio che richiedono la concatenazione di più Job (Chain of Jobs) per aggregare informazioni a diversi livelli di granularità, e discuteremo le implicazioni prestazionali relative all'utilizzo della rete (network traffic) e all'impostazione del numero di Reducer per ottenere output formattati in modi specifici.
+
+\section{Esercizio 8: Calcolo di Statistiche Mensili e Annuali}
+
+\subsection{Definizione del Problema}
+Il problema richiede di elaborare un file testuale strutturato (CSV) contenente gli incassi giornalieri di un'azienda.
+Ogni riga del file di input presenta il seguente formato:
+\begin{verbatim}
+date \t daily_income \n
+\end{verbatim}
+(Esempio di data: \texttt{2015-11-01}). Il dataset contiene i dati storici relativi a diversi anni.
+
+L'obiettivo è generare un output composto da due risultati distinti:
+\begin{enumerate}
+    \item \textbf{Incasso totale per ogni mese} di ciascun anno.
+    \item \textbf{Incasso mensile medio per ogni anno}, calcolato considerando esclusivamente i mesi in cui l'incasso totale è stato strettamente maggiore di zero (se un mese ha incasso pari a zero, non deve fare media).
+\end{enumerate}
+
+\subsection{Esempio di Input e Output}
+Consideriamo il seguente file di input di esempio:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{capitoli/09_exercise/images/esercizio8_input.png}
+\caption{Esempio di file di input e output per l'Esercizio 8.}
+\label{}
+\end{figure}
+Il risultato di sinistra rappresenta i totali mensili, mentre quello di destra indica le medie annuali (ad esempio, per il 2015 la media è $(2305 + 1250) / 2 = 1777.5$).
+
+\subsection{Progettazione della Soluzione: Catena di due Job}
+Per risolvere questo problema è necessario calcolare aggregazioni su due livelli di granularità differenti (mensile e annuale), utilizzando peraltro funzioni di aggregazione diverse (somma nel primo caso, media nel secondo).
+
+Come sottolineato dal professore, sebbene teoricamente sia possibile ricalcolare la media annuale partendo dai dati giornalieri grezzi, risulta nettamente più efficiente e semplice riutilizzare l'output pre-calcolato dei totali mensili.
+Per questo motivo, la soluzione ottima prevede l'utilizzo di \textbf{due Job concatenati} (eseguiti in sequenza da un unico Driver):
+\begin{itemize}
+    \item \textbf{Job 1}: Implementa un \textit{Summarization Pattern}. Prende in input i dati giornalieri e calcola la somma per ogni mese.
+    \item \textbf{Job 2}: Implementa un secondo \textit{Summarization Pattern}. Prende in input i risultati del Job 1 (i totali mensili) e calcola la media annuale.
+\end{itemize}
+
+\subsection{Implementazione del Job 1: Incasso Totale Mensile}
+Il primo Job calcola l'incasso totale per ogni mese. 
+Nella fase di \textbf{Map}, per definire correttamente i gruppi, è necessario emettere come chiave la combinazione di anno e mese (concatenati). Se usassimo solo il mese, finiremmo per sommare, ad esempio, i mesi di novembre del 2015 con quelli del 2016, producendo un risultato errato.
+
+\begin{lstlisting}[language=Java, caption=Job 1: Mapper]
+class MapperBigData extends Mapper<Text, Text, Text, DoubleWritable> {
+    protected void map(Text key, Text value, Context context) throws IOException, InterruptedException {
+        // La chiave in ingresso è la data (grazie a KeyValueTextInputFormat)
+        String[] date = key.toString().split("-");
+        // Concateno Anno e Mese
+        String month = new String(date[0] + "-" + date[1]);
+        
+        // Emetto la coppia (Anno-Mese, Incasso Giornaliero)
+        context.write(new Text(month), new DoubleWritable(Double.parseDouble(value.toString())));
+    }
+}
+\end{lstlisting}
+
+Nella fase di \textbf{Reduce}, il sistema raggruppa tutti gli incassi relativi a un dato anno-mese. Il Reducer itera sui valori e ne calcola la somma. Poiché stiamo eseguendo un pattern di Summarization, questa fase può essere parallelizzata su più istanze.
+
+\begin{lstlisting}[language=Java, caption=Job 1: Reducer]
+class ReducerBigData extends Reducer<Text, DoubleWritable, Text, DoubleWritable> {
+    protected void reduce(Text key, Iterable<DoubleWritable> values, Context context) throws IOException, InterruptedException {
+        double totalIncome = 0;
+        // Somma degli incassi giornalieri del mese
+        for (DoubleWritable value : values) {
+            totalIncome = totalIncome + value.get();
+        }
+        context.write(new Text(key), new DoubleWritable(totalIncome));
+    }
+}
+\end{lstlisting}
+
+\subsection{Implementazione del Job 2: Incasso Medio Annuale}
+Il secondo Job utilizza come input l'output del Job 1 (chiave: \texttt{Anno-Mese}, valore: \texttt{Incasso Totale Mensile}). 
+Nella fase di \textbf{Map}, estraiamo l'anno dalla chiave (che definisce i nuovi gruppi) ed emettiamo l'incasso mensile.
+
+\begin{lstlisting}[language=Java, caption=Job 2: Mapper]
+class MapperBigDataStep2 extends Mapper<Text, Text, Text, DoubleWritable> {
+    protected void map(Text key, Text value, Context context) throws IOException, InterruptedException {
+        // key = "YYYY-MM"
+        String[] month = key.toString().split("-");
+        String year = new String(month[0]);
+        // Emetto la coppia (Anno, Incasso Mensile)
+        context.write(new Text(year), new DoubleWritable(Double.parseDouble(value.toString())));
+    }
+}
+\end{lstlisting}
+
+Nella fase di \textbf{Reduce}, raggruppiamo per anno. Il metodo calcola la somma degli incassi mensili e conta quanti mesi sono presenti. Il professore precisa che, se avessimo utilizzato un Combiner nel Job 2, il valore emesso dal Mapper avrebbe dovuto contenere una coppia di attributi (incasso parziale e conteggio), poiché la media non è una funzione associativa e commutativa. In questa soluzione base senza Combiner, il calcolo dei mesi avviene direttamente nel Reducer.
+
+\begin{lstlisting}[language=Java, caption=Job 2: Reducer]
+class ReducerBigDataStep2 extends Reducer<Text, DoubleWritable, Text, DoubleWritable> {
+    protected void reduce(Text key, Iterable<DoubleWritable> values, Context context) throws IOException, InterruptedException {
+        double totalIncome = 0;
+        int count = 0;
+        
+        // Itera sui mesi dell'anno corrente
+        for (DoubleWritable value : values) {
+            totalIncome = totalIncome + value.get();
+            count++; // Conta il numero di mesi validi
+        }
+        // Il vincolo "mesi con incasso > 0" è implicitamente gestito 
+        // a patto che eventuali mesi a zero siano filtrati a monte (non in questo codice base)
+        context.write(new Text(key), new DoubleWritable(totalIncome / count));
+    }
+}
+\end{lstlisting}
+
+\subsection{Impostazione del Driver per Job Concatenati}
+Nel \texttt{Driver}, si configurano ed eseguono i due Job in sequenza. Il Job 2 viene lanciato solo se il Job 1 termina con successo (`if (job.waitForCompletion(true) == true)`). È fondamentale assegnare directory di output distinte, in quanto Hadoop non permette di sovrascrivere la stessa cartella. Entrambi i Job utilizzano \texttt{KeyValueTextInputFormat}, poiché anche i dati intermedi (output del Job 1) sono formattati come coppie di stringhe separate da tabulazione.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Esercizio 8 (se presente schema a blocchi della pipeline)
+% Tipo: schema
+% Descrizione: Rappresentazione grafica del flusso di dati dal Job 1 al Job 2
+% Punto di inserimento: Qui, alla fine della spiegazione del Driver.
+% File da inserire: schema_job_chain_es8
+
+% ----------------------------------------------------------------------
+
+\section{Esercizio 22: Ricerca degli Amici di un Utente (Filtro con Unico Reducer)}
+
+\subsection{Definizione del Problema}
+L'esercizio richiede di identificare gli amici di uno specifico utente (fornito come argomento del programma) a partire da un grafo di amicizie rappresentato come file testuale.
+
+\textbf{Input:}
+Un file testuale contenente coppie di utenti separati da virgola: \texttt{Username1,Username2}. Ogni riga indica che l'Utente 1 è amico dell'Utente 2 e viceversa. Esiste una sola riga per ogni relazione (es. se esiste \texttt{User1,User2}, non è presente la simmetrica \texttt{User2,User1}).
+
+\textbf{Output:}
+Un singolo file di testo contenente \textbf{un'unica riga} con l'elenco di tutti gli amici dell'utente specificato (es. \texttt{User1 User5}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/09_exercise/images/esercizio22_input_output.png}
+    \caption{Esempio di file di input e output per l'Esercizio 22.}
+    \label{fig:esercizio22_input_output}
+\end{figure}
+
+\subsection{Progettazione: Perché usare un Reducer se dobbiamo solo filtrare?}
+Un'analisi ingenua suggerirebbe l'utilizzo di un Job \textit{Map-only} (Pattern di Filtering): leggo la riga, se contiene l'utente cercato emetto l'altro utente, altrimenti scarto la riga.
+
+Tuttavia, il professore analizza approfonditamente questa opzione durante la lezione:
+\begin{itemize}
+    \item Se il file di input è sufficientemente grande, viene suddiviso in più Split (es. 2 split).
+    \item Il framework creerà più istanze della classe Mapper (una per Split).
+    \item Se non definiamo un Reducer (job Map-only), ogni Mapper scriverà il proprio output in un file separato (es. \texttt{part-m-00000}, \texttt{part-m-00001}).
+    \item Di conseguenza, l'elenco degli amici risulterebbe frammentato su file multipli, violando il requisito di avere \textbf{tutto in una singola riga di output}.
+\end{itemize}
+
+Per ottenere il risultato su un'unica riga, abbiamo bisogno di una fase di \textbf{Reduce}, il cui unico scopo è combinare insieme i risultati dei vari Mapper. 
+Per costringere il sistema a indirizzare tutti i record verso un unico gruppo, dobbiamo:
+\begin{enumerate}
+    \item Emettere dal Mapper una \textbf{chiave costante} per ogni record (spesso si usa \texttt{NullWritable}).
+    \item Impostare rigorosamente nel Driver il numero di Reducer pari a 1 (\texttt{job.setNumReduceTasks(1)}).
+\end{enumerate}
+
+Questa soluzione pone problemi di efficienza? Il professore fa notare che, tra Map e Reduce, stiamo inviando sulla rete solo le tuple corrispondenti agli amici del \textit{singolo} utente richiesto. Anche per utenti con migliaia di connessioni, si tratta di una quantità di dati infinitesima rispetto a un dataset di input potenzialmente composto da terabyte di dati. Pertanto, l'impatto sul network traffic è irrilevante e la soluzione è efficiente.
+
+\subsection{Implementazione}
+L'utente di interesse viene passato ai task distribuiti tramite la configurazione (\texttt{context.getConfiguration().get("username")}).
+
+\begin{lstlisting}[language=Java, caption=Esercizio 22: Mapper]
+class MapperBigData extends Mapper<LongWritable, Text, NullWritable, Text> {
+    String specifiedUser;
+
+    protected void setup(Context context) {
+        specifiedUser = context.getConfiguration().get("username");
+    }
+
+    protected void map(LongWritable key, Text value, Context context) throws IOException, InterruptedException {
+        String[] users = value.toString().split(",");
+        
+        // Se la riga contiene l'utente cercato, emetto l'altro utente con chiave Null
+        if (specifiedUser.compareTo(users[0]) == 0) {
+            context.write(NullWritable.get(), new Text(users[1]));
+        } else if (specifiedUser.compareTo(users[1]) == 0) {
+            context.write(NullWritable.get(), new Text(users[0]));
+        }
+    }
+}
+\end{lstlisting}
+
+Nel Reducer iteriamo sui valori (gli amici) accumulandoli in una singola stringa, per poi scriverla in output un'unica volta.
+\begin{lstlisting}[language=Java, caption=Esercizio 22: Reducer]
+class ReducerBigData extends Reducer<NullWritable, Text, Text, NullWritable> {
+    protected void reduce(NullWritable key, Iterable<Text> values, Context context) throws IOException, InterruptedException {
+        String listOfFriends = new String("");
+        
+        // Concatena tutti gli amici in una singola stringa separata da spazi
+        for (Text value : values) {
+            listOfFriends = listOfFriends.concat(value.toString() + " ");
+        }
+        context.write(new Text(listOfFriends), NullWritable.get());
+    }
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------
+
+\section{Esercizio 23: Identificazione di Amici Potenziali (Friend Suggestion)}
+
+\subsection{Definizione del Problema e Concetto di Amicizia Potenziale}
+In questo esercizio partiamo dallo stesso file di input dell'Esercizio 22. Lo scopo non è più trovare gli amici diretti di un utente, ma identificare i suoi \textbf{amici potenziali} per fornirgli dei suggerimenti (Friend Recommendation).
+
+\textbf{Definizione:} L'Utente A è considerato "amico potenziale" dell'Utente B se e solo se possiedono \textbf{almeno un amico in comune}. 
+Per semplicità progettuale in questo esercizio base, l'elenco finale includerà anche persone che sono \textit{già} amiche dell'utente target, qualora condividano un ulteriore amico in comune. L'output finale deve risiedere su un'unica riga e i duplicati devono essere rimossi.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Esercizio 23 (slide con esempi grafici o testuali delle connessioni, descritta dal professore nella trascrizione)
+% Tipo: Disegno delle connessioni (es. User2 collegato a User3 tramite User1)
+% Descrizione: Rappresentazione visiva di come due righe (es. User1-User2 e User1-User3) individuino un'amicizia potenziale.
+% Punto di inserimento: Qui.
+% File da inserire: diagramma_amici_potenziali_es23
+
+\subsection{Soluzione 1: L'Approccio Inefficiente}
+Nella lezione viene prima indagata una soluzione funzionante ma altamente inefficiente (da penalizzazione pesante in sede d'esame), basata sull'incrocio di tutti i collegamenti esistenti.
+
+\textbf{Idea logica:} 
+Poiché non possiamo stabilire un'amicizia potenziale analizzando una singola riga (che mostra solo un'amicizia diretta), dobbiamo raggruppare i dati. 
+Qual è la chiave per definire i gruppi? L'\textbf{amico in comune}.
+Se costruiamo un gruppo in cui la chiave è l'amico in comune (es. \texttt{User1}) e i valori sono tutti i suoi amici (es. \texttt{User2}, \texttt{User3}, \texttt{User4}), possiamo dedurre che, all'interno di questo gruppo, chiunque sia affiancato all'utente target (\texttt{User2}) è un suo amico potenziale (quindi \texttt{User3} e \texttt{User4}).
+
+\textbf{Il problema dell'Efficienza:}
+Per costruire questi gruppi, per \textit{ogni singola riga} dell'intero dataset (es. \texttt{UserA,UserB}), il Mapper deve emettere due coppie chiave-valore:
+\begin{itemize}
+    \item \texttt{(UserA, UserB)} $\rightarrow$ per popolare il gruppo degli amici di UserA.
+    \item \texttt{(UserB, UserA)} $\rightarrow$ per popolare il gruppo degli amici di UserB.
+\end{itemize}
+Ciò significa che \textbf{inviamo sulla rete un volume di dati pari al doppio del dataset di input originale} (es. per 1 Terabyte in ingresso, 2 Terabyte di network traffic), pur essendo interessati a calcolare i suggerimenti per \textit{un solo utente}.
+Il Job 2 si occuperà poi di rimuovere i duplicati e concatenare il risultato su una riga singola (usando \texttt{NullWritable} come chiave e un solo Reducer).
+
+\subsection{Soluzione 2: Approccio Efficiente (Uso della Distributed Cache)}
+In aula viene infine delineato e illustrato l'approccio ottimale, basato sull'uso sapiente di Job concatenati e della \textbf{Distributed Cache}.
+
+\textbf{Concetto fondamentale:} 
+Se conosco \textit{a priori} l'elenco degli amici diretti dell'utente target (es. \texttt{User2} ha come amici \texttt{User1, User3, User5}), mi basta scorrere l'intero dataset riga per riga per trovare gli amici potenziali:
+Se leggo la riga \texttt{User1,User8}, sapendo che \texttt{User1} è amico di \texttt{User2}, posso dedurre immediatamente che \texttt{User8} è un amico potenziale di \texttt{User2} (perché condividono \texttt{User1}).
+
+Il framework della soluzione si articola in due Job:
+\begin{enumerate}
+    \item \textbf{Job 1 (Estrazione Amici Diretti):} Esattamente identico all'Esercizio 22. Estrae gli amici diretti dell'utente target e li salva in un singolo file di output (avendo configurato 1 Reducer, il file sarà prevedibilmente nominato \texttt{part-r-00000}). Il traffico di rete generato in questo Job è minimo.
+    \item \textbf{Job 2 (Join Map-Side con Distributed Cache):} 
+    \begin{itemize}
+        \item Sfruttando il fatto che l'elenco degli amici di un singolo individuo è sufficientemente piccolo da stare in memoria RAM, il file di output del Job 1 viene passato al Job 2 tramite la \textbf{Distributed Cache}.
+        \item Nel metodo \texttt{setup} del Mapper del Job 2, il file in cache viene letto e memorizzato in una struttura dati locale in memoria (es. un \texttt{ArrayList} o un \texttt{HashSet}).
+        \item Nel metodo \texttt{map}, ogni riga del dataset originale viene analizzata: se uno dei due utenti presenti nella riga appartiene alla lista memorizzata in RAM (ma non è l'utente target stesso), l'altro utente viene emesso come amico potenziale (con chiave \texttt{NullWritable}).
+        \item Nel \texttt{Reducer} (unica istanza), iteriamo sui valori ricevuti, li inseriamo in un \texttt{HashSet} per rimuovere in automatico i duplicati, e infine li concateniamo su una singola riga di output.
+    \end{itemize}
+\end{enumerate}
+
+Questa soluzione è radicalmente più efficiente: il traffico di rete globale (Job 1 + Job 2) è ridotto drasticamente rispetto ai terabyte della Soluzione 1, risultando proporzionale al numero di amicizie e di "amicizie potenziali" del singolo utente selezionato.

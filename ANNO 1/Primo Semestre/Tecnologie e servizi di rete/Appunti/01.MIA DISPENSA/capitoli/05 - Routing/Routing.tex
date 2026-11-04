@@ -1,0 +1,425 @@
+\chapter{Algoritmi e Protocolli di Routing}
+
+Questo capitolo affronta il passaggio dalle reti locali di livello 2 alle reti geografiche di livello 3, introducendo il problema dell'instradamento dei dati su larga scala. A differenza degli switch, che operano scelte di instradamento semplici e locali, i router devono coordinarsi su scala globale per garantire che i pacchetti raggiungano la destinazione in modo efficiente, superando le problematiche legate a guasti, congestioni e domini amministrativi differenti.
+
+\section{Introduzione: Routing e Forwarding}
+
+Il funzionamento di un router a livello di rete si divide in due operazioni fondamentali e distinte: il \textbf{routing} (o \textit{Control Plane}) e il \textbf{forwarding} (o \textit{Data Plane}). Storicamente questa distinzione non era così netta, ma è essenziale per comprendere il funzionamento di Internet.
+
+\subsection{Routing (Control Plane)}
+Il \textbf{routing} è l'operazione attraverso la quale i router calcolano e scelgono i percorsi ottimi fra una sorgente e le varie destinazioni presenti nella rete. 
+Si tratta di un processo distribuito e complesso: operatori diversi, con interessi e configurazioni differenti, devono accordarsi su quali percorsi utilizzare per instradare il traffico. 
+
+Per usare un'analogia con la viabilità automobilistica, il processo di routing equivale a \textit{piantare i cartelli stradali} lungo gli incroci. Un ente (il protocollo di routing) mappa il territorio e decide che, per andare da Torino a Milano, conviene seguire una certa autostrada, posizionando le relative indicazioni a ogni svincolo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/05 - Routing/images/control_plane}
+    \caption{Control Plane: il router calcola i percorsi ottimi e aggiorna la Routing Table, che funge da "cartello stradale" per il forwarding.}
+    \label{fig:control-plane}
+\end{figure}
+
+\subsection{Forwarding (Data Plane)}
+Il \textbf{forwarding} è l'operazione di inoltro vero e proprio: consiste nel ricevere un pacchetto su una porta d'ingresso e decidere su quale porta di uscita trasmetterlo verso il router successivo (\textit{next hop}).
+In questa fase, il router non deve prendere decisioni complesse, ma si limita a consultare i "cartelli stradali" calcolati nella fase di routing. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/05 - Routing/images/data_plane}
+    \caption{Data Plane: il router calcola i percorsi ottimi e aggiorna la Routing Table, che funge da "cartello stradale" per il forwarding.}
+    \label{fig:data-plane}
+\end{figure}
+
+Il forwarding deve essere un'operazione \textbf{estremamente veloce} (nell'ordine dei microsecondi), poiché i router gestiscono milioni di pacchetti e un ritardo nel processing causerebbe interruzioni nei servizi degli utenti (es. buffering nei flussi video).
+
+Esistono diversi metodi per effettuare il forwarding:
+\begin{itemize}
+    \item \textbf{Basato sull'indirizzo di destinazione:} È il metodo più comune. Il router legge l'indirizzo IP di destinazione nel pacchetto, effettua un \textit{Longest Prefix Matching} sulla propria tabella di inoltro e invia il pacchetto.
+    \item \textbf{Label Swapping:} Assegna delle etichette (label) ai percorsi. Durante il forwarding non si analizza più l'indirizzo IP, ma si legge solo l'etichetta. È il principio alla base di architetture come MPLS.
+    \item \textbf{Source Routing:} Il nodo sorgente inserisce nell'header del pacchetto l'elenco completo dei router da attraversare. I router intermedi devono solo leggere l'header per capire a chi passare il pacchetto, azzerando quasi del tutto i tempi di processing. Non è usato dagli utenti comuni (che non conoscono la topologia della rete), ma è ampiamente utilizzato nei Data Center (es. Google, Meta) per avere il pieno controllo sui percorsi del traffico interno. In IPv6 esiste un'opzione specifica nell'header per implementarlo.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Prima parte della lezione (Control vs Data plane)
+% Tipo: Schema
+% Descrizione: Topologia con veicolo/pacchetto che viaggia tra i router (es. da Torino a Milano) seguendo la segnaletica.
+% Punto di inserimento: Qui, per illustrare la metafora dei cartelli stradali per il routing.
+% File da inserire: fig_routing_cartelli
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/05 - Routing/images/routing_cartelli}
+    \caption{Analogia tra il routing (posizionamento dei cartelli stradali) e il forwarding (il veicolo che segue i cartelli).}
+    \label{fig:routing-cartelli}
+\end{figure}
+
+\subsection{Routing Information Base (RIB) e Forwarding Information Base (FIB)}
+Poiché routing e forwarding svolgono compiti diversi, utilizzano strutture dati separate:
+\begin{itemize}
+    \item \textbf{Routing Table (o RIB - Routing Information Base):} Contiene \textit{tutte} le destinazioni scoperte dai protocolli di routing. Nei router di backbone di Internet (core router), questa tabella può contenere oltre un milione di entry (in IPv6). È solitamente salvata in una memoria lenta (RAM standard o disco).
+    \item \textbf{Forwarding Table (o FIB - Forwarding Information Base):} È la tabella ottimizzata utilizzata per l'inoltro rapido dei pacchetti. Viene memorizzata in memorie velocissime e costose, come le \textbf{TCAM} (Ternary Content-Addressable Memory). Poiché le TCAM hanno una capienza limitata (es. poche centinaia o migliaia di entry), la FIB contiene solo un sottoinsieme delle rotte della RIB (le più usate, sfruttando il principio della cache) oppure rotte aggregate e \textit{default route}.
+\end{itemize}
+
+
+\section{Tassonomia degli Algoritmi di Routing}
+Gli algoritmi per popolare le tabelle di routing si dividono in due grandi famiglie: non adattativi (statici) e adattativi (dinamici).
+
+\subsection{Algoritmi Non Adattativi (Statici)}
+Questi approcci non reagiscono ai cambiamenti della topologia di rete.
+\begin{itemize}
+    \item \textbf{Routing Manuale:} L'operatore di rete configura manualmente la tabella di routing di ogni singolo router. Questo approccio è utile e utilizzato nei router domestici (che hanno tipicamente una sola \textit{default route} verso l'operatore) o in piccoli laboratori. Tuttavia, \textbf{non scala}: se la rete ha decine di router, scriverne a mano le tabelle è prono a errori. Inoltre, se un link si guasta o viene aggiunto, le tabelle non si aggiornano da sole, e il traffico continua a essere inviato su link interrotti (causando perdite di pacchetti).
+    \item \textbf{Random Routing:} Il router inoltra il pacchetto su una porta scelta a caso. Non è efficiente per reti generiche, ma può avere senso in reti di sensori (IoT) o reti militari molto dense, dove l'elevato numero di percorsi alternativi garantisce che il pacchetto arrivi comunque a destinazione.
+    \item \textbf{Flooding:} Il pacchetto viene inoltrato su tutte le porte tranne quella da cui è stato ricevuto. Causa un enorme spreco di banda (Broadcast Storm). Non viene usato per il traffico dati degli utenti, ma è fondamentale per la condivisione di piccoli messaggi di controllo tra i router (come vedremo nel Link State).
+    \item \textbf{Deflection Routing (Hot Potato):} Il router cerca di sbarazzarsi del pacchetto il prima possibile (come una "patata bollente"). Se la porta ottimale è occupata o congestionata, invece di accodare il pacchetto e farlo aspettare, lo inoltra immediatamente su un'altra porta casuale o sub-ottimale, minimizzando il tempo di processing locale.
+\end{itemize}
+
+\subsection{Algoritmi Adattativi (Dinamici)}
+Questi algoritmi si adattano automaticamente ai guasti e alle modifiche topologiche.
+\begin{itemize}
+    \item \textbf{Routing Isolato (Backward Learning):} Ogni nodo impara in autonomia senza comunicare il proprio stato agli altri. È l'approccio utilizzato dagli switch di livello 2, ma non è adatto al livello 3 poiché non permette di sfruttare nativamente percorsi multipli.
+    \item \textbf{Routing Centralizzato (SDN - Software Defined Networking):} Un nodo centrale speciale (il \textit{Routing Control Center} - RCC) raccoglie le informazioni sullo stato dei link da tutti i router della rete. Il nodo centrale, essendo un normale server in cui gira un software (es. Python, Java), elabora l'intera topologia, calcola i percorsi ottimi usando librerie sui grafi e ricomunica le tabelle di routing ai singoli router. È un approccio molto potente perché permette decisioni in \textit{real-time} (es. deviare il traffico da un nodo congestionato), ma soffre di colli di bottiglia se la rete è troppo grande.
+    \item \textbf{Routing Distribuito:} I router collaborano scambiandosi messaggi, senza un nodo centrale e senza agire in totale isolamento. È il cuore del routing su Internet. Le due famiglie principali, approfondite di seguito, sono \textbf{Distance Vector} e \textbf{Link State}.
+\end{itemize}
+
+
+\section{Obiettivi e Metriche del Routing Distribuito}
+
+\subsection{Gli Obiettivi: Coerenza e Automazione}
+Un protocollo di routing distribuito deve raggiungere due obiettivi fondamentali:
+\begin{enumerate}
+    \item \textbf{Coerenza (Consistency):} Tutti i router devono essere d'accordo su quale sia il percorso per raggiungere una determinata destinazione. Se non c'è coerenza si creano due problemi critici:
+    \begin{itemize}
+        \item \textbf{Loop di routing:} Il router A invia il pacchetto al router B pensando sia la strada giusta, ma il router B, per una configurazione incoerente, lo rimanda ad A. Il pacchetto continua a rimbalzare all'infinito.
+        \item \textbf{Black Hole (Buchi neri):} Un router riceve un pacchetto per una destinazione che non sa come raggiungere, scartandolo e causando la perdita dei dati.
+    \end{itemize}
+    Durante il periodo iniziale (accensione dei router a freddo o \textit{cold start}) o dopo un guasto, si attraversa inevitabilmente una fase di \textbf{transitorio} in cui si possono avere loop o black hole. Tuttavia, a regime (a \textbf{convergenza} avvenuta), la rete deve essere perfettamente coerente.
+    \item \textbf{Automazione:} L'operatore fornisce solo una configurazione iniziale minima (es. impostazione delle metriche). Da quel momento, i router si scambiano messaggi per reagire autonomamente a guasti, interruzioni di cavi o aggiunta di nuove apparecchiature, ricalcolando i percorsi senza intervento umano.
+\end{enumerate}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Obiettivi del routing
+% Tipo: Diagramma a 4 nodi
+% Descrizione: Disegno logico di 4 router (A, B, C, D) disposti in cerchio o anello, usato dal professore per spiegare che, se si usa una regola coerente (es. girare in senso orario), non si creano loop.
+% Punto di inserimento: Qui.
+% File da inserire: fig_routing_coerenza
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.25\textwidth]{capitoli/05 - Routing/images/routing_coerenza}
+    \caption{Esempio di coerenza nell'instradamento: tutti i nodi concordano sulla direzione del flusso per evitare la formazione di loop.}
+    \label{fig:routing-coerenza}
+\end{figure}
+
+\subsection{La Scelta delle Metriche (Costi)}
+Per ottenere coerenza si adotta una funzione obiettivo condivisa da tutti i router, tipicamente la ricerca del \textit{cammino minimo} (Shortest Path). Ma cosa si intende per "minimo"? A ogni link viene associato un "costo", e l'algoritmo minimizza la somma dei costi.
+
+Possibili metriche di costo:
+\begin{itemize}
+    \item \textbf{Distanza chilometrica:} Richiede sistemi per misurare o stimare fisicamente la distanza. Difficile e costoso da implementare.
+    \item \textbf{Numero di salti (Hop count):} È la metrica più semplice e utilizzata di default (impostando costo = $1$ per ogni link). Minimizzare il numero di router attraversati è un'ottima approssimazione per minimizzare i ritardi. Ogni volta che un pacchetto entra in un router, infatti, subisce ritardi di elaborazione e, soprattutto, tempi di attesa nelle code in ingresso e in uscita. Meno router si attraversano, meno code si subiscono.
+    \item \textbf{Banda del canale:} Si assegna un costo inversamente proporzionale alla capacità del link (es. un link in fibra a 10 Gbps costerà meno di uno a 1 Gbps). È un parametro statico (a meno di sostituzione del cavo), quindi non crea instabilità.
+    \item \textbf{Livello di Congestione (Network Load):} Si sceglie il percorso con i router più scarichi. Questo approccio garantisce alte prestazioni ma genera forte \textbf{instabilità (Route Flapping)}. 
+    \textit{Esempio di Route Flapping:} Il router R1 ha due percorsi verso R4. Il percorso superiore è carico al 10\%, quello inferiore al 30\%. R1 sposta tutto il traffico sul percorso superiore, che rapidamente si satura arrivando al 60\%, mentre l'inferiore scende al 15\%. A quel punto R1 ricalcola i percorsi e sposta tutto il traffico in basso, saturandolo, per poi tornare su. Questo oscillare continuo (\textit{flapping}) dei flussi altera l'ordine di arrivo dei pacchetti (devastante per UDP e problematico per TCP) e toglie risorse di processing al router, che passa il tempo a ricalcolare le tabelle invece di fare forwarding.
+\end{itemize}
+
+
+\section{Algoritmo Distance Vector}
+Il Distance Vector è il primo algoritmo storicamente proposto per il routing (implementato ad esempio nel protocollo \textbf{RIP}). È semplice e richiede pochissima potenza di calcolo, ma utilizza informazioni parziali.
+
+\subsection{Principio di funzionamento ed Equazione di Bellman-Ford}
+Nel Distance Vector, un router non conosce l'intera topologia della rete. L'unica informazione che possiede è quella che gli viene comunicata dai suoi vicini diretti.
+Periodicamente (es. ogni 5 minuti in RIP), ogni nodo invia ai propri nodi adiacenti un \textbf{Distance Vector}, ovvero un vettore che contiene l'elenco delle destinazioni conosciute e la relativa distanza (costo).
+
+Alla ricezione dei Distance Vector dai vicini, il nodo costruisce una \textbf{Distance Table} per calcolare il percorso migliore tramite l'algoritmo (ed equazione) di \textbf{Bellman-Ford}:
+
+\begin{equation}
+    D_x(y) = \min_v \left\{ c(x,v) + D_v(y) \right\}
+\end{equation}
+
+Dove:
+\begin{itemize}
+    \item $D_x(y)$ è il costo minimo stimato dal nodo $x$ per raggiungere la destinazione $y$.
+    \item $v$ rappresenta l'insieme dei nodi vicini ad $x$.
+    \item $c(x,v)$ è il costo fisso del link diretto tra il nodo $x$ e il vicino $v$.
+    \item $D_v(y)$ è il costo comunicato dal vicino $v$ per raggiungere $y$ (ricavato dal Distance Vector ricevuto da $v$).
+\end{itemize}
+
+Il nodo $x$ calcola questa somma per tutti i suoi vicini e seleziona il minimo. Il vicino $v$ che garantisce il costo totale più basso diventerà il \textit{next hop} per la destinazione $y$, e questa informazione sarà iscritta nella \textbf{Routing Table}.
+La complessità di Bellman-Ford è $O(N \cdot L)$, dove $N$ sono i nodi e $L$ i link.
+
+\begin{example}[Calcolo del Distance Vector]
+Sia il router $U$ connesso a tre vicini: $V$, $X$ e $W$, con costi dei link rispettivamente di $c(U,V)=1$, $c(U,X)=2$, $c(U,W)=5$.
+I vicini comunicano a $U$ i loro costi per raggiungere la destinazione $Z$: 
+$D_V(Z)=5$, $D_X(Z)=3$, $D_W(Z)=3$.
+Applicando Bellman-Ford per la destinazione $Z$, il router $U$ valuta:
+\begin{itemize}
+    \item Passando per $V$: $c(U,V) + D_V(Z) = 1 + 5 = 6$
+    \item Passando per $X$: $c(U,X) + D_X(Z) = 2 + 3 = 5$
+    \item Passando per $W$: $c(U,W) + D_W(Z) = 5 + 3 = 8$
+\end{itemize}
+Il minimo è 5. $U$ imposterà $X$ come \textit{next hop} verso $Z$ e comunicherà ai suoi vicini che il suo costo per $Z$ è 5.
+\end{example}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Distance Vector (esempio router U, V, X, W, Z)
+% Tipo: Grafo
+% Descrizione: Grafo con i router U, V, X, W e la destinazione Z, con indicati i costi dei link usati nell'esempio di calcolo di Bellman-Ford.
+% Punto di inserimento: Sotto l'esempio del calcolo.
+% File da inserire: fig_dv_bellman_ford
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/05 - Routing/images/dv_bellman_ford}
+    \caption{Rappresentazione topologica per il calcolo di Bellman-Ford sul nodo $U$ verso la destinazione $Z$.}
+    \label{fig:dv-bellman-ford}
+\end{figure}
+
+\subsection{Gestione dei guasti}
+Quando un link si guasta, il router deve accorgersene per avviare il ricalcolo. Esistono due modi:
+\begin{enumerate}
+    \item \textbf{A livello fisico:} Tecnologie come la fibra ottica permettono al router di rilevare istantaneamente il calo di potenza della portante. Il router si accorge subito del guasto, invalida il Distance Vector ricevuto su quel link, ricalcola la Routing Table ed emette un nuovo Distance Vector. Il tempo di reazione è minimo.
+    \item \textbf{Tramite timeout protocollare:} Se la tecnologia non supporta il rilevamento fisico, ci si basa sui pacchetti periodici. Se un nodo non riceve il Distance Vector da un vicino per un certo numero di cicli (es. in RIP il timeout è tipicamente 3 aggiornamenti persi, pari a 15 minuti), assume che il nodo sia irraggiungibile e invalida le rotte. Il transitorio in questo caso è molto lungo.
+\end{enumerate}
+
+\subsection{Problemi intrinseci del Distance Vector}
+Poiché i router si passano informazioni pre-calcolate (passaparola) senza condividere la mappa della rete, il protocollo è soggetto a vulnerabilità strutturali:
+
+\begin{itemize}
+    \item \textbf{Black Hole (anche a scopo di sicurezza):} Se un router annuncia falsamente (per errore di configurazione o attacco informatico/censura governativa) di saper raggiungere una rete a costo molto basso, attirerà tutto il traffico destinato a quel prefisso per poi scartarlo. 
+    \item \textbf{Bouncing Effect e Count-to-Infinity:} Si consideri una topologia lineare tra i router A, B e C, dove A è la destinazione.
+    In condizioni normali, B raggiunge A a costo 1, e C raggiunge A a costo 2 (passando attraverso B). 
+    Si verifica un guasto sul link tra A e B. 
+    B invalida la rotta diretta, ma controlla la sua Distance Table e vede che C (prima del guasto) aveva inviato un Distance Vector dichiarando di poter raggiungere A a costo 2. 
+    \textbf{Non conoscendo la topologia, B non sa che il percorso di C passa per lui stesso.} B crede che C abbia un'altra strada. 
+    B aggiorna il suo costo verso A a $2 + 1 = 3$ e lo comunica a C. 
+    C vede che il suo \textit{next hop} (B) ha alzato il costo a 3. C aggiorna il suo costo a $3 + 1 = 4$ e lo comunica a B.
+    B aggiorna a 5. C aggiorna a 6. 
+    Il costo aumenta all'infinito (\textbf{Count-to-Infinity}). Nel frattempo, i pacchetti destinati ad A continuano a rimbalzare all'infinito tra B e C (\textbf{Bouncing Effect}), sprecando risorse finché il contatore \textit{Time To Live} (TTL) dell'header IP non esaurisce i suoi 256 salti e distrugge il pacchetto.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Distance Vector: Problemi (Count-to-Infinity)
+% Tipo: Diagramma
+% Descrizione: I nodi A, B, C collegati in serie, con il link A-B spezzato, e l'animazione dei costi che aumentano progressivamente (B=3, C=4, B=5...).
+% Punto di inserimento: Qui.
+% File da inserire: fig_dv_count_infinity
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{capitoli/05 - Routing/images/dv_count_infinity}
+    \caption{Problema del Count-to-Infinity: il costo tra B e C rimbalza incrementandosi a causa della visione parziale della rete.}
+    \label{fig:dv-count-infinity}
+\end{figure}
+
+\subsection{Soluzioni al Count-to-Infinity}
+Per mitigare questo difetto, nel tempo sono stati aggiunti dei correttivi al Distance Vector, sebbene nessuno risolva il problema al 100\% in topologie complesse.
+
+\begin{enumerate}
+    \item \textbf{Split Horizon:} \textit{"Non dire a un nodo un'informazione che hai imparato da esso"}. Se il router C raggiunge A passando per B, quando C invia il suo Distance Vector a B, omette deliberatamente la destinazione A. In questo modo, in caso di guasto tra A e B, B non potrà cadere nell'inganno di usare C, e diventerà un \textit{black hole} (scartando legittimamente i pacchetti in assenza di percorso reale). Questo approccio complica l'implementazione perché impone l'invio di Distance Vector personalizzati per ogni vicino.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.65\textwidth]{capitoli/05 - Routing/images/dv_split_horizon}
+        \includegraphics[width=0.65\textwidth]{capitoli/05 - Routing/images/dv_split_horizon_2}
+        \caption{Split Horizon: C non annuncia la destinazione A a B, evitando che B cada nel Count-to-Infinity.}
+        \label{fig:dv-split-horizon}
+    \end{figure}
+    
+    \item \textbf{Path Hold-Down (Quarantena):} Quando B si accorge del guasto di un link, mette tutte le destinazioni raggiungibili da quel link in "quarantena" per un certo periodo di tempo. B ignorerà qualsiasi annuncio riguardante la destinazione A finché il transitorio non si assesta. Questo evita i loop, ma blocca anche la scoperta di eventuali percorsi alternativi legittimi emersi da un semplice ricalcolo dei costi (es. cambio di un cavo).
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.65\textwidth]{capitoli/05 - Routing/images/dv_path_hold_down}
+        \caption{Path Hold-Down: B ignora gli annunci di C per la destinazione A, evitando il Count-to-Infinity ma bloccando anche percorsi alternativi.}
+        \label{fig:dv-path-hold-down}
+    \end{figure}
+    
+    \item \textbf{Poison Reverse:} Variante dello Split Horizon. Invece di omettere del tutto la destinazione A nel Distance Vector verso B, C continua ad annunciarla, ma imponendole un costo infinito. È più rapido a convergere poiché i router reagiscono subito alla distanza infinita, e mantiene costante la dimensione dei messaggi.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.65\textwidth]{capitoli/05 - Routing/images/dv_poison_reverse}
+        \caption{Poison Reverse: C annuncia la destinazione A a B con costo infinito, evitando il Count-to-Infinity e mantenendo la dimensione dei messaggi costante.}
+        \label{fig:dv-poison-reverse}
+    \end{figure}
+\end{enumerate}
+
+\subsection{L'evoluzione: Path Vector}
+Poiché il vero problema del DV è che trasmette solo la metrica numerica, è stata sviluppata un'evoluzione: il \textbf{Path Vector}.
+In questo caso, il router non comunica solo la destinazione e il costo, ma anche \textbf{il percorso completo (l'elenco dei nodi attraversati)}. 
+Se il messaggio elenca i nodi intermedi, i loop e il Count-to-Infinity vengono completamente evitati (B vedrebbe chiaramente che la rotta proposta da C ripassa per B). Questa variante, seppur più complessa e onerosa in termini di bit trasmessi, è la logica alla base del protocollo interdominio BGP.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{capitoli/05 - Routing/images/dv_path_vector}
+    \caption{Path Vector: il router comunica l'intero percorso verso la destinazione, evitando loop e Count-to-Infinity.}
+    \label{fig:dv-path-vector}  
+\end{figure}
+
+\section{Algoritmo Link State}
+Proposto storicamente in una fase successiva per correggere i difetti architetturali del Distance Vector, il protocollo \textbf{Link State} (implementato in \textbf{OSPF} o \textbf{IS-IS}) abbandona l'idea delle informazioni parziali in favore di una conoscenza globale.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{capitoli/05 - Routing/images/ls_link_state}
+    \caption{Link State: ogni router comunica solo i propri link diretti e i relativi costi, permettendo a tutti di ricostruire la topologia completa.}
+    \label{fig:ls-link-state}
+\end{figure}
+
+\subsection{Selective Flooding e Topologia Globale}
+Nel Link State, ogni nodo non invia l'elenco delle destinazioni conosciute, ma invia un messaggio contenente esclusivamente \textbf{l'elenco dei propri link diretti e i relativi costi}. 
+Cruciale è la modalità di trasmissione: questo pacchetto, detto \textit{Link State Packet (LSP)}, non viene inviato solo ai vicini, ma diffuso a \textbf{tutta la rete} tramite \textbf{Selective Flooding} (broadcast controllato a livello 3).
+
+Ricevendo l'LSP da tutti gli altri router, ogni nodo è in grado di mettere insieme le informazioni e costruirsi internamente il grafo esatto (la topologia completa) dell'intera rete. In questo approccio, ogni router della rete possiede esattamente la \textbf{stessa base dati} di partenza. Questo rende l'identificazione degli errori e il \textit{troubleshooting} estremamente semplice: se c'è un problema di routing, basta leggere il database topologico di un qualsiasi nodo per trovare il link difettoso.
+
+\subsection{Algoritmo di Dijkstra}
+Una volta ricostruito il grafo, ogni nodo esegue localmente l'algoritmo di \textbf{Dijkstra} (Shortest Path First) per calcolare l'albero dei cammini minimi avente se stesso come radice. 
+Si noti una differenza fondamentale con lo \textit{Spanning Tree} di livello 2: nello Spanning Tree l'intera rete si disabilita fino a formare un singolo albero condiviso; nel livello 3 con Link State, \textbf{ogni nodo calcola un proprio albero personale}. I link non vengono mai disabilitati: un link che il router A scarta per il suo albero potrebbe essere regolarmente usato dal router D nel proprio albero per raggiungere B.
+
+L'algoritmo di Dijkstra procede iterativamente, mantenendo un "albero dei nodi noti". Partendo dalla radice, esplora i nodi adiacenti non ancora aggiunti, selezionando di volta in volta quello con il costo minimo, fino ad aver coperto tutta la rete.
+La complessità di Dijkstra dipende dal numero di nodi $N$ e link $L$ (tradizionalmente $O(N \log N)$ con strutture dati adeguate), risultando significativamente più efficiente di Bellman-Ford su reti dense (una recente ricerca del 2025 ha persino dimostrato la possibilità di rendere la complessità indipendente dal numero di link).
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Link State (esecuzione di Dijkstra)
+% Tipo: Grafo / Albero
+% Descrizione: L'albero dei cammini minimi calcolato con Dijkstra avendo come nodo radice il router A, e (in un'altra immagine associata) l'albero calcolato con radice il router D, mostrando che i link non usati da A sono usati da D.
+% Punto di inserimento: Qui.
+% File da inserire: fig_ls_dijkstra_trees
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/05 - Routing/images/ls_dijkstra_trees}
+    \caption{Alberi dei cammini minimi distinti calcolati da nodi diversi (A e D) sulla medesima topologia Link State.}
+    \label{fig:ls-dijkstra}
+\end{figure}
+
+\subsection{Gestione dei Guasti: Messaggi HELLO e aggiornamenti}
+Il flooding periodico genera molto traffico. Per questo motivo, nei protocolli operativi come OSPF, i messaggi Link State completi vengono inviati con \textbf{frequenza molto bassa} (es. ogni 30 minuti), puramente come misura di sicurezza per riallineare i database in caso di corruzione.
+
+Per la rilevazione rapida dei guasti, il Link State introduce il meccanismo di \textbf{Neighbor Greeting (Messaggi HELLO)}. Ogni router scambia piccoli pacchetti "HELLO" \textbf{solo con i propri vicini diretti} con alta frequenza (es. ogni pochi secondi). Se un vicino smette di rispondere agli HELLO, il router ne deduce un guasto. Solo a quel punto, emetterà immediatamente un nuovo Link State Packet in flooding per informare tutta la rete dell'avvenuto cambiamento topologico, innescando l'aggiornamento simultaneo in tutti i nodi e garantendo una convergenza rapidissima. Un router appena acceso (o nuovo inserito), invece di aspettare i canonici 30 minuti, può annunciare la sua presenza ai vicini, i quali provvederanno a inviargli immediatamente la base dati topologica completa.
+
+
+\section{Architettura di Internet: Routing Gerarchico e Autonomous System}
+
+\subsection{Il limite degli approcci piatti}
+Fino a questo punto, gli algoritmi sono stati descritti immaginando una "rete piatta", in cui ogni nodo parla con tutti gli altri. Questo modello idealizzato è inapplicabile su Internet per due ragioni:
+\begin{itemize}
+    \item \textbf{Scalabilità dimensionale:} Mantenere nel Distance Vector tabelle con milioni di reti, o eseguire il flooding Link State su milioni di router provocherebbe il collasso delle risorse (processore, RAM, banda dedicata al controllo).
+    \item \textbf{Domini Amministrativi:} Internet è una "rete di reti". Operatori concorrenti (es. TIM, Vodafone, Fastweb) non vogliono né possono permettere che i propri router interni siano visibili o configurabili dall'esterno. Devono poter gestire in autonomia e segretezza il traffico nella propria infrastruttura.
+\end{itemize}
+
+\subsection{Autonomous System (AS)}
+Per risolvere questi problemi, Internet viene divisa in \textbf{Autonomous System (AS)}. Un AS è un insieme di router sotto il controllo di una singola entità amministrativa che presenta una politica di routing omogenea e indipendente. 
+
+Gli AS vengono identificati tramite un numero (ASN). Inizialmente si usavano identificatori a 2 byte (16 bit, consentendo circa 65.000 AS), in quanto si pensava che solo gli \textit{Internet Service Provider} (ISP) dovessero essere AS. Oggi, aziende tecnologiche (Google, Netflix, Amazon) e consorzi (il \textbf{GARR} per le Università Italiane) diventano AS per avere il pieno controllo su come il mondo esterno li raggiunge, ottimizzando le performance e riducendo i costi. Questo ha imposto la migrazione degli ASN a 4 byte (32 bit). Anche un operatore gigante può decidere di frazionare la propria infrastruttura in molteplici AS (es. TIM Nord, Centro, Sud) per limitare la portata e i tempi dei transitori in caso di guasti interni.
+
+
+\section{Routing Intra-Dominio (IGP)}
+All'interno di un singolo Autonomous System si utilizzano gli \textbf{Interior Gateway Protocol (IGP)}. L'obiettivo principale è massimizzare le \textbf{performance} e la velocità di inoltro. I protocolli più diffusi sono RIP (obsoleto, Distance Vector), EIGRP (proprietario Cisco) e soprattutto \textbf{OSPF (Link State)}.
+
+\subsection{Il Protocollo OSPF}
+OSPF (\textit{Open Shortest Path First}) è aperto, non proprietario, e offre funzionalità avanzate:
+\begin{itemize}
+    \item \textbf{Autenticazione dei messaggi:} I router includono una password (spesso trasmessa in chiaro o con crittografia basilare) negli header dei messaggi OSPF per assicurarsi di scambiare informazioni di routing solo con dispositivi fidati dell'operatore, evitando immissioni accidentali o attacchi elementari.
+    \item \textbf{Equal Cost Multipath Routing (ECMP):} Se OSPF trova due percorsi con l'esatto medesimo costo per una destinazione, li utilizza entrambi bilanciando il carico, ma garantendo che tutti i pacchetti di un singolo flusso (es. una sessione TCP) seguano lo stesso percorso per non causare pacchetti fuori sequenza.
+    \item \textbf{Policy per Tipo di Traffico:} È possibile assegnare a un link costi multipli, dipendenti dal tipo di traffico. Ad esempio, un link satellitare avrà un costo basso per il traffico web (Best Effort) e un costo proibitivo per lo streaming video a causa della latenza. A livello di forwarding, il router differenzia i flussi leggendo il campo \textbf{Type of Service (TOS)} (o \textit{Differentiated Services}) nell'header IP. Invece di appesantire l'algoritmo di routing con l'utilizzo di una colonna aggiuntiva complessa, i router implementano questa funzionalità generando \textbf{tabelle di routing distinte} per ogni classe TOS (Opzione 1), permettendo al processore di selezionare rapidamente la tabella in base all'header e procedere con il classico, rapido \textit{Longest Prefix Matching}.
+\end{itemize}
+
+\subsection{OSPF Gerarchico}
+Per operatori nazionali, anche un singolo AS potrebbe risultare troppo grande per un Link State piatto. OSPF supporta una strutturazione gerarchica a \textbf{due livelli}:
+\begin{enumerate}
+    \item \textbf{Area Backbone (Area 0):} Il cuore della rete, che interconnette tutte le altre aree. Contiene i nodi più veloci e critici.
+    \item \textbf{Aree Periferiche (Area 1, Area 2, ...):} Suddivisioni geografiche o logiche minori. Qualsiasi comunicazione tra due aree periferiche diverse \textbf{deve} passare obbligatoriamente per l'Area 0.
+\end{enumerate}
+Il flooding dei Link State è limitato ai confini della propria area. I router di frontiera (\textit{Area Border Router - ABR}) si occupano di riassumere (\textbf{Summarization}) i prefissi di un'area e iniettarli nell'Area 0 non come topologia, ma come una lista di distanze (in logica pseudo-Distance Vector). Questo circoscrive i transitori e i guasti all'area di pertinenza, aumentando immensamente la scalabilità del protocollo.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: OSPF Gerarchico
+% Tipo: Diagramma di rete
+% Descrizione: Rappresentazione gerarchica dell'OSPF con un'Area 0 (Backbone Area) centrale e varie Aree periferiche (Area 1, 2, 3), interconnesse dagli Area Border Router.
+% Punto di inserimento: Qui.
+% File da inserire: fig_ospf_hierarchical
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/05 - Routing/images/ospf_hierarchical}
+    \caption{Architettura gerarchica di OSPF: la divisione in aree limita il flooding e velocizza i tempi di convergenza.}
+    \label{fig:ospf-hierarchical}
+\end{figure}
+
+
+\section{Routing Inter-Dominio (EGP)}
+Per interconnettere AS differenti si utilizzano gli \textbf{Exterior Gateway Protocol (EGP)}, il cui unico esponente standard su Internet è il \textbf{BGP (Border Gateway Protocol)}. A differenza dell'IGP, lo scopo principale del BGP non sono le performance (cammino più breve), ma l'applicazione di \textbf{Policy} commerciali e di sicurezza.
+
+\subsection{Le Policy di Routing}
+Tra operatori entrano in gioco contratti commerciali. Il BGP permette di forzare manualmente (da parte degli amministratori) le rotte in base a:
+\begin{itemize}
+    \item \textbf{Motivi Economici:} Un operatore (es. AS A) potrebbe preferire inviare il traffico per AS C attraversando un operatore terzo AS B, anche se il percorso è più lungo e lento, perché il link diretto transoceanico tra A e C risulta troppo costoso.
+    \item \textbf{Sicurezza / Fiducia:} Un operatore può istruire i propri router a non instradare mai traffico vitale attraverso gli AS di specifiche nazioni estere ritenute inaffidabili o dedite allo spionaggio del traffico.
+    \item \textbf{Nascondere Rotte (Route Hiding):} Un operatore regionale (es. AS B), che si trova tra AS A e AS C, potrebbe decidere di \textbf{non annunciare} ad A di saper raggiungere C. In questo modo impedisce ad A di usare l'infrastruttura di B come mero mezzo di transito gratuito.
+\end{itemize}
+
+\subsection{Il Protocollo BGP: eBGP e iBGP}
+Il funzionamento del BGP si divide in due componenti:
+\begin{itemize}
+    \item \textbf{eBGP (Exterior BGP):} Utilizzato dai \textit{Boundary Router} (router di confine) di due AS adiacenti per stabilire le sessioni e scambiarsi le rotte esterne.
+    \item \textbf{iBGP (Interior BGP):} Utilizzato all'interno dell'AS per diffondere ai router interni le informazioni acquisite dai \textit{Boundary Router} esterni.
+\end{itemize}
+Essendo BGP l'infrastruttura critica di Internet, non utilizza pacchetti di livello rete puri, bensì instaura connessioni \textbf{TCP} sulla porta 179 per garantire assoluta \textbf{affidabilità e gestione della congestione}. TCP è essenziale perché i due \textit{peer} BGP che instaurano la sessione logica potrebbero non essere connessi da un cavo fisico diretto, ma separati da svariati router interni alla rete dell'operatore.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/05 - Routing/images/bgp_ebgp_ibgp}
+    \caption{Architettura BGP: iBGP diffonde le rotte interne, mentre eBGP gestisce le sessioni tra AS adiacenti.}
+    \label{fig:bgp-architecture}
+\end{figure}
+
+\subsection{Attributi del BGP: AS-PATH e NEXT-HOP}
+Il BGP è un protocollo \textbf{Path Vector}. Invece di inviare solo la distanza, invia messaggi di UPDATE che contengono:
+\begin{itemize}
+    \item \textbf{AS-PATH:} La sequenza completa dei numeri di Autonomous System che il pacchetto dovrà attraversare (es. per la destinazione X, il percorso è: $AS 2, AS 3$). Evita i loop (se un AS vede il proprio numero nell'AS-PATH ricevuto, scarta l'annuncio per Count-to-Infinity).
+    \item \textbf{NEXT-HOP:} Specifica a quale router preciso inviare il traffico. Un AS può richiedere all'AS vicino di indirizzare il traffico verso un router periferico specifico per effettuare bilanciamento del carico tra i propri datacenter, sfruttando questo parametro.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Routing Inter-Dominio (BGP)
+% Tipo: Diagramma a nuvole
+% Descrizione: Varie nuvole rappresentanti gli Autonomous System (AS1, AS2, AS3) e i messaggi BGP scambiati tra i Border Router con l'indicazione dell'AS-PATH.
+% Punto di inserimento: Qui.
+% File da inserire: fig_bgp_as_path
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/05 - Routing/images/bgp_as_path}
+    \caption{Propagazione dei prefissi di rete e aggiornamento dell'attributo AS-PATH tra diversi Autonomous System nel protocollo BGP.}
+    \label{fig:bgp-as-path}
+\end{figure}
+
+\subsection{Interconnessioni: Transit, Peering e IXP}
+Anche gli Autonomous System si organizzano in una scala gerarchica:
+\begin{itemize}
+    \item \textbf{Tier 1 (Operatori di Transito Internazionali):} Le dorsali oceaniche (backbone) mondiali. Offrono servizio di \textbf{Transit}, trasportando a pagamento il traffico da e verso internet.
+    \item \textbf{Tier Regionali e Nazionali (Peering):} Operatori che stabiliscono accordi commerciali (\textbf{Peering}) per scambiarsi il traffico a vicenda senza pagare gli operatori di transito. Spesso si avvalgono degli \textbf{IXP (Internet Exchange Point)}: infrastrutture fisiche collocate nelle grandi metropoli (es. MIX a Milano, TOP-IX a Torino) dove i provider tirano i propri cavi per interconnettere le proprie reti tramite enormi switch ad altissima velocità, abbattendo i costi di posa di cavi dedicati punto-punto.
+\end{itemize}
+
+\subsection{Hot Potato Routing nel BGP}
+A livello BGP, il principio di Hot Potato si applica per minimizzare i costi di trasporto interno. Se il traffico diretto all'AS Y entra nel router di confine dell'AS X, l'AS X cercherà, tra tutte le rotte valide apprese via BGP, quella che gli permette di "scaricare" il pacchetto fuori dalla propria rete nel punto geograficamente più vicino (il \textit{Closest Next-Hop Router}), usando le metriche dell'IGP interno, infischiandosene se questo farà compiere al pacchetto un giro più lungo nel resto di Internet.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/05 - Routing/images/bgp_hot_potato}
+    \caption{Hot Potato Routing: l'AS X instrada il traffico verso l'AS Y attraverso il router di confine più vicino, minimizzando i costi interni.}
+    \label{fig:bgp-hot-potato}
+\end{figure}
+
+\subsection{Vulnerabilità: BGP Hijacking}
+Il BGP basa storicamente la sua operatività sulla fiducia. Se un operatore malevolo (o semplicemente configurato male) inizia ad annunciare su BGP di essere il proprietario dei prefissi IP appartenenti a YouTube o a una banca, e offre la metrica di \textit{Autonomous System} migliore per raggiungerla, ampie porzioni di Internet inizieranno a deviare il traffico vero quell'operatore, causando \textit{Black Hole} su scala globale o massicce intercettazioni (\textbf{BGP Hijacking}). Non esiste una difesa pura e strutturale; gli operatori limitano il rischio implementando liste di accesso concordate (Route Filtering) ed estensioni di sicurezza che legano criptograficamente i certificati agli annunci dei prefissi.
+
+
+\section{Gestione dei Protocolli IPv4 e IPv6}
+L'integrazione contemporanea di IPv4 e IPv6 sulle stesse macchine ha portato allo sviluppo di due filosofie di gestione per i protocolli di routing (come OSPF e BGP):
+
+\begin{enumerate}
+    \item \textbf{Integrated Routing:} Un'unica istanza del protocollo di routing trasporta contemporaneamente le informazioni e gli update sia per le rotte IPv4 sia per le rotte IPv6. Il vantaggio è il risparmio di risorse, in quanto in caso di guasto fisico di un cavo, i ricalcoli di rete avvengono in modo centralizzato un'unica volta per entrambi i protocolli. Tuttavia, questo approccio \textbf{impone che la topologia fisica IPv4 e IPv6 della rete sia assolutamente identica}.
+    \item \textbf{Ships in the Night:} (Configurazione di Default e predominante) Si mantengono due protocolli completamenti distinti e isolati: ad esempio un processo OSPFv2 (per IPv4) e un processo isolato OSPFv3 (per IPv6) che girano indipendentemente sullo stesso router. Questo duplica il carico computazionale e di invio dei messaggi di update, ma garantisce che il troubleshooting sia lineare e permette all'operatore di gestire topologie asimmetriche in cui alcuni link supportano solo IPv4 o solo IPv6.
+\end{enumerate}

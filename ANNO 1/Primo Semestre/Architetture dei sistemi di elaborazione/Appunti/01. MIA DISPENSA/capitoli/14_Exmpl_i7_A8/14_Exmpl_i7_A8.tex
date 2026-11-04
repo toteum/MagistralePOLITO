@@ -1,11 +1,258 @@
-\chapter{Esercizi}
-\section{Esercizi svolti}
-\begin{esempio}
-Testo dell'esercizio e relativa soluzione.
-\end{esempio}
+% =======================================================================
+% DIPENDENZE SUGGERITE (da inserire nel preambolo se non presenti):
+% \usepackage{graphicx}
+% \usepackage{float}
+% \usepackage{amsmath}
+% \usepackage{booktabs}
+% \usepackage{listings}
+% \usepackage{xcolor}
+% =======================================================================
 
-\section{Esercizi da svolgere}
+\chapter{Analisi delle Prestazioni: Pipeline, Superscalare e Processori Reali}
+
+In questo capitolo applichiamo i concetti architetturali studiati analizzando l'esecuzione di un programma su processori con architetture differenti: prima confrontando un processore pipelined con uno superscalare, e successivamente analizzando due architetture reali ampiamente diffuse: l'ARM Cortex-A8 e l'Intel Core i7. L'obiettivo è comprendere come le scelte implementative e i meccanismi hardware avanzati incidano direttamente sulle prestazioni e sull'efficienza di esecuzione.
+
+\section{Esercizio di Valutazione: Pipelined vs Superscalare}
+
+L'analisi delle prestazioni parte da un classico esercizio di valutazione. L'algoritmo di riferimento è un ciclo iterativo di 100 iterazioni, che esegue operazioni in virgola mobile su vettori. 
+
+Il codice ad alto livello (scritto in C) è il seguente:
+\begin{lstlisting}[language=C, basicstyle=\ttfamily\small, frame=single]
+for (i = 0; i < 100; i++) {
+    Y[i] = X[i]^2 + X[i] / Z[i];
+}
+\end{lstlisting}
+
+Si assume che i vettori \texttt{X} e \texttt{Z} contengano 100 numeri in virgola mobile (FP) a singola precisione già presenti in memoria, e che si abbia sempre \texttt{Z[i]} $\neq 0$. Per semplificare i calcoli prestazionali manuali, si ipotizza che tutti i dati e le istruzioni siano già presenti in cache (assenza di cache miss).
+
+\subsection{Descrizione dell'Architettura di Riferimento}
+Il processore analizzato è basato sull'architettura \textbf{RISC-V RV32G}. Le specifiche hardware fondamentali per calcolare i colpi di clock (CC) sono:
+\begin{itemize}
+    \item \textbf{ALU intera e Memoria dati:} richiedono 1 ciclo di clock.
+    \item \textbf{Moltiplicatore FP:} unità \textit{pipelined} a 4 stadi.
+    \item \textbf{Unità Aritmetica FP (Sommatore):} unità \textit{pipelined} a 2 stadi.
+    \item \textbf{Divisore FP:} unità \textbf{non pipelined} che richiede 4 cicli di clock per l'elaborazione.
+    \item \textbf{Branch Delay Slot:} 1 ciclo di clock. Il ritardo è \textbf{disabilitato}, il che significa che se il salto viene preso, l'istruzione successiva, già entrata in fase di fetch, viene scartata (flush), comportando una penalità fissa di 1 colpo di clock.
+    \item \textbf{Forwarding:} abilitato.
+\end{itemize}
+
+\subsection{Analisi del Codice nel Processore Pipelined}
+
+La traduzione del codice ad alto livello in linguaggio Assembly RISC-V RV32G genera una fase di inizializzazione (il \texttt{MAIN}) e il corpo del ciclo (\texttt{loop}).
+
+\begin{lstlisting}[language=Assembler, basicstyle=\ttfamily\small, frame=single]
+.text
+MAIN: addi   x1, x0, 100       # Contatore iterazioni
+      la     x2, vect1         # Indirizzo base Y
+      la     x3, vect2         # Indirizzo base X
+      la     x4, vect3         # Indirizzo base Z
+loop: flw    f1, 0(x2)
+      flw    f2, 0(x3)
+      fmul.s f3, f1, f1
+      fdiv.s f4, f1, f2
+      fadd.s f5, f3, f4
+      fsw    f5, 0(x4)
+      addi   x2, x2, 4
+      addi   x3, x3, 4
+      addi   x4, x4, 4
+      addi   x1, x1, -1
+      bnez   x1, loop
+      nop
+\end{lstlisting}
+
+\subsubsection{Tempi di Esecuzione e Stalli (Hazard)}
+Per calcolare le prestazioni, è necessario analizzare come le istruzioni si sovrappongono nella pipeline e individuare gli eventuali stalli.
+Durante il \texttt{MAIN}, non vi sono particolari criticità. È importante ricordare che le pseudo-istruzioni \texttt{la} (Load Address) vengono tradotte dal compilatore in due istruzioni (tipicamente \texttt{auipc} e \texttt{addi}). L'inizializzazione costa in totale 11 cicli di clock (5 per riempire la pipeline con la prima istruzione, più 1 per ciascuna delle successive 6 istruzioni).
+
+L'analisi critica riguarda il \texttt{loop}. L'evoluzione temporale delle istruzioni presenta diverse criticità dovute agli hazard:
 \begin{enumerate}
-	\item Inserire qui il testo del primo esercizio.
-	\item Inserire qui il testo del secondo esercizio.
+    \item \textbf{Data Hazard (RAW - Read After Write):}
+    \begin{itemize}
+        \item L'istruzione \texttt{fdiv.s f4, f1, f2} utilizza il registro \texttt{f2}, il quale è letto dalla memoria nell'istruzione immediatamente precedente (\texttt{flw f2, 0(x3)}). Nonostante il forwarding, il dato è disponibile solo dopo la fase di Memory (\texttt{MEM}). La divisione deve quindi stallare in decodifica attendendo il completamento della \texttt{MEM} della load.
+        \item Anche \texttt{fadd.s} e \texttt{fsw} subiscono stalli per RAW (ad esempio, \texttt{fsw} deve attendere \texttt{f5} prodotto da \texttt{fadd.s}).
+    \end{itemize}
+    \item \textbf{Structural Hazard:}
+    L'istruzione \texttt{fsw} (Store), oltre a stallare in Execute in attesa del calcolo dell'indirizzo e del dato, subisce un ulteriore stallo prima di entrare nella fase di memoria. Questo accade perché l'unità di memoria è temporaneamente occupata da un'istruzione precedente entrata prima nella pipeline. Questo è un hazard strutturale e si risolve stallando l'istruzione più recente.
+    \item \textbf{Control Hazard:}
+    Poiché il branch delay slot è disabilitato, l'istruzione di salto \texttt{bnez} comporta il fetch dell'istruzione successiva (il \texttt{nop}) che, se il salto è preso, viene scartata (flush). Questo comporta una penalità di 1 colpo di clock per ciascuna delle prime 99 iterazioni.
 \end{enumerate}
+
+Calcolando il timing, un'iterazione completa nel caso non ottimizzato impiega \textbf{17 cicli di clock}.
+Il calcolo totale per l'intero programma è:
+\begin{itemize}
+    \item \textbf{Fase iniziale:} 11 CC
+    \item \textbf{99 iterazioni (salto preso):} $99 \times 17 = 1683$ CC
+    \item \textbf{Ultima iterazione (salto non preso):} 16 CC (il salto non viene preso, non c'è flush dell'istruzione successiva, che è un \texttt{nop} ma contabilizzato nei cicli totali).
+\end{itemize}
+Il totale risulta essere \textbf{1710 cicli di clock}.
+
+\subsubsection{Ottimizzazione del Codice (Cenni)}
+Come introdotto nella trattazione teorica del compilatore, il codice può essere staticamente ottimizzato per mascherare gli stalli:
+\begin{itemize}
+    \item \textbf{Instruction Scheduling:} Riordinando le istruzioni indipendenti (come gli \texttt{addi} per l'aggiornamento degli indici) negli slot temporali in cui la pipeline è in stallo a causa dei calcoli FP lunghi, il costo di un'iterazione scende da 17 a 12 cicli.
+    \item \textbf{Loop Unrolling e Register Renaming:} "Srotolando" il ciclo (ad esempio replicando il corpo 4 volte per iterazione), eliminando gli aggiornamenti ridondanti degli indici (usando gli offset fissi della Load/Store, es. \texttt{4(x2)}, \texttt{8(x2)}) e abilitando il Branch Delay Slot riempito con un'istruzione utile (come l'ultimo aggiornamento dell'indice), il costo computazionale totale può scendere drasticamente fino a circa \textbf{1112 cicli di clock}.
+\end{itemize}
+
+\subsection{Analisi del Codice nel Processore Superscalare}
+Vogliamo ora confrontare l'esecuzione dello stesso frammento di codice su un processore \textbf{Superscalare a Esecuzione Dinamica (Out-of-Order)}. 
+
+\subsubsection{Caratteristiche del Modello Superscalare}
+L'architettura considerata possiede caratteristiche molto più avanzate per permettere la parallelizzazione a livello di istruzione (ILP):
+\begin{itemize}
+    \item \textbf{Issue e Commit Multiplo:} Il processore è un \textit{Dual Issue}, ovvero può emettere (issue) fino a 2 istruzioni per ciclo di clock, e allo stesso modo può fare il commit di 2 istruzioni per ciclo (presenza di due Common Data Bus - CDB).
+    \item \textbf{Unità Funzionali:} Mantiene le stesse latenze dell'esempio precedente (es. div non pipelined da 4CC), ma l'unità di salto è separata da quella intera (ha un sommatore e un comparatore dedicati). Questo permette al calcolo dell'indirizzo di salto di procedere in parallelo ad altre operazioni intere.
+    \item \textbf{Dimensioni Infinite (Assunzioni didattiche):} Si assume un Reorder Buffer (ROB) infinito e un numero infinito di Reservation Station, in modo da escludere stalli per mancanza di risorse strutturali nei buffer.
+    \item \textbf{Predizione dei Salti:} Si assume che la predizione sia corretta e speculativa.
+\end{itemize}
+
+\subsubsection{Esecuzione e Gestione degli Hazard nel Superscalare}
+Nel processore superscalare le istruzioni vengono prelevate in ordine (in-order issue), inviate alle Reservation Station e al ROB, ed eseguite non appena i dati e l'unità funzionale sono disponibili (out-of-order execution). 
+Durante la simulazione del codice, si evidenziano alcune peculiarità fondamentali:
+\begin{enumerate}
+    \item \textbf{Parallelizzazione naturale:} Le istruzioni di \texttt{Load} entrano contemporaneamente nelle Reservation Station e, non avendo dipendenze se non strutturali per il calcolo dell'indirizzo, procedono fluidamente. Quando \texttt{f1} e \texttt{f2} vengono caricati, diventano istantaneamente disponibili sul CDB.
+    \item \textbf{Gestione del Common Data Bus (CDB):} 
+    Un problema tipico che si verifica nei processori superscalari è la \textbf{contesa del CDB}. Avendo solo 2 bus, al massimo due risultati possono essere scritti contemporaneamente. Se tre unità funzionali terminano nello stesso ciclo, una di esse dovrà stallare (tipicamente viene data priorità all'istruzione entrata per prima) e scrivere nel colpo di clock successivo, ritardando a cascata le istruzioni dipendenti.
+    \item \textbf{Speculazione e Dipendenza tra iterazioni (Register Aliasing):}
+    Un passaggio logico critico riguarda l'aggiornamento dei registri indice (es. \texttt{x2}). Quando l'istruzione \texttt{addi x2, x2, 4} termina la sua esecuzione, il nuovo valore viene scritto sul CDB e salvato nel ROB.
+    Se, per effetto della speculazione, la successiva iterazione ha già fatto l'issue dell'istruzione \texttt{flw f1, 0(x2)}, quest'ultima non cercherà il dato di \texttt{x2} nel Register File (che contiene ancora il valore vecchio), ma tramite la \textit{Register Alias Table} saprà che il dato valido deve essere prelevato dal ROB. Non appena il CDB trasmette il nuovo \texttt{x2}, la load della seconda iterazione può procedere. Questa sovrapposizione tra iterazioni fa sì che il tempo medio per iterazione decresca sensibilmente (nell'esempio si attesta a meno di 10 CC per le iterazioni successive alla prima, contro i 17 del pipelined).
+\end{enumerate}
+
+
+\section{Casi di Studio: Processori Reali}
+La teoria e l'esercizio precedente si riflettono nell'implementazione di processori reali presenti sul mercato. Esaminiamo in dettaglio due esempi storici molto significativi, introdotti tra il 2005 e il 2008, che mostrano due approcci differenti al calcolo ad alte prestazioni.
+
+\subsection{ARM Cortex-A8}
+Introdotto nel 2005, il Cortex-A8 è il primo processore a supportare l'architettura \textbf{ARMv7-A}. Si tratta di un processore nato per i dispositivi mobili (PMD - Personal Mobile Devices, come smartphone e tablet), il cui vincolo primario è il \textbf{basso consumo energetico} (circa 2 Watt). Lavora a una frequenza compresa tra 600 MHz e 1 GHz.
+
+\subsubsection{Caratteristiche Generali e Architettura}
+Il Cortex-A8 è un processore \textbf{superscalare Dual Issue}. A differenza dei processori superscalari complessi (come l'i7), l'A8 fa largo affidamento sul compilatore adottando uno \textbf{scheduling statico}. Il compilatore ha il compito di analizzare e ordinare il codice per evitare i Data Hazard. 
+Tuttavia, il processore è dotato di un sistema hardware di \textbf{Dynamic Issue Detection}: se due istruzioni contigue emesse nello stesso pacchetto presentano una dipendenza, un modulo hardware (lo Scoreboard) rileva la situazione di Hazard e ritarda (stalla) la seconda istruzione accodandola a una pipeline successiva, evitando di compromettere il calcolo.
+
+\subsubsection{Pipeline e Predizione dei Salti}
+La pipeline del Cortex-A8 è notevolmente profonda, composta da \textbf{13 stadi}. La struttura si divide in tre macro-sezioni:
+\begin{itemize}
+    \item \textbf{Instruction Fetch (F0-F2):} Coinvolge l'indirizzamento della memoria, la lettura in Cache/TLB e deposita le istruzioni in una coda a 12 entry.
+    \item \textbf{Instruction Decode (D0-D4):} Divisa in 5 stadi, decodifica 2 istruzioni per ciclo e si occupa della rimappatura dei registri e dell'aggiornamento dello Scoreboard.
+    
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.6\textwidth]{capitoli/14_Exmpl_i7_A8/images/arm_cortex_a8_decode_unit}
+		\caption{Dettaglio della Decode Unit del Cortex-A8.}
+	\end{figure}
+
+	\item \textbf{Instruction Execute (E0-E5):} Si dirama verso le unità aritmetiche (ALU/Multiply, due pipeline distinte) e verso le unità di Load/Store.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.6\textwidth]{capitoli/14_Exmpl_i7_A8/images/arm_cortex_a8_execution_unit}
+		\caption{Dettaglio della Execution Unit del Cortex-A8.}
+	\end{figure}
+
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 4, 5, 6
+% Tipo: diagramma a blocchi
+% Descrizione: Pipeline dell'ARM Cortex A8 (Stadi F, D, E). Dettaglio Decode unit ed Execution Unit.
+% Punto di inserimento: Qui.
+% File da inserire: arm_cortex_a8_pipeline
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/14_Exmpl_i7_A8/images/arm_cortex_a8_pipeline}
+    \caption{Architettura e suddivisione degli stadi della pipeline nell'ARM Cortex-A8.}
+    \label{fig:arm-pipeline}
+\end{figure}
+
+Avere una pipeline a 13 stadi significa che il salto condizionato viene valutato molto tardi (verso la fine della fase di execute). \textbf{La penalità di un salto predetto male (misprediction penalty) costa ben 13 cicli di clock}. 
+Per mitigare questa altissima penalità, il processore adotta un predittore di salti dinamico a due livelli molto sofisticato, composto da un \textbf{Branch Target Buffer (BTB)} da 512 voci, accoppiato a un \textbf{Global History Buffer (GHB)}. Quest'ultimo sfrutta 10 bit per memorizzare la storia globale degli ultimi 10 salti e concatena 4 bit provenienti dall'indirizzo dell'istruzione di salto, creando così una tabella di supporto solida per indirizzare le predizioni e abbassare il tasso di fallimento.
+
+\subsubsection{Prestazioni e Stalli}
+In condizioni ideali (Dual Issue), il Cortex-A8 avrebbe un \textit{Clock per Instruction} (CPI) teorico di 0.5. Testato su benchmark standard (SPEC INT), il processore mostra un CPI variabile tra 1.6 e 2.4. 
+La perdita di prestazioni rispetto all'ideale è dovuta a:
+\begin{itemize}
+    \item \textbf{Stalli strutturali e data hazard della pipeline} (nonostante l'ottimizzazione del compilatore).
+    \item \textbf{Stalli della memoria Cache:} Questo è il fattore più penalizzante in alcuni applicativi. Ad esempio, nel benchmark \texttt{mcf} il CPI crolla a 5.2, dominato interamente dai continui ritardi dovuti ai miss nella Cache L2 (stalli L2).
+\end{itemize}
+
+
+\subsection{Intel Core i7}
+Introdotto nel 2008, il Core i7 (prima generazione basata su microarchitettura Nehalem) è un processore superscalare ad altissime prestazioni per ambienti desktop/laptop, costruito a 45 nanometri con circa 730 milioni di transistor. Lavora a frequenze elevate (circa 3 GHz) ed è caratterizzato da consumi energetici importanti (TDP di 130 Watt, un ordine di grandezza superiore all'ARM).
+
+\subsubsection{Caratteristiche Generali e Architettura}
+L'Intel Core i7 è un processore multicore che implementa a tutti gli effetti un'esecuzione superscalare \textbf{dinamica (Out-of-Order)} e speculativa. La gerarchia di memoria comprende \textbf{tre livelli di cache} (L1 separata per istruzioni e dati da 32KB, L2 unificata da 256KB, L3 condivisa e inclusiva da 8MB), essenziali per mitigare la latenza verso la memoria RAM.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 9
+% Tipo: diagramma a blocchi complesso
+% Descrizione: Diagramma completo della microarchitettura Intel Core i7 (Fetch, Decode, Rename, Scheduler, Unità di Esecuzione, Cache).
+% Punto di inserimento: Qui.
+% File da inserire: intel_i7_microarchitecture
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{capitoli/14_Exmpl_i7_A8/images/intel_i7_microarchitecture}
+    \caption{Struttura superscalare del processore Intel Core i7.}
+    \label{fig:intel-i7-arch}
+\end{figure}
+
+\subsubsection{Pipeline e Decodifica x86}
+Il Core i7 utilizza un'architettura basata sull'Instruction Set x86-64. Le istruzioni x86 pongono un'enorme sfida hardware: hanno lunghezza variabile da 1 a 17 byte, il che rende il fetching e la decodifica complessi e molto meno lineari rispetto al RISC-V o ad ARM.
+Per gestire questa complessità, la pipeline a \textbf{14 stadi} è dotata di meccanismi unici:
+\begin{itemize}
+    \item \textbf{Traduzione in Micro-operazioni ($\mu$ops):} Le complesse istruzioni x86 vengono convertite in operazioni più elementari (le $\mu$ops, molto simili alle istruzioni RISC). Vi è un decoder complesso per istruzioni difficili (che utilizza microcodice) e tre decoder semplici per le istruzioni più dirette.
+    \item \textbf{Macro-op Fusion:} Processo inverso ma complementare. Se due istruzioni (come un confronto e un conseguente salto condizionato) appaiono spesso accoppiate, il modulo di Fetch/Decode le compatta in un'unica $\mu$op, risparmiando spazio e tempo nei buffer successivi.
+    \item \textbf{Loop Stream Detect Buffer:} Un buffer dedicato a monte della pipeline da 28 entry. Quando il processore individua un ciclo di piccole dimensioni, memorizza l'intero ciclo già tradotto in micro-operazioni in questo buffer. Durante le iterazioni successive, il processore spegne le energivore fasi di Fetch e Decode e alimenta le Reservation Station prelevando direttamente dal Loop Stream Buffer.
+\end{itemize}
+Il processore può emettere (issue) fino a \textbf{4 istruzioni (o $\mu$ops) per ciclo} e gestisce dinamicamente fino a \textbf{6 issue per ciclo verso le 6 unità di esecuzione indipendenti}. Possiede un Reorder Buffer massiccio da 128 voci e 36 voci per le Reservation Station.
+Tuttavia, con una pipeline a 14 stadi, il costo per un errore di predizione di salto si attesta a \textbf{15 cicli di clock}.
+
+\subsubsection{Prestazioni, Consumi e Lavoro Sprecato (Wasted Work)}
+Il processore raggiunge prestazioni eccellenti (CPI medio vicino a 0.83 nei benchmark SPEC). Tuttavia, questo risultato viene raggiunto al costo di enormi investimenti in logica di predizione e speculazione, portando alla problematica del \textbf{lavoro sprecato (Wasted Work)}.
+
+\begin{table}[H]
+    \centering
+    \caption{Spreco di lavoro nei benchmark SPEC per Intel Core i7.}
+    \label{tab:wasted-work}
+    \begin{tabular}{lc | lc}
+        \toprule
+        \textbf{Benchmark} & \textbf{Lavoro sprecato} & \textbf{Benchmark} & \textbf{Lavoro sprecato} \\
+        \midrule
+        Perlbench & $\sim 11\%$ & Milc & $\sim 1\%$ \\
+        Bzip2 & $\sim 24\%$ & Namd & $\sim 11\%$ \\
+        Gcc & $\sim 15\%$ & Dealii & $\sim 12\%$ \\
+        \textbf{Mcf} & $\mathbf{\sim 38\%}$ & Soplex & $\sim 23\%$ \\
+        Gobmk & $\sim 32\%$ & Povray & $\sim 25\%$ \\
+        Hmmer & $\sim 5\%$ & Lbm & $\sim 1\%$ \\
+        Sjeng & $\sim 25\%$ & Sphinx3 & $\sim 10\%$ \\
+        Libquantum & $\sim 1\%$ & \textbf{Astar} & $\mathbf{\sim 38\%}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Come si evince dalla Tabella~\ref{tab:wasted-work}, in applicativi come \texttt{Mcf} e \texttt{Astar}, fino al 40\% delle istruzioni di cui viene fatto l'issue nella pipeline vengono in seguito annullate (flush) senza mai raggiungere la fase di Commit. Il processore "consuma potenza e cicli di clock" inseguendo rami speculativi errati dovuti ai limiti fisici dei predittori di salto e alla profondità della pipeline. 
+
+\subsection{Confronto Architetturale: Intel i7, ARM A8 e Intel Atom}
+Per contestualizzare l'ARM Cortex-A8 rispetto al mondo x86, un confronto più equo non si fa con il colosso Core i7, ma con l'\textbf{Intel Atom}, un processore pensato anch'esso per dispositivi compatti e consumi ridotti.
+
+\begin{table}[H]
+    \centering
+    \caption{Confronto architetturale tra processori per PC Desktop (i7) e per sistemi Embedded/Mobile (A8 e Atom).}
+    \label{tab:confronto-arch}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{p{3cm} p{4cm} p{4cm} p{4cm}}
+        \toprule
+        \textbf{Caratteristica} & \textbf{Intel i7 920} & \textbf{ARM Cortex-A8} & \textbf{Intel Atom 230} \\
+        \midrule
+        \textbf{Core} & 4 core, ognuno con FP & 1 core, no FP & 1 core, con FP \\
+        \textbf{Clock} & 2.66 GHz & 1 GHz & 1.66 GHz \\
+        \textbf{TDP (Consumo)} & 130 W & 2 W & 4 W \\
+        \textbf{Cache} & 3 livelli (L1 32KB/32KB, L2 256KB, L3 2-8MB) & 2 livelli (L1 16-32KB, L2 fino a 1MB) & 2 livelli (L1 32/24KB, L2 512KB) \\
+        \textbf{Banda Memoria} & 17 GB/s & 12 GB/s & 8 GB/s \\
+        \textbf{Peak Issue Rate} & 4 ops/clock con fusion & 2 ops/clock & 2 ops/clock \\
+        \textbf{Scheduling} & Speculativo Out-of-Order & In-order, Dynamic issue (Staticamente schedulato) & In-order, Dynamic issue \\
+        \textbf{Predizione Salti} & Dinamica, a due livelli & Due livelli (BTB, GHB, return stack) & Due livelli \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+Si evince chiaramente come l'Atom e l'ARM-A8 presentino affinità prestazionali, dimensionali ed energetiche, essendo entrambi \textit{in-order, dual issue} e limitati a due livelli di cache, per poter restare all'interno del budget termico di pochi Watt. Il Core i7, al contrario, sacrifica del tutto l'efficienza energetica ("ferro da stiro") introducendo livelli massicci di parallelismo dinamico (Out-of-order) e tre livelli gerarchici di cache.

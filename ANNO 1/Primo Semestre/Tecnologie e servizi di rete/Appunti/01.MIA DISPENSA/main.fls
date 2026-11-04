@@ -198,6 +198,9 @@ INPUT capitoli\03-wireless and cellular\main.aux
 INPUT .\capitoli\04 - LAN VLAN\main.aux
 INPUT .\capitoli\04 - LAN VLAN\main.aux
 INPUT capitoli\04 - LAN VLAN\main.aux
+INPUT .\capitoli\05 - Routing\Routing.aux
+INPUT .\capitoli\05 - Routing\Routing.aux
+INPUT capitoli\05 - Routing\Routing.aux
 OUTPUT main.aux
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\microtype\mt-cmr.cfg
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\microtype\mt-cmr.cfg
@@ -963,6 +966,114 @@ INPUT .\capitoli\04 - LAN VLAN\images\pvst.png
 INPUT .\capitoli\04 - LAN VLAN\images\pvst.png
 INPUT .\capitoli\04 - LAN VLAN\images\pvst.png
 INPUT .\capitoli\04 - LAN VLAN\images\pvst.png
+INPUT .\capitoli\05 - Routing\Routing.tex
+INPUT .\capitoli\05 - Routing\Routing.tex
+OUTPUT capitoli\05 - Routing\Routing.aux
+INPUT .\capitoli\05 - Routing\Routing.tex
+INPUT .\capitoli\05 - Routing\Routing.tex
+INPUT capitoli\05 - Routing\Routing.tex
+INPUT .\capitoli\05 - Routing\images\control_plane.png
+INPUT .\capitoli\05 - Routing\images\control_plane.png
+INPUT .\capitoli\05 - Routing\images\control_plane.png
+INPUT .\capitoli\05 - Routing\images\control_plane.png
+INPUT .\capitoli\05 - Routing\images\control_plane.png
+INPUT .\capitoli\05 - Routing\images\control_plane.png
+INPUT .\capitoli\05 - Routing\images\data_plane.png
+INPUT .\capitoli\05 - Routing\images\data_plane.png
+INPUT .\capitoli\05 - Routing\images\data_plane.png
+INPUT .\capitoli\05 - Routing\images\data_plane.png
+INPUT .\capitoli\05 - Routing\images\data_plane.png
+INPUT .\capitoli\05 - Routing\images\data_plane.png
+INPUT .\capitoli\05 - Routing\images\routing_cartelli.png
+INPUT .\capitoli\05 - Routing\images\routing_cartelli.png
+INPUT .\capitoli\05 - Routing\images\routing_cartelli.png
+INPUT .\capitoli\05 - Routing\images\routing_cartelli.png
+INPUT .\capitoli\05 - Routing\images\routing_cartelli.png
+INPUT .\capitoli\05 - Routing\images\routing_cartelli.png
+INPUT .\capitoli\05 - Routing\images\routing_coerenza.png
+INPUT .\capitoli\05 - Routing\images\routing_coerenza.png
+INPUT .\capitoli\05 - Routing\images\routing_coerenza.png
+INPUT .\capitoli\05 - Routing\images\routing_coerenza.png
+INPUT .\capitoli\05 - Routing\images\routing_coerenza.png
+INPUT .\capitoli\05 - Routing\images\routing_coerenza.png
+INPUT .\capitoli\05 - Routing\images\dv_bellman_ford.png
+INPUT .\capitoli\05 - Routing\images\dv_bellman_ford.png
+INPUT .\capitoli\05 - Routing\images\dv_bellman_ford.png
+INPUT .\capitoli\05 - Routing\images\dv_bellman_ford.png
+INPUT .\capitoli\05 - Routing\images\dv_bellman_ford.png
+INPUT .\capitoli\05 - Routing\images\dv_bellman_ford.png
+INPUT .\capitoli\05 - Routing\images\dv_count_infinity.png
+INPUT .\capitoli\05 - Routing\images\dv_count_infinity.png
+INPUT .\capitoli\05 - Routing\images\dv_count_infinity.png
+INPUT .\capitoli\05 - Routing\images\dv_count_infinity.png
+INPUT .\capitoli\05 - Routing\images\dv_count_infinity.png
+INPUT .\capitoli\05 - Routing\images\dv_count_infinity.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon_2.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon_2.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon_2.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon_2.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon_2.png
+INPUT .\capitoli\05 - Routing\images\dv_split_horizon_2.png
+INPUT .\capitoli\05 - Routing\images\dv_path_hold_down.png
+INPUT .\capitoli\05 - Routing\images\dv_path_hold_down.png
+INPUT .\capitoli\05 - Routing\images\dv_path_hold_down.png
+INPUT .\capitoli\05 - Routing\images\dv_path_hold_down.png
+INPUT .\capitoli\05 - Routing\images\dv_path_hold_down.png
+INPUT .\capitoli\05 - Routing\images\dv_path_hold_down.png
+INPUT .\capitoli\05 - Routing\images\dv_poison_reverse.png
+INPUT .\capitoli\05 - Routing\images\dv_poison_reverse.png
+INPUT .\capitoli\05 - Routing\images\dv_poison_reverse.png
+INPUT .\capitoli\05 - Routing\images\dv_poison_reverse.png
+INPUT .\capitoli\05 - Routing\images\dv_poison_reverse.png
+INPUT .\capitoli\05 - Routing\images\dv_poison_reverse.png
+INPUT .\capitoli\05 - Routing\images\dv_path_vector.png
+INPUT .\capitoli\05 - Routing\images\dv_path_vector.png
+INPUT .\capitoli\05 - Routing\images\dv_path_vector.png
+INPUT .\capitoli\05 - Routing\images\dv_path_vector.png
+INPUT .\capitoli\05 - Routing\images\dv_path_vector.png
+INPUT .\capitoli\05 - Routing\images\dv_path_vector.png
+INPUT .\capitoli\05 - Routing\images\ls_link_state.png
+INPUT .\capitoli\05 - Routing\images\ls_link_state.png
+INPUT .\capitoli\05 - Routing\images\ls_link_state.png
+INPUT .\capitoli\05 - Routing\images\ls_link_state.png
+INPUT .\capitoli\05 - Routing\images\ls_link_state.png
+INPUT .\capitoli\05 - Routing\images\ls_link_state.png
+INPUT .\capitoli\05 - Routing\images\ls_dijkstra_trees.png
+INPUT .\capitoli\05 - Routing\images\ls_dijkstra_trees.png
+INPUT .\capitoli\05 - Routing\images\ls_dijkstra_trees.png
+INPUT .\capitoli\05 - Routing\images\ls_dijkstra_trees.png
+INPUT .\capitoli\05 - Routing\images\ls_dijkstra_trees.png
+INPUT .\capitoli\05 - Routing\images\ls_dijkstra_trees.png
+INPUT .\capitoli\05 - Routing\images\ospf_hierarchical.png
+INPUT .\capitoli\05 - Routing\images\ospf_hierarchical.png
+INPUT .\capitoli\05 - Routing\images\ospf_hierarchical.png
+INPUT .\capitoli\05 - Routing\images\ospf_hierarchical.png
+INPUT .\capitoli\05 - Routing\images\ospf_hierarchical.png
+INPUT .\capitoli\05 - Routing\images\ospf_hierarchical.png
+INPUT .\capitoli\05 - Routing\images\bgp_ebgp_ibgp.png
+INPUT .\capitoli\05 - Routing\images\bgp_ebgp_ibgp.png
+INPUT .\capitoli\05 - Routing\images\bgp_ebgp_ibgp.png
+INPUT .\capitoli\05 - Routing\images\bgp_ebgp_ibgp.png
+INPUT .\capitoli\05 - Routing\images\bgp_ebgp_ibgp.png
+INPUT .\capitoli\05 - Routing\images\bgp_ebgp_ibgp.png
+INPUT .\capitoli\05 - Routing\images\bgp_as_path.png
+INPUT .\capitoli\05 - Routing\images\bgp_as_path.png
+INPUT .\capitoli\05 - Routing\images\bgp_as_path.png
+INPUT .\capitoli\05 - Routing\images\bgp_as_path.png
+INPUT .\capitoli\05 - Routing\images\bgp_as_path.png
+INPUT .\capitoli\05 - Routing\images\bgp_as_path.png
+INPUT .\capitoli\05 - Routing\images\bgp_hot_potato.png
+INPUT .\capitoli\05 - Routing\images\bgp_hot_potato.png
+INPUT .\capitoli\05 - Routing\images\bgp_hot_potato.png
+INPUT .\capitoli\05 - Routing\images\bgp_hot_potato.png
+INPUT .\capitoli\05 - Routing\images\bgp_hot_potato.png
+INPUT .\capitoli\05 - Routing\images\bgp_hot_potato.png
 INPUT main.aux
 INPUT .\capitoli\00 - intro\main.aux
 INPUT .\capitoli\00 - intro\main.aux
@@ -988,6 +1099,9 @@ INPUT capitoli\03-wireless and cellular\main.aux
 INPUT .\capitoli\04 - LAN VLAN\main.aux
 INPUT .\capitoli\04 - LAN VLAN\main.aux
 INPUT capitoli\04 - LAN VLAN\main.aux
+INPUT .\capitoli\05 - Routing\Routing.aux
+INPUT .\capitoli\05 - Routing\Routing.aux
+INPUT capitoli\05 - Routing\Routing.aux
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx12.pfb

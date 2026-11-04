@@ -1,73 +1,73 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {9}Memorie Cache}{57}{chapter.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {9}Memorie Cache}{58}{chapter.9}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{ch:memorie-cache}{{9}{57}{Memorie Cache}{chapter.9}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9.1}Introduzione e Motivazione}{57}{section.9.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.1.1}Architettura di Von Neumann vs Harvard}{57}{subsection.9.1.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.1}{\ignorespaces Architettura di Von Neumann: un unico spazio di memoria per dati e istruzioni.}}{58}{figure.9.1}\protected@file@percent }
-\newlabel{fig: von_neumann}{{9.1}{58}{Architettura di Von Neumann: un unico spazio di memoria per dati e istruzioni}{figure.9.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9.2}{\ignorespaces Architettura di Harvard: memorie separate per dati e istruzioni.}}{58}{figure.9.2}\protected@file@percent }
-\newlabel{fig: harvard}{{9.2}{58}{Architettura di Harvard: memorie separate per dati e istruzioni}{figure.9.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9.2}Gerarchia delle Memorie e Principio di Località}{58}{section.9.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.3}{\ignorespaces Gerarchia delle memorie: tempi di accesso e capacità per dispositivi mobili, laptop e server.}}{59}{figure.9.3}\protected@file@percent }
-\newlabel{fig: memory_hierarchy}{{9.3}{59}{Gerarchia delle memorie: tempi di accesso e capacità per dispositivi mobili, laptop e server}{figure.9.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.1}Principio di Località}{59}{subsection.9.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.2}Prestazioni e Hit Ratio}{60}{subsection.9.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.3}Organizzazione Interna della Cache}{60}{section.9.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.4}{\ignorespaces Organizzazione interna della cache: array dei dati e array di direttorio con tag e bit di validità.}}{61}{figure.9.4}\protected@file@percent }
-\newlabel{fig: cache_organization}{{9.4}{61}{Organizzazione interna della cache: array dei dati e array di direttorio con tag e bit di validità}{figure.9.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.3.1}Ricerca di un blocco dati nella Cache}{61}{subsection.9.3.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.5}{\ignorespaces Scomposizione dell'indirizzo della CPU in Tag, Index e Offset per la ricerca nella cache.}}{61}{figure.9.5}\protected@file@percent }
-\newlabel{fig: cpu_address}{{9.5}{61}{Scomposizione dell'indirizzo della CPU in Tag, Index e Offset per la ricerca nella cache}{figure.9.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9.6}{\ignorespaces Procedura di ricerca di un dato nella cache: utilizzo dell'Indice, verifica del Bit di Validità e confronto del Tag.}}{62}{figure.9.6}\protected@file@percent }
-\newlabel{fig: cache_lookup}{{9.6}{62}{Procedura di ricerca di un dato nella cache: utilizzo dell'Indice, verifica del Bit di Validità e confronto del Tag}{figure.9.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.3.2}Posizionamento della Cache nel Sistema}{62}{subsection.9.3.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.7}{\ignorespaces Posizionamento della cache tra CPU e bus di sistema, riducendo il traffico sul bus in caso di hit.}}{63}{figure.9.7}\protected@file@percent }
-\newlabel{fig: cache_positioning}{{9.7}{63}{Posizionamento della cache tra CPU e bus di sistema, riducendo il traffico sul bus in caso di hit}{figure.9.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9.4}Tecniche di Mappatura (Mapping)}{63}{section.9.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.8}{\ignorespaces Schema concettuale delle tecniche di mappatura della cache: Direct Mapping, Set Associative e Fully Associative.}}{63}{figure.9.8}\protected@file@percent }
-\newlabel{fig: cache_mapping}{{9.8}{63}{Schema concettuale delle tecniche di mappatura della cache: Direct Mapping, Set Associative e Fully Associative}{figure.9.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.1}Mappatura Diretta (Direct Mapping)}{63}{subsection.9.4.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.9}{\ignorespaces Esempio di mappatura diretta: due blocchi di memoria con lo stesso indice competono per la stessa linea della cache, causando thrashing.}}{64}{figure.9.9}\protected@file@percent }
-\newlabel{fig: direct_mapping}{{9.9}{64}{Esempio di mappatura diretta: due blocchi di memoria con lo stesso indice competono per la stessa linea della cache, causando thrashing}{figure.9.9}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.2}Mappatura Associativa agli Insiemi (Set Associative)}{64}{subsection.9.4.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.10}{\ignorespaces Esempio di mappatura associativa agli insiemi: due blocchi di memoria con lo stesso indice possono essere allocati in vie diverse dello stesso set.}}{65}{figure.9.10}\protected@file@percent }
-\newlabel{fig: set_associative}{{9.10}{65}{Esempio di mappatura associativa agli insiemi: due blocchi di memoria con lo stesso indice possono essere allocati in vie diverse dello stesso set}{figure.9.10}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.3}Mappatura Completamente Associativa (Fully Associative)}{65}{subsection.9.4.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.11}{\ignorespaces Esempio di mappatura completamente associativa: un blocco di memoria può essere allocato in qualsiasi linea della cache, eliminando conflitti di set.}}{65}{figure.9.11}\protected@file@percent }
-\newlabel{fig: fully_associative}{{9.11}{65}{Esempio di mappatura completamente associativa: un blocco di memoria può essere allocato in qualsiasi linea della cache, eliminando conflitti di set}{figure.9.11}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9.5}Algoritmi di Rimpiazzamento}{66}{section.9.5}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.12}{\ignorespaces Esempio di rimpiazzamento LRU: la linea meno recentemente utilizzata viene selezionata per lo sfratto.}}{66}{figure.9.12}\protected@file@percent }
-\newlabel{fig: lru_replacement}{{9.12}{66}{Esempio di rimpiazzamento LRU: la linea meno recentemente utilizzata viene selezionata per lo sfratto}{figure.9.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.5.1}Approccio FIFO con Seconda Chance (Clock Bit)}{66}{subsection.9.5.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.13}{\ignorespaces Esempio di rimpiazzamento FIFO con Seconda Opportunità: il Clock bit determina se una linea ha diritto a una seconda chance prima dello sfratto.}}{67}{figure.9.13}\protected@file@percent }
-\newlabel{fig: fifo_second_chance}{{9.13}{67}{Esempio di rimpiazzamento FIFO con Seconda Opportunità: il Clock bit determina se una linea ha diritto a una seconda chance prima dello sfratto}{figure.9.13}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.5.2}Algoritmo pseudo-LRU (pLRU)}{67}{subsection.9.5.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.14}{\ignorespaces Esempio di funzionamento dell'algoritmo pseudo-LRU (pLRU) con un albero binario decisionale per 4 vie.}}{67}{figure.9.14}\protected@file@percent }
-\newlabel{fig: plru_tree}{{9.14}{67}{Esempio di funzionamento dell'algoritmo pseudo-LRU (pLRU) con un albero binario decisionale per 4 vie}{figure.9.14}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9.15}{\ignorespaces Dopo l'inserimento del dato A, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{68}{figure.9.15}\protected@file@percent }
-\newlabel{fig: plru_tree_A}{{9.15}{68}{Dopo l'inserimento del dato A, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.15}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9.16}{\ignorespaces Dopo l'inserimento del dato B, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{68}{figure.9.16}\protected@file@percent }
-\newlabel{fig: plru_tree_B}{{9.16}{68}{Dopo l'inserimento del dato B, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.16}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9.17}{\ignorespaces Dopo l'inserimento del dato C, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{68}{figure.9.17}\protected@file@percent }
-\newlabel{fig: plru_tree_C}{{9.17}{68}{Dopo l'inserimento del dato C, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.17}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9.18}{\ignorespaces Dopo l'inserimento del dato D, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{69}{figure.9.18}\protected@file@percent }
-\newlabel{fig: plru_tree_D}{{9.18}{69}{Dopo l'inserimento del dato D, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.18}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9.6}Gestione delle Scritture e Coerenza}{69}{section.9.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.6.1}Aggiornamento della Memoria Principale}{69}{subsection.9.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.6.2}Coerenza della Memoria (Multiprocessore) e Protocollo MESI}{69}{subsection.9.6.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.19}{\ignorespaces Sistema multiprocessore con tre CPU, ciascuna dotata di una cache privata, collegate tramite un bus alla memoria condivisa.}}{70}{figure.9.19}\protected@file@percent }
-\newlabel{fig: multi_core_coherence}{{9.19}{70}{Sistema multiprocessore con tre CPU, ciascuna dotata di una cache privata, collegate tramite un bus alla memoria condivisa}{figure.9.19}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9.7}Esempi Calcolati e Strutturazione Fisica}{70}{section.9.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.1}Esempio 1: Cache Direct Mapped}{70}{subsection.9.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.2}Esempio 2: Cache Set-Associative in un Layout di Memoria Misto}{71}{subsection.9.7.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9.20}{\ignorespaces Layout di memoria misto per l'esempio 2.}}{71}{figure.9.20}\protected@file@percent }
-\newlabel{fig:fig_example2_memory_layout}{{9.20}{71}{Layout di memoria misto per l'esempio 2}{figure.9.20}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.3}Esempio 3: Cache Associativa a 4-vie}{72}{subsection.9.7.3}\protected@file@percent }
+\newlabel{ch:memorie-cache}{{9}{58}{Memorie Cache}{chapter.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.1}Introduzione e Motivazione}{58}{section.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1.1}Architettura di Von Neumann vs Harvard}{58}{subsection.9.1.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.1}{\ignorespaces Architettura di Von Neumann: un unico spazio di memoria per dati e istruzioni.}}{59}{figure.9.1}\protected@file@percent }
+\newlabel{fig: von_neumann}{{9.1}{59}{Architettura di Von Neumann: un unico spazio di memoria per dati e istruzioni}{figure.9.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.2}{\ignorespaces Architettura di Harvard: memorie separate per dati e istruzioni.}}{59}{figure.9.2}\protected@file@percent }
+\newlabel{fig: harvard}{{9.2}{59}{Architettura di Harvard: memorie separate per dati e istruzioni}{figure.9.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.2}Gerarchia delle Memorie e Principio di Località}{59}{section.9.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.3}{\ignorespaces Gerarchia delle memorie: tempi di accesso e capacità per dispositivi mobili, laptop e server.}}{60}{figure.9.3}\protected@file@percent }
+\newlabel{fig: memory_hierarchy}{{9.3}{60}{Gerarchia delle memorie: tempi di accesso e capacità per dispositivi mobili, laptop e server}{figure.9.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.1}Principio di Località}{60}{subsection.9.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.2}Prestazioni e Hit Ratio}{61}{subsection.9.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.3}Organizzazione Interna della Cache}{61}{section.9.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.4}{\ignorespaces Organizzazione interna della cache: array dei dati e array di direttorio con tag e bit di validità.}}{62}{figure.9.4}\protected@file@percent }
+\newlabel{fig: cache_organization}{{9.4}{62}{Organizzazione interna della cache: array dei dati e array di direttorio con tag e bit di validità}{figure.9.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3.1}Ricerca di un blocco dati nella Cache}{62}{subsection.9.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.5}{\ignorespaces Scomposizione dell'indirizzo della CPU in Tag, Index e Offset per la ricerca nella cache.}}{62}{figure.9.5}\protected@file@percent }
+\newlabel{fig: cpu_address}{{9.5}{62}{Scomposizione dell'indirizzo della CPU in Tag, Index e Offset per la ricerca nella cache}{figure.9.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.6}{\ignorespaces Procedura di ricerca di un dato nella cache: utilizzo dell'Indice, verifica del Bit di Validità e confronto del Tag.}}{63}{figure.9.6}\protected@file@percent }
+\newlabel{fig: cache_lookup}{{9.6}{63}{Procedura di ricerca di un dato nella cache: utilizzo dell'Indice, verifica del Bit di Validità e confronto del Tag}{figure.9.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3.2}Posizionamento della Cache nel Sistema}{63}{subsection.9.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.7}{\ignorespaces Posizionamento della cache tra CPU e bus di sistema, riducendo il traffico sul bus in caso di hit.}}{64}{figure.9.7}\protected@file@percent }
+\newlabel{fig: cache_positioning}{{9.7}{64}{Posizionamento della cache tra CPU e bus di sistema, riducendo il traffico sul bus in caso di hit}{figure.9.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.4}Tecniche di Mappatura (Mapping)}{64}{section.9.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.8}{\ignorespaces Schema concettuale delle tecniche di mappatura della cache: Direct Mapping, Set Associative e Fully Associative.}}{64}{figure.9.8}\protected@file@percent }
+\newlabel{fig: cache_mapping}{{9.8}{64}{Schema concettuale delle tecniche di mappatura della cache: Direct Mapping, Set Associative e Fully Associative}{figure.9.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.1}Mappatura Diretta (Direct Mapping)}{64}{subsection.9.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.9}{\ignorespaces Esempio di mappatura diretta: due blocchi di memoria con lo stesso indice competono per la stessa linea della cache, causando thrashing.}}{65}{figure.9.9}\protected@file@percent }
+\newlabel{fig: direct_mapping}{{9.9}{65}{Esempio di mappatura diretta: due blocchi di memoria con lo stesso indice competono per la stessa linea della cache, causando thrashing}{figure.9.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.2}Mappatura Associativa agli Insiemi (Set Associative)}{65}{subsection.9.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.10}{\ignorespaces Esempio di mappatura associativa agli insiemi: due blocchi di memoria con lo stesso indice possono essere allocati in vie diverse dello stesso set.}}{66}{figure.9.10}\protected@file@percent }
+\newlabel{fig: set_associative}{{9.10}{66}{Esempio di mappatura associativa agli insiemi: due blocchi di memoria con lo stesso indice possono essere allocati in vie diverse dello stesso set}{figure.9.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4.3}Mappatura Completamente Associativa (Fully Associative)}{66}{subsection.9.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.11}{\ignorespaces Esempio di mappatura completamente associativa: un blocco di memoria può essere allocato in qualsiasi linea della cache, eliminando conflitti di set.}}{66}{figure.9.11}\protected@file@percent }
+\newlabel{fig: fully_associative}{{9.11}{66}{Esempio di mappatura completamente associativa: un blocco di memoria può essere allocato in qualsiasi linea della cache, eliminando conflitti di set}{figure.9.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.5}Algoritmi di Rimpiazzamento}{67}{section.9.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.12}{\ignorespaces Esempio di rimpiazzamento LRU: la linea meno recentemente utilizzata viene selezionata per lo sfratto.}}{67}{figure.9.12}\protected@file@percent }
+\newlabel{fig: lru_replacement}{{9.12}{67}{Esempio di rimpiazzamento LRU: la linea meno recentemente utilizzata viene selezionata per lo sfratto}{figure.9.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.5.1}Approccio FIFO con Seconda Chance (Clock Bit)}{67}{subsection.9.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.13}{\ignorespaces Esempio di rimpiazzamento FIFO con Seconda Opportunità: il Clock bit determina se una linea ha diritto a una seconda chance prima dello sfratto.}}{68}{figure.9.13}\protected@file@percent }
+\newlabel{fig: fifo_second_chance}{{9.13}{68}{Esempio di rimpiazzamento FIFO con Seconda Opportunità: il Clock bit determina se una linea ha diritto a una seconda chance prima dello sfratto}{figure.9.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.5.2}Algoritmo pseudo-LRU (pLRU)}{68}{subsection.9.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.14}{\ignorespaces Esempio di funzionamento dell'algoritmo pseudo-LRU (pLRU) con un albero binario decisionale per 4 vie.}}{68}{figure.9.14}\protected@file@percent }
+\newlabel{fig: plru_tree}{{9.14}{68}{Esempio di funzionamento dell'algoritmo pseudo-LRU (pLRU) con un albero binario decisionale per 4 vie}{figure.9.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.15}{\ignorespaces Dopo l'inserimento del dato A, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{69}{figure.9.15}\protected@file@percent }
+\newlabel{fig: plru_tree_A}{{9.15}{69}{Dopo l'inserimento del dato A, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.16}{\ignorespaces Dopo l'inserimento del dato B, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{69}{figure.9.16}\protected@file@percent }
+\newlabel{fig: plru_tree_B}{{9.16}{69}{Dopo l'inserimento del dato B, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.16}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.17}{\ignorespaces Dopo l'inserimento del dato C, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{69}{figure.9.17}\protected@file@percent }
+\newlabel{fig: plru_tree_C}{{9.17}{69}{Dopo l'inserimento del dato C, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.17}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9.18}{\ignorespaces Dopo l'inserimento del dato D, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata.}}{70}{figure.9.18}\protected@file@percent }
+\newlabel{fig: plru_tree_D}{{9.18}{70}{Dopo l'inserimento del dato D, i bit dell'albero vengono aggiornati per indicare la via meno recentemente usata}{figure.9.18}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.6}Gestione delle Scritture e Coerenza}{70}{section.9.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.6.1}Aggiornamento della Memoria Principale}{70}{subsection.9.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.6.2}Coerenza della Memoria (Multiprocessore) e Protocollo MESI}{70}{subsection.9.6.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.19}{\ignorespaces Sistema multiprocessore con tre CPU, ciascuna dotata di una cache privata, collegate tramite un bus alla memoria condivisa.}}{71}{figure.9.19}\protected@file@percent }
+\newlabel{fig: multi_core_coherence}{{9.19}{71}{Sistema multiprocessore con tre CPU, ciascuna dotata di una cache privata, collegate tramite un bus alla memoria condivisa}{figure.9.19}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.7}Esempi Calcolati e Strutturazione Fisica}{71}{section.9.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.1}Esempio 1: Cache Direct Mapped}{71}{subsection.9.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.2}Esempio 2: Cache Set-Associative in un Layout di Memoria Misto}{72}{subsection.9.7.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9.20}{\ignorespaces Layout di memoria misto per l'esempio 2.}}{72}{figure.9.20}\protected@file@percent }
+\newlabel{fig:fig_example2_memory_layout}{{9.20}{72}{Layout di memoria misto per l'esempio 2}{figure.9.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.7.3}Esempio 3: Cache Associativa a 4-vie}{73}{subsection.9.7.3}\protected@file@percent }
 \@setckpt{capitoli/09_cache_memories/09_cache_memories}{
-\setcounter{page}{73}
+\setcounter{page}{74}
 \setcounter{equation}{0}
 \setcounter{enumi}{4}
 \setcounter{enumii}{0}

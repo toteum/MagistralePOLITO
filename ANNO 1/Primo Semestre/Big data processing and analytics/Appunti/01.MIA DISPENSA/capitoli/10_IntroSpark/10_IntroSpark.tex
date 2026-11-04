@@ -1,0 +1,290 @@
+\chapter{Introduzione ad Apache Spark}
+
+Nella seconda parte del corso, l'attenzione si sposta sull'utilizzo esclusivo di Apache Spark. Spark è un framework open source dell'ecosistema Apache progettato per l'elaborazione di grandi quantità di dati (Big Data). A differenza di Hadoop, che è concepito principalmente per l'elaborazione offline (batch), Spark permette di analizzare sia dati offline sia flussi di dati (stream) in modalità near real-time. 
+
+Oggi esiste anche un'implementazione commerciale molto diffusa e ottimizzata gestita da Databricks (azienda fondata dai creatori originali di Spark), che viene largamente impiegata in ecosistemi cloud come Azure e AWS. Tuttavia, i concetti fondamentali e le API restano basati sulla versione open source di Apache.
+
+L'obiettivo principale di Spark è fornire un motore di calcolo veloce e di uso generale, caratterizzato dai seguenti obiettivi:
+\begin{itemize}
+    \item \textbf{Generalità:} deve essere in grado di gestire carichi di lavoro (workload) diversificati, come operazioni batch, interrogazioni interattive, streaming ed esecuzione di algoritmi di machine learning.
+    \item \textbf{Bassa latenza:} deve garantire tempi di risposta nell'ordine dei secondi o dei millisecondi, rendendo possibile l'analisi di flussi di dati quasi in tempo reale.
+    \item \textbf{Tolleranza ai guasti (Fault tolerance):} in un cluster distribuito, i guasti ai server sono la norma, non l'eccezione. Spark gestisce automaticamente i guasti: se un server cade durante l'esecuzione, il sistema riassegna automaticamente il task a un altro nodo senza alcun intervento manuale da parte del programmatore.
+    \item \textbf{Semplicità:} il framework nasconde la complessità della gestione dei job, dello scheduling e dei guasti, offrendo API di alto livello. Non è necessario scrivere ogni algoritmo partendo da zero implementando i metodi di \texttt{map} e \texttt{reduce}; esistono metodi pronti all'uso (come \texttt{join}, \texttt{filter}, \texttt{groupBy}) che semplificano enormemente la stesura del codice.
+\end{itemize}
+
+Nonostante l'astrazione di alto livello offerta da Spark, il professore sottolinea l'importanza di conoscere il paradigma MapReduce. Molti metodi di Spark, come la \texttt{join}, dietro le quinte inviano i dati sulla rete (fase di shuffle) in modo del tutto analogo a quanto fa MapReduce. Comprendere come un'operazione verrebbe implementata in MapReduce è fondamentale per capire se un metodo Spark è efficiente o se sta causando un massiccio trasferimento di dati sulla rete.
+
+\section{Evoluzione e Motivazioni: da MapReduce a Spark}
+
+\subsection{Cenni storici}
+Per comprendere il salto generazionale, è utile osservare la linea temporale dei framework Big Data:
+\begin{itemize}
+    \item \textbf{2002-2004:} Google sviluppa e pubblica il paper su MapReduce.
+    \item \textbf{2006:} Yahoo! contribuisce allo sviluppo di Hadoop.
+    \item \textbf{2010:} Viene pubblicato il paper originale su Spark, nato nel laboratorio AMPLab dell'Università della California, Berkeley.
+    \item \textbf{2014:} Apache Spark diventa un progetto "top-level" della Apache Software Foundation.
+\end{itemize}
+
+\subsection{I limiti di MapReduce nei job iterativi}
+Hadoop era già in grado di gestire enormi volumi di dati, ma si rivelava altamente inefficiente per specifiche tipologie di analisi, in particolare per i \textbf{job iterativi} e per le \textbf{query multiple} sullo stesso dataset.
+
+In molti algoritmi di Machine Learning (come il K-Means per il clustering o la regressione logistica) è necessario iterare più volte sugli stessi dati in ingresso per addestrare il modello. Se si utilizza Hadoop MapReduce, ogni iterazione corrisponde a uno o più job. Il flusso di lavoro è il seguente:
+\begin{enumerate}
+    \item Il primo job legge i dati dal file system distribuito (HDFS).
+    \item Durante l'esecuzione, i dati vengono inviati sulla rete tra la fase di map e quella di reduce.
+    \item Il risultato finale del primo job viene scritto nuovamente su HDFS (comportando la creazione di repliche e una massiccia operazione di scrittura su disco).
+    \item Il secondo job legge l'output del primo job direttamente dal disco, invia i dati sulla rete, elabora, e scrive il nuovo output su disco. E così via per decine o centinaia di iterazioni.
+\end{enumerate}
+
+Queste continue operazioni di I/O (lettura e scrittura su disco) creano un collo di bottiglia insormontabile, poiché l'accesso al disco è ordini di grandezza più lento rispetto all'accesso alla memoria centrale (RAM).
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 7 / 8 (o equivalente)
+% Tipo: diagramma
+% Descrizione: Schema del funzionamento di MapReduce per job iterativi, che mostra le continue letture e scritture su HDFS (disco) tra uno stage e l'altro.
+% Punto di inserimento: In questa posizione, dopo aver spiegato il limite di MapReduce.
+% File da inserire: mr_iterative_jobs
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/10_IntroSpark/images/mr_iterative_jobs.png}
+    \caption{Schema del funzionamento di MapReduce per job iterativi, evidenziando le continue letture e scritture su HDFS (disco) tra uno stage e l'altro.}
+    \label{fig:mr_iterative_jobs}
+\end{figure}
+
+\subsection{La soluzione di Spark: elaborazione in-memory}
+L'idea alla base di Spark, per quanto concettualmente semplice, è stata rivoluzionaria e dettata da un'opportunità tecnologica: il calo drastico del costo della memoria centrale. L'intuizione è la seguente: invece di usare il disco per salvare i risultati intermedi, perché non usare la RAM?
+
+Spark aggrega le memorie centrali di tutti i server del cluster, creando un'enorme \textbf{memoria principale distribuita} (che può raggiungere l'ordine dei Terabyte). 
+Nel caso di job iterativi, l'output della prima iterazione viene mantenuto nella memoria RAM distribuita. La seconda iterazione leggerà i dati direttamente dalla RAM, azzerando i tempi di I/O su disco. Se il framework è in grado di inviare il codice esecutivo direttamente al server che già ospita i dati in RAM, si elimina anche la necessità di trasferire i dati sulla rete. Questo approccio rende Spark dalle 10 alle 100 volte più veloce rispetto ad Hadoop in determinati scenari.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 10
+% Tipo: diagramma
+% Descrizione: Schema del funzionamento di Spark per job iterativi, che mostra come i dati (o i risultati intermedi) vengano mantenuti in RAM [Distributed memory] tra le iterazioni, evitando il disco.
+% Punto di inserimento: Qui, per contrastare visivamente il diagramma precedente di MapReduce.
+% File da inserire: spark_iterative_jobs
+
+Analogamente, se un utente deve eseguire interrogazioni esplorative (query multiple) sullo stesso dataset (ad esempio: contare gli studenti totali, poi contare solo quelli italiani, poi quelli francesi), Spark legge il file da HDFS una sola volta, lo memorizza nella memoria distribuita, e tutte le query successive operano a velocità altissima leggendo dalla RAM.
+
+\section{Struttura e Componenti di Spark}
+
+A differenza di Hadoop, che si basa su una serie di strumenti separati e non sempre perfettamente integrati, l'ecosistema Spark è costruito in modo coeso su un unico nucleo fondamentale, denominato \textbf{Spark Core}, sul quale poggiano vari moduli verticali. Un vantaggio cruciale di questa architettura è che ogni ottimizzazione introdotta a livello di Spark Core si riflette automaticamente migliorando le prestazioni di tutti i componenti di livello superiore.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 17
+% Tipo: schema concettuale
+% Descrizione: Architettura dei componenti di Spark. Mostra Spark Core alla base, con sopra Spark SQL, Spark Streaming, MLlib e GraphX, e in basso i vari Scheduler supportati.
+% Punto di inserimento: Prima di iniziare l'elenco dei componenti.
+% File da inserire: spark_components
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/10_IntroSpark/images/spark_components.png}
+    \caption{Architettura dei componenti di Spark, con Spark Core alla base e i moduli verticali sopra.}
+    \label{fig:spark_components}
+\end{figure}
+
+I componenti dell'ecosistema sono:
+\begin{itemize}
+    \item \textbf{Spark Core:} È il componente base. Gestisce il task scheduling, la gestione della memoria, il recupero dai guasti e fornisce le API fondamentali per creare e manipolare le strutture dati distribuite (gli RDD).
+    
+    \item \textbf{Spark SQL (Structured Data):} È il modulo dedicato all'elaborazione di dati strutturati e tabulari. Permette di usare il linguaggio SQL (o chiamate API equivalenti come \texttt{select}, \texttt{groupBy}, \texttt{join}) su strutture chiamate DataFrame. Integra un motore di ottimizzazione delle query derivato dalle tecnologie dei database relazionali (dato che i creatori di Spark provengono proprio dalla ricerca sui database). Oggi rappresenta il modulo più utilizzato per scrivere applicazioni Spark.
+    
+    \item \textbf{Spark Streaming:} Gestisce l'analisi di dati in tempo reale (near real-time). La sua particolarità didattica è notevole: le API utilizzate per elaborare un flusso (stream) sono identiche a quelle usate per l'elaborazione batch. Se si sa come filtrare un grosso file di testo statico usando il metodo \texttt{filter}, lo stesso identico metodo si utilizza per filtrare un flusso ininterrotto di dati in ingresso.
+    
+    \item \textbf{MLlib (Machine Learning):} È la libreria di Spark dedicata al Machine Learning e al Data Mining. Contiene algoritmi per la classificazione, il clustering e la regressione. Durante la lezione, il professore precisa una limitazione importante: rispetto a librerie come \textit{scikit-learn} (che offrono centinaia di algoritmi), MLlib ne offre molti meno (es. Random Forest, Naive Bayes, Support Vector Machines lineari e reti neurali molto basilari). Il motivo è tecnico: molti algoritmi di Machine Learning richiedono una "visione globale" sui dati per prendere decisioni e non sono facilmente parallelizzabili suddividendoli in fasi di map e reduce. Se l'algoritmo utile al problema non è presente in MLlib perché non parallelizzabile, l'unica soluzione è estrarre un campione ridotto (sample) dei big data ed elaborarlo centralmente su una singola macchina, accettando però una potenziale perdita di informazioni utili.
+    
+    \item \textbf{GraphX:} È una libreria per l'elaborazione dei grafi (ad esempio per calcolare i percorsi minimi o applicare algoritmi come il PageRank). Offre solo API in Scala/Java (per Python esiste GraphFrames).
+\end{itemize}
+
+Per quanto riguarda gli \textbf{Scheduler} (che assegnano le risorse hardware e mettono in coda i job), Spark è estremamente flessibile: può girare su \textbf{YARN} (lo scheduler nativo di Hadoop, spesso preferito nelle aziende perché l'infrastruttura è già esistente), su \textbf{Mesos}, oppure utilizzare il proprio \textbf{Standalone Spark Scheduler}, particolarmente utile per testare ed eseguire il codice localmente (ad esempio sul proprio PC durante lo sviluppo).
+
+\section{Il concetto fondamentale: Resilient Distributed Datasets (RDD)}
+
+Gli RDD, o \textit{Resilient Distributed Datasets}, sono l'astrazione primaria e originaria di Spark. Anche se oggi si preferisce spesso usare i DataFrame per ragioni di efficienza e facilità d'uso, comprendere gli RDD è essenziale per capire cosa accade realmente "sotto il cofano" del framework.
+
+Un RDD è essenzialmente una vasta \textbf{collezione (o lista) distribuita di oggetti}. 
+
+\subsection{Partizionamento e posizionamento in memoria}
+Quando si crea un RDD, Spark non lo mantiene su un solo server, ma lo divide in porzioni più piccole chiamate \textbf{partizioni} (\textit{partitions}). Ogni server (Worker Node) del cluster riceve e mantiene una o più partizioni. Maggiore è il numero di partizioni, maggiore è il parallelismo ottenibile, poiché ogni server processerà i propri dati contemporaneamente agli altri.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 27
+% Tipo: schema
+% Descrizione: Rappresentazione visiva di un RDD suddiviso in 3 partizioni distribuite su 3 Worker node separati (Item 1-4 sul Node 1, ecc.).
+% Punto di inserimento: Qui.
+% File da inserire: rdd_partitions
+
+Di default, se lo spazio lo consente, le partizioni vengono allocate nella \textbf{memoria principale (RAM)} dei vari server. Tuttavia, Spark è intelligente: se l'ammontare dei dati supera la capacità della RAM, le partizioni in eccesso vengono "scaricate" e memorizzate nel \textbf{file system locale} dei server (attenzione: il file system locale, non il file system distribuito HDFS, per mantenere velocità ed evitare il sovraccarico di rete). Pertanto, teoricamente, la generazione di un RDD non dovrebbe mai generare un errore di insufficienza di memoria (\textit{Out Of Memory Error}), proprio per la sua capacità di riversarsi su disco.
+
+\subsection{Immutabilità e Tolleranza ai Guasti (Lineage)}
+Una proprietà controintuitiva ma fondamentale degli RDD è che essi sono \textbf{immutabili}. Una volta creato, il contenuto di un RDD non può essere aggiornato, modificato o sovrascritto. L'unico modo per cambiare i dati è applicare un metodo a un RDD esistente per \textit{creare un nuovo RDD} che conterrà il risultato trasformato.
+
+Perché imporre l'immutabilità? Come chiarito dal professore, il motivo risiede esclusivamente nella \textbf{gestione dei guasti}. 
+Immaginiamo che un RDD sia distribuito su tre server e che il contenuto sia modificabile in corso d'opera. Se il server 2 (che gestisce la seconda partizione) subisce un guasto improvviso, il sistema (che deve essere \textit{fault-tolerant} in automatico) dovrebbe compiere sforzi computazionali enormi per capire esattamente quali record della partizione 2 erano già stati aggiornati e quali no prima del crash, cercando eventualmente di annullare gli aggiornamenti parziali. 
+Rendendo la struttura immutabile, il problema scompare: in caso di guasto del server 2, il sistema sa esattamente come quel RDD originario era stato generato (grazie a un tracciamento storico chiamato \textbf{Lineage} e rappresentato tramite un \textit{Direct Acyclic Graph} - DAG). Per ripristinare il dato, Spark si limiterà a riassegnare a un altro server il compito di ricalcolare da capo quella singola porzione della pipeline, senza curarsi di stati intermedi corrotti.
+
+\subsection{Operazioni sugli RDD: Trasformazioni e Azioni}
+I metodi applicabili a un RDD si dividono rigidamente in due categorie:
+\begin{enumerate}
+    \item \textbf{Trasformazioni (Transformations):} Sono metodi (come \texttt{map}, \texttt{filter}, \texttt{join}) che prendono in input un RDD e restituiscono come output \textbf{un nuovo RDD}. Servono per la manipolazione intermedia dei dati.
+    \item \textbf{Azioni (Actions):} Sono metodi (come \texttt{count}, \texttt{collect}, \texttt{saveAsTextFile}) che forzano il calcolo del risultato finale. Restituiscono variabili locali (che verranno memorizzate sul PC che coordina il lavoro) oppure salvano direttamente i dati su disco.
+\end{enumerate}
+Finché si invocano solo trasformazioni, Spark non esegue alcun calcolo reale (valutazione \textit{lazy}), si limita a prendere nota delle operazioni da fare. L'elaborazione effettiva sui nodi parte solo nel momento in cui viene invocata un'Azione.
+
+\section{Terminologia ed Esecuzione in un Cluster Spark}
+
+Spark utilizza una propria terminologia formale per descrivere le componenti hardware e software in gioco durante l'esecuzione di un programma:
+
+\begin{itemize}
+    \item \textbf{Application:} Il programma utente basato su Spark. È composto dal \textit{Driver program} e dagli \textit{Executor} sul cluster.
+    \item \textbf{Driver program:} È il processo principale (quello in cui risiede il metodo \texttt{main()}) che coordina tutto. Definisce le variabili, dichiara le operazioni da compiere, si connette al cluster e raccoglie il risultato finale.
+    \item \textbf{Worker node:} Qualsiasi macchina fisica (o virtuale) del cluster che viene utilizzata per compiere il calcolo parallelo elaborando frammenti di dati.
+    \item \textbf{Executor:} È il processo concreto avviato all'interno del Worker node. A ogni Executor viene assegnata una certa quantità di memoria RAM e una o più CPU. In un singolo Worker node possono convivere più Executor.
+    \item \textbf{Task:} È la singola unità di lavoro base inviata a un Executor per essere completata (ad esempio, elaborare una singola partizione di dati). L'esigenza fondamentale, come ribadito dal professore, è trovare un compromesso (trade-off) corretto: creare un Executor e assegnargli un task richiede un sovraccarico di sistema (overhead). Se il task analizza un solo record, il tempo perso per avviare il processo è immensamente superiore al tempo di calcolo. Un buon bilanciamento prevede solitamente di allocare un Executor per ciascun blocco del file HDFS (tipicamente 128 MB).
+    \item \textbf{Job e Stage:} Quando si invoca un'Azione nel codice, Spark crea un \textbf{Job}. Questo Job viene suddiviso in \textbf{Stage} successivi.
+\end{itemize}
+
+\subsection{L'importanza degli Stage e delle operazioni di Shuffle}
+Come in MapReduce, la separazione in "Stage" è dettata dal movimento dei dati sulla rete. Finché le operazioni su una partizione non richiedono informazioni presenti su altre partizioni (ad esempio, una semplice applicazione di filtri o di conversioni testo, paragonabili a una \textit{map-only} in Hadoop), i dati rimangono all'interno del server locale. 
+
+Quando invece occorre radunare dati (ad esempio, con un \texttt{reduceByKey} o una \texttt{join}), i dati sparsi sui vari nodi e aventi la stessa chiave devono necessariamente viaggiare sulla rete per finire tutti fisicamente sullo stesso Executor. Questo massiccio trasferimento di dati sulla rete si chiama \textbf{Shuffle} ed è un'operazione estremamente "pesante". 
+Il passaggio dei dati sulla rete definisce un limite esatto: \textbf{uno Shuffle avviene sempre tra la fine di uno Stage e l'inizio del successivo}.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 38
+% Tipo: schema architetturale
+% Descrizione: Rappresentazione dell'esecuzione distribuita. Mostra il Driver Program con lo SparkContext che dialoga con vari Worker Node, ognuno contenente un Executor con cache e task, e sotto il file system (HDFS/S3).
+% Punto di inserimento: Qui.
+% File da inserire: distributed_execution
+
+\subsection{Esecuzione Locale}
+Spark può essere eseguito anche su un singolo computer senza un reale cluster (modalità locale), molto utile per il debug (ad esempio usando Visual Studio Code). In questo caso, il Driver e lo Scheduler locale girano sullo stesso PC. Invece di usare server distinti, il parallelismo viene simulato creando un processo \textit{Executor} associato a un diverso \textit{Thread} della CPU locale per ogni blocco di dati del file system locale. Il programmatore non deve preoccuparsi di gestire manualmente i thread.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 40
+% Tipo: schema architetturale
+% Descrizione: Rappresentazione dell'esecuzione locale su Single PC. Mostra il Driver Program e i finti Worker nodes (thread) rappresentati come Executor che lavorano sul Local File System.
+% Punto di inserimento: Qui.
+% File da inserire: local_execution
+
+\section{Programmazione in Spark con Python}
+
+Spark mette a disposizione API in Scala, Java, Python (PySpark) ed R. Sebbene Scala sia il linguaggio nativo del framework (e preferito in ambito aziendale per questioni di prestazioni), Python è ampiamente utilizzato. La cosa fondamentale, nota il professore, è che \textbf{l'astrazione API è indipendente dal linguaggio}: un metodo per filtrare si chiamerà sempre \texttt{filter}, un metodo per fare join si chiamerà sempre \texttt{join}. Se si impara a risolvere i problemi ragionando tramite le API Spark in Python, passare a Scala o Java comporterà solo l'apprendimento della sintassi del linguaggio, ma non del paradigma risolutivo.
+
+La struttura di base di un programma Spark prevede i seguenti step:
+\begin{enumerate}
+    \item Inizializzazione della configurazione e definizione dell'oggetto \texttt{SparkContext}, che rappresenta la porta d'accesso per comunicare con il cluster e creare gli RDD.
+    \item Definizione del dato in input (es. lettura da file HDFS per generare il primo RDD).
+    \item Applicazione di una catena di \textbf{Trasformazioni} per manipolare gli RDD.
+    \item Invocazione di un'\textbf{Azione} per innescare il calcolo e ottenere il risultato.
+\end{enumerate}
+
+Un aspetto cruciale su cui prestare massima attenzione scrivendo codice è distinguere nettamente tra \textbf{Variabili Locali (del linguaggio Python)} e \textbf{RDD}:
+\begin{itemize}
+    \item \textbf{RDD:} Sono pensati per contenere grandissime moli di dati ("Big Data"). Come spiegato in precedenza, non dovrebbero causare \textit{Out Of Memory Error} perché si avvalgono del disco se la RAM è piena.
+    \item \textbf{Variabili Locali Python:} (Es. stringhe con il nome dei file, oggetti di configurazione, o l'output intero restituito dall'azione \texttt{count()}). Queste risiedono fisicamente nella memoria RAM del PC in cui gira il \textit{Driver program}. Se, per un errore di progettazione, si tenta di scaricare sul Driver l'intero contenuto di un dataset gigantesco memorizzandolo in una variabile Python (ad esempio tramite un'azione inopportuna che restituisce array immensi), il programma andrà inevitabilmente in Out Of Memory Error crashando la macchina locale.
+\end{itemize}
+
+\subsection{Esempio 1: Conteggio delle righe (Line Count)}
+
+Questo esempio basilare illustra come contare il numero di righe di un file di testo. 
+
+\begin{lstlisting}[language=Python]
+from pyspark import SparkConf, SparkContext
+
+if __name__ == "__main__":
+
+    # 1. Variabili locali Python (risiedono sul nodo Driver)
+    conf = SparkConf().setAppName("Spark Line Count")
+    sc = SparkContext(conf=conf)
+    inputFile = "myfile.txt"
+
+    # 2. Creazione di un RDD a partire dal file
+    # linesRDD conterra' un elemento (stringa) per ogni riga del file
+    # Essendo un RDD, e' distribuito sui Worker nodes
+    linesRDD = sc.textFile(inputFile)
+
+    # 3. Applicazione di un'Azione (count)
+    # count() fa partire l'elaborazione distribuita. Restituira' un intero.
+    # L'intero verra' salvato nella variabile locale Python numLines sul Driver
+    numLines = linesRDD.count()
+
+    print("NumLines:", numLines)
+
+    # Chiusura del contesto
+    sc.stop()
+\end{lstlisting}
+
+Notiamo l'estrema sintesi rispetto al codice verboso in Java richiesto da Hadoop. L'Azione \texttt{count()} si occupa dietro le quinte di allocare i contatori distribuiti (come avveniva nella fase di Map) e sommarli. Poiché restituisce un semplice numero intero (\texttt{long int}), la variabile locale \texttt{numLines} non provocherà alcun crash di memoria sul Driver.
+
+\subsection{Esempio 2: Word Count}
+
+Risolviamo ora il classico problema del conteggio delle parole, confrontandolo concettualmente con l'implementazione MapReduce.
+
+\begin{lstlisting}[language=Python]
+from pyspark import SparkConf, SparkContext
+import sys
+
+if __name__ == "__main__":
+    
+    # Variabili locali lette da riga di comando
+    inputFile = sys.argv[1]
+    outputPath = sys.argv[2]
+
+    conf = SparkConf().setAppName("Spark Word Count")
+    sc = SparkContext(conf=conf)
+
+    # Creazione RDD distribuito di partenza
+    lines = sc.textFile(inputFile)
+
+    # TRASFORMAZIONE 1 (Equivalente alla riga: line.split() in un Mapper)
+    # flatMap divide le frasi in parole singole e "appiattisce" il risultato
+    # in modo da non avere liste annidate. Restituisce un nuovo RDD.
+    words = lines.flatMap(lambda line: line.split(sep=' '))
+
+    # TRASFORMAZIONE 2 (Equivalente al Mapper che emette coppie (chiave, valore))
+    # map associa ogni parola al valore numerico 1.
+    # Restituisce un nuovo RDD contenente le tuple: (parola, 1).
+    words_one = words.map(lambda word: (word, 1))
+
+    # TRASFORMAZIONE 3 (Equivalente al Reducer)
+    # reduceByKey e' fondamentale: raggruppa tutti i valori associati alla 
+    # stessa chiave (parola) e applica la funzione fornita (somma) ai valori.
+    # Restituisce l'RDD finale coi conteggi totali.
+    counts = words_one.reduceByKey(lambda c1, c2: c1 + c2)
+
+    # AZIONE
+    # Salva il risultato su disco nel path indicato
+    counts.saveAsTextFile(outputPath)
+
+    sc.stop()
+\end{lstlisting}
+
+\textbf{Analisi del passaggio di dati in rete:}
+\begin{itemize}
+    \item \texttt{flatMap} e \texttt{map}: Entrambi questi metodi operano sui dati localmente. L'Executor che ha in memoria la riga, la divide e le assegna "1" senza bisogno di interrogare gli altri server. Non vi è invio di dati sulla rete. Questo compone un unico \textit{Stage}.
+    \item \texttt{reduceByKey}: Per sommare tutti gli "1" associati alla parola "Data", tutti i nodi che hanno trovato la parola "Data" devono mandare le loro tuple allo stesso server affinché ne faccia la somma finale. Questo comporta un'operazione di \textbf{Shuffle}. C'è quindi un forte passaggio di dati in rete e qui Spark traccerà il confine tra un vecchio Stage e un nuovo Stage esecutivo.
+\end{itemize}
+
+È possibile anche scrivere la pipeline in forma più compatta, concatenando direttamente i metodi l'uno dopo l'altro sulla stessa riga, sebbene l'approccio passo-passo visto sopra risulti più didattico per esplicitare la creazione sequenziale dei vari RDD intermedi immutabili.
+
+% FINE DISPENSA
+
+\vspace{1cm}
+\textbf{Immagini da recuperare}
+\begin{itemize}
+    \item \textbf{Slide 7/8:} Schema MapReduce Iterative Jobs. Da inserire nella Sezione "I limiti di MapReduce nei job iterativi".
+    \item \textbf{Slide 10:} Schema Spark Iterative Jobs con Distributed Memory. Da inserire nella Sezione "La soluzione di Spark: elaborazione in-memory".
+    \item \textbf{Slide 17:} Schema Spark Components (Spark Core, SQL, MLlib ecc). Da inserire all'inizio della Sezione "Struttura e Componenti di Spark".
+    \item \textbf{Slide 27:} Schema Partizioni RDD distribuite sui Worker Node. Da inserire nella Sottosezione "Partizionamento e posizionamento in memoria".
+    \item \textbf{Slide 38:} Schema Architettura Distributed Execution (Driver e Worker Nodes). Da inserire nella Sottosezione "L'importanza degli Stage e delle operazioni di Shuffle" (o alla fine di "Terminologia ed Esecuzione in un Cluster Spark").
+    \item \textbf{Slide 40:} Schema Architettura Local Execution su Single PC. Da inserire nella Sottosezione "Esecuzione Locale".
+\end{itemize}
+
+\vspace{0.5cm}
+\textbf{Problemi da verificare}
+\begin{itemize}
+    \item \textbf{Ambiente lstlisting:} Il codice Python è stato formattato utilizzando l'ambiente standard \texttt{lstlisting}. Assicurati di avere il pacchetto \texttt{listings} importato nel preambolo del tuo documento originale (\texttt{\textbackslash usepackage\{listings\}}), eventualmente configurando i colori per rendere il codice esteticamente gradevole.
+\end{itemize}

@@ -1,2 +1,204 @@
-\chapter{Riepilogo}
-Riassumere in questa sezione i concetti principali del corso.
+\chapter{Thread Level Parallelism (TLP)}
+
+\section{Introduzione e Limiti dell'Instruction Level Parallelism}
+Nelle architetture avanzate, gli sforzi per migliorare le prestazioni si sono a lungo concentrati sull'Instruction Level Parallelism (ILP), ovvero la capacità di eseguire più istruzioni di un singolo programma in parallelo. Tuttavia, è improbabile che ulteriori evoluzioni nell'architettura dei processori o dei compilatori possano ottenere miglioramenti significativi sfruttando esclusivamente l'ILP. Come discusso nelle lezioni precedenti, il limite principale risiede nel fatto che vi è una scarsa possibilità di parallelizzare istruzioni all'interno di un singolo flusso di programma strettamente sequenziale, a causa delle dipendenze sui dati e sui controlli.
+
+D'altra parte, in molte applicazioni esiste una notevole quantità di parallelismo disponibile a un livello più alto: il \textbf{Thread-Level Parallelism (TLP)}. 
+
+\subsection{Il Concetto di Thread}
+Un \textbf{thread} (o "filo" di esecuzione) è un processo separato, dotato di un proprio flusso di istruzioni e di propri dati indipendenti. 
+Un thread può corrispondere a:
+\begin{itemize}
+    \item un processo parziale all'interno di un programma parallelo composto da più processi che cooperano;
+    \item un processo o programma assolutamente indipendente dagli altri.
+\end{itemize}
+
+\subsection{Sfruttare il TLP}
+Vi sono diverse situazioni informatiche in cui è naturale e vantaggioso sfruttare un elevato grado di TLP:
+\begin{itemize}
+    \item \textbf{Applicazioni Server:} I server devono tipicamente fornire capacità di calcolo a molti utenti diversi contemporaneamente. Anche se gli utenti eseguono operazioni simili, i loro flussi di dati e istruzioni sono indipendenti. Ogni utente può quindi sfruttare un thread diverso.
+    \item \textbf{Sistemi Operativi:} Quando il sistema operativo decide di far partire diverse applicazioni in parallelo, ogni applicazione può sfruttare un thread indipendente all'interno del dispositivo di calcolo.
+    \item \textbf{Applicazioni Embedded o Software Specifico:} In alcuni casi, il programma stesso è scritto esplicitamente per esprimere e sfruttare il parallelismo, dividendosi in più thread (esecuzione multi-thread).
+\end{itemize}
+Tuttavia, è importante notare che in alcune applicazioni esistenti (e in programmi puramente sequenziali) risulta ancora molto difficile identificare e sfruttare efficacemente il TLP.
+
+\section{Multithreading: Unire ILP e TLP}
+L'idea fondamentale del \textbf{Multithreading} è combinare i concetti relativi all'Instruction Level Parallelism (ILP) con il parallelismo a livello di thread (TLP). 
+In linea di principio, un processore originariamente orientato all'ILP (come un processore superscalare) può utilizzare il TLP come una nuova \textit{sorgente di istruzioni indipendenti}. Poiché le istruzioni provenienti da thread diversi sono intrinsecamente indipendenti tra loro, il processore può alimentare le proprie unità funzionali in modo molto più efficiente, riducendo i tempi di inattività.
+
+Il multithreading permette a più thread di condividere le unità funzionali di un singolo processore in modo sovrapposto. Per fare ciò, non si duplica l'intera CPU, ma \textbf{si duplica unicamente lo stato privato di ciascun thread}.
+
+\subsection{Requisiti hardware per il Multithreading}
+Per far eseguire correttamente e in modo indipendente diversi thread su un singolo processore, l'architettura deve supportare:
+\begin{enumerate}
+    \item \textbf{Salvataggio indipendente dello stato del thread:} Ogni thread deve possedere un proprio \textit{Register File} (un insieme di registri a uso esclusivo), un proprio \textit{Program Counter (PC)} e le proprie strutture di controllo (come la \textit{Page Table} per la memoria).
+    \item \textbf{Accesso indipendente alla memoria:} Si sfruttano i meccanismi di virtualizzazione della memoria per garantire che ogni thread, al momento di accedere alla memoria, possa operare solo sugli elementi che gli appartengono, senza interferire con i dati degli altri thread.
+    \item \textbf{Meccanismo efficiente di \textit{Context Switch}:} È fondamentale possedere un metodo rapido per cambiare l'elaborazione da un thread all'altro. Quando il processore decide di commutare, deve salvare lo stato del thread corrente, prelevare lo stato del thread successivo e farne partire l'elaborazione.
+\end{enumerate}
+
+\section{Strategie di Multithreading}
+A seconda della metodologia con cui il processore cambia l'elaborazione da un thread all'altro, le architetture multithreading si dividono in tre categorie principali:
+
+\subsection{Fine-Grained Multithreading (Multithreading a grana fine)}
+Nel \textit{fine-grained multithreading}, l'esecuzione di più thread viene intercalata cambiando thread a \textbf{ogni colpo di clock} (generalmente in modalità \textit{round-robin}). Se un thread subisce uno stallo, viene semplicemente saltato e si passa al successivo nella coda.
+\begin{itemize}
+    \item \textbf{Requisito:} Il controllo del processore deve essere molto efficiente per permettere il cambio di stato della CPU a ogni ciclo di clock.
+    \item \textbf{Vantaggio:} Quando un'istruzione si ferma (ad esempio a causa di uno stallo per un calcolo in virgola mobile prolungato), il processore passa subito a un altro thread. Ciò previene le perdite di prestazioni dovute ai cicli a vuoto causati dallo stallo.
+    \item \textbf{Svantaggio:} L'elaborazione e le prestazioni dei singoli thread possono subire rallentamenti, poiché l'esecuzione del proprio flusso viene continuamente interrotta per far spazio agli altri thread.
+\end{itemize}
+
+\subsection{Coarse-Grained Multithreading (Multithreading a grana grossa)}
+In questa strategia, il passaggio a un nuovo thread avviene \textbf{solo quando si verifica uno stallo costoso} (di lunga durata) nel thread attualmente in esecuzione. Fino a quel momento, il thread corrente viene eseguito in modo identico a un normale processore superscalare.
+\begin{itemize}
+    \item \textbf{Vantaggio:} Il meccanismo per cambiare thread può essere meno complesso e meno efficiente rispetto a quello a grana fine, poiché l'operazione viene eseguita meno frequentemente.
+    \item \textbf{Svantaggio:} Non è possibile evitare le perdite di prestazioni derivanti da \textit{stalli brevi} (es. stalli di un solo colpo di clock). Poiché il sistema non cambia thread per stalli minimi, in quei frangenti il processore rimarrà inattivo.
+\end{itemize}
+
+\subsection{Simultaneous Multithreading (SMT)}
+Il \textit{Simultaneous Multithreading} (SMT) è la strategia più avanzata. È una variante del fine-grained multithreading che si fonde con l'architettura dei processori superscalari ad esecuzione \textit{out-of-order}.
+L'obiettivo è far sì che le diverse istruzioni che arrivano al processore da thread diversi vengano mischiate e fornite alle unità funzionali anche all'interno dello \textbf{stesso colpo di clock}.
+
+Ciò è reso possibile da due fattori:
+\begin{enumerate}
+    \item L'elevato numero di registri disponibili nel processore.
+    \item I meccanismi di \textit{register renaming} automatico tipici dei processori superscalari dinamici.
+\end{enumerate}
+Le istruzioni di thread multipli possono essere inviate (fase di \textit{issue}) sfruttando lo scheduling dinamico per risolvere le dipendenze in parallelo in modo altamente efficiente.
+
+\subsection{Confronto visivo dell'occupazione del processore}
+Per comprendere i vantaggi dell'SMT, è utile analizzare l'occupazione degli \textit{issue slots} (slot di invio alle unità funzionali) nel tempo. Immaginiamo un processore in grado di eseguire l'\textit{issue} di 4 istruzioni per colpo di clock.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 10 ("SMT behavior")
+% Tipo: diagramma / grafico a griglia
+% Descrizione: Diagramma slot-occupancy. Sull'asse orizzontale gli issue slots (4 per ciclo), sull'asse verticale i colpi di clock (tempo). Mostra quattro griglie relative a Superscalar, Coarse MT, Fine MT e SMT, evidenziando i cicli a vuoto e l'utilizzo dei thread tramite quadretti colorati.
+% Punto di inserimento: qui di seguito.
+% File da inserire: SMT_behavior_slots
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{capitoli/16_tlp/images/SMT_behavior_slots}
+    \caption{Confronto dell'occupazione degli slot di issue nei diversi modelli di esecuzione.}
+    \label{fig:smt-slots}
+\end{figure}
+
+L'analisi dei quattro scenari rivela dinamiche distinte:
+\begin{itemize}
+    \item \textbf{Superscalare a singolo thread:} Molti slot rimangono vuoti a causa delle dipendenze delle istruzioni e si presentano interi cicli a vuoto ("buchi orizzontali" nel grafico) in corrispondenza degli stalli.
+    \item \textbf{Coarse-Grained MT:} I colpi di clock sono dedicati interamente a un singolo thread. Il cambio di thread avviene in blocco solo dopo che un lungo stallo blocca il primo thread, ma i piccoli stalli all'interno del thread lasciano comunque risorse inutilizzate.
+    \item \textbf{Fine-Grained MT:} A ogni ciclo di clock subentra un thread diverso. Gli stalli lunghi vengono nascosti, ma se in un dato colpo di clock un thread ha solo 1 o 2 istruzioni pronte, gli altri slot di quel ciclo restano vuoti.
+    \item \textbf{Simultaneous MT (SMT):} All'interno di un singolo ciclo di clock (la stessa riga orizzontale), il processore accetta istruzioni provenienti da \textit{thread differenti}. Se il Thread 1 ha solo 2 istruzioni pronte, le restanti 2 unità funzionali vengono assegnate al Thread 2 o 3. Questo garantisce il minor numero possibile di slot vuoti, massimizzando l'efficienza.
+\end{itemize}
+
+\section{Implementazione e Prestazioni del SMT}
+
+\subsection{Implementazione architetturale SMT}
+Per implementare l'SMT su un processore superscalare \textit{out-of-order} è necessario apportare modifiche mirate, garantendo che i dati dei diversi thread non si sovrappongano e non si corrompano a vicenda. I requisiti principali includono:
+\begin{itemize}
+    \item \textbf{Tabella di Renaming per singolo thread:} Serve una tabella dedicata per ogni thread per ricordare in che modo i registri architetturali sono stati rinominati nei registri fisici all'interno delle Reservation Station.
+    \item \textbf{Program Counter (PC) separati:} Indispensabili per mantenere traccia del punto di esecuzione nei diversi flussi di programma in modo indipendente.
+    \item \textbf{Reorder Buffer (ROB) separati:} L'architettura deve permettere alle istruzioni di più thread di andare in \textit{commit} in modo corretto. Un Reorder Buffer condiviso confonderebbe i risultati; è pertanto obbligatorio un ROB separato per ogni thread per riordinare correttamente le istruzioni del medesimo flusso al termine dell'esecuzione fuori ordine.
+\end{itemize}
+
+\subsection{Prestazioni: SMT rispetto a Single-Thread (ST)}
+La valutazione delle prestazioni evidenzia che l'architettura SMT garantisce miglioramenti ("Speedup") misurabili rispetto a un'esecuzione Single-Thread, ma con differenze sostanziali a seconda della tipologia di dati elaborati.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lc|lc}
+\toprule
+\textbf{Programmi Floating Point} & \textbf{Speedup} & \textbf{Programmi Interi} & \textbf{Speedup} \\
+\midrule
+wupwise & $\approx 1.19$ & gzip & $\approx 1.42$ \\
+swim & $\approx 1.10$ & perlbmk & $\approx 1.25$ \\
+mgrid & $\approx 0.98$ & gap & $\approx 1.26$ \\
+applu & $\approx 0.97$ & vortex & $\approx 1.11$ \\
+mesa & $\approx 1.33$ & bzip2 & $\approx 1.37$ \\
+galgel & $\approx 1.05$ & twolf & $\approx 1.12$ \\
+art & $\approx 1.30$ & vpr & $\approx 1.24$ \\
+equake & $\approx 0.93$ & gcc & $\approx 1.21$ \\
+facerec & $\approx 1.33$ & mcf & $\approx 1.12$ \\
+ammp & $\approx 1.27$ & crafty & $\approx 1.16$ \\
+fma3d & $\approx 1.19$ & parser & $\approx 1.28$ \\
+sixtrack & $\approx 1.40$ & eon & $\approx 1.26$ \\
+\bottomrule
+\end{tabular}
+\caption{Speedup stimato dell'architettura SMT rispetto a ST per diversi benchmark.}
+\label{tab:smt_speedup}
+\end{table}
+
+\textbf{Conclusioni sulle prestazioni:}
+\begin{enumerate}
+    \item I vantaggi del SMT rispetto all'ST sono \textbf{più alti e costanti per i programmi con numeri interi}.
+    \item I programmi in \textbf{virgola mobile (floating point) mostrano un'elevata variabilità}. Sebbene in alcuni casi l'aumento di prestazioni sia notevole, in altri casi (come \texttt{mgrid}, \texttt{applu}, \texttt{equake}) lo speedup è inferiore a $1.0$, indicando uno svantaggio prestazionale nell'eseguire questi programmi tramite SMT rispetto alla modalità ST.
+\end{enumerate}
+
+\section{Esempi di Processori e Tendenze di Mercato}
+
+\subsection{Esempi storici di architetture SMT}
+Alcuni dei processori di punta che hanno introdotto e adottato storicamente il Simultaneous Multithreading includono il Pentium 4 e l'IBM Power5. Osservando l'evoluzione di queste macchine (riassunte in Tabella \ref{tab:cpu_examples}), si nota che nei processori successivi il numero di istruzioni per fase (Fetch, Issue, Execute) e il numero di unità funzionali sono aumentati per sfruttare il mix di thread. Tuttavia, emergeva prepotentemente il problema del **consumo di potenza**, stimato a livelli molto alti per supportare tale architettura.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{llccc}
+\toprule
+\textbf{Processore} & \textbf{Microarchitettura} & \textbf{Fetch/Issue/Exec.} & \textbf{Unità Funzionali} & \textbf{Clock / Potenza} \\
+\midrule
+Intel Pentium 4 & Speculativa dinamica, SMT, deep pipeline & 3 / 3 / 4 & 7 int, 1 FP & 3.8 GHz / 115 W \\
+AMD Athlon 64 FX & Speculativa dinamica schedulata & 3 / 3 / 4 & 6 int, 3 FP & 2.8 GHz / 104 W \\
+IBM Power5 & Speculativa dinamica, SMT, Dual core & 8 / 4 / 8 & 6 int, 2 FP & 1.9 GHz / $\sim$80 W \\
+Intel Itanium 2 & Stile EPIC, scheduling statico & 6 / 5 / 11 & 9 int, 2 FP & 1.6 GHz / 130 W \\
+\bottomrule
+\end{tabular}
+}
+\caption{Confronto di caratteristiche fisiche ed architetturali di processori di fascia alta.}
+\label{tab:cpu_examples}
+\end{table}
+
+\subsection{Tendenze dell'industria}
+Analizzando l'enorme spesa in termini di transistor e consumi, il mercato ha deviato la propria traiettoria. Attualmente, la tendenza dell'industria non è quella di creare "mega-processori" introducendo l'SMT all'interno di architetture superscalari speculative sempre più aggressive.
+La scelta dei progettisti è orientata invece verso l'implementazione di \textbf{architetture Multi-core} (più core CPU su un singolo die) con un supporto meno aggressivo alla multiscissione (multiple issue) e al multithreading interno al singolo core. L'obiettivo è ottenere sistemi molto più agili, efficienti e performanti nella suddivisione dei task generali.
+
+\section{Caso di Studio: Processore Sun T1 (Niagara)}
+Un esempio architetturale di grandissimo interesse rispetto all'implementazione del TLP è il \textbf{Sun T1}, un processore introdotto nel 2005 e specificatamente orientato ai server.
+A differenza dei concorrenti dell'epoca, il Sun T1 si è concentrato esclusivamente sullo sfruttamento del Thread Level Parallelism (TLP) piuttosto che sull'ILP. 
+
+Il throughput (volume di calcolo) viene raggiunto tramite la combinazione di multi-core e multithreading:
+\begin{itemize}
+    \item Il chip contiene \textbf{8 processori (core)}.
+    \item Ogni core è in grado di eseguire \textbf{4 thread} in parallelo.
+\end{itemize}
+Il dispositivo gestisce pertanto l'impressionante numero di $8 \times 4 = 32$ thread simultanei.
+
+\subsection{Architettura del Core T1}
+All'interno del singolo core, viene utilizzata una strategia di tipo \textbf{Fine-Grained Multithreading}. A ogni colpo di clock, un nuovo thread viene preso in carico per fornire istruzioni.
+\begin{itemize}
+    \item \textbf{Pipeline:} Ogni core implementa una pipeline RISC standard a 6 stadi (i classici 5 stadi più un ulteriore stadio dedicato esclusivamente al meccanismo di switch da un thread all'altro).
+    \item \textbf{Gestione degli stalli:} Quando un thread deve fermarsi per attese significative (come cache miss), viene bypassato nello scheduling (scavalcato). Il processore entra effettivamente in stato di "stallo" solo quando \textit{tutti e 4 i thread} del core sono contemporaneamente fermi o in attesa di memoria/unità funzionali.
+    \item \textbf{Nascondere le latenze:} I ritardi (delay) relativi alle istruzioni di \texttt{Load} e \texttt{Branch} richiedono 3 colpi di clock. Cambiando un thread a ogni ciclo, il tempo di attesa viene completamente assorbito dall'esecuzione di istruzioni degli altri thread, riducendo quasi a zero le inefficienze.
+\end{itemize}
+
+\subsection{Struttura globale del chip}
+A livello globale, gli 8 core sono collegati in una struttura simmetrica:
+\begin{itemize}
+    \item Una singola \textbf{Unità Floating Point (FPU) condivisa} tra tutti gli 8 core.
+    \item 4 Banchi di memoria Cache L2 (uno ogni due core), ognuno collegato alla memoria principale.
+    \item Una rete di interconnessione centrale detta \textbf{Crossbar Switch} che mette in comunicazione i core, le cache L2 e la FPU.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 17 ("T1 architecture")
+% Tipo: Schema a blocchi testuale / Diagramma logico
+% Descrizione: Illustra la connessione tra gli 8 core, la crossbar switch, la FPU condivisa e i 4 banchi di cache L2 (ciascuno connesso alla memoria).
+% Punto di inserimento: qui di seguito.
+% File da inserire: T1_architecture_diagram
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{capitoli/16_tlp/images/T1_architecture_diagram}
+    \caption{Schema architetturale del chip Sun T1 con 8 core, Crossbar Switch, e 4 cache L2.}
+    \label{fig:t1-arch}
+\end{figure}
+
+\textit{Osservazione storica:} Il progetto del Sun T1 (noto come OpenSPARC) fu reso disponibile \textit{open source} per il mondo della ricerca. Tuttavia, il professore sottolinea che la simulazione architetturale fornita non risultava molto efficiente per scopi accademici poiché, per via della complessità hardware, la \textit{crossbar switch} originale era emulata via software tramite un piccolo processore interno e l'ausilio di tabelle, rallentando enormemente la valutazione prestazionale nei simulatori.
