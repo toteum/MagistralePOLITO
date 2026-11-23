@@ -1,0 +1,221 @@
+\chapter{Multimedia Networking e Quality of Service (QoS)}
+
+Internet è nata originariamente con un modello di servizio \textit{Best-Effort}, in cui il protocollo IP non fornisce alcuna garanzia riguardo alla banda disponibile, al ritardo di consegna o alla probabilità di perdita dei pacchetti. Questo approccio è sufficiente e persino ottimale per il traffico web tradizionale (come la navigazione o il download di file), in cui un ritardo aggiuntivo di qualche secondo non compromette l'utilità del servizio. 
+
+Tuttavia, l'evoluzione delle reti ha introdotto applicazioni multimediali di rete che presentano requisiti molto più stringenti. L'obiettivo della \textbf{Quality of Service (QoS)} è proprio quello di definire quanto bene la rete riesca a gestire e soddisfare i requisiti specifici di queste applicazioni avanzate.
+
+\section{Applicazioni Multimediali e Loro Requisiti}
+
+Le moderne applicazioni di rete possono essere classificate in base alla loro tolleranza al ritardo e alla natura del traffico generato:
+\begin{itemize}
+    \item \textbf{Comunicazioni Audio/Video (VoIP, Videocall):} Richiedono un flusso continuo bidirezionale con bassa latenza per mantenere la naturalezza della conversazione.
+    \item \textbf{Streaming Video (VoD - Video on Demand):} Come YouTube o Netflix. Si tratta della consegna continua di blocchi di dati (chunk) audio/video nel tempo. A differenza della navigazione web, l'utente non genera molto traffico di ritorno.
+    \item \textbf{Realtà Virtuale (VR) e Realtà Aumentata (AR):} Richiedono ritardi estremamente bassi per evitare la cinetosi (motion sickness) nell'utente.
+    \item \textbf{Tactile Internet:} Applicazioni emergenti in cui un operatore remoto interagisce fisicamente con un ambiente distante (es. chirurgia da remoto o controllo robotico). Richiede un \textit{feedback} tattile in tempo reale, il che impone requisiti di latenza estremi.
+\end{itemize}
+
+\subsection{Real-time vs Non-real-time Streaming}
+È fondamentale distinguere il tipo di streaming, in quanto i requisiti di rete cambiano drasticamente:
+\begin{itemize}
+    \item \textbf{Traffico Delay-Sensitive (Real-time):} Applicazioni come la diretta di un evento sportivo, una virtual classroom o le chiamate audio interattive. In questi casi, il ritardo (\textit{delay}) è il parametro più critico. L'utente vuole ricevere l'informazione il prima possibile (ad esempio, vedere un gol in tempo reale senza subire spoiler dall'ambiente circostante).
+    \item \textbf{Traffico Throughput-Sensitive (Non-real-time/VoD):} Nel caso di film on-demand, l'utente è disposto ad attendere qualche secondo per il caricamento iniziale (fase di buffering). In questo scenario, il parametro più critico non è il ritardo assoluto, ma il \textbf{throughput} e la costanza nella ricezione, per garantire che la riproduzione sia continua e senza interruzioni.
+\end{itemize}
+
+\subsection{Metriche Fondamentali della QoS}
+I requisiti delle applicazioni si traducono in quattro metriche principali che la rete deve cercare di ottimizzare:
+\begin{enumerate}
+    \item \textbf{Ritardo (Delay):} Il tempo impiegato da un pacchetto per viaggiare dal mittente al destinatario (One-way delay). Per comunicazioni audio interattive, il ritardo deve essere mantenuto sotto i \textbf{150 ms} (il limite percettivo umano per una conversazione naturale). Per il Tactile Internet, il \textit{Round Trip Time} (RTT) deve essere inferiore a \textbf{1 ms} per restituire una sensazione tattile realistica.
+    \item \textbf{Variazione del Ritardo (Jitter):} Rappresenta la differenza di ritardo subita dai vari pacchetti appartenenti allo stesso flusso. Se un server trasmette frame video in modo equidistante nel tempo, l'ideale sarebbe riceverli con lo stesso pattern temporale. Un jitter elevato altera questo pattern, rendendo la riproduzione "a scatti".
+    \item \textbf{Perdita di Pacchetti (Packet Loss):} Nelle applicazioni multimediali (real-time media), la perdita deve essere contenuta idealmente sotto l'1-2\%. Perdere pacchetti significa perdere frame video o campioni audio, causando artefatti visivi o glitch sonori.
+    \item \textbf{Throughput:} La velocità di trasmissione disponibile deve eccedere il bitrate del media con un certo margine, permettendo all'applicazione di adattare la qualità senza blocchi (stalls).
+\end{enumerate}
+
+\subsection{Gestione del Jitter a Livello Applicativo (Playout Buffer)}
+Per gestire le variazioni di ritardo (jitter) senza intervenire sulla rete, le applicazioni di streaming (es. Netflix) utilizzano un \textbf{playout buffer}. 
+Un video è composto da una sequenza di immagini (frame) trasmesse con un rate specifico (es. 24, 25, 30 o 60 fps). L'applicazione lato client riceve i pacchetti, che a causa del jitter arrivano con ritardi irregolari, e li accumula in un buffer prima di iniziare la riproduzione. 
+Questo ritardo iniziale intenzionale (di 1 o 2 secondi) permette di riprodurre poi i frame alla velocità costante richiesta (es. 25 fps), assorbendo eventuali pacchetti in ritardo. Solo se il buffer si svuota completamente a causa di rallentamenti severi, la riproduzione si bloccherà (la classica "rotellina di caricamento").
+
+Nel caso dell'audio, il segnale analogico viene campionato. Per la voce, il campionamento avviene tipicamente a 8 kHz (un campione ogni $125\,\mu\text{s}$) e ogni campione è rappresentato su 8 bit, richiedendo un throughput minimo garantito di $64\text{ kbps}$.
+
+\section{Il Problema della Congestione e le Soluzioni Preventive}
+
+Il problema principale che degrada la QoS è il ritardo variabile causato dalla \textbf{congestione} nei router. 
+Il ritardo in un router non è fisso: dipende dal carico istantaneo. Quando un router riceve simultaneamente un numero di pacchetti superiore alla sua capacità di smaltimento, i pacchetti vengono messi in coda (buffer). Più pacchetti ci sono in coda, maggiore sarà l'attesa per i pacchetti successivi.
+
+\subsection{Limiti dell'Overprovisioning}
+Una soluzione apparentemente banale è l'\textbf{overprovisioning}: installare cavi più potenti e veloci (es. passaggio dal 4G al 5G). Tuttavia, trasmettere dati più velocemente non risolve alla radice il problema; al contrario, trasferire più dati in meno tempo può concentrare il traffico, facendo sì che un router si ritrovi a dover processare un picco simultaneo di pacchetti ancora maggiore, portando a un riempimento più rapido dei buffer e causando comunque congestione. 
+
+Pertanto, per fornire garanzie reali (necessarie per clienti o servizi di fascia alta disposti a pagare tariffe premium), è essenziale implementare meccanismi attivi a livello di rete. L'obiettivo ideale sarebbe mantenere i router utilizzati ben al di sotto della loro capacità massima (es. 50\%), bilanciando la necessità dell'operatore di ottimizzare le risorse con quella di non saturare la rete.
+
+\section{Meccanismi di Rete per la Quality of Service}
+Per fornire QoS, i router devono implementare operazioni specifiche, suddivisibili in tre macro-categorie: classificazione del traffico, algoritmi di schedulazione e controllo del traffico in ingresso.
+
+\subsection{Classificazione del Traffico}
+Il primo passo affinché un router possa privilegiare un'applicazione delay-sensitive (es. VoIP) rispetto a un file transfer è capire a quale categoria appartiene il pacchetto in transito.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/06 - QoS/images/classification}
+    \caption{Classificazione del traffico in base alla categoria a cui appartiene.}
+    \label{fig:classification}
+\end{figure}
+
+La classificazione si basa sull'analisi degli \textit{header} dei pacchetti, specificamente sulla \textbf{quintupla (5-tuple)}:
+\begin{enumerate}
+    \item Indirizzo IP sorgente
+    \item Indirizzo IP destinazione
+    \item Protocollo di trasporto (es. TCP, UDP)
+    \item Porta sorgente
+    \item Porta destinazione
+\end{enumerate}
+Il router non ispeziona il \textit{payload} (il contenuto utile del pacchetto) sia per ragioni di privacy, sia perché il contenuto è frequentemente cifrato. 
+Inoltre, siccome i router del \textit{core} devono processare milioni di pacchetti al secondo, questi algoritmi non girano su CPU general purpose, ma sono implementati direttamente in hardware tramite circuiti dedicati come \textbf{ASIC} (Application Specific Integrated Circuit) o memorie \textbf{CAM} (Content Addressable Memory). Qualsiasi intelligenza artificiale o albero decisionale impiegato deve poter essere tradotto per funzionare a queste altissime velocità hardware.
+
+\subsection{Algoritmi di Schedulazione dei Pacchetti (Packet Scheduling)}
+Una volta classificati i pacchetti in diverse code, il router deve decidere l'ordine con cui estrarli e inviarli sul link di uscita.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 14
+% Tipo: diagramma
+% Descrizione: Rappresentazione visiva della coda FIFO
+% Punto di inserimento: Inizio spiegazione FIFO
+% File da inserire: placeholder_fifo
+
+
+\subsubsection{FIFO (First In, First Out)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/06 - QoS/images/fifo}
+    \caption{Rappresentazione del FIFO (First In, First Out).}
+    \label{fig:fifo}
+\end{figure}
+
+È l'approccio standard delle reti Best-Effort. Tutti i pacchetti finiscono in un'unica coda e vengono serviti nel medesimo ordine in cui sono arrivati. Non offre alcun controllo QoS.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 15
+% Tipo: diagramma
+% Descrizione: Rappresentazione del Priority Queuing con più code
+% Punto di inserimento: Spiegazione Priority Queuing
+% File da inserire: placeholder_priority
+
+\subsubsection{Priority Queuing}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/06 - QoS/images/priority}
+    \caption{Rappresentazione del Priority Queuing con più code.}
+    \label{fig:priority}
+\end{figure}
+
+Il traffico viene diviso in code con priorità diverse (es. classe alta, media, bassa). Il router trasmette sempre i pacchetti della coda a priorità maggiore finché questa non è vuota. Solo in quel momento passa alla coda successiva. 
+Questo metodo è eccellente per garantire latenze minime al traffico premium, ma presenta un grave rischio: lo \textbf{starving} (morte per inedia) del traffico a bassa priorità. Se il traffico ad alta priorità è continuo, i pacchetti di bassa priorità potrebbero attendere indefinitamente senza mai essere serviti.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 16
+% Tipo: diagramma
+% Descrizione: Rappresentazione del Round Robin tra code diverse
+% Punto di inserimento: Spiegazione Round Robin
+% File da inserire: placeholder_roundrobin
+
+\subsubsection{Round Robin (RR)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/06 - QoS/images/roundrobin}
+    \caption{Rappresentazione del Round Robin tra code diverse.}
+    \label{fig:roundrobin}
+\end{figure}
+
+Per risolvere il problema dello starving, il router passa da una coda all'altra in modo ciclico. Preleva un pacchetto dalla prima coda, poi uno dalla seconda, poi uno dalla terza, per poi ricominciare. Sebbene garantisca a tutti di essere serviti (fairness), non permette di privilegiare efficacemente una classe rispetto all'altra, annullando di fatto il concetto di priorità.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 17
+% Tipo: diagramma
+% Descrizione: Funzionamento del Weighted Fair Queueing con pesi espliciti
+% Punto di inserimento: Spiegazione WFQ
+% File da inserire: placeholder_wfq
+
+\subsubsection{Weighted Fair Queueing (WFQ)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/06 - QoS/images/wfq}
+    \caption{Funzionamento del Weighted Fair Queueing con pesi espliciti.}
+    \label{fig:wfq}
+\end{figure}
+
+È un ibrido tra Priority Queuing e Round Robin ed è l'approccio più utilizzato. Ad ogni coda viene assegnato un peso ($w_i$). Durante il ciclo RR, il router preleva un numero di pacchetti proporzionale al peso della coda. 
+Ad esempio, supponiamo di avere tre code: Blu (peso 1/6), Verde (peso 3/6), Gialla (peso 2/6). Nel suo turno, la coda Verde vedrà processare 3 pacchetti, la Gialla 2 e la Blu 1. 
+In questo modo si privilegia il traffico più importante (es. video associato alla coda verde), senza però affamare mai le classi inferiori.
+
+\subsection{Switching Capacity e Speed-up}
+Il ritardo nei router non è dovuto solo alle code in uscita, ma anche al tempo impiegato dalla struttura interna del router (\textbf{switching fabric}) per spostare fisicamente un pacchetto dalla porta di ingresso alla porta di uscita.
+Affinché il router non crei colli di bottiglia interni, la sua capacità di trasferimento interna (transfer rate) deve essere rigorosamente maggiore della somma delle velocità dei link di ingresso. 
+Per esempio, se un router ha 5 porte in ingresso ciascuna a $10\text{ Mbps}$, la \textit{switching fabric} deve operare almeno a $50\text{ Mbps}$, per poter gestire il caso peggiore in cui tutte le porte ricevano simultaneamente un pacchetto. Nella realtà, per contenere i costi, gli apparati spesso non coprono l'assoluto caso peggiore teorico, confidando in una distribuzione statistica del traffico.
+
+\subsection{Controllo del Traffico: Policing e Shaping}
+Per evitare che i router si trovino a dover gestire raffiche improvvise di pacchetti, la rete può imporre ai flussi di rispettare un determinato \textit{throughput medio}, controllando come i pacchetti entrano nella rete.
+
+\subsubsection{Token Bucket}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/06 - QoS/images/tokenbucket}
+    \caption{Rappresentazione del Token Bucket.}
+    \label{fig:tokenbucket}
+\end{figure}
+
+Il Token Bucket permette di limitare la velocità media, consentendo però al traffico bursty (esplosivo, tipico del trasferimento file) di verificarsi. 
+Funziona inserendo idealmente dei "gettoni" (token) in un secchio a un rate costante $R$. Il secchio ha una capacità massima di $B$ gettoni. 
+Quando un host vuole inviare un pacchetto, deve "spendere" un token. 
+Se l'host non trasmette nulla per un po', accumula token (fino a $B$). Quando deciderà di trasmettere (traffico bursty), potrà inviare immediatamente $B$ pacchetti alla massima velocità del link, consumando i token accumulati. Una volta esauriti, sarà costretto a inviare alla velocità media $R$ con cui si generano i token.
+Questo approccio è tipicamente usato per il \textbf{Policing}: se un utente invia più pacchetti dei token disponibili, i pacchetti in eccesso vengono semplicemente scartati o de-prioritizzati.
+
+\subsubsection{Leaky Bucket}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.26\textwidth]{capitoli/06 - QoS/images/leakybucket}
+    \caption{Rappresentazione del Leaky Bucket.}
+    \label{fig:leakybucket}
+\end{figure}
+
+A differenza del Token Bucket, il Leaky Bucket non ammette traffico bursty, ma forza i pacchetti ad assumere un profilo temporale perfettamente regolare e costante. I pacchetti che arrivano a raffiche vengono inseriti in un buffer e fatti "gocciolare" fuori dalla rete a un rate costante. 
+Questo approccio è usato per lo \textbf{Shaping}: non si scartano i pacchetti eccedenti, ma li si rallenta (mettendoli in coda) per dare una "forma" (shape) regolare al traffico, limitando al minimo la congestione a valle.
+
+Nella pratica, i router implementano spesso una combinazione: un \textit{Token Bucket} seguito da un \textit{Leaky Bucket}. In questo modo si controlla la frequenza di trasmissione assorbendo le raffiche in modo controllato.
+
+\section{Ingegneria del Traffico e Pianificazione della Rete}
+Oltre alla gestione in tempo reale dei pacchetti, un operatore può attuare operazioni su scale temporali più ampie.
+
+\subsection{Network Engineering}
+È un'operazione \textit{a priori}. L'operatore dimensiona la rete, decide la topologia, dove stendere i cavi ad alta capacità e dove posizionare i router più performanti. Questo si basa su stime statistiche (sapendo che non tutti gli utenti trasmettono contemporaneamente) per limitare preventivamente il numero di utenti per risorse.
+
+\subsection{Traffic Engineering}
+È un'operazione dinamica. Una volta costruita la topologia, l'operatore può decidere di modificare l'instradamento per bilanciare il carico, evitando che alcuni link siano congestionati mentre altri rimangono inutilizzati. 
+Per farlo, si monitora continuamente la rete costruendo una \textbf{Matrice di Traffico (Traffic Matrix)}. 
+Le celle della matrice rappresentano la quantità di traffico (in byte o Mbps) inviata da una certa sorgente (es. subnet X) a una destinazione (es. subnet Y) in un intervallo di tempo (es. ogni 10 minuti).
+Monitorando l'evoluzione di questa matrice, e applicando modelli predittivi (anche basati su Machine Learning), l'operatore può prevedere picchi di carico (es. durante il Black Friday) e aggiornare proattivamente i costi dei percorsi (es. tramite protocolli come OSPF) per dirottare interi flussi di dati su percorsi alternativi e scarichi.
+
+\section{Architetture per la Quality of Service}
+Nel corso degli anni, l'IETF ha proposto due architetture principali per standardizzare la QoS su IP.
+
+\subsection{Integrated Services (IntServ)}
+È stato il primo framework proposto e si ispira direttamente al concetto di \textit{commutazione di circuito} tipico della vecchia telefonia. 
+Prima di iniziare a trasmettere, l'applicazione utilizza un protocollo di segnalazione chiamato \textbf{RSVP} (Resource Reservation Protocol) per richiedere una prenotazione esplicita delle risorse (es. $8\text{ kbps}$) lungo tutto il percorso, \textit{end-to-end}.
+Se tutti i router lungo il tragitto dalla sorgente alla destinazione accettano (Admission Control), la banda viene riservata e tenuta bloccata, garantendo un servizio perfetto.
+\textbf{Problemi e Svantaggi:} 
+L'architettura ha un overhead eccessivo. Ogni router deve mantenere in memoria le informazioni di stato per \textit{ogni singolo flusso} (per-flow state). Essendo Internet composta da milioni di flussi simultanei, questo modello risulta assolutamente non scalabile e oggi non è di fatto utilizzato.
+
+\subsection{Differentiated Services (DiffServ)}
+Per abbassare il livello di complessità, è stato introdotto il DiffServ, attualmente il framework più utilizzato, specialmente nel \textit{core} degli ISP e nelle reti aziendali (Enterprise).
+DiffServ abbandona l'idea della prenotazione end-to-end e per singolo flusso. Adotta invece un approccio basato su \textbf{classi aggregate}.
+\begin{itemize}
+    \item Il traffico in ingresso alla rete viene classificato da router di confine (edge router).
+    \item Il router etichetta i pacchetti scrivendo un codice (DSCP - Differentiated Services Code Point) all'interno dell'header IP (nel campo \textit{Type of Service} in IPv4 o \textit{Traffic Class} in IPv6). È fondamentale che questa operazione la compia l'operatore ai bordi della sua rete e non l'utente finale, per evitare che un utente tagghi malevolmente tutto il proprio traffico come classe "Premium" per ottenere priorità massima.
+    \item I router interni al dominio (core routers) non mantengono stati di flusso. Semplicemente leggono il campo DSCP, riconoscono la classe e applicano comportamenti predefiniti (chiamati PHB - \textit{Per-Hop Behaviors}), instradando il pacchetto nella coda corrispondente (es. usando il WFQ).
+\end{itemize}
+Questo rende il sistema \textit{stateless} per il core della rete, estremamente scalabile e leggero da gestire. Questo meccanismo di mapping delle classi si interfaccia anche con altre tecnologie (come le categorie di accesso WMM nel Wi-Fi o i bearer nel 4G/5G).
+

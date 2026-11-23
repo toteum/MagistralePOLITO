@@ -1,0 +1,904 @@
+\chapter{Introduzione all'Instruction Set ARM e ambiente Keil $\mu$Vision}
+
+In questo capitolo si entra nel vivo dell'\textit{instruction set} del processore ARM Cortex-M3. Come si vedrà, l'ISA di ARM cambia in parecchi dettagli rispetto al RISC-V studiato in precedenza, ma va nella stessa direzione: i principi fondamentali (per esempio il fatto che alla memoria si accede \emph{solo} tramite istruzioni di load/store) restano identici, mentre cambiano alcuni dettagli e compaiono caratteristiche nuove e molto interessanti, prima fra tutte l'esecuzione condizionata di (quasi) tutte le istruzioni.
+
+Il capitolo è organizzato in tre parti:
+\begin{enumerate}
+    \item le caratteristiche generali dell'ISA e il modello dei registri (registri speciali, registri di sistema, flag ed esecuzione condizionata);
+    \item una breve introduzione all'ambiente di sviluppo e simulazione \textbf{Keil $\mu$Vision}, con l'analisi del file \texttt{startup.s} del progetto template;
+    \item un primo esempio di programma eseguito nel simulatore, seguito dall'approfondimento sui flag aritmetici (carry, borrow, overflow) e sulle istruzioni di confronto.
+\end{enumerate}
+
+% =====================================================================
+\section{Caratteristiche principali dell'Instruction Set ARM}
+
+Riprendendo quanto introdotto nel capitolo precedente, le caratteristiche principali dell'instruction set ARM sono le seguenti.
+
+\begin{itemize}
+    \item \textbf{Ogni istruzione può essere eseguita in modo condizionato.} Non solo i salti, ma (quasi) tutte le istruzioni possono essere associate a una condizione sui flag: se la condizione non è verificata l'istruzione non ha effetto. 
+    \item \textbf{Architettura load/store.} Come nel RISC-V:
+    \begin{itemize}
+        \item le istruzioni di elaborazione dei dati (\textit{data processing}) operano \emph{solo} sui registri;
+        \item la maggior parte di queste istruzioni ha un \textbf{formato a tre operandi}: due sorgenti e una destinazione (in alcuni casi si può anche ``risparmiare'' un operando);
+        \item accanto all'ALU è presente il \textbf{barrel shifter}, che permette di effettuare operazioni aggiuntive (scorrimenti, rotazioni) su uno degli operandi coinvolti, ottenendo manipolazioni di bit ad alta velocità;
+        \item per accedere alla memoria esistono istruzioni specifiche, con modalità di indirizzamento potenti che prevedono l'\textit{auto-indexing} (aggiornamento automatico del registro base);
+        \item i tipi di dato trasferiti vanno dai 32 bit agli 8 bit: tipicamente si accede alla parola completa (\textit{word} a 32 bit) oppure a un singolo byte;
+        \item esistono istruzioni flessibili di load e store \emph{multipli}, che trasferiscono più registri con una sola istruzione.
+    \end{itemize}
+    \item \textbf{Estensione dell'instruction set tramite coprocessori.} Aggiungendo coprocessori si può aumentare il numero di istruzioni disponibili. Oggi è molto diffuso, per esempio, aggiungere coprocessori che rendono più efficiente la moltiplicazione di matrici, e quindi istruzioni dedicate ad algoritmi di intelligenza artificiale (ma non solo).
+\end{itemize}
+
+% =====================================================================
+\section{Il set di registri del Cortex-M3}
+
+Il Cortex-M3 dispone di \textbf{16+2 registri a 32 bit} (Figura~\ref{fig:registri_cortex_m3}). I tipi di dato supportati sono:
+\begin{itemize}
+    \item \textbf{byte}: 8 bit;
+    \item \textbf{halfword}: 16 bit;
+    \item \textbf{word}: 32 bit.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/18_ARM_ISA_intro/images/registri_cortex_m3.png}
+    \caption{Set di registri del Cortex-M3: \texttt{r0}--\texttt{r12} di uso generale, \texttt{r13} (SP) con le due copie \texttt{Sp\_main} e \texttt{Sp\_proc}, \texttt{r14} (LR), \texttt{r15} (PC) e il registro di stato \texttt{xPSR}.}
+    \label{fig:registri_cortex_m3}
+\end{figure}
+
+I registri sono nominati da \texttt{R0} a \texttt{R15}. Dei 16 registri ``di uso generale'', però, \textbf{tre sono riservati} a funzioni particolari:
+\begin{itemize}
+    \item \texttt{R13} è lo \textbf{stack pointer} (SP);
+    \item \texttt{R14} è il \textbf{link register} (LR);
+    \item \texttt{R15} è il \textbf{program counter} (PC).
+\end{itemize}
+Questi tre registri, in pratica, non vanno usati per l'elaborazione dei dati. Il ``+2'' del conteggio si riferisce al registro di stato \texttt{xPSR} e alla presenza di una \textbf{replica dello stack pointer}: oltre allo stack pointer principale (\texttt{Sp\_main}, MSP) esiste uno stack pointer alternativo (\texttt{Sp\_proc}, PSP) che può essere usato in \textit{thread mode}. Il motivo per cui servono due stack pointer è chiarito più avanti, parlando dei modi operativi e del registro \texttt{CONTROL}.
+
+\subsection{Il Program Counter (R15)}
+
+Quando il processore esegue in \textbf{stato ARM}:
+\begin{itemize}
+    \item tutte le istruzioni sono lunghe 32 bit;
+    \item tutte le istruzioni devono essere allineate alla \textit{word};
+    \item di conseguenza il valore del PC è significativo nei bit \([31:2]\), mentre i bit \([1:0]\) sono sempre uguali a zero, perché un'istruzione non può essere allineata all'halfword o al byte.
+\end{itemize}
+
+Bisogna però ricordare che il Cortex-M3 utilizza il set \textbf{Thumb-2}, che mescola istruzioni a 32 bit e istruzioni a 16 bit. Gli indirizzi delle istruzioni possono quindi essere multipli di 4 (istruzioni a 32 bit) oppure soltanto multipli di 2 (istruzioni a 16 bit, che occupano due byte). In ogni caso l'instruction set non è flessibile come quello dell'8086, dove un'istruzione poteva occupare da 1 fino a 16--17 byte: qui esistono solo i due formati, 16 e 32 bit, e non si va oltre.
+
+A differenza di altri processori, come quelli della famiglia 80x86, ARM \textbf{permette di scrivere direttamente nel PC}, perché il program counter è mappato sul registro \texttt{R15} e fa parte del banco dei registri. Il suo valore può quindi essere copiato, modificato, usato in una somma, come quello di qualsiasi altro registro. Proprio per questo occorre fare molta attenzione: scrivere in \texttt{R15} equivale a eseguire un salto.
+
+\subsection{Il Link Register (R14)}
+
+\texttt{R14} è usato come \textbf{link register} (LR): quando si esegue un'istruzione di \textit{branch with link} (salto a subroutine), vi viene salvato automaticamente l'indirizzo di ritorno, calcolato a partire dal PC.
+
+Per tornare da una subroutine chiamata con un \textit{branch with link}, quindi, non serve un'istruzione dedicata di tipo \texttt{RET}: basta copiare il contenuto di \texttt{R14} in \texttt{R15}, cioè riportare nel program counter l'indirizzo di ritorno salvato:
+\begin{lstlisting}[morecomment={[l]{;}}]
+    MOV r15, r14     ; PC <- LR
+    MOV pc, lr       ; stessa istruzione, scritta con gli alias
+\end{lstlisting}
+Come si vede, sono ammessi gli \textbf{alias} \texttt{PC} per \texttt{R15} e \texttt{LR} per \texttt{R14} (e \texttt{SP} per \texttt{R13}).
+
+L'invito è a non usare questi registri per altri scopi, soprattutto il program counter. \texttt{R14} in certi contesti può essere ``sporcato'' e usato come registro di appoggio, ma bisogna fare attenzione: se in quel momento contiene un indirizzo di ritorno, usarlo in modo diverso lo distrugge e il ritorno dalla subroutine non funzionerà più.
+
+\subsection{Lo Stack Pointer (R13)}
+
+\texttt{R13} è lo \textbf{stack pointer}. Lo stack ha in ARM una rilevanza molto alta: i registri disponibili sono pochi, quindi serve una struttura di appoggio in cui salvare dati temporanei durante l'elaborazione, e la soluzione proposta dall'architettura è appunto lo stack, gestito tramite il puntatore contenuto in \texttt{R13}. Anche \texttt{R13} potrebbe essere usato come un registro qualsiasi, ma è bene non farlo.
+
+Lo stack pointer viene \textbf{aggiornato in modo autonomo}:
+\begin{itemize}
+    \item \textbf{al boot}, il suo valore iniziale viene caricato dall'hardware leggendolo dalla \textit{vector table};
+    \item \textbf{durante l'esecuzione}, ogni volta che viene eseguita un'istruzione orientata allo stack.
+\end{itemize}
+Lo stack pointer sarà molto importante anche nella gestione delle interruzioni: a differenza di quanto accade in altre architetture, in ARM è il processore stesso che, all'arrivo di un'eccezione, salva automaticamente sullo stack alcune informazioni. Oltre all'uso automatico da parte del processore, lo stack potrà naturalmente essere sfruttato anche dal programmatore, per esempio nella scrittura di funzioni.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/18_ARM_ISA_intro/images/stack_pointer_ivt.png}
+    \caption{Lo stack pointer \texttt{R13} e la vector table: il primo elemento della tabella (indirizzo \texttt{0x00000000}) contiene il valore iniziale dello stack pointer, caricato dall'hardware al reset.}
+    \label{fig:stack_pointer_ivt}
+\end{figure}
+
+\subsubsection{Inizializzazione al reset}
+La \textit{Interrupt Vector Table} (IVT) è inizialmente allocata nella parte più bassa della memoria, a partire dall'indirizzo 0 (Figura~\ref{fig:stack_pointer_ivt}). I primi 4 byte, all'indirizzo \texttt{0x00000000}, non contengono l'indirizzo di una routine ma il \textbf{top dello stack}.
+
+Questo significa che, se si vuole preparare lo stack in una certa zona di memoria (solitamente RAM, perché lo stack deve poter essere scritto), occorre fare in modo che compilatore e linker, quando il programma viene caricato in ROM (nel nostro caso in Flash), scrivano in quella posizione l'indirizzo del top dello stack. La sequenza al reset è la seguente:
+\begin{enumerate}
+    \item il processore legge la word all'indirizzo \texttt{0x00000000} e la copia in \texttt{R13}: lo stack pointer è inizializzato (questa è una delle prime cose che fa, oltre ad altri settaggi che si vedranno più avanti);
+    \item legge la word all'indirizzo \texttt{0x00000004}, che contiene l'indirizzo del \textbf{reset handler}, e salta a quell'indirizzo, iniziando l'elaborazione.
+\end{enumerate}
+In generale ogni interruzione ha (o dovrebbe avere) da qualche parte una funzione che viene chiamata nel momento in cui l'interruzione si attiva; nel caso del reset questo accade quando si preme il pulsante di reset o quando si accende il sistema.
+
+Questo è ciò che accade in \textbf{bare metal}, cioè senza sistema operativo, ed è il modo in cui si lavorerà inizialmente: il codice verrà scritto direttamente nel reset handler, partendo dalla configurazione di base che il processore ha subito dopo il reset. Con progetti più complessi questo processo verrà in parte mascherato: il compilatore dovrà, per esempio, inizializzare le variabili che si vogliono avere in RAM già con un certo valore, e per farlo deve eseguire del codice proprio subito dopo il reset. In quel caso non si scriverà più nel reset handler, ma si entrerà nel proprio codice in un punto preciso, che sarà banalmente un \texttt{main}.
+
+Infine, la \textbf{priorità delle interruzioni decresce all'aumentare del loro indice} nella tabella (in alcuni casi la priorità è configurabile, mentre ovviamente non lo è la posizione nella tabella). L'eccezione a priorità più alta è il reset, seguita dall'interruzione non mascherabile (NMI) e poi dai vari \textit{fault} (hard fault, memory management fault, ecc.).
+
+% =====================================================================
+\section{Modi operativi, livelli di accesso e registri di sistema}
+
+\subsection{Modi operativi e livelli di accesso}
+Per supportare un sistema operativo che distingua tra codice privilegiato e non privilegiato, il processore prevede:
+\begin{itemize}
+    \item \textbf{due modi operativi}:
+    \begin{itemize}
+        \item \textit{thread mode}: al reset o dopo il ritorno da un'eccezione;
+        \item \textit{handler mode}: quando si verifica un'eccezione;
+    \end{itemize}
+    \item \textbf{due livelli di accesso}:
+    \begin{itemize}
+        \item \textit{user level}: accesso limitato alle risorse;
+        \item \textit{privileged level}: accesso a tutte le risorse.
+    \end{itemize}
+\end{itemize}
+L'\textbf{handler mode è sempre privilegiato}. Un'applicazione utente normale dovrebbe lavorare in thread mode e user level; quando si gestisce un'eccezione, o nella fase di avvio e configurazione, si lavora invece con accesso privilegiato a tutte le risorse. Si noti che dopo il reset il processore si trova in \textbf{thread mode privilegiato}.
+
+\subsection{Registri di sistema}
+Oltre ai registri visti, il processore dispone di alcuni registri di configurazione:
+\begin{itemize}
+    \item \textbf{BASEPRI} (\textit{Base Priority Mask register}): permette di definire una soglia tale per cui le eccezioni ``oltre'' quella soglia non riescono a interrompere. Il professore lo spiega in termini di indice della vector table: si potrebbe voler mascherare, per esempio, tutte le eccezioni da SVCall in giù, impostando una soglia di 12 in modo che tutte quelle di indice maggiore o uguale non possano interrompere. Ovviamente il reset e l'interruzione non mascherabile non possono essere mascherati.
+    \item \textbf{PRIMASK}: registro di maschera a un solo bit. Quando vale 1 blocca tutte le interruzioni tranne l'NMI e l'hard fault, cioè impedisce l'attivazione di tutte le eccezioni a priorità configurabile. Tipicamente indica che si sta già eseguendo una routine di interruzione e che non si vogliono accettare interruzioni annidate: le sole che possono ancora interrompere sono l'NMI e l'hard fault.
+    \item \textbf{FAULTMASK}: impedisce l'attivazione di tutte le eccezioni eccetto l'NMI (quindi è più restrittivo di PRIMASK, perché maschera anche l'hard fault).
+    \item \textbf{CONTROL}: controlla quale stack viene usato e il livello di privilegio del software quando il processore è in thread mode; se implementata, indica anche se lo stato della FPU è attivo. È il registro di sistema su cui si lavorerà principalmente.
+\end{itemize}
+
+
+
+\subsection{Il registro CONTROL}
+Il registro \texttt{CONTROL} usa i seguenti bit:
+\begin{itemize}
+    \item \textbf{CONTROL[2]} (solo Cortex-M4 e Cortex-M7):
+    \begin{itemize}
+        \item \(=0\): FPU non attiva;
+        \item \(=1\): FPU attiva.
+    \end{itemize}
+    Nel nostro caso questo bit è sempre a zero, perché il Cortex-M3 non ha un'unità per i numeri in virgola mobile.
+    \item \textbf{CONTROL[1]}:
+    \begin{itemize}
+        \item \(=0\) in handler mode: è selezionato l'MSP; in handler mode non è possibile usare uno stack alternativo;
+        \item \(=0\) in thread mode: è usato lo stack pointer di default, l'MSP;
+        \item \(=1\) in thread mode: è usato lo stack pointer alternativo, il PSP.
+    \end{itemize}
+    \item \textbf{CONTROL[0]} (non presente nel Cortex-M0):
+    \begin{itemize}
+        \item \(=0\): thread mode, stato privilegiato;
+        \item \(=1\): thread mode, stato utente.
+    \end{itemize}
+\end{itemize}
+
+I bit 1 e 0 servono quindi a stabilire da dove si parte (da un contesto privilegiato o non privilegiato) e quale stack pointer si sta usando. Avere due stack pointer significa avere uno stack per l'elaborazione privilegiata e uno per l'elaborazione dell'utente normale. Il problema emergerà nella gestione delle eccezioni: quando, partendo da un certo stato, si scatena un'eccezione e si passa a un altro stato (più privilegiato, meno privilegiato o ugualmente privilegiato), per gestirla bisogna capire da dove si arriva, cioè se si stava usando il \textit{main stack pointer} (MSP) o lo stack pointer alternativo (PSP). Il registro \texttt{CONTROL} aiuta proprio a ricostruire questa situazione.
+
+Il bit 0 permette inoltre di cambiare il livello di accesso. Un esempio d'uso tipico è quello di un sistema operativo: terminata la configurazione di tutti gli elementi necessari a un'applicazione, l'OS passa il controllo all'applicazione utente, ma prima le toglie la possibilità di riconfigurare alcune parti del processore, portandola in thread mode a livello utente. In questo modo si può scegliere se permettere qualsiasi configurazione oppure essere restrittivi con l'utente.
+
+% =====================================================================
+\section{Il Program Status Register e i flag}
+
+Il \textbf{Program Status Register} (PSR), già introdotto nel capitolo precedente, può essere letto per intero oppure suddiviso in tre parti: quella relativa all'applicazione (APSR, con i flag), quella relativa allo stato di esecuzione del programma (EPSR, con i bit IT e Thumb) e quella che riporta il numero dell'ultima interruzione che ha interrotto il processore (IPSR, campo ISRNUM). La disposizione dei campi è riportata in Figura~\ref{fig:psr_flag}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/18_ARM_ISA_intro/images/psr_flag.png}
+    \caption{Disposizione dei campi nel Program Status Register: flag \texttt{N Z C V Q} e \texttt{GE} (APSR), bit \texttt{IT}, \texttt{T} e \texttt{ICI/IT} (EPSR), numero dell'eccezione \texttt{ISRNUM} (IPSR).}
+    \label{fig:psr_flag}
+\end{figure}
+
+I \textbf{flag} saranno fondamentali, anche perché nel processore studiato in precedenza (RISC-V) non esistevano. I quattro flag di condizione sono \textbf{N} (negative), \textbf{Z} (zero), \textbf{C} (carry) e \textbf{V} (overflow). Il loro significato dipende dal tipo di istruzione che li ha aggiornati, come riassunto in Tabella~\ref{tab:condition_flags}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}lp{4.5cm}p{5.5cm}@{}}
+        \toprule
+        \textbf{Flag} & \textbf{Istruzione logica} & \textbf{Istruzione aritmetica} \\
+        \midrule
+        Negative (\(N=1\)) & Nessun significato & Il bit 31 del risultato vale 1: indica un numero negativo nelle operazioni con segno \\
+        Zero (\(Z=1\)) & Il risultato è tutto a zero & Il risultato dell'operazione è zero \\
+        Carry (\(C=1\)) & Dopo un'operazione di shift, nel carry è rimasto un `1' & Il risultato è più grande di 32 bit \\
+        oVerflow (\(V=1\)) & Nessun significato & Il risultato è più grande di 31 bit: indica una possibile corruzione del bit di segno nei numeri con segno \\
+        \bottomrule
+    \end{tabular}
+    \caption{Significato dei flag di condizione per istruzioni logiche e aritmetiche.}
+    \label{tab:condition_flags}
+\end{table}
+
+L'interpretazione dei flag richiede di ricordare bene l'aritmetica in complemento a due: come già visto con il RISC-V, in un processore tutte le operazioni sono in complemento a due, a meno di dichiarare che i valori sono senza segno (solo positivi). I flag servono anche a costruire operazioni su dati più grandi dei registri: avendo registri interi a 32 bit, per eseguire un'operazione a 64 bit bisogna capire se nelle operazioni intermedie si è verificato un riporto (o un prestito) da propagare. Questi aspetti sono approfonditi nella Sezione~\ref{sec:flag_aritmetici}.
+
+% =====================================================================
+\section{Esecuzione condizionata}
+\label{sec:esecuzione_condizionata}
+
+La maggior parte degli instruction set permette di eseguire in modo condizionato \emph{solo i salti}: per esempio nel RISC-V un salto ``se uguale'' viene eseguito solo se il confronto tra i due registri ha dato esito di uguaglianza.
+
+ARM fa una scelta diversa: \textbf{riutilizzando l'hardware di valutazione delle condizioni}, rende condizionate anche tutte le altre istruzioni, aumentando di fatto il numero di istruzioni disponibili.
+\begin{itemize}
+    \item Tutte le istruzioni contengono un \textbf{campo di condizione} che determina se la CPU le eseguirà.
+    \item Le istruzioni non eseguite occupano comunque \textbf{un ciclo}: devono completare il loro ciclo per permettere il fetch e la decodifica delle istruzioni successive. In pratica l'istruzione la cui condizione è falsa viene trasformata in una \texttt{NOP} (viene ``flushata''), in modo analogo a quanto visto nel RISC-V quando bisognava eliminare un'istruzione dalla pipeline.
+\end{itemize}
+
+\subsection{Perché conviene}
+L'esecuzione condizionata elimina la necessità di molti salti, che mandano in stallo la pipeline. Nel Cortex-M3 il salto viene risolto completamente nella fase di \textit{execute} della pipeline a 3 stadi: se il salto viene preso, le istruzioni già prelevate devono essere scartate e la pipeline va riempita di nuovo (le slide parlano di ``3 cicli per riempirla''), il che significa che \textbf{un salto preso fa perdere due colpi di clock}. Il \textit{branch delay} è quindi pari a 2.
+
+Si consideri un caso tipico: a seconda dell'esito di un confronto precedente si deve assegnare un valore diverso a una variabile. Scritto con i salti, il codice paga quasi sempre i due colpi di clock di penalità. ARM suggerisce invece di affiancare le istruzioni che modificano il registro e di associare a ciascuna una condizione (``se erano uguali assegna questo valore, se non erano uguali assegna quest'altro''). Nell'esempio più semplice, con due rami e condizioni complementari, una sola delle due istruzioni verrà davvero eseguita:
+\begin{itemize}
+    \item un'istruzione costa un colpo di clock ma non viene eseguita (diventa una NOP);
+    \item l'altra costa un colpo di clock e viene eseguita;
+\end{itemize}
+per un totale di due colpi di clock, mentre con un salto preso, \emph{senza contare} l'istruzione che effettivamente aggiorna il valore, se ne perdono già due. In sintesi l'esecuzione condizionata:
+\begin{itemize}
+    \item permette di scrivere codice in linea molto denso, senza salti;
+    \item spesso fa sì che la penalità di tempo dovuta alle istruzioni condizionate non eseguite sia minore dell'\textit{overhead} del salto o della chiamata a subroutine che altrimenti servirebbe;
+    \item riduce quindi il numero effettivo di colpi di clock e aumenta le prestazioni.
+\end{itemize}
+
+\begin{osservazione}[Importante per l'esame]
+All'esame verrà chiesto di scrivere una funzione in assembler. Non verrà detto esplicitamente di usare istruzioni condizionate, ma il loro utilizzo è \textbf{molto gradito}: nella griglia di valutazione l'uso (anche di una sola istruzione condizionata diversa dai salti) può valere un ``+2'' o, se assente, un ``$-2$''.
+\end{osservazione}
+
+Con questo processore non sarà possibile osservare direttamente i cicli di clock: né la scheda né il simulatore offrono questa granularità. Con la scheda si può misurare il tempo, e il simulatore permette un calcolo abbastanza accurato delle tempistiche attese, ma non si avrà mai visibilità al livello del singolo ciclo.
+
+\subsection{Il campo di condizione}
+Nel formato a 32 bit delle istruzioni ARM, i \textbf{4 bit più significativi} (bit \([31:28]\)) costituiscono il campo \texttt{Cond}; i bit restanti contengono opcode e operandi. Le condizioni possibili sono riportate in Tabella~\ref{tab:condition_field}.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{@{}llp{8.2cm}@{}}
+        \toprule
+        \textbf{Codice} & \textbf{Suffisso} & \textbf{Condizione sui flag (significato)} \\
+        \midrule
+        0000 & EQ & Z set (uguale) \\
+        0001 & NE & Z clear (diverso) \\
+        0010 & HS / CS & C set (maggiore o uguale, senza segno) \\
+        0011 & LO / CC & C clear (minore, senza segno) \\
+        0100 & MI & N set (negativo) \\
+        0101 & PL & N clear (positivo o zero) \\
+        0110 & VS & V set (overflow) \\
+        0111 & VC & V clear (nessun overflow) \\
+        1000 & HI & C set e Z clear (maggiore, senza segno) \\
+        1001 & LS & C clear oppure Z set (minore o uguale, senza segno) \\
+        1010 & GE & N e V entrambi set oppure entrambi clear, cioè \(N=V\) (\(\geq\), con segno) \\
+        1011 & LT & N set e V clear, oppure N clear e V set, cioè \(N\neq V\) (\(<\), con segno) \\
+        1100 & GT & Z clear e \(N=V\) (\(>\), con segno) \\
+        1101 & LE & Z set oppure \(N\neq V\) (\(\leq\), con segno) \\
+        1110 & AL & sempre (\textit{always}) \\
+        1111 & NV & riservato \\
+        \bottomrule
+    \end{tabular}
+    \caption{Codifica del campo di condizione (bit \([31:28]\)) delle istruzioni ARM.}
+    \label{tab:condition_field}
+\end{table}
+
+Su questa tabella si possono fare alcune osservazioni:
+\begin{itemize}
+    \item le condizioni \texttt{HS}, \texttt{LO}, \texttt{HI}, \texttt{LS} si basano su C e Z e servono per confronti tra numeri \emph{senza segno}; \texttt{GE}, \texttt{LT}, \texttt{GT}, \texttt{LE} si basano su N, V e Z e servono per confronti tra numeri \emph{con segno};
+    \item la condizione ``uguale'' controlla che \(Z=1\): il confronto precedente è stato fatto, per esempio, con una sottrazione (o con un'operazione logica come lo XOR) il cui risultato è zero quando i due valori sono identici, e quindi il flag Z viene posto a 1. Specularmente ``diverso'' controlla che \(Z=0\).
+\end{itemize}
+
+\subsection{Usare e aggiornare il campo di condizione}
+Per eseguire un'istruzione in modo condizionato basta \textbf{aggiungere come suffisso la condizione} desiderata. Per esempio un'istruzione di somma ha la forma
+\begin{lstlisting}[morecomment={[l]{;}}]
+    ADD   r0, r1, r2      ; r0 = r1 + r2  (in realta' ADDAL)
+\end{lstlisting}
+dove la sintassi prevede prima il registro destinazione e poi i due sorgenti. Questa istruzione viene eseguita sempre: formalmente sarebbe \texttt{ADDAL}, ma la condizione \texttt{AL} non si scrive, si aggiunge un suffisso solo quando si vuole sfruttare l'esecuzione condizionata. Per eseguirla solo se il flag di zero è settato si scrive:
+\begin{lstlisting}[morecomment={[l]{;}}]
+    ADDEQ r0, r1, r2      ; se Z = 1 allora ...
+                          ; ... r0 = r1 + r2
+\end{lstlisting}
+Se la condizione non è verificata l'istruzione viene semplicemente scartata.
+
+Perché l'esecuzione condizionata abbia senso, i flag devono essere stati aggiornati da un'istruzione precedente. \textbf{Per default le istruzioni di elaborazione dei dati non modificano i flag}, a parte le istruzioni di confronto, per le quali aggiornare i flag è l'unico effetto. Per far sì che un'istruzione aggiorni i flag occorre settare il suo \textbf{bit S}, cioè aggiungere il suffisso \texttt{S} all'istruzione (dopo l'eventuale condizione):
+\begin{lstlisting}[morecomment={[l]{;}}]
+    ADDS  r0, r1, r2      ; r0 = r1 + r2
+                          ; ... e aggiorna i flag
+\end{lstlisting}
+Il motivo di questa scelta è proprio legato all'esecuzione condizionata: ci possono essere istruzioni di cui non interessa se il risultato è zero, negativo o ha generato un carry, e che quindi non devono ``sporcare'' i flag impostati da un confronto precedente; se invece un'operazione va tracciata, lo si dice esplicitamente con la \texttt{S}.
+
+\subsection{Un esempio}
+\label{subsec:esempio_condizionato}
+Si vuole realizzare:
+\[
+\text{se } R4 = R3 \text{ allora } R0 = R1, \qquad \text{altrimenti } R0 = R2.
+\]
+Chi è abituato all'assembler pensa subito a un codice con un salto. Con le istruzioni condizionate la strategia è diversa: prima si confrontano i due registri, per esempio con una sottrazione che aggiorna i flag (esistono anche istruzioni dedicate al confronto, viste più avanti), poi si eseguono due istruzioni con condizioni complementari:
+\begin{lstlisting}[morecomment={[l]{;}}]
+    SUBS   R4, R4, R3    ; R4 = R4 - R3, aggiorna i flag
+    MOVEQ  R0, R1        ; se Z = 1 (R4 era uguale a R3): R0 = R1
+    MOVNE  R0, R2        ; se Z = 0 (erano diversi):     R0 = R2
+\end{lstlisting}
+Grazie alla \texttt{S} della sottrazione, dopo la prima istruzione i flag sono aggiornati; delle due istruzioni successive una sola verrà eseguita.
+
+Facendo un conto rapido: ogni istruzione costa un colpo di clock, quindi il frammento costa in tutto \textbf{3 colpi di clock}, qualunque sia l'esito del confronto. Con un salto, nel caso in cui il salto venga preso, si avrebbe un colpo di clock per il confronto, due per il salto preso e uno per l'istruzione che assegna il valore: già \textbf{4 colpi di clock}. L'obiettivo di queste istruzioni è proprio eliminare ogni colpo di clock superfluo. Nella Sezione~\ref{sec:esempio_simulatore} lo stesso esempio viene scritto in entrambe le versioni ed eseguito nel simulatore.
+
+% =====================================================================
+\section{L'ambiente di sviluppo Keil $\mu$Vision}
+
+\subsection{Che cos'è}
+Lo strumento di sviluppo usato nel corso è \textbf{Keil MDK-Arm} (\textit{Microcontroller Development Kit}), l'ambiente di sviluppo per dispositivi Cortex e Arm che include i tool \textbf{$\mu$Vision}. Le slide fanno riferimento alla versione 5.41 (settembre 2024); esistono versioni più recenti (il professore cita la 5.46, e nei laboratori LABINF potrebbe esserci la 5.47), che però non sono sostanzialmente cambiate.
+
+L'IDE $\mu$Vision riunisce in un unico ambiente:
+\begin{itemize}
+    \item la gestione dei progetti;
+    \item l'ambiente di esecuzione (\textit{run-time environment});
+    \item gli strumenti di build;
+    \item l'editing del codice sorgente;
+    \item il debug dei programmi.
+\end{itemize}
+Il \textbf{debugger} di $\mu$Vision permette di testare, verificare e ottimizzare il codice; include le funzionalità tradizionali come breakpoint semplici e complessi, finestre di \textit{watch}, controllo dell'esecuzione, e dà piena visibilità sulle periferiche del dispositivo.
+
+Il progetto non si limita quindi a ``scrivere un file di testo, compilarlo ed eseguirlo'': permette di sviluppare per diversi tipi di core (a noi interessa il Cortex-M3), di usare librerie relative al System-on-Chip, e quindi di configurare e far partire correttamente tutte le periferiche che circondano il microcontrollore, emulandone anche il comportamento. Il codice può essere:
+\begin{itemize}
+    \item \textbf{simulato} nel simulatore di Keil, eventualmente con l'emulatore grafico della scheda sviluppato negli anni al Politecnico;
+    \item \textbf{caricato sulla Flash} del microcontrollore ed eseguito sulla scheda, leggendo i valori dei registri direttamente dall'hardware.
+\end{itemize}
+
+\subsection{Installazione}
+L'MDK si scarica da \url{https://www.keil.com/download/product/}. Esistono a quanto pare versioni per Linux e Mac, ma il consiglio è di usare una \textbf{macchina virtuale Windows}: le macchine virtuali gestiscono correttamente anche le porte USB, quindi ci si può collegare senza problemi al dispositivo di debug (JTAG) della scheda.
+
+Durante il download viene chiesto di inserire i propri dati. È importante usare l'account istituzionale:
+\begin{itemize}
+    \item \textit{First Name}: nome; \textit{Last Name}: cognome;
+    \item \textit{email}: \texttt{<nome.cognome>@studenti.polito.it};
+    \item \textit{Company}: Politecnico di Torino;
+    \item \textit{Which device are you using?}: LPC1768.
+\end{itemize}
+Il motivo è pratico: ARM fornisce gratuitamente al Politecnico (con un po' di lavoro burocratico) licenze professionali del tool per i numerosi studenti dei corsi; se le installazioni risultano associate al Politecnico, ARM vede che il tool è effettivamente usato da centinaia di persone e continua a concedere le licenze. Resta comunque una scelta personale.
+
+\subsubsection{Il pacchetto legacy per l'LPC1768}
+Il microcontrollore usato, l'NXP \textbf{LPC1768}, è un po' vecchio ed è ormai \textit{deprecato}: nelle nuove versioni di Keil non compare più tra i dispositivi installati. Quando si apre un progetto, Keil segnala che il dispositivo LPC17xx non è stato trovato e chiede se lo si vuole installare: bisogna rispondere di sì. Si apre il \textit{Pack Installer}, dal quale va cercato e installato il pacchetto \textbf{LPC1700\_DFP} (\url{https://www.keil.arm.com/packs/lpc1700_dfp-keil/devices/}). Ovunque si troverà scritto che è deprecato e sconsigliato: va installato comunque, perché è ciò che permette di far partire correttamente i progetti del corso. Durante l'installazione bisogna controllare che la cartella di destinazione sia quella corretta.
+
+\subsection{I template e la struttura di un progetto}
+Nella pagina del corso (cartella del materiale, sottocartella ARM) si trovano i PDF delle lezioni, gli \textbf{esempi} e i \textbf{template}:
+\begin{itemize}
+    \item i template sono progetti di partenza ``puliti'', da cui avviare Keil con un doppio clic;
+    \item negli esempi vengono caricati i progetti svolti a lezione o dai dottorandi.
+\end{itemize}
+I template crescono nel corso del semestre, man mano che vengono introdotte nuove periferiche (pulsanti, joystick, ecc.).
+
+Alcune avvertenze sui template:
+\begin{itemize}
+    \item sono stati aggiornati per la versione 5.41 di Keil; tra gli studenti circolano versioni vecchie, che vanno provate prima di usarle perché potrebbero non essere compatibili con il Keil nuovo;
+    \item l'esame si svolge nei laboratori LABINF, sui PC del laboratorio: con versioni di Keil più recenti, un template troppo vecchio potrebbe non trovare il compilatore o contenere keyword non più valide;
+    \item conviene scaricare lo zip e \textbf{rinominare la cartella}, creando progetti diversi in cartelle diverse.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/18_ARM_ISA_intro/images/cartella_template.png}
+    \caption{Cartella degli esempi: ogni progetto (a partire da \texttt{00\_ASM\_template}) contiene parecchi file; si consiglia di creare progetti diversi in cartelle diverse.}
+    \label{fig:cartella_template}
+\end{figure}
+
+Un progetto (Figura~\ref{fig:cartella_template}) contiene diverse cartelle e alcuni file:
+\begin{itemize}
+    \item il file di progetto, con estensione \texttt{.uvprojx} (sulle slide \texttt{ASM\_template.uvproj}), riconoscibile dall'icona verde di Keil: con un doppio clic si apre Keil sul progetto;
+    \item alcuni file che memorizzano la disposizione dell'interfaccia grafica scelta dall'utente (finestre, font, colori\ldots). Hanno un'estensione del tipo \texttt{.uvguix.<nomeutente>}: se il progetto viene riaperto da un altro utente Windows, Keil crea un nuovo file con il nome di quell'utente, lasciando i precedenti come ``spazzatura''. Si possono cancellare, rinominare o tenere;
+    \item cartelle con la configurazione del debug, i \textit{listing}, i file oggetto e altri elementi; una cartella \texttt{Source} conterrà le sottocartelle delle varie periferiche (si vedrà più avanti).
+\end{itemize}
+Il progetto di base, per il debug software, contiene un solo gruppo di sorgenti con un solo file: lo \texttt{startup.s}, che viene aperto all'avvio.
+
+\subsection{Il file \texttt{startup.s}}
+
+Lavorando in bare metal, il codice va scritto a partire dal reset handler. Il file \texttt{startup.s} (Figura~\ref{fig:startup_reset_handler}) non è stato scritto da noi, ma contiene una serie di informazioni che è importante capire. Il suo compito, nel template, è sostanzialmente ``non fare nulla, se non portare l'esecuzione al reset handler''.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/18_ARM_ISA_intro/images/startup_reset_handler.png}
+    \caption{Il file \texttt{startup.s} aperto in $\mu$Vision: le sue funzionalità si limitano a portare l'esecuzione al reset handler (che nel template si trova attorno alla riga 125).}
+    \label{fig:startup_reset_handler}
+\end{figure}
+
+\subsubsection{Aree, costanti simboliche e stack}
+Il file definisce diverse \textbf{aree} di lavoro: aree dedicate ai dati (in RAM), al programma (in Flash/ROM), allo stack, allo heap (anch'esso in RAM). Permette inoltre di definire \textbf{costanti simboliche} con la direttiva \texttt{EQU}. La parte iniziale è la seguente:
+\begin{lstlisting}[morecomment={[l]{;}}]
+Stack_Size      EQU     0x00000200
+
+                AREA    STACK, NOINIT, READWRITE, ALIGN=3
+Stack_Mem       SPACE   Stack_Size
+__initial_sp
+
+Heap_Size       EQU     0x00000200
+
+                AREA    HEAP, NOINIT, READWRITE, ALIGN=3
+__heap_base
+Heap_Mem        SPACE   Heap_Size
+__heap_limit
+
+                PRESERVE8
+                THUMB
+\end{lstlisting}
+Il significato è:
+\begin{itemize}
+    \item \texttt{Stack\_Size EQU 0x00000200} definisce la costante simbolica \texttt{Stack\_Size}, pari a 200 esadecimale: è la dimensione dello stack in byte;
+    \item \texttt{AREA STACK, NOINIT, READWRITE, ALIGN=3} definisce un'area chiamata \texttt{STACK}, non inizializzata, di lettura/scrittura, allineata a \(2^3 = 8\) byte;
+    \item \texttt{Stack\_Mem SPACE Stack\_Size} pone l'etichetta \texttt{Stack\_Mem} all'inizio dell'area e riserva \texttt{Stack\_Size} byte liberi;
+    \item subito dopo lo spazio riservato si trova l'etichetta \texttt{\_\_initial\_sp}: è il \textbf{top dello stack}, il valore con cui verrà inizializzato lo stack pointer.
+\end{itemize}
+L'indirizzo effettivo dell'area dipende dalla mappa di memoria del sistema. Supponendo, per esempio, che l'area di RAM inizi all'indirizzo \texttt{0x10000000}, l'area \texttt{STACK} parte da lì, vengono lasciati liberi \texttt{0x200} byte e l'etichetta \texttt{\_\_initial\_sp} viene a trovarsi all'indirizzo
+\[
+\texttt{0x10000000} + \texttt{0x200} = \texttt{0x10000200}.
+\]
+Questo è esattamente il valore che si osserverà in \texttt{R13} all'avvio della simulazione. Lo stack cresce verso indirizzi decrescenti: si parte dal top e, a ogni scrittura, lo stack pointer decresce (di 4 o 8 posizioni a seconda di ciò che si scrive). Lo heap è definito in modo analogo.
+
+\subsubsection{La vector table}
+Il primo uso di \texttt{\_\_initial\_sp} si trova nella \textbf{vector table}:
+\begin{lstlisting}[morecomment={[l]{;}}]
+; Vector Table Mapped to Address 0 at Reset
+                AREA    RESET, DATA, READONLY
+                EXPORT  __Vectors
+
+__Vectors       DCD     __initial_sp              ; Top of Stack
+                DCD     Reset_Handler             ; Reset Handler
+                DCD     NMI_Handler               ; NMI Handler
+                DCD     HardFault_Handler         ; Hard Fault Handler
+                DCD     MemManage_Handler         ; MPU Fault Handler
+                DCD     BusFault_Handler          ; Bus Fault Handler
+                DCD     UsageFault_Handler        ; Usage Fault Handler
+                DCD     0                         ; Reserved
+                ...
+                DCD     SVC_Handler               ; SVCall Handler
+                DCD     DebugMon_Handler          ; Debug Monitor Handler
+                DCD     0                         ; Reserved
+                DCD     PendSV_Handler            ; PendSV Handler
+                DCD     SysTick_Handler           ; SysTick Handler
+
+                ; External Interrupts
+                DCD     WDT_IRQHandler            ; 16: Watchdog Timer
+                DCD     TIMER0_IRQHandler         ; 17: Timer0
+                ...
+                DCD     CANActivity_IRQHandler    ; 50: CAN Activity
+\end{lstlisting}
+Si tratta di un'altra area, chiamata \texttt{RESET}, che contiene \textbf{dati di sola lettura}: compilatore e linker devono collocarla nella posizione richiesta in Flash (all'indirizzo 0). Ogni elemento è definito con \texttt{DCD}, cioè come una \textit{word} a 32 bit:
+\begin{itemize}
+    \item il primo elemento è il valore iniziale dello stack pointer, \texttt{\_\_initial\_sp}, costruito come visto sopra;
+    \item seguono gli indirizzi del reset handler, dell'handler dell'NMI, dei vari fault e delle altre eccezioni di sistema (le posizioni riservate contengono 0);
+    \item infine compaiono le \textbf{interruzioni esterne} disponibili nel dispositivo (watchdog, timer, UART, I2C, SPI, ADC, USB, CAN, Ethernet, ecc.), dall'indice 16 in poi.
+\end{itemize}
+Per inizializzare lo stack pointer, quindi, non bisogna fare altro: ci pensa l'hardware al reset leggendo questo primo elemento. (Più avanti di stack pointer ne serviranno due, ma per ora non è un problema.)
+
+\subsubsection{Il reset handler}
+Scorrendo il file si trova l'area di codice:
+\begin{lstlisting}[morecomment={[l]{;}}]
+                AREA    |.text|, CODE, READONLY
+; Reset Handler
+
+Reset_Handler   PROC
+                EXPORT  Reset_Handler             [WEAK]
+
+                ; your code here
+
+                LDR     R0, =stop
+stop            BX      R0
+                ENDP
+\end{lstlisting}
+\begin{itemize}
+    \item \texttt{AREA |.text|, CODE, READONLY} è l'area, di sola lettura, in cui si scrive il codice;
+    \item la prima funzione è \texttt{Reset\_Handler}, una procedura che inizia con \texttt{PROC} e termina con \texttt{ENDP}. È qui che si scrive il proprio codice, al posto del commento \texttt{your code here};
+    \item l'etichetta viene esportata (\texttt{EXPORT}) con l'attributo \textbf{\texttt{[WEAK]}}: se da qualche altra parte (per esempio in un file C) viene definita un'altra funzione con lo stesso nome \texttt{Reset\_Handler} e \emph{non} weak, al momento di collocare le funzioni il linker scarta quella weak e usa l'altra. In pratica il reset handler non verrà ridefinito altrove, ma lo saranno spesso gli handler di altre interruzioni;
+    \item nel template il reset handler non fa nulla di utile: carica in \texttt{R0} l'indirizzo dell'etichetta \texttt{stop} e salta a \texttt{R0} con \texttt{BX R0}. Poiché \texttt{stop} è proprio l'indirizzo dell'istruzione di salto, si ottiene un \textbf{ciclo infinito}: il programma arriva al reset e resta lì fermo.
+\end{itemize}
+
+Seguono gli handler ``fittizi'' delle altre eccezioni, ciascuno anch'esso \texttt{[WEAK]} e costituito da un ciclo infinito \texttt{B .} (salta a sé stesso), che potrà essere ridefinito quando servirà; per tutte le interruzioni esterne c'è un unico \texttt{Default\_Handler}, sotto il quale sono raccolte tutte le etichette:
+\begin{lstlisting}[morecomment={[l]{;}}]
+NMI_Handler     PROC
+                EXPORT  NMI_Handler               [WEAK]
+                B       .
+                ENDP
+...
+Default_Handler PROC
+                EXPORT  WDT_IRQHandler            [WEAK]
+                ...
+WDT_IRQHandler
+TIMER0_IRQHandler
+...
+                B       .
+                ENDP
+
+                ALIGN
+; User Initial Stack & Heap
+                EXPORT  __initial_sp
+                EXPORT  __heap_base
+                EXPORT  __heap_limit
+                END
+\end{lstlisting}
+
+\subsection{Compilazione}
+Il file va prima \textbf{modificato} nella finestra di editing, poi \textbf{compilato}. La barra degli strumenti offre tre pulsanti (Figura~\ref{fig:build_compile_rebuild}):
+\begin{itemize}
+    \item \textbf{Compile}: compila il singolo file su cui si sta lavorando;
+    \item \textbf{Build}: costruisce il progetto ricompilando ciò che è cambiato;
+    \item \textbf{Rebuild}: ricompila da capo l'intero progetto. Ora il file è uno solo, ma più avanti ce ne saranno diversi. È consigliato usarlo, soprattutto le prime volte, perché se nel progetto c'era già qualcosa di precompilato è meglio assicurarsi che tutto funzioni.
+\end{itemize}
+Dopo la compilazione bisogna controllare nella finestra di output (in basso) che non ci siano errori.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/18_ARM_ISA_intro/images/build_compile_rebuild.png}
+    \caption{I pulsanti Compile, Build e Rebuild nella barra degli strumenti di $\mu$Vision.}
+    \label{fig:build_compile_rebuild}
+\end{figure}
+
+\subsection{Le opzioni del target (la ``bacchetta magica'')}
+Un pulsante molto interessante è la cosiddetta \textbf{bacchetta magica} (\textit{magical stick icon}, Figura~\ref{fig:debug_setup_bacchetta}), che apre la finestra \textit{Options for Target} con la configurazione del sistema. Le schede principali sono:
+\begin{itemize}
+    \item \textbf{Device}: permette di scegliere il dispositivo; se si usa un microcontrollore diverso dall'LPC1768 lo si cambia qui. A seconda dei pacchetti installati l'elenco può contenere dispositivi di diversi produttori (NXP, ST, Texas Instruments, \ldots);
+    \item \textbf{Target}: riporta alcune caratteristiche del sistema, tra cui la \textbf{mappa di memoria} del dispositivo e il compilatore usato (ARM Compiler 6.22: le versioni vecchie usavano un altro compilatore);
+    \item \textbf{Output}: il tipo di informazioni da generare (si usano le informazioni di debug);
+    \item \textbf{Listing}: cosa mettere nella cartella dei listing. È interessante perché lì si può vedere come è stata distribuita la memoria, dove sono state collocate etichette e variabili, a quali indirizzi sono state effettivamente allocate;
+    \item \textbf{User}: alcune configurazioni dell'utente;
+    \item \textbf{C/C++}: opzioni di compilazione del C, tra cui una definizione \texttt{SIMULATOR} che indica che per ora si sta lavorando in simulazione e non sulla scheda; di default lo standard potrebbe essere C99 e va cambiato in \textbf{C11};
+    \item \textbf{Asm} e \textbf{Linker}: alcune opzioni aggiuntive per assembler e linker;
+    \item \textbf{Debug}: scheda molto importante, descritta di seguito.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/18_ARM_ISA_intro/images/debug_setup_bacchetta.png}
+    \caption{L'icona della ``bacchetta magica'' apre la finestra \textit{Options for Target}; evidenziata la scheda Debug.}
+    \label{fig:debug_setup_bacchetta}
+\end{figure}
+
+\subsubsection{Scelta del tipo di debug}
+Nella scheda \textbf{Debug} (Figura~\ref{fig:tipo_debug_sw_hw}) si sceglie tra:
+\begin{itemize}
+    \item \textbf{Use Simulator} (colonna di sinistra): \textit{software debug}, con le funzionalità emulate dal simulatore di Keil;
+    \item \textbf{Use ULINK2/ME Cortex Debugger} (colonna di destra): \textit{hardware debug}, sulla scheda reale. In questo caso bisogna avere la ``scatolina'' di debug ULINK2 collegata al PC e, a sua volta, alla scheda: quando si carica il programma, Keil cerca il debugger e verifica che sia collegato correttamente. La prima volta che lo si collega verrà probabilmente richiesto un aggiornamento del firmware dell'ULINK2.
+\end{itemize}
+Per ora si userà il simulatore.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/18_ARM_ISA_intro/images/tipo_debug_sw_hw.png}
+    \caption{Scheda Debug: a sinistra il debug software (funzionalità emulate), a destra il debug hardware (con la scheda).}
+    \label{fig:tipo_debug_sw_hw}
+\end{figure}
+
+\subsubsection{Target diversi per obiettivi diversi}
+I nuovi template prevedono due \textbf{target}, selezionabili dal menu a tendina accanto alla bacchetta magica (Figura~\ref{fig:target_swdebug_release}):
+\begin{itemize}
+    \item \textbf{SW\_DEBUG}: esegue il programma nel simulatore/emulatore software;
+    \item \textbf{LandTiger\_LPC1768 (release)}: esegue il programma sulla scheda reale.
+\end{itemize}
+Selezionare l'uno o l'altro modifica automaticamente alcune configurazioni, in modo da simulare meglio oppure da lavorare meglio con la scheda.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{capitoli/18_ARM_ISA_intro/images/target_swdebug_release.png}
+    \caption{Selezione del target: \texttt{SW\_DEBUG} per il simulatore, \texttt{LandTiger LPC1768 (release)} per la scheda reale.}
+    \label{fig:target_swdebug_release}
+\end{figure}
+
+\subsubsection{Parametri per l'emulazione delle periferiche}
+Per usare l'\textbf{emulatore} della scheda (che permette, grazie a una grafica della scheda, di premere i pulsanti o di vedere accendersi e spegnersi i LED in simulazione) bisogna indicare a Keil che non si vuole simulare solo il microcontrollore. Nella scheda Debug, nella parte del simulatore, compaiono i campi \textit{CPU DLL}/\textit{Dialog DLL} con i rispettivi parametri (Figura~\ref{fig:dll_parametri_emulatore}):
+\begin{itemize}
+    \item nel progetto di base il parametro della Dialog DLL è \texttt{-pCM3}, cioè un microcontrollore Cortex-M3 generico (\texttt{-p} è il nome del parametro, \texttt{CM3} il valore);
+    \item va cambiato in \texttt{-pLPC1768}, aggiungendo \texttt{-dLandTiger} per usare l'emulatore della scheda LandTiger.
+\end{itemize}
+L'emulatore va però prima installato: si trova nella cartella \texttt{tools} del materiale del corso, insieme alle istruzioni di installazione (va estratto un archivio e vanno modificati alcuni file di configurazione). Le prime volte la modifica dei parametri andava fatta a mano; i nuovi template dovrebbero già contenerla di default, ma l'emulatore va comunque installato.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{capitoli/18_ARM_ISA_intro/images/dll_parametri_emulatore.png}
+    \caption{Modifica dei parametri della Dialog DLL per l'emulatore: da \texttt{-pCM3} a \texttt{-pLPC1768 -dLandTiger}.}
+    \label{fig:dll_parametri_emulatore}
+\end{figure}
+
+\subsection{Il debug}
+Dopo aver compilato, si avvia il debug con il pulsante a forma di lente (\textit{Start/Stop Debug Session}, Figura~\ref{fig:breakpoint_avvio_debug}): il simulatore porta il program counter alla prima posizione eseguibile, che nel nostro caso è la prima istruzione del reset handler. Una \textbf{freccia gialla} indica la riga di codice che sta per essere eseguita.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/18_ARM_ISA_intro/images/breakpoint_avvio_debug.png}
+    \caption{Avvio del debug nella modalità selezionata; la freccia gialla indica la prossima istruzione da eseguire.}
+    \label{fig:breakpoint_avvio_debug}
+\end{figure}
+
+I comandi principali (Figura~\ref{fig:controlli_debug}) sono:
+\begin{itemize}
+    \item \textbf{RESET}: resetta il dispositivo. È un reset ``reale'': i registri ripartono dal loro valore di reset (in questo caso 0), il PC torna all'indirizzo del reset handler, lo stack pointer viene ricaricato e tutti gli elementi vengono reinizializzati;
+    \item \textbf{RUN}: esegue il programma; con \textbf{Run to cursor} l'esecuzione si ferma solo in corrispondenza di un breakpoint (o del cursore);
+    \item \textbf{Step into} (F11): esecuzione passo-passo, entrando nelle eventuali funzioni;
+    \item \textbf{Step over} (F10): esegue una funzione chiamata senza seguirla passo-passo, fermandosi dopo il suo ritorno;
+    \item \textbf{breakpoint}: si imposta con un doppio clic sull'area grigia accanto alla riga di codice;
+    \item \textbf{tempo di esecuzione}: riportato in basso, nella barra di stato.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/18_ARM_ISA_intro/images/controlli_debug.png}
+    \caption{Comandi di debug: reset, run to cursor, step into (F11), step over (F10), breakpoint e indicazione del tempo di esecuzione.}
+    \label{fig:controlli_debug}
+\end{figure}
+
+Il tempo di esecuzione viene dato in secondi, ma non va preso come un valore preciso: serve soprattutto a capire la \textbf{tendenza}, per esempio se un codice impiega più o meno tempo di un altro.
+
+Durante il debug sono disponibili diverse finestre:
+\begin{itemize}
+    \item la finestra del \textbf{disassemblato}, in cui per ogni istruzione si vedono l'indirizzo, il codice macchina e la traduzione fatta dall'assemblatore (che la maggior parte delle volte, ma non sempre, coincide con quanto scritto dal programmatore);
+    \item la finestra dei \textbf{registri}, a sinistra, in cui si vedono \texttt{R0}--\texttt{R12}, \texttt{R13} (SP), \texttt{R14} (LR), \texttt{R15} (PC), lo \texttt{xPSR} con i flag N, Z, C, V, Q, T e gli altri campi, i due stack pointer MSP e PSP, i registri di sistema, il modo operativo corrente (\textit{Thread}/\textit{Handler}, \textit{Privileged}/\textit{User}), lo stack in uso e il tempo trascorso. I registri e i campi che cambiano dopo un'istruzione vengono evidenziati; facendo doppio clic su un registro se ne può modificare il valore a mano;
+    \item la finestra del \textbf{progetto}, con il nome del progetto, il target scelto e i file (si possono aprire più file per seguire cosa succede durante l'esecuzione);
+    \item le finestre delle \textbf{periferiche} (Figura~\ref{fig:finestre_periferiche}), dal menu \textit{Peripherals}: permettono di osservare e modificare la configurazione dei moduli del System-on-Chip, per esempio tutto il sistema di gestione del clock (\textit{Clock Generation Schematic}), i timer, le porte di input/output, ecc.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/18_ARM_ISA_intro/images/finestre_periferiche.png}
+    \caption{Finestre delle periferiche: nell'esempio lo schema di generazione del clock dell'LPC1768.}
+    \label{fig:finestre_periferiche}
+\end{figure}
+
+% =====================================================================
+\section{Primo esempio nel simulatore: salti contro istruzioni condizionate}
+\label{sec:esempio_simulatore}
+
+Si riprende l'esempio della Sottosezione~\ref{subsec:esempio_condizionato}: confrontare \texttt{R4} e \texttt{R3}; se sono uguali \texttt{R0} assume il valore di \texttt{R1}, altrimenti quello di \texttt{R2}. Non avendo ancora visto come caricare costanti nei registri, i valori iniziali vengono inseriti \textbf{a mano} durante la simulazione, modificando i registri nell'apposita finestra.
+
+\subsection{Versione con i salti}
+Prima si scrive il codice come lo si scriverebbe senza conoscere le istruzioni condizionate. Il confronto si fa con una sottrazione, a cui va aggiunta la \texttt{S}: se i flag non venissero aggiornati, il salto successivo dipenderebbe non dal risultato atteso ma da ciò che è rimasto nei flag da istruzioni precedenti. Per non modificare \texttt{R4}, il risultato viene messo in \texttt{R5}.
+\begin{lstlisting}[morecomment={[l]{;}}]
+Reset_Handler   PROC
+                EXPORT  Reset_Handler   [WEAK]
+
+        SUBS  r5, r4, r3   ; r5 = r4 - r3, aggiorna i flag
+        BEQ   conR1        ; se r5 = 0 (r4 = r3) salta
+        MOV   r0, r2       ; ramo "diversi": r0 = r2
+        B     fine         ; salta oltre l'altro ramo
+conR1   MOV   r0, r1       ; ramo "uguali": r0 = r1
+fine
+        LDR   R0, =stop
+stop    BX    R0
+        ENDP
+\end{lstlisting}
+Alcune osservazioni:
+\begin{itemize}
+    \item le etichette in questo assembler \textbf{non} hanno i due punti finali e vanno scritte a inizio riga;
+    \item \texttt{BEQ} (\textit{branch if equal}) salta se \(Z=1\), cioè se \(R4-R3=0\);
+    \item il \texttt{B fine} alla fine del ramo ``diversi'' è indispensabile: senza di esso verrebbe eseguito anche l'aggiornamento del ramo ``uguali'';
+    \item le istruzioni dopo \texttt{fine} sono quelle del template: caricano un indirizzo in \texttt{R0} e restano bloccate in un ciclo infinito ``finché dura la batteria''.
+\end{itemize}
+
+Nel disassemblato si nota che la traduzione coincide con quanto scritto (cambia solo la grafia maiuscola/minuscola), mentre il \texttt{BEQ} è tradotto con lo spiazzamento effettivo del salto, che in questo caso significa ``salta l'istruzione successiva''.
+
+All'avvio della simulazione si osservano nella finestra dei registri:
+\begin{itemize}
+    \item \texttt{R13} (SP) vale \texttt{0x10000200}: è il top dello stack definito nello \texttt{startup.s} (area di RAM con \texttt{0x200} byte liberi e l'etichetta \texttt{\_\_initial\_sp} alla fine);
+    \item il PC punta al reset handler (indirizzo \texttt{0xCC} nell'esempio della lezione);
+    \item il processore è in \textbf{thread mode privilegiato} e usa lo stack pointer principale, l'\textbf{MSP};
+    \item il tempo trascorso è zero.
+\end{itemize}
+
+\paragraph{Caso 1: registri diversi.} Si impostano \(R0=1\), \(R1=2\), \(R2=3\), \(R3=4\), \(R4=5\). Eseguendo passo-passo:
+\begin{enumerate}
+    \item \texttt{SUBS}: \(R5 = 5-4 = 1\). Cambiano \texttt{R5}, il PC e lo stato; il flag Z resta a 0, perché il risultato è diverso da zero. Si ricordi che il flag di zero vale 1 quando il risultato \emph{è} zero e vale 0 quando il risultato è diverso da zero;
+    \item \texttt{BEQ}: poiché \(Z=0\), il salto non viene preso;
+    \item \texttt{MOV r0, r2}: \(R0\) diventa 3;
+    \item \texttt{B fine}: si salta alla fine, evitando il secondo aggiornamento.
+\end{enumerate}
+Il tempo indicato dal simulatore è \textbf{50} unità (il professore ipotizza nanosecondi, perché la frequenza di lavoro non è ancora programmata correttamente).
+
+\paragraph{Caso 2: registri uguali.} Dopo un reset (che azzera tutti i registri) si impostano di nuovo i valori con \(R3=R4=4\). Eseguendo la sottrazione, i flag che cambiano sono Z e C: in particolare \(Z=1\), quindi i registri erano uguali e il salto viene preso; si esegue \texttt{MOV r0, r1} e \(R0\) vale 2, come \(R1\). Il tempo indicato è \textbf{42}: in questo caso il programma dura meno, perché esegue un salto in meno.
+
+\subsection{Versione con istruzioni condizionate}
+Commentando le istruzioni precedenti (con il punto e virgola) si scrive la versione delle slide:
+\begin{lstlisting}[morecomment={[l]{;}}]
+        SUBS   r5, r4, r3   ; confronto: r5 = r4 - r3, aggiorna i flag
+        MOVEQ  r0, r1       ; eseguita solo se Z = 1
+        MOVNE  r0, r2       ; eseguita solo se Z = 0
+\end{lstlisting}
+(Attenzione al copia-incolla dalle slide, che può introdurre caratteri indesiderati.)
+
+\paragraph{Caso 1: registri diversi} (\(R0=1, R1=2, R2=3, R3=4, R4=5\)). Dopo la \texttt{SUBS}, \(R5=1\) e \(Z=0\). All'esecuzione della \texttt{MOVEQ} il registro \texttt{R0} \emph{non} viene evidenziato: non è stato modificato, perché l'istruzione è stata di fatto sostituita da una NOP (la condizione ``uguale'' non era verificata). La \texttt{MOVNE} viene invece eseguita e \(R0\) diventa 3. Tempo indicato: \textbf{33}.
+
+\paragraph{Caso 2: registri uguali} (\(R3=R4=4\)). Dopo la \texttt{SUBS} si accende il flag Z; la \texttt{MOVEQ} viene eseguita e \(R0=2\); alla \texttt{MOVNE} non succede nulla, perché viene sostituita da una NOP. Tempo indicato: di nuovo \textbf{33}.
+
+\subsection{Considerazioni}
+Il confronto dei tempi è riassunto in Tabella~\ref{tab:confronto_tempi}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}lcc@{}}
+        \toprule
+        & \textbf{Registri diversi} & \textbf{Registri uguali} \\
+        \midrule
+        Versione con salti & 50 & 42 \\
+        Versione con istruzioni condizionate & 33 & 33 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Tempi indicati dal simulatore nelle due versioni dell'esempio (unità del simulatore).}
+    \label{tab:confronto_tempi}
+\end{table}
+
+\begin{itemize}
+    \item La versione con istruzioni condizionate è più veloce in entrambi i casi. Quanto più veloce non si può dire con certezza: all'avvio le misure del simulatore non sono molto accurate, e le differenze (da 33 a 42 e da 33 a 50) non permettono di stabilire con sicurezza se si tratti di uno o due colpi di clock.
+    \item Con le istruzioni condizionate \textbf{i due rami costano uguale}: qualunque sia l'esito del confronto, un'istruzione viene eseguita e l'altra diventa una NOP. Anche questo è un vantaggio, perché il tempo di esecuzione non dipende dai dati.
+\end{itemize}
+Per questo, nella scrittura del codice, si chiede di cercare di usare questa strategia. Non è sempre banale: non si possono, per esempio, mettere trenta istruzioni con una condizione e trenta con la condizione opposta; si possono usare blocchi di al massimo \textbf{4 istruzioni} condizionate.
+
+\subsubsection{L'istruzione IT inserita dall'assemblatore}
+Nel disassemblato della versione condizionata compare un'istruzione che non è stata scritta: \textbf{\texttt{ITE EQ}} (\textit{If-Then-Else}). È l'istruzione con cui si dichiara che da quel punto in poi c'è un blocco di istruzioni condizionate: in questo caso un blocco \textit{if-then-else} sulla condizione EQ, in cui l'istruzione successiva (\texttt{MOVEQ}) costituisce il ramo ``then'' e quella dopo (\texttt{MOVNE}) il ramo ``else''.
+
+Un tempo era il programmatore a doverla scrivere: lavorando in Thumb bisognava inserire esplicitamente l'istruzione \texttt{IT} con la condizione, seguita dalle istruzioni condizionate; finito il blocco, per averne altre bisognava inserire un nuovo \texttt{IT}. Era un procedimento piuttosto macchinoso. Oggi è l'assemblatore a inserirla automaticamente, e il programmatore può limitarsi a scrivere le istruzioni con il suffisso della condizione.
+
+% =====================================================================
+\section{Istruzioni ALU e flag aritmetici}
+\label{sec:flag_aritmetici}
+
+Fino a qui si sono viste le caratteristiche generali delle istruzioni; si passa ora alle istruzioni dell'unità aritmetico-logica, per le quali i flag sono fondamentali.
+
+\subsection{Come si aggiornano i flag}
+I flag occupano il nibble più alto del program status register (bit 31--28: N, Z, C, V). Vengono settati o azzerati:
+\begin{itemize}
+    \item dalle \textbf{istruzioni di confronto}, per esempio \texttt{CMP} e \texttt{TST};
+    \item dalle \textbf{istruzioni ALU con il suffisso \texttt{S}};
+    \item da una \textbf{scrittura diretta} nel program status register.
+\end{itemize}
+
+\subsection{Richiamo: sottrazione e complemento a due}
+Il processore \textbf{non esegue mai sottrazioni}: esegue solo somme. Ogni sottrazione viene trasformata usando il complemento a due:
+\[
+A - B = A + \overline{B} + 1 = A + (\text{complemento a due di } B),
+\]
+dove \(\overline{B}\) indica la negazione bit a bit di \(B\). Questo fatto spiega il comportamento ``rovesciato'' del carry nelle sottrazioni.
+
+I registri hanno dimensione limitata (32 bit, non 33): se si sommano due valori abbastanza grandi, il risultato può richiedere un bit in più, e il processore lo deve segnalare. I flag che lo fanno sono il \textbf{carry} e l'\textbf{overflow}.
+
+\subsection{Il flag di carry C}
+\begin{itemize}
+    \item \textbf{Dopo una somma}, \(C=1\) se il risultato richiede 33 bit, cioè se c'è un riporto dal bit più significativo. Per esempio:
+\begin{verbatim}
+     1010 0001 0001 0001 0001 0001 0001 0001 +
+     1011 0101 0101 0101 0101 0101 0101 0101 =
+C = 1 0101 0110 0110 0110 0110 0110 0110 0110
+\end{verbatim}
+    \item \textbf{Dopo una sottrazione}, il carry è \textbf{invertito}. Nell'esempio seguente non serve alcun prestito e infatti \(C=1\):
+\begin{verbatim}
+     1101 0000 0000 0000 0000 0000 0000 0000 -
+     0101 0000 0000 0000 0000 0000 0000 0000 =
+     1000 0000 0000 0000 0000 0000 0000 0000
+\end{verbatim}
+    \item \textbf{Dopo una move o un'istruzione logica}, C è il risultato dell'operazione eseguita in linea dal barrel shifter (l'ultimo bit uscito dallo shift).
+\end{itemize}
+
+In italiano il carry è il \textbf{riporto} e il borrow è il \textbf{prestito}. In una sottrazione, poiché in realtà si somma il complemento a due, il bit di carry segnala il contrario del prestito:
+\[
+\text{borrow} = 1 - C.
+\]
+Quindi:
+\begin{itemize}
+    \item il carry è settato se la somma di due numeri produce un riporto oltre il bit più significativo: \(1111 + 0001 = 0000\) (carry acceso);
+    \item il carry (come prestito) riguarda anche la sottrazione che richiede un prestito oltre il bit più significativo: \(0000 - 0001 = 1111\) (prestito);
+    \item altrimenti il carry è spento: \(0111 + 0001 = 1000\) (carry spento);
+    \item \(1000 - 0001 = 0111\): carry acceso, quindi borrow \(=0\), nessun prestito.
+\end{itemize}
+In sintesi: se l'operazione è una somma, C rappresenta il riporto; se è una sottrazione, \(1-C\) rappresenta il prestito. Tutto questo deriva dall'uso dell'aritmetica in complemento a due.
+
+Il carry si usa soprattutto quando l'operazione è \textbf{senza segno} (\textit{unsigned}): con due numeri positivi, \(C=1\) indica che il risultato è davvero troppo grande per essere memorizzato su 32 bit e servirebbe un 33-esimo bit; non avendolo, il processore avvisa. Con numeri con segno, invece, un 1 nel bit più significativo indica semplicemente numeri negativi, e il carry potrebbe dare un'informazione che non interessa. In sintesi:
+\begin{itemize}
+    \item in aritmetica \textbf{senza segno}, per individuare gli errori si guarda il flag di \textbf{carry};
+    \item in aritmetica \textbf{con segno}, il carry si usa nei confronti insieme agli altri flag.
+\end{itemize}
+
+\subsection{Il flag negativo N}
+N corrisponde al \textbf{primo bit} (il più significativo) del risultato: se \(N=1\), un numero in complemento a due è negativo. In complemento a due, infatti, tutti i numeri negativi hanno il bit più significativo a 1. Per esempio \(-4 + (-3) = -7\) dà \(N=1\):
+\begin{verbatim}
+     1111 1111 1111 1111 1111 1111 1111 1100 +
+     1111 1111 1111 1111 1111 1111 1111 1101 =
+N =  1111 1111 1111 1111 1111 1111 1111 1001
+\end{verbatim}
+Le slide propongono anche questa domanda: perché nella somma seguente \(N=1\)?
+\begin{verbatim}
+     0111 0001 0001 0001 0001 0001 0001 0001 +
+     0011 0101 0101 0101 0101 0101 0101 0101 =
+N =  1010 0110 0110 0110 0110 0110 0110 0110
+\end{verbatim}
+I due addendi sono positivi, ma la loro somma supera il massimo numero positivo rappresentabile e ``invade'' il bit di segno: il bit 31 del risultato è a 1. È esattamente la situazione di overflow descritta di seguito.
+
+\subsection{Il flag di overflow V}
+L'overflow è il problema tipico dell'aritmetica in complemento a due. Il flag V viene settato quando, \textbf{sommando due valori con lo stesso segno}, il bit più significativo del risultato cambia, cioè il risultato ha segno diverso da quello degli operandi.
+
+Il ragionamento è semplice: se si sommano due numeri negativi, il risultato non può essere positivo; se si sommano due numeri positivi, il risultato non può essere negativo. Se succede, il risultato non è rappresentabile con il numero di bit disponibili.
+
+\begin{esempio}[Su 8 bit]
+Con 8 bit si hanno \(2^8 = 256\) valori; in complemento a due si rappresentano i numeri da \(-128\) a \(+127\). La somma \((-100) + (-100) = -200\) non è rappresentabile su 8 bit: servirebbe un bit in più per rappresentare un numero negativo oltre il limite minimo \(-128\), e il risultato su 8 bit avrà segno diverso da quello degli operandi.
+\end{esempio}
+
+\begin{esempio}[Su 4 bit]
+Su 4 bit i numeri vanno da \(-8\) (\(1000\)) a \(+7\) (\(0111\)); si noti che \(1000\) in complemento a due vale \(-8\), non \(8\). Si calcola \(7+7\):
+\[
+\begin{array}{r}
+0111 \;+\\
+0111 \;=\\
+\hline
+1110
+\end{array}
+\]
+I due operandi sono positivi (bit più significativo a 0), ma il risultato ha il bit più significativo a 1, cioè è negativo: c'è \textbf{overflow}. Si noti che \(1110\), letto come numero \emph{senza segno}, vale \(8+4+2 = 14\), che è proprio \(7+7\): in aritmetica senza segno il risultato sarebbe corretto (e non c'è carry). Il problema nasce solo perché si sta lavorando in complemento a due.
+\end{esempio}
+
+Sulle slide, gli esempi a 32 bit sono:
+\begin{verbatim}
+          1010 0001 0001 0001 0001 0001 0001 0001 +
+          1011 0101 0101 0101 0101 0101 0101 0101 =
+(V = 1) 1 0101 0110 0110 0110 0110 0110 0110 0110
+\end{verbatim}
+dove si sommano due negativi e si ottiene un risultato positivo (\(V=1\)); l'1 a sinistra è un carry. Invece:
+\begin{verbatim}
+          1110 0001 0001 0001 0001 0001 0001 0001 +
+          1011 0101 0101 0101 0101 0101 0101 0101 =
+(V = 0) 1 1001 0110 0110 0110 0110 0110 0110 0110
+\end{verbatim}
+qui ci sono un carry e un risultato con lo stesso segno degli operandi: \(V=0\) e il risultato è corretto. Il carry non indica un errore, perché sommando due negativi in complemento a due il riporto dal bit più significativo è normale.
+
+Riassumendo:
+\begin{itemize}
+    \item se i dati possono essere \textbf{positivi o negativi} (con segno), per capire se il risultato è valido si guarda il bit di \textbf{overflow};
+    \item se i dati sono \textbf{solo positivi} (senza segno), si guarda il bit di \textbf{carry}.
+\end{itemize}
+Sommando numeri di segno diverso non si può mai avere overflow, per come sono definiti i limiti dei valori rappresentabili.
+
+\subsection{Il flag di zero Z}
+Z è il caso più semplice: è settato se il risultato è zero, cioè se tutti i bit sono a zero. Per esempio:
+\begin{verbatim}
+     1111 1111 1111 1111 1111 1111 1111 1101 +
+     0000 0000 0000 0000 0000 0000 0000 0011 =
+Z =  0000 0000 0000 0000 0000 0000 0000 0000
+\end{verbatim}
+(in questo caso, oltre a \(Z=1\), si ha anche \(C=1\)).
+
+\begin{osservazione}[Esercizio proposto]
+Il professore propone il seguente esercizio (non svolto a lezione per mancanza di tempo): usando il processore ARM, che ha registri a 32 bit, realizzare un'aritmetica su \textbf{8 bit} (per ora solo somme), calcolando alla fine ``a mano'' i flag N, Z, C e V come se i dati fossero a 8 bit. Bisogna ragionare sui casi visti: numeri dello stesso segno, il cui risultato deve avere lo stesso segno, e numeri di segno diverso, che non danno problemi.
+\end{osservazione}
+
+\paragraph{Che cosa fare in caso di carry o overflow.} Rispondendo a una domanda a fine lezione, il professore chiarisce che, se un'operazione segnala che il risultato non sta nel numero di bit disponibili, l'operazione non può essere considerata valida così com'è: bisogna estendere la rappresentazione, per esempio passando da 32 a 64 bit (o, nell'esercizio, da 8 bit a una dimensione maggiore) e gestendo il riporto nella parte alta. Sommando due negativi un carry si ottiene normalmente, e non è di per sé un errore.
+
+\subsection{Istruzioni di confronto}
+Le istruzioni di confronto confrontano due valori o testano alcuni bit:
+\[
+\texttt{compare/test } \langle Rd\rangle,\ \langle operand2\rangle
+\]
+Esse \textbf{aggiornano i flag senza modificare \(Rd\)} (il risultato dell'operazione viene scartato). Il secondo operando può essere:
+\begin{itemize}
+    \item un registro, con uno shift opzionale;
+    \item una costante ottenuta facendo scorrere a sinistra un valore a 8 bit;
+    \item una costante della forma \texttt{0x00XY00XY};
+    \item una costante della forma \texttt{0xXY00XY00};
+    \item una costante della forma \texttt{0xXYXYXYXY}.
+\end{itemize}
+
+\paragraph{Le costanti immediate.} Questa è una caratteristica molto interessante di ARM. Il valore immediato nel secondo operando usa pochi bit (dodici, di cui otto per il valore), ma se la costante ha una di queste forme la si può comunque codificare \emph{nella stessa istruzione} a 32 bit, senza bisogno di istruzioni aggiuntive. Non ci si limita a valori tra 0 e 255: il campo dell'istruzione contiene un byte \texttt{XY} e alcuni parametri che indicano dove spostarlo o come replicarlo nella parola:
+\begin{itemize}
+    \item \texttt{0x00XY00XY}: il byte si ripete nel primo e nel terzo byte, con zeri negli altri;
+    \item \texttt{0xXY00XY00}: il byte si ripete nel secondo e nel quarto byte;
+    \item \texttt{0xXYXYXYXY}: il byte si ripete in tutti e quattro i byte. Per esempio la costante \texttt{0x12121212} è una costante a 32 bit, ma è rappresentabile con pochissima informazione.
+\end{itemize}
+
+\subsubsection{CMP e CMN}
+\begin{itemize}
+    \item \textbf{CMP} (\textit{compare}) sottrae \textit{operand2} da \(Rd\) e aggiorna i flag: è un confronto \textbf{aritmetico}, che permette di capire se due valori sono uguali ma anche quale è maggiore o minore.
+    \item \textbf{CMN} (\textit{compare negative}) somma \textit{operand2} a \(Rd\) e aggiorna i flag, cioè confronta con il secondo operando negato.
+\end{itemize}
+Le operazioni aritmetiche alla base di CMP e CMN non modificano il contenuto degli operandi. Esempi con \texttt{r0} \(=12\):
+\begin{lstlisting}[morecomment={[l]{;}}]
+    CMP r0, #10    ; 12 - 10 =  2 -> N = 0, Z = 0, C = 1, V = 0
+    CMP r0, #12    ; 12 - 12 =  0 -> N = 0, Z = 1, C = 1, V = 0
+    CMP r0, #14    ; 12 - 14 = -2 -> N = 1, Z = 0, C = 0, V = 0
+\end{lstlisting}
+Si noti il carry: nei primi due casi non serve un prestito, quindi \(C=1\) (borrow \(=0\)); nel terzo serve un prestito, quindi \(C=0\). L'assemblatore può anche scambiare CMP e CMN: per esempio \texttt{CMP r0, \#-8} diventa \texttt{CMN r0, \#8}.
+
+\subsubsection{TST e TEQ}
+\begin{itemize}
+    \item \textbf{TST} (\textit{test}) calcola l'AND logico tra \textit{operand2} e \(Rd\), poi aggiorna tutti i flag tranne V;
+    \item \textbf{TEQ} (\textit{test equivalence}) calcola l'OR esclusivo (EOR) tra \textit{operand2} e \(Rd\), poi aggiorna tutti i flag tranne V.
+\end{itemize}
+Sono confronti \textbf{logici}. Il confronto per uguaglianza si può infatti fare anche senza un'operazione aritmetica: poiché \(0 \oplus 0 = 0\), \(1 \oplus 1 = 0\) e \(1 \oplus 0 = 0 \oplus 1 = 1\), lo XOR di due valori è zero (e quindi \(Z=1\)) se e solo se tutti i bit sono uguali; se il risultato è diverso da zero, i due valori erano diversi. Esempi con \texttt{r0} \(=1\):
+\begin{lstlisting}[morecomment={[l]{;}}]
+    TST r1, r0, LSL #4   ; il bit 4 di r1 e' a 1?
+    TEQ r2, r3           ; r2 e r3 sono uguali?
+\end{lstlisting}
+Nel primo caso \texttt{r0}, che vale 1, viene fatto scorrere a sinistra di 4 posizioni dal barrel shifter, ottenendo una maschera con il solo bit 4 a 1: l'AND con \texttt{r1} è diverso da zero (\(Z=0\)) se e solo se quel bit di \texttt{r1} è a 1.
+
+% =====================================================================
+\section*{Problemi da verificare}
+\begin{itemize}
+    \item \textbf{Errori sulle slide della tabella delle condizioni.} Nella slide ``The Condition Field'' la condizione LT è annotata con ``(\(>\))'' e la GT con una descrizione incompleta; nella tabella di questo capitolo sono state riportate le definizioni corrette (\(LT: N\neq V\), ``minore''; \(GT: Z=0\) e \(N=V\)), che conviene verificare sul manuale.
+    \item \textbf{Penalità dei salti.} La slide parla di ``3 cicli per riempire la pipeline'', mentre il professore parla di 2 colpi di clock persi per un salto preso; la differenza dipende dal fatto che si contino o meno il ciclo del salto stesso.
+    \item \textbf{BASEPRI.} L'esempio del professore (``impostare 12 per mascherare da SVCall in giù'') ragiona sugli indici della vector table; nella tabella SVCall ha indice 11 e Debug monitor 12. Si veda anche l'osservazione inserita nel testo.
+    \item \textbf{Risposta alla domanda sull'ABI.} Alla domanda se l'uso dei registri sia legato allo standard ABI, il transcript riporta che PC, LR e SP sono fissi e che l'ABI ne gestisce anche altri; riporta inoltre che il PC ``non può essere modificato via software'', in apparente contraddizione con la slide (il PC può essere scritto direttamente). Il senso è probabilmente che il PC viene aggiornato automaticamente dall'hardware e non va usato come registro dati; la frase non è stata inserita nel testo.
+    \item \textbf{Unità di tempo nel simulatore.} I valori 50, 42 e 33 letti nel simulatore sono riportati senza unità certa (il professore ipotizza nanosecondi).
+    \item \textbf{Data della lezione.} Il file del transcript è intitolato ``Lezione del 11-10-2025'', ma per l'ordine delle lezioni dovrebbe trattarsi di novembre.
+\end{itemize}

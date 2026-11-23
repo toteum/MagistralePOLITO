@@ -1,0 +1,425 @@
+\chapter{Programmazione basata su RDD in Spark}
+
+\section{Introduzione a SparkContext e RDD}
+
+\subsection{L'oggetto SparkContext}
+La connessione del programma "Driver" al cluster Spark avviene tramite l'oggetto \textbf{SparkContext}. In Python, la classe corrispondente è denominata \texttt{SparkContext}. Esiste sempre un solo oggetto SparkContext per ogni applicazione Spark in esecuzione.
+
+Per creare questo oggetto, è necessario utilizzare il costruttore della classe passandogli un oggetto di configurazione (\texttt{SparkConf}), il quale permette, ad esempio, di impostare il nome dell'applicazione.
+
+Esistono due approcci principali per l'inizializzazione:
+\begin{enumerate}
+    \item \textbf{Creazione diretta:} Si definisce l'oggetto di configurazione e si istanzia esplicitamente lo \texttt{SparkContext}.
+\begin{lstlisting}[language=Python]
+from pyspark import SparkConf, SparkContext
+
+# Crea un oggetto di configurazione e imposta il nome
+conf = SparkConf().setAppName("Application name")
+
+# Crea l'oggetto Spark Context
+sc = SparkContext(conf=conf)
+\end{lstlisting}
+    
+    \item \textbf{Metodo \texttt{getOrCreate()}:} Spesso, specialmente quando si utilizzano notebook interattivi (es. Jupyter o Databricks), l'ambiente crea automaticamente un oggetto SparkContext in background all'avvio. Poiché non è possibile avere più di uno SparkContext attivo per applicazione, tentare di crearne uno nuovo genererebbe un errore. In questi casi (e come buona pratica generale) si utilizza \texttt{SparkContext.getOrCreate(conf)}. Questo metodo verifica se esiste già uno SparkContext attivo: se esiste, ne restituisce il riferimento; altrimenti, ne crea uno nuovo utilizzando la configurazione fornita.
+\begin{lstlisting}[language=Python]
+# Recupera lo SparkContext corrente o ne crea uno nuovo
+sc = SparkContext.getOrCreate(conf=conf)
+\end{lstlisting}
+\end{enumerate}
+
+\subsection{Concetti fondamentali sugli RDD}
+Un RDD (Resilient Distributed Dataset) è una collezione distribuita di oggetti con una proprietà fondamentale: è \textbf{immutabile}. Una volta creato, il contenuto di un RDD non può essere modificato o aggiornato. È possibile applicare metodi per trasformare un RDD, ma il risultato sarà sempre un \textit{nuovo} RDD, lasciando intatto l'originale.
+
+Caratteristiche principali:
+\begin{itemize}
+    \item \textbf{Partizionamento:} Ogni RDD è suddiviso in \textit{partizioni}. Queste partizioni sono distribuite sui vari nodi (server) del cluster. Questa suddivisione è ciò che permette la parallelizzazione del codice: le operazioni vengono eseguite su ciascuna partizione in isolamento rispetto alle altre.
+    \item \textbf{Tipizzazione:} Gli RDD possono contenere qualsiasi tipo di oggetto (Scala, Java, Python). Possono essere RDD di interi, stringhe, tuple o oggetti personalizzati definiti dall'utente. Sebbene sia tecnicamente possibile mescolare tipi di dati diversi all'interno dello stesso RDD, nella pratica si utilizzano tipi omogenei.
+\end{itemize}
+
+\section{Creazione e Salvataggio degli RDD}
+Gli RDD possono essere creati principalmente in due modi: caricando un dataset da una sorgente esterna (file testuali, cartelle, database, file system distribuiti come HDFS) oppure parallelizzando una collezione locale (es. una lista Python) presente nel Driver.
+
+\subsection{Creazione di RDD da file esterni (\texttt{textFile})}
+Il metodo standard per elaborare grandi moli di dati è leggere da sorgenti esterne. Il metodo \texttt{sc.textFile(nome)} restituisce un RDD di stringhe, in cui ogni elemento dell'RDD corrisponde esattamente a una riga del file (o dei file) di input.
+
+\begin{lstlisting}[language=Python]
+# Creazione da un singolo file
+inputFile = "myfile.txt"
+lines = sc.textFile(inputFile)
+\end{lstlisting}
+
+\subsubsection{Valutazione Lazy (Pigra)}
+Quando viene invocato il metodo \texttt{textFile}, \textbf{nessuna operazione di lettura viene eseguita immediatamente}. Il sistema non carica subito il contenuto del file in memoria. Spark si limita a registrare l'informazione che, in futuro, i dati dovranno essere letti da quel percorso e memorizzati in quello specifico RDD. I dati verranno effettivamente letti solo quando sarà strettamente necessario, ovvero quando verrà invocata un'\textit{Azione} (Action) sull'RDD o sui suoi discendenti. Se in un programma si crea un RDD da file ma non si esegue mai un'azione su di esso, il file non verrà mai letto, risparmiando risorse preziose.
+
+\subsubsection{Lettura di intere cartelle}
+Se al metodo \texttt{textFile} viene passato il percorso di una cartella invece di un singolo file, il sistema leggerà automaticamente \textbf{tutti} i file contenuti al suo interno. Bisogna prestare attenzione: Spark leggerà qualsiasi file presente nella cartella, indipendentemente dall'estensione (anche file senza estensione o non \texttt{.txt}), creando un unico RDD in cui ogni riga di ogni file diventa una stringa.
+
+\subsubsection{Data Locality e Gestione delle Partizioni}
+Di default, se si legge da un file system distribuito come HDFS, il numero di partizioni dell'RDD creato sarà uguale al numero di blocchi (chunks) in cui il file è suddiviso su HDFS. Questa scelta massimizza la \textbf{Data Locality} (località del dato): Spark creerà un task (executor) direttamente sul server che ospita fisicamente quel blocco di dati, leggendolo e memorizzandolo nella RAM dello stesso server, evitando così di trasferire dati attraverso la rete.
+
+Il programmatore può tuttavia forzare un numero \textit{minimo} di partizioni passando un secondo parametro:
+\begin{lstlisting}[language=Python]
+lines = sc.textFile("myfile.txt", 4) # minPartitions = 4
+\end{lstlisting}
+In questo caso, il numero effettivo di partizioni sarà il \textbf{massimo} tra il numero di blocchi HDFS e il numero \texttt{minPartitions} specificato. 
+\textit{Osservazione del docente:} Non ha senso richiedere meno partizioni rispetto ai blocchi di input (es. chiedere 2 partizioni per un file diviso in 3 blocchi). Se lo si facesse, Spark dovrebbe spostare i dati di uno dei blocchi via rete per accorparlo a un'altra partizione, distruggendo la data locality e degradando le prestazioni. Pertanto, il sistema ignora richieste inferiori al numero di blocchi. Ha invece senso specificare un numero \textit{maggiore} di partizioni rispetto ai blocchi qualora si desideri aumentare il livello di parallelismo dell'applicazione (anche se avere troppe partizioni con pochi dati introdurrebbe un overhead eccessivo).
+
+\subsection{Creazione di RDD da collezioni locali (\texttt{parallelize})}
+Il metodo \texttt{parallelize()} permette di convertire una normale collezione locale di Python (es. una lista) in un RDD distribuito.
+\begin{lstlisting}[language=Python]
+inputList = ['First', 'Second', 'Third']
+distRDDList = sc.parallelize(inputList)
+\end{lstlisting}
+Questo metodo viene utilizzato \textbf{esclusivamente per finalità di debug}, poiché caricare grandi quantità di dati in una lista locale sul Driver per poi parallelizzarla causerebbe rapidamente un errore di "Out of Memory". 
+È possibile specificare esplicitamente il numero di partizioni (chiamate \textit{slices} in questo contesto) come secondo parametro: \texttt{sc.parallelize(inputList, 3)}. Poiché non c'è lettura da file system, Spark in questo caso creerà esattamente il numero di partizioni richiesto, non essendoci blocchi fisici a cui vincolarsi. Se omesso, Spark decide autonomamente in base alle caratteristiche del cluster.
+
+\subsection{Salvataggio degli RDD in output (\texttt{saveAsTextFile})}
+Per salvare i risultati in file testuali si utilizza il metodo \texttt{saveAsTextFile(path)} della classe RDD. Essendo un'\textit{Azione}, la sua invocazione scatena l'esecuzione effettiva di tutte le trasformazioni precedenti.
+\begin{lstlisting}[language=Python]
+outputPath = "risFolder/"
+linesRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+Il risultato verrà memorizzato all'interno della cartella specificata. È fondamentale notare che Spark non crea un unico file di output, bensì \textbf{un file per ogni partizione} dell'RDD (nominati solitamente \texttt{part-00000}, \texttt{part-00001}, ecc.). Se l'RDD ha 10 partizioni, la cartella conterrà 10 file. 
+\textit{Attenzione ai tipi personalizzati:} Se l'RDD contiene stringhe o numeri interi, Spark li salverà direttamente. Se contiene oggetti Python complessi personalizzati, è necessario assicurarsi che esista un metodo equivalente al \texttt{toString()} (es. \texttt{\_\_str\_\_} in Python) per la serializzazione testuale, altrimenti la scrittura fallirà. È possibile invocare questo metodo su RDD diversi indicando cartelle di output diverse all'interno della stessa applicazione, superando agilmente i limiti intrinseci di MapReduce.
+
+\subsection{Recupero del contenuto nel Driver (\texttt{collect})}
+Il metodo \texttt{collect()} scarica l'intero contenuto dell'RDD distribuito trasferendolo dai nodi del cluster verso il processo Driver, salvandolo in una normale variabile lista di Python.
+\begin{lstlisting}[language=Python]
+contentOfLines = linesRDD.collect()
+\end{lstlisting}
+\textit{Avvertenza fondamentale:} Questa operazione è pericolosa. Se l'RDD è di grandi dimensioni (Big Data), l'intero dataset verrà concentrato nella memoria RAM del singolo server che ospita il Driver, causando inevitabilmente un errore di "Out of Memory" (OOM). Pertanto, \texttt{collect()} deve essere usato \textbf{solo a scopo di debug} su dataset minuscoli. In sede di esame, l'uso di \texttt{collect()} su RDD di grandi dimensioni seguito da manipolazioni in puro Python comporterà forti penalità, in quanto vanifica completamente l'utilità del framework distribuito.
+
+\section{Operazioni sugli RDD: Trasformazioni e Azioni}
+Le operazioni sugli RDD si dividono rigorosamente in due categorie: Trasformazioni e Azioni.
+
+\subsection{Trasformazioni e Valutazione Lazy}
+Le Trasformazioni (es. \texttt{filter}, \texttt{map}) sono operazioni applicate su uno o più RDD che \textbf{restituiscono un nuovo RDD}. 
+Come già accennato per la lettura dei file, tutte le trasformazioni sono valutate in modo \textit{lazy} (pigro). Quando il codice invoca una trasformazione, Spark non elabora i dati, ma aggiorna un grafo interno per tenere traccia delle dipendenze logiche tra l'RDD originale e il nuovo RDD generato.
+
+\subsubsection{Il Lineage Graph (DAG)}
+Il tracciamento delle dipendenze genera il cosiddetto \textbf{Lineage Graph}, rappresentato come un DAG (Directed Acyclic Graph - Grafo Aciclico Diretto). 
+Il DAG svolge due funzioni vitali in Spark:
+\begin{enumerate}
+    \item \textbf{Tolleranza ai guasti (Fault Tolerance):} Se un nodo del cluster fallisce perdendo una partizione di un RDD, Spark non deve riavviare l'intera applicazione. Consultando il DAG, risale alla sequenza di trasformazioni originali e le riesegue \textit{solo} sulla porzione di dati persa, appoggiandosi a un nodo funzionante.
+    \item \textbf{Ottimizzazione dell'esecuzione:} Avendo una visione globale delle operazioni richieste prima della loro esecuzione effettiva, Spark può ottimizzare il piano logico. Ad esempio, se il programmatore applica un \texttt{filter} per trovare gli errori, seguito da un altro \texttt{filter} per i warning, e poi ne fa la \texttt{union}, l'ottimizzatore interno di Spark (particolarmente evoluto usando DataFrame/Spark SQL) può accorpare le operazioni in un unico filtro (es. riga contenente errore OR riga contenente warning), evitando letture multiple e passaggi inutili.
+\end{enumerate}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: "Example of lineage graph (DAG)" (circa slide 33-35)
+% Tipo: schema testuale/albero
+% Descrizione: Albero logico che mostra inputRDD ramificato in errorsRDD e warningsRDD (tramite due filter), che poi convergono in badLinesRDD tramite union, seguito da distinct in uniqueBadLinesRDD.
+% Punto di inserimento: qui, come esempio visivo del DAG.
+% File da inserire: dag_lineage_example
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/11_RDD_Spark/images/dag_lineage_example}
+    \caption{Esempio di Lineage Graph (DAG) generato da trasformazioni sequenziali e ramificate.}
+    \label{fig:dag-example}
+\end{figure}
+
+\subsection{Azioni}
+Le Azioni (es. \texttt{count}, \texttt{saveAsTextFile}) sono operazioni che \textbf{non restituiscono RDD}. Esse restituiscono risultati locali al programma Driver (sotto forma di variabili Python) oppure scrivono i risultati finali nello storage esterno (es. HDFS).
+La chiamata di un'azione è il trigger che innesca l'esecuzione effettiva dell'intero DAG. Se un'applicazione Spark non contiene alcuna azione, il programma terminerà immediatamente senza compiere alcuna operazione sui dati.
+
+Generalmente, l'esecuzione di un'azione prevede due fasi (similmente alla logica Mapper-Combiner-Reducer):
+\begin{enumerate}
+    \item \textbf{Fase locale:} L'azione viene calcolata localmente all'interno di ogni executor sui dati della propria partizione (es. si contano gli elementi della partizione locale).
+    \item \textbf{Fase globale (di rete):} I risultati parziali locali vengono inviati via rete al Driver, il quale li consolida per produrre il risultato finale (es. somma dei conteggi parziali).
+\end{enumerate}
+
+\subsection{Passaggio di funzioni in Python: Lambda vs Def}
+La maggior parte delle trasformazioni richiede l'applicazione di una funzione logica ai singoli elementi. In Python (PySpark), le funzioni in stile programmazione funzionale possono essere passate in due modi:
+
+\begin{itemize}
+    \item \textbf{Funzioni Lambda (\texttt{lambda}):} Ideali per funzioni molto brevi che possono essere scritte in una sola riga di codice. Sono molto concise.
+    \item \textbf{Funzioni locali (\texttt{def}):} Necessarie quando la logica richiede più righe di codice (es. istruzioni \texttt{if-else} complesse che non si possono comprimere). Inoltre, definire una funzione con \texttt{def} permette di riutilizzarla in più trasformazioni o in diverse parti del codice.
+\end{itemize}
+Sotto il profilo dell'efficienza le due modalità sono comparabili (le lambda sono solo marginalmente più veloci per come Python le gestisce internamente, ma la differenza in ambito Big Data è del tutto trascurabile). All'esame, le lambda sono spesso preferite per brevità, tranne quando la complessità impone un \texttt{def}.
+
+\section{Trasformazioni di Base}
+Le seguenti trasformazioni operano su un singolo RDD in ingresso.
+
+\subsection{La trasformazione \texttt{filter}}
+Applica un filtro all'RDD. La funzione fornita come parametro deve valutare ogni elemento in ingresso e restituire un valore booleano (\texttt{True} o \texttt{False}). Se la funzione restituisce \texttt{True}, l'elemento viene conservato nel nuovo RDD; altrimenti, viene scartato.
+
+\begin{lstlisting}[language=Python]
+# Seleziona solo le righe che contengono la parola 'error'
+errorsRDD = inputRDD.filter(lambda e: e.find('error') >= 0)
+\end{lstlisting}
+
+\textbf{Prestazioni e rete:} \texttt{filter} agisce elaborando ciascun elemento localmente all'interno della propria partizione (è equivalente a un \textit{Map-only job} in MapReduce). \textbf{Non comporta l'invio di dati sulla rete}.
+\textit{Avvertenza logica:} Un problema potenziale del \texttt{filter} è che, qualora scarti molti elementi, può lasciare alcune partizioni completamente vuote o quasi vuote, portando a inefficienza nei calcoli successivi (poiché gli executor assegnati alle partizioni vuote termineranno subito, generando un collo di bottiglia sugli executor che processano le partizioni rimaste piene). In tali casi, può essere necessario forzare una ripartizione (repartition).
+
+\subsection{La trasformazione \texttt{map}}
+Crea un nuovo RDD applicando una funzione a ciascun elemento dell'RDD originale. La caratteristica chiave della \texttt{map} è che instaura una relazione \textbf{1 a 1}: per ogni elemento in input, la funzione \textbf{deve} restituire esattamente un elemento in output. Il tipo di dato in output può essere diverso da quello in input.
+
+\begin{lstlisting}[language=Python]
+# Data una lista di cognomi (stringhe), restituisce la loro lunghezza (interi)
+lengthsRDD = inputRDD.map(lambda line: len(line))
+\end{lstlisting}
+
+Come per \texttt{filter}, \texttt{map} non richiede alcuno spostamento di dati sulla rete (\textit{no shuffle}).
+
+\subsection{La trasformazione \texttt{flatMap}}
+A differenza della \texttt{map}, la \texttt{flatMap} permette una relazione \textbf{1 a molti (o nessuno)}. La funzione fornita per ogni elemento in input restituisce una \textit{lista} di elementi (anche vuota). Spark prenderà tutte le liste generate e le \textbf{appiattirà} (flatten) fondendole insieme nel nuovo RDD.
+Se la funzione fosse passata a una normale \texttt{map}, il risultato sarebbe un RDD di \textit{liste}. Con \texttt{flatMap}, il risultato è un RDD di singoli elementi "spacchettati".
+
+\begin{lstlisting}[language=Python]
+# Estrazione delle singole parole da righe di testo
+listOfWordsRDD = inputRDD.flatMap(lambda line: line.split(' '))
+\end{lstlisting}
+Anche \texttt{flatMap} elabora i dati localmente senza inviare informazioni sulla rete.
+
+\subsection{La trasformazione \texttt{distinct}}
+Restituisce un nuovo RDD in cui i duplicati presenti nell'RDD originale sono stati eliminati. A differenza delle precedenti, \texttt{distinct} non richiede alcuna funzione parametrica.
+
+\begin{lstlisting}[language=Python]
+distinctNamesRDD = inputRDD.distinct()
+\end{lstlisting}
+
+\textbf{Prestazioni e rete (ATTENZIONE):} Per identificare i duplicati, è indispensabile confrontare dati residenti in partizioni diverse. Pertanto, l'uso di \texttt{distinct} scatena un'\textbf{operazione di shuffle}, ossia un massiccio trasferimento di dati via rete tra i server (tramite una funzione di hash che raggruppa elementi uguali sullo stesso nodo). Per questo motivo, l'uso di \texttt{distinct} deve essere limitato solo ai casi in cui la rimozione dei duplicati è assolutamente necessaria.
+
+\subsection{La trasformazione \texttt{sortBy}}
+Ordina il contenuto dell'RDD. Richiede come parametro una funzione (\texttt{keyfunc}) che trasforma internamente il dato in un formato temporaneo in base al quale valutare l'ordinamento, sfruttando l'ordine predefinito di quel formato. Questa trasformazione interna \textbf{non altera} gli elementi salvati nell'RDD finale, serve solo come criterio di sorting. L'ordinamento predefinito è ascendente (\texttt{ascending=True}).
+
+\begin{lstlisting}[language=Python]
+# Ordinamento alfabetico semplice (nessuna vera trasformazione chiave necessaria)
+sortedNamesRDD = inputRDD.sortBy(lambda name: name)
+
+# Ordinamento in base alla lunghezza del nome
+sortedNamesLenRDD = inputRDD.sortBy(lambda name: len(name))
+\end{lstlisting}
+
+\textbf{Criteri di ordinamento multipli:}
+Se si desidera ordinare prima per lunghezza e, in caso di parità, in ordine alfabetico, la funzione dovrà restituire una \textbf{tupla}. L'ordinamento naturale delle tuple in Python valuta prima il primo elemento, procedendo con i successivi in caso di parità.
+\begin{lstlisting}[language=Python]
+# Sort per lunghezza, in caso di parita' per nome alfabetico
+complexSortRDD = inputRDD.sortBy(lambda name: (len(name), name))
+\end{lstlisting}
+Anche \texttt{sortBy}, dovendo riordinare l'intero dataset, \textbf{invia i dati sulla rete} (effettua shuffle).
+
+\subsection{La trasformazione \texttt{sample}}
+Estrae un campione casuale dagli elementi dell'RDD. I parametri sono due:
+\begin{enumerate}
+    \item \texttt{withReplacement} (Booleano): Indica se il campionamento è con reinserimento (\texttt{True}, l'elemento può essere estratto più volte) o senza (\texttt{False}).
+    \item \texttt{fraction} (Float 0-1): La frazione percentuale di elementi da estrarre (es. $0.2$ indica il $20\%$).
+\end{enumerate}
+
+\begin{lstlisting}[language=Python]
+# Campione casuale senza reinserimento del 20%
+randomSentencesRDD = inputRDD.sample(False, 0.2)
+\end{lstlisting}
+Essendo il campionamento valutato probabilisticamente elemento per elemento all'interno di ogni singola partizione, l'operazione \textbf{non comporta trasferimenti di rete}.
+
+\section{Trasformazioni Insiemistiche (Set Transformations)}
+Spark fornisce operatori per combinare logicamente due RDD, in modo analogo alla teoria degli insiemi. Il primo RDD invoca il metodo, il secondo viene passato come parametro. Con l'eccezione del prodotto cartesiano, \textbf{è tassativo che i due RDD abbiano dati dello stesso tipo e preferibilmente della stessa semantica} (non ha senso intersecare un RDD di stringhe con un RDD di interi).
+
+\subsection{\texttt{union}}
+Restituisce un RDD contenente l'unione degli elementi. 
+\textbf{Comportamento chiave:} La \texttt{union} \textbf{non elimina i duplicati}.
+Se un elemento è presente in entrambi gli RDD, sarà presente due volte nel risultato. Questo approccio è dovuto all'efficienza: rimuovere i duplicati richiederebbe l'invio dei dati via rete. Spark implementa la \texttt{union} semplicemente accorpando logigamente le partizioni dei due RDD originali nel DAG, generando un nuovo RDD che ha un numero di partizioni pari alla somma delle partizioni originali, senza muovere alcun dato sulla rete.
+Se si necessita della rimozione dei duplicati, occorre concatenare \texttt{.distinct()}, subendone l'overhead di rete.
+
+\begin{lstlisting}[language=Python]
+outputUnionRDD = inputRDD1.union(inputRDD2)
+\end{lstlisting}
+
+\subsection{\texttt{intersection}}
+Restituisce gli elementi (senza duplicati) che compaiono in entrambi gli RDD in ingresso. Questa operazione impone un confronto globale tra gli RDD e genera quindi un'operazione di \textbf{shuffle sulla rete}. Spark cercherà di ottimizzare inviando in broadcast sulla rete l'RDD più piccolo verso le partizioni di quello più grande (se la differenza di dimensioni lo consente) o applicando una funzione di hash.
+
+\subsection{\texttt{subtract}}
+Equivale all'operazione logica $RDD1 \setminus RDD2$. Restituisce solo gli elementi presenti nel primo RDD e assenti nel secondo. Diversamente da unione e intersezione, qui l'ordine degli RDD altera il risultato. Comporta il \textbf{trasferimento dati via rete} per effettuare il confronto. I duplicati presenti nel primo RDD non vengono rimossi, a meno che non siano presenti anche nel secondo.
+
+\subsection{\texttt{cartesian}}
+Calcola il prodotto cartesiano di due RDD. Il risultato è un RDD di tuple (coppie) dove ogni elemento del primo RDD è combinato con ogni elemento del secondo RDD.
+Questa operazione ammette RDD di tipi di dati eterogenei.
+\textit{Avvertenza del professore:} In ambito Big Data, con insiemi composti da miliardi di record, eseguire un \texttt{cartesian} significa generare in output un set di dimensioni esplosive (es. $10^9 \times 10^9$) e inviare una quantità insostenibile di dati sulla rete. Il suo utilizzo in produzione è fortemente sconsigliato a meno che un RDD non sia eccezionalmente piccolo; vederlo usato per risolvere esercizi d'esame indica quasi sempre un errore metodologico grave.
+
+% TABELLA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: "Basic transformations based on two RDDs: Summary" (circa slide 79-81)
+% Tipo: Tabella
+% Descrizione: Riassunto tabellare delle trasformazioni union, intersection, subtract, cartesian.
+% Punto di inserimento: In conclusione della trattazione delle trasformazioni insiemistiche.
+% File da inserire: table_set_transformations_summary
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.6cm}
+                  >{\raggedright\arraybackslash}p{5.2cm}
+                  >{\raggedright\arraybackslash}p{4.2cm}
+                  >{\raggedright\arraybackslash}p{2.2cm}}
+\caption{Spark RDD transformations on a single RDD (inputRDD = \texttt{[1, 2, 3, 3]})}\\
+\toprule
+\textbf{Transformation} & \textbf{Purpose} & \textbf{Example of applied function} & \textbf{Result} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Transformation} & \textbf{Purpose} & \textbf{Example of applied function} & \textbf{Result} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\texttt{filter(f)} &
+Return an RDD consisting only of the elements of the ``input'' RDD that pass the condition passed to \texttt{filter()}. The ``input'' RDD and the new RDD have the same data type. &
+\texttt{filter(lambda x: x != 1)} &
+\texttt{[2, 3, 3]} \\
+\midrule
+
+\texttt{map(f)} &
+Apply a function to each element in the RDD and return an RDD of the result. The applied function returns one element for each element of the ``input'' RDD. The ``input'' RDD and the new RDD can have a different data type. &
+\texttt{map(lambda x: x+1)} \newline
+For each input element \texttt{x}, the element with value \texttt{x+1} is included in the new RDD &
+\texttt{[2, 3, 4, 4]} \\
+\midrule
+
+\texttt{flatMap(f)} &
+Apply a function to each element in the RDD and return an RDD of the result. The applied function returns a set of elements (from 0 to many) for each element of the ``input'' RDD. The ``input'' RDD and the new RDD can have a different data type. &
+\texttt{flatMap(lambda x: list(range(x,4)))} \newline
+For each input element \texttt{x}, the set of elements with values from \texttt{x} to 3 are returned &
+\texttt{[1, 2, 3, 2, 3, 3, 3]} \\
+\midrule
+
+\texttt{distinct()} &
+Remove duplicates. &
+\texttt{distinct()} &
+\texttt{[1, 2, 3]} \\
+\midrule
+
+\texttt{sortBy(keyfunc)} &
+Return a new RDD containing the same values of the input RDD sorted in ascending order. &
+\texttt{sortBy(lambda v: v)} \newline
+Sort the input integer values in ascending order by using the standard integer sort order &
+\texttt{[1, 2, 3, 3]} \\
+\midrule
+
+\texttt{sample(withReplacement, fraction)} &
+Sample the content of the ``input'' RDD, with or without replacement, and return the selected sample. The ``input'' RDD and the new RDD have the same data type. &
+\texttt{sample(True, 0.2)} &
+Non deterministic \\
+\end{longtable}
+
+% ---------------------------------------------------------------
+% Trasformazioni su due RDD
+% (inputRDD1 = [1, 2, 2, 3, 3], inputRDD2 = [3, 4, 5])
+% ---------------------------------------------------------------
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.6cm}
+                  >{\raggedright\arraybackslash}p{5.6cm}
+                  >{\raggedright\arraybackslash}p{3.8cm}
+                  >{\raggedright\arraybackslash}p{2.2cm}}
+\caption{Spark RDD transformations on two RDDs (inputRDD1 = \texttt{[1, 2, 2, 3, 3]}, inputRDD2 = \texttt{[3, 4, 5]})}\\
+\toprule
+\textbf{Transformation} & \textbf{Purpose} & \textbf{Example} & \textbf{Result} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Transformation} & \textbf{Purpose} & \textbf{Example} & \textbf{Result} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\texttt{union(other)} &
+Return a new RDD containing the union of the elements of the ``input'' RDD and the elements of the one passed as parameter to \texttt{union()}. Duplicate values are not removed. All the RDDs have the same data type. &
+\texttt{inputRDD1.union(inputRDD2)} &
+\texttt{[1, 2, 2, 3, 3, 3, 4, 5]} \\
+\midrule
+
+\texttt{intersection(other)} &
+Return a new RDD containing the intersection of the elements of the ``input'' RDD and the elements of the one passed as parameter to \texttt{intersection()}. All the RDDs have the same data type. &
+\texttt{inputRDD1.intersection(inputRDD2)} &
+\texttt{[3]} \\
+\midrule
+
+\texttt{subtract(other)} &
+Return a new RDD containing the elements appearing only in the ``input'' RDD and not in the one passed as parameter to \texttt{subtract()}. All the RDDs have the same data type. &
+\texttt{inputRDD1.subtract(inputRDD2)} &
+\texttt{[1, 2, 2]} \\
+\midrule
+
+\texttt{cartesian(other)} &
+Return a new RDD containing the cartesian product of the elements of the ``input'' RDD and the elements of the one passed as parameter to \texttt{cartesian()}. All the RDDs have the same data type. &
+\texttt{inputRDD1.cartesian(inputRDD2)} &
+\texttt{[(1, 3), (1, 4), \dots, (3, 5)]} \\
+
+\caption{Tabella riassuntiva dei comportamenti delle set transformations, con esempi sui risultati in presenza di duplicati.}
+    \label{fig:set-transform-summary}
+\end{longtable}
+
+\section{Azioni di Base}
+
+\subsection{\texttt{count} e \texttt{countByValue}}
+L'azione \texttt{count()} restituisce un singolo intero pari al numero totale di elementi (anche duplicati) presenti nell'RDD. È implementata calcolando prima il conteggio in ogni partizione localmente, e poi sommando i risultati via rete sul Driver.
+
+L'azione \texttt{countByValue()} restituisce un \textbf{dizionario Python locale} (nello specifico, \texttt{collections.defaultdict}) in cui le chiavi sono gli elementi distinti dell'RDD e i valori sono le rispettive frequenze di apparizione.
+\begin{lstlisting}[language=Python]
+namesOccurrences = namesRDD.countByValue()
+\end{lstlisting}
+Il docente fa notare che \texttt{countByValue()} è concettualmente equivalente al pattern del \textit{Word Count}. Tuttavia, vi è una differenza vitale: restituendo un dizionario locale sul Driver, l'azione causerà un "Out of Memory" qualora il numero di parole (chiavi) \textit{distinte} sia nell'ordine di grandezza dei Big Data. Questo approccio è sicuro solo se si è certi che le chiavi distinte siano limitate e contenibili nella RAM del Driver. In scenari reali, per il Word Count si preferiscono altre soluzioni distributive che produrranno in output RDD, studiate nelle lezioni successive.
+
+\subsection{Azioni di prelievo: \texttt{take} e \texttt{first}}
+\begin{itemize}
+    \item \texttt{take(num)}: Restituisce una \textbf{lista Python} contenente i primi \texttt{num} elementi dell'RDD. L'ordine dipende dall'ordinamento originario del file/collezione letti.
+    \item \texttt{first()}: Restituisce il primissimo elemento in formato nativo. È concettualmente equivalente a \texttt{take(1)[0]}. Non restituisce una lista.
+\end{itemize}
+
+\subsection{Selezione basata su ranking: \texttt{top} e \texttt{takeOrdered}}
+\begin{itemize}
+    \item \texttt{top(num)}: Restituisce una lista con i \texttt{num} elementi \textbf{più grandi} in base all'ordinamento decrescente (default).
+    \item \texttt{takeOrdered(num)}: Restituisce i \texttt{num} elementi \textbf{più piccoli} in base all'ordinamento crescente.
+\end{itemize}
+Entrambi i metodi permettono di specificare come secondo parametro una funzione di estrazione chiave (es. \texttt{key=lambda s: len(s)}) in modo analogo alla \texttt{sortBy}, per determinare metriche di ranking personalizzate o multiple (tramite tuple).
+
+\textbf{Efficienza implementativa:}
+È possibile estrarre i 2 elementi più grandi usando:
+\begin{lstlisting}[language=Python]
+# Metodo inefficiente
+ris = inputRDD.sortBy(lambda x: x, ascending=False).take(2)
+
+# Metodo efficiente
+ris = inputRDD.top(2)
+\end{lstlisting}
+Il professore spiega perché usare \texttt{sortBy().take()} è un grave errore (che all'esame costa penalità). \texttt{sortBy} impone lo smistamento di tutto il dataset sulla rete verso i vari nodi per raggiungere l'ordinamento totale, inviando quindi il $100\%$ dei dati. \texttt{top}, al contrario, è implementato internamente usando il pattern \textit{Top-K} (visto in MapReduce): esegue il \texttt{top(2)} localmente su ogni singola partizione, e poi invia \textbf{solo 2 elementi} via rete per ogni server al nodo centrale, che calcolerà il top 2 finale unendo queste mini-liste. Questo approccio è immensamente più efficiente e risparmia una quantità colossale di banda di rete.
+
+\subsection{\texttt{takeSample}}
+Equivale alla trasformazione \texttt{sample}, ma è un'azione che restituisce immediatamente il campione sotto forma di \textbf{lista Python locale}. 
+A differenza di \texttt{sample}, che accetta una \textit{frazione} (float), \texttt{takeSample} richiede esplicitamente un \textbf{numero intero} (\texttt{num}) di elementi da estrarre (oltre al flag per il reinserimento e all'eventuale \textit{seed}). Questo vincolo all'uso del numero intero non è casuale: protegge esplicitamente la memoria RAM del Driver evitando che lo sviluppatore richieda per errore liste campionate gigantesche usando percentuali che genererebbero errori di memoria.
+
+\subsection{L'azione \texttt{reduce}}
+Analizza tutti gli elementi, combinandoli a due a due iterativamente in parallelo, per ridurli a un singolo valore scalare finale dello stesso tipo degli elementi di partenza (es. si parte da RDD di interi, si ottiene un intero).
+Affinché Spark possa calcolare il \texttt{reduce} parallelizzando correttamente sui nodi senza produrre risultati dipendenti dall'ordine delle partizioni, la funzione lambda fornita \textbf{deve possedere due proprietà matematiche inderogabili: Associatività e Commutatività}.
+\begin{lstlisting}[language=Python]
+# Calcolo della somma complessiva
+sumValues = inputRDDReduce.reduce(lambda e1, e2: e1 + e2)
+\end{lstlisting}
+
+\subsection{L'azione \texttt{fold}}
+Simile alla \texttt{reduce}, ma introduce un \textit{elemento neutro} (\texttt{zeroValue}) usato per inizializzare gli accumulatori delle singole partizioni, in particolare per gestire in sicurezza le partizioni vuote. \texttt{zeroValue} combinato con un elemento $X$ deve restituire sempre $X$ (es. $0$ per l'addizione, stringa vuota \texttt{""} per la concatenazione).
+A differenza del \texttt{reduce}, matematicamente il \texttt{fold} \textbf{non richiede che la funzione sia commutativa}, basta l'associatività.
+Un classico esempio di funzione solo associativa è la concatenazione di stringhe:
+\begin{lstlisting}[language=Python]
+# Concatenazione da sinistra a destra preservando l'ordine
+finalStr = inputRDDFold.fold('', lambda s1, s2: s1 + s2)
+\end{lstlisting}
+\textit{Approfondimento del docente sull'implementazione interna di Spark:} Il professore fa notare che, eseguendo in PySpark una concatenazione di stringhe (che è solo associativa) tramite \texttt{reduce} anziché \texttt{fold}, il sistema sorprendentemente restituisce il risultato corretto. Questo accade solo perché l'implementazione interna \textit{attuale} del metodo \texttt{reduce} di Spark si appoggia al codice sorgente della \texttt{fold}, non sfruttando ancora eventuali ottimizzazioni basate sulla commutatività. Tuttavia, questo è solo un dettaglio implementativo che potrebbe variare: concettualmente e teoricamente, per usare \texttt{reduce} servono entrambe le proprietà; affidarsi a comportamenti non documentati è una cattiva pratica ingegneristica. 
+Va anche precisato che usare \texttt{fold} per concatenare tutte le stringhe di un dataset distribuito è pessimo lato efficienza, poiché la quantità di dati (i byte dei caratteri) inviata al nodo centrale non viene per nulla compressa (non stiamo riducendo a uno scalare sintetico, stiamo accorpando l'intero testo originario via rete).
+
+\subsection{L'azione \texttt{aggregate}}
+Mentre \texttt{reduce} e \texttt{fold} vincolano l'output allo stesso tipo dell'input (RDD[T] $\rightarrow$ valore di tipo T), \texttt{aggregate} permette di restituire in output un tipo differente (RDD[T] $\rightarrow$ valore di tipo U). 
+Richiede tre parametri:
+\begin{enumerate}
+    \item \texttt{zeroValue}: il valore iniziale neutro, di tipo \texttt{U} (es. una tupla \texttt{(0, 0)}).
+    \item \texttt{seqOp}: la funzione di aggregazione \textit{locale} (\textit{sequenziale}). Lavora a livello della singola partizione, prendendo l'accumulatore corrente (tipo \texttt{U}) e l'elemento in scansione (tipo \texttt{T}), e restituendo il nuovo stato dell'accumulatore (tipo \texttt{U}).
+    \item \texttt{combOp}: la funzione di fusione \textit{globale} (\textit{combinazione}). Lavora a livello di rete, prendendo i risultati finali parziali provenienti dalle varie partizioni (due accumulatori di tipo \texttt{U}) per sommarli, restituendo un unico accumulatore globale (tipo \texttt{U}).
+\end{enumerate}
+
+Nell'esempio illustrato, per calcolare sia la somma totale degli elementi che il loro conteggio (al fine di calcolarne poi la media):
+\begin{lstlisting}[language=Python]
+zeroValue = (0, 0) # (somma, conteggio)
+
+sumCount = inRDD.aggregate(
+    zeroValue, 
+    lambda acc, e: (acc[0] + e, acc[1] + 1),        # seqOp locale
+    lambda p1, p2: (p1[0] + p2[0], p1[1] + p2[1])   # combOp globale
+)
+\end{lstlisting}
+\textit{Consiglio pratico del docente:} Sebbene potente, la sintassi complessa dell'\texttt{aggregate} aumenta significativamente il rischio di scrivere codice errato. Nella pratica è quasi sempre preferibile emulare lo stesso comportamento sfruttando prima un semplice \texttt{map} per trasformare nativamente gli oggetti nel formato \texttt{U} richiesto (es. mappare ogni $x$ nella tupla $(x, 1)$), applicando poi un più semplice \texttt{reduce}. Sotto il profilo dell'efficienza della rete i due approcci sono assolutamente equivalenti, ma il secondo è molto più leggibile e meno prono a errori in fase d'esame.
+

@@ -1,0 +1,326 @@
+% ==========================================
+% INIZIO DISPENSA - ESERCITAZIONI SPARK
+% Assicurati di avere nel preambolo il pacchetto per il codice, ad esempio:
+% \usepackage{listings}
+% \usepackage{color}
+% ==========================================
+
+\chapter{Esercitazioni su Apache Spark: Trasformazioni e Azioni di Base}
+\label{chap:spark_esercitazioni_base}
+
+Questo capitolo illustra l'applicazione pratica delle trasformazioni e delle azioni di base di Apache Spark attraverso una serie di esercitazioni. Partendo da operazioni fondamentali come il filtraggio e l'estrazione di dati da file di log testuali, si affronteranno via via scenari più complessi. Una particolare enfasi verrà posta sulle scelte implementative, analizzando l'efficienza delle diverse soluzioni, il meccanismo della \textit{lazy evaluation} e le insidie comuni legate alla tipizzazione dei dati e all'uso di azioni multiple.
+
+\section{Filtraggio dei Dati: Analisi di un Log Web (Esercizio 30)}
+\label{sec:spark_ex30}
+
+\subsection{Definizione del Problema}
+Il primo scenario applicativo richiede l'analisi di un file di log semplificato proveniente da un server web. Ogni riga del file testuale di input è associata a una specifica richiesta URL.
+L'obiettivo è estrarre esclusivamente le righe che contengono la parola chiave \texttt{"google"} e memorizzare il risultato in una cartella su HDFS.
+
+\textbf{Esempio di Input:}
+\begin{verbatim}
+66.249.69.97 - - [24/Sep/2014:22:25:44 +0000] "GET http://www.google.com/bot.html"
+66.249.69.97 - - [24/Sep/2014:22:26:44 +0000] "GET http://www.google.com/how.html"
+66.249.69.97 - - [24/Sep/2014:22:28:44 +0000] "GET http://dbdmg.polito.it/course.html"
+71.19.157.179 - - [24/Sep/2014:22:30:12 +0000] "GET http://www.google.com/faq.html"
+66.249.69.97 - - [24/Sep/2014:31:28:44 +0000] "GET http://dbdmg.polito.it/thesis.html"
+\end{verbatim}
+
+\textbf{Output Atteso:}
+\begin{verbatim}
+66.249.69.97 - - [24/Sep/2014:22:25:44 +0000] "GET http://www.google.com/bot.html"
+66.249.69.97 - - [24/Sep/2014:22:26:44 +0000] "GET http://www.google.com/how.html"
+71.19.157.179 - - [24/Sep/2014:22:30:12 +0000] "GET http://www.google.com/faq.html"
+\end{verbatim}
+
+\subsection{Implementazione e Meccanismo di Lazy Evaluation}
+Per risolvere questo problema, utilizziamo il pattern di filtraggio. In Hadoop MapReduce, questo corrisponderebbe a un job \textit{map-only}. In Spark, la trasformazione dedicata per selezionare un sottoinsieme di elementi da un RDD è \texttt{filter}. 
+
+La funzione lambda passata a \texttt{filter} esamina un elemento alla volta: se restituisce \texttt{True}, l'elemento viene mantenuto nel nuovo RDD; se restituisce \texttt{False}, viene scartato.
+
+\begin{lstlisting}[language=Python, title={Soluzione Esercizio 30}]
+inputPath = "/data/students/bigdata-01QYD/ex_data/Ex30/data/"
+outputPath = "res_out_Ex30/" 
+
+# Creazione dell'RDD leggendo il file di input
+logRDD = sc.textFile(inputPath)
+
+# Trasformazione filter: seleziona le righe contenenti "google"
+googleRDD = logRDD.filter(lambda logLine: logLine.lower().find("google")>=0)
+
+# Azione saveAsTextFile: memorizza il risultato in HDFS
+googleRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+
+\subsubsection{Osservazione Fondamentale: Il comportamento della Lazy Evaluation}
+Durante la stesura e il debugging del codice Spark, è cruciale comprendere appieno il meccanismo di \textit{lazy evaluation} (valutazione pigra).
+Si consideri un caso in cui venga inserito un percorso di input errato (ad esempio un file non esistente) nell'istruzione \texttt{sc.textFile(inputPath)}.
+
+Se eseguiamo le prime due istruzioni (\texttt{textFile} e \texttt{filter}), il sistema \textbf{non genera alcun errore}. L'errore "Input path does not exist" si manifesta \textit{soltanto} quando invochiamo un'azione, come \texttt{saveAsTextFile} o \texttt{collect()}.
+Questo avviene perché:
+\begin{itemize}
+    \item \textbf{Le trasformazioni non eseguono computazione:} Quando invochiamo \texttt{textFile}, Spark non legge i dati dal disco. Si limita a registrare l'informazione nel grafo aciclico diretto (DAG) stabilendo che esisterà un RDD associato a quel percorso. Allo stesso modo, \texttt{filter} si limita ad aggiungere un nodo al DAG, indicando che dal primo RDD dovrà scaturirne un secondo applicando la funzione specificata.
+    \item \textbf{Le azioni innescano l'esecuzione:} Soltanto quando viene invocata un'azione, il sistema analizza il DAG, ottimizza il piano di esecuzione logica e inizia fisicamente a leggere i dati (creando i blocchi in memoria) per eseguire i calcoli. È in questo preciso istante che Spark tenta di accedere al file, accorgendosi che il percorso è errato e sollevando l'eccezione.
+\end{itemize}
+In sintesi, un'applicazione Spark priva di azioni, anche se sottomessa al cluster, terminerà immediatamente senza compiere alcun calcolo reale sui dati.
+
+\section{Estrazione di Campi ed Elementi Distinti (Esercizio 31)}
+\label{sec:spark_ex31}
+
+\subsection{Definizione del Problema}
+Partendo dallo stesso file di log web dell'esercizio precedente, vogliamo ora ottenere \textbf{l'elenco degli indirizzi IP distinti} che hanno effettuato una connessione a una pagina Google (ovvero, le richieste i cui URL contengono la stringa \texttt{"www.google.com"}).
+
+Nell'output atteso, se un indirizzo IP compare più volte nelle righe che soddisfano il criterio, dovrà essere riportato una volta sola.
+
+\subsection{Progettazione della Soluzione}
+Come regola generale derivata anche dal paradigma MapReduce, \textbf{i filtri devono essere applicati il prima possibile} per ridurre la mole di dati che le trasformazioni successive dovranno elaborare.
+L'algoritmo si articola nei seguenti passaggi logici:
+\begin{enumerate}
+    \item \textbf{Filtraggio:} Selezionare solo le stringhe contenenti il pattern richiesto, utilizzando \texttt{filter}.
+    \item \textbf{Estrazione:} Isolare l'indirizzo IP da ogni riga. Essendo l'IP posizionato all'inizio della stringa prima del carattere \texttt{'-'}, possiamo utilizzare il metodo Python \texttt{split('-')[0]} all'interno di una trasformazione \texttt{map}.
+    \item \textbf{Rimozione dei duplicati:} Applicare la trasformazione \texttt{distinct()} per mantenere unicamente gli indirizzi univoci.
+\end{enumerate}
+
+\begin{lstlisting}[language=Python, title={Soluzione Esercizio 31 basata su map}]
+inputPath = "/data/students/bigdata-01QYD/ex_data/Ex31/data/"
+outputPath = "res_out_Ex31/"
+
+logRDD = sc.textFile(inputPath)
+
+# 1. Filtriamo le linee
+googleRDD = logRDD.filter(lambda logLine: logLine.lower().find("www.google.com")>=0)
+
+# 2. Estraiamo il primo campo (Indirizzo IP) usando map
+IPsRDD = googleRDD.map(lambda logLine: logLine.split('-')[0])
+
+# 3. Manteniamo solo gli elementi univoci
+distinctIPsRDD = IPsRDD.distinct()
+
+distinctIPsRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+
+\subsubsection{Soluzione Alternativa basata su flatMap}
+Un approccio differente per combinare logicamente filtraggio ed estrazione consiste nell'uso di \texttt{flatMap}. Invece di due passaggi separati, si può definire una funzione che:
+\begin{itemize}
+    \item Restituisce una lista contenente l'indirizzo IP (se la riga contiene "www.google.com").
+    \item Restituisce una lista vuota (se la riga non soddisfa la condizione).
+\end{itemize}
+\texttt{flatMap} provvederà ad "appiattire" il risultato, scartando le liste vuote e mantenendo un RDD omogeneo di stringhe (gli IP estratti).
+
+\begin{lstlisting}[language=Python, title={Soluzione Alternativa Esercizio 31 basata su flatMap}]
+def filterAndExtractIP(line):
+    listIPs = []
+    if line.lower().find("www.google.com")>=0:
+        IP = line.split('-')[0]
+        listIPs.append(IP)
+    return listIPs
+
+IPsRDD = logRDD.flatMap(filterAndExtractIP)
+distinctIPsRDD = IPsRDD.distinct()
+distinctIPsRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+
+\section{Calcolo del Valore Massimo e Corretta Tipizzazione (Esercizio 32)}
+\label{sec:spark_ex32}
+
+\subsection{Definizione del Problema}
+In questo esercizio processiamo una collezione di file CSV testuali, ciascuno contenente letture giornaliere di sensori per il valore del particolato PM10. Il formato di ogni riga è il seguente: \texttt{sensorId,date,PM10 value} ($\mu$g/m$^3$).
+L'obiettivo è individuare il \textbf{valore massimo assoluto} di PM10 registrato e stamparlo sullo standard output del programma driver.
+
+\textbf{Esempio di Input:}
+\begin{verbatim}
+s1,2016-01-01,20.5
+s2,2016-01-01,30.1
+s1,2016-01-02,60.2
+s2,2016-01-02,20.4
+s1,2016-01-03,55.5
+s2,2016-01-03,52.5
+\end{verbatim}
+
+In questo caso, l'output atteso è il numero \texttt{60.2}.
+
+\subsection{Progettazione e l'Importanza del Casting}
+Diversamente dagli esercizi precedenti, qui non è possibile applicare un filtro iniziale. Analizzando una riga isolata (ad esempio la prima, che riporta 20.5), non abbiamo alcun elemento per stabilire se si tratti o meno del valore massimo globale. Pertanto, il primo passo obbligatorio è utilizzare la trasformazione \texttt{map} per estrarre la colonna relativa al PM10.
+
+\textbf{Avvertenza fondamentale sui Tipi di Dato (Casting):}
+Quando estraiamo il dato usando \texttt{split(',')[2]}, stiamo ottenendo una \textit{stringa}. Se dimenticassimo di convertire esplicitamente questo dato in un tipo numerico (mediante il casting a \texttt{float}), l'operazione successiva di ricerca del massimo restituirebbe risultati imprevedibili ed errati.
+Come illustrato dal professore, la funzione Python \texttt{max()} applicata su stringhe effettua una \textbf{comparazione alfabetica}, non numerica. 
+Se il dataset includesse i valori stringa \texttt{"60.2"} e \texttt{"20.5"}, \texttt{"60"} segue alfabeticamente \texttt{"20"}, per cui il risultato per fortuna sembrerebbe corretto. Tuttavia, se introducessimo il valore \texttt{"7.5"}, la comparazione alfabetica stabilirebbe che \texttt{"7.5" > "60.2"} (poiché il carattere '7' ha valore ASCII superiore al carattere '6'), restituendo "7.5" come massimo assoluto. Il casting a \texttt{float} nella fase di \texttt{map} è quindi strettamente necessario.
+
+\subsection{Soluzioni Implementative}
+Vi sono tre approcci efficienti per estrarre il valore massimo, tutti validi poiché limitano il traffico di rete tra i nodi del cluster (eseguendo calcoli locali parziali e inviando al driver solo i risultati aggregati parziali).
+
+\textbf{Approccio 1: Uso dell'azione reduce()}
+Essendo la funzione matematica di massimo associativa e commutativa, possiamo ricorrere a \texttt{reduce}:
+\begin{lstlisting}[language=Python]
+pm10ValuesRDD = readingsRDD.map(lambda line: float(line.split(',')[2]))
+# reduce applica la funzione max ai valori, a coppie
+maxPM10Value = pm10ValuesRDD.reduce(lambda v1, v2: max(v1,v2))
+print(maxPM10Value)
+\end{lstlisting}
+
+\textbf{Approccio 2: Uso dell'azione top()}
+\texttt{top(k)} restituisce i primi $k$ elementi dell'RDD seguendo l'ordinamento decrescente standard. Attenzione al fatto che \texttt{top} restituisce sempre una \textit{lista} Python, pertanto per accedere al valore scalare dobbiamo estrarre l'elemento in indice zero:
+\begin{lstlisting}[language=Python]
+# top(1) restituisce una lista di 1 elemento, estraiamo l'indice 0
+maxPM10Value = pm10ValuesRDD.top(1)[0]
+\end{lstlisting}
+
+\textbf{Approccio 3: Uso dell'azione takeOrdered()}
+Simile a \texttt{top}, ma ordina in senso crescente per default. Per usarlo per estrarre il massimo, dobbiamo fornire una funzione chiave che inverta l'ordine (ad esempio moltiplicando per -1):
+\begin{lstlisting}[language=Python]
+maxPM10Value = pm10ValuesRDD.takeOrdered(1, lambda n: -1*n)[0]
+\end{lstlisting}
+Tutte e tre queste azioni producono un carico di rete pari a $O(\text{numero di server attivi})$.
+
+\section{Estrazione dei Top-K Valori ed Efficienza (Esercizio 33)}
+\label{sec:spark_ex33}
+
+\subsection{Definizione del Problema}
+Sullo stesso set di dati (sensore, data, PM10), l'obiettivo è ora stampare sullo standard output i \textbf{3 valori massimi (top-3)} di PM10 riscontrati globalmente, in ordine decrescente.
+Usando l'input precedente, l'output atteso è: \texttt{60.2}, \texttt{55.5}, \texttt{52.5}.
+
+\subsection{Scelta tra top e sortBy: Considerazioni di Efficienza}
+Una volta estratti i valori in formato \texttt{float} mediante \texttt{map}, abbiamo bisogno di identificare gli elementi maggiori.
+Si potrebbe essere tentati di utilizzare la trasformazione \texttt{sortBy} per ordinare l'intero RDD e successivamente estrarre i primi tre elementi con \texttt{take(3)}. 
+
+Questa soluzione, per quanto restituisca il risultato corretto, è \textbf{fortemente sconsigliata per inefficienza}. Utilizzare \texttt{sortBy} obbliga Spark a ordinare globalmente l'intero dataset distribuito. Questo innesca un'enorme quantità di traffico di rete (fase di shuffle) poiché tutti i nodi devono scambiarsi dati per concordare un ordinamento globale totale.
+Al contrario, l'azione \textbf{\texttt{top(3)}} (o in alternativa \texttt{takeOrdered(3, lambda num: -num)}) adotta un approccio decisamente più intelligente: ciascun nodo calcola i top-3 elementi localmente sulla propria partizione, e invia esclusivamente quei tre elementi al nodo driver. Il driver eseguirà un ordinamento finale su un array irrisorio (3 elementi per partizione), azzerando di fatto il traffico di rete causato dal trasferimento dell'intero dataset.
+
+\begin{lstlisting}[language=Python, title={Soluzione Ottimale Esercizio 33}]
+pm10ValuesRDD = readingsRDD.map(lambda line: float(line.split(',')[2]))
+# Uso efficiente di top
+top3PM10Value = pm10ValuesRDD.top(3)
+print(top3PM10Value)
+\end{lstlisting}
+
+\section{Filtraggio Basato su Valori Calcolati Dinamicamente (Esercizi 34 e 35)}
+\label{sec:spark_ex34_35}
+
+\subsection{Definizione del Problema (Esercizio 34 e 35)}
+Sempre lavorando col dataset del PM10, l'obiettivo si sposta:
+\begin{itemize}
+    \item \textbf{Esercizio 34:} Non vogliamo stampare il valore massimo in sé, ma \textbf{salvare su HDFS l'intera riga (o le righe) originale} associata al picco massimo di PM10.
+    \item \textbf{Esercizio 35:} Analogamente, salvare esclusivamente \textbf{le date} associate al picco massimo di PM10, senza duplicati.
+\end{itemize}
+In entrambi i casi, potrebbero esserci svariate righe, in date o sensori diversi, in cui si registra il medesimo identico valore di picco, e la soluzione deve intercettarle tutte.
+
+\subsection{Analisi di una Soluzione Errata}
+Un errore implementativo comune per risolvere l'Esercizio 34 consiste nel tentare di forzare l'uso della funzione \texttt{top(1)} direttamente sulle righe intere originali, passando una funzione chiave personalizzata che isoli il valore numerico per effettuare il confronto.
+
+\begin{lstlisting}[language=Python, title={SOLUZIONE ERRATA (da evitare)}]
+# Questa soluzione concettualmente SBAGLIATA
+selectedRecords = readingsRDD.takeOrdered(1, 
+    lambda line: -1 * float(line.split(',')[2])
+)
+\end{lstlisting}
+Il professore avverte categoricamente che questo approccio non rispetta le specifiche del problema. L'azione \texttt{top(1)} (o \texttt{takeOrdered(1)}) è progettata per estrarre \textbf{esattamente ed unicamente un solo elemento}. Se all'interno del dataset ci sono cinque record distinti associati a cinque giornate in cui il PM10 ha raggiunto il valore massimo di \texttt{60.2}, questa operazione restituirebbe in modo arbitrario soltanto il primo record trovato, eliminando gli altri quattro record legittimi che condividono il massimo. 
+
+\subsection{Soluzione Corretta (Job Multi-step)}
+Per individuare in modo sicuro tutti i record pertinenti, il problema va spezzato in due computazioni sequenziali:
+\begin{enumerate}
+    \item Calcolare dinamicamente il valore massimo del PM10, portando questo valore scalare nella memoria locale del programma driver.
+    \item Passare questo valore locale all'interno di una chiusura (closure) per una trasformazione \texttt{filter} operante sull'RDD originale, selezionando tutte le righe il cui valore eguaglia il massimo calcolato.
+\end{enumerate}
+
+\begin{lstlisting}[language=Python, title={Soluzione Corretta Esercizi 34 e 35}]
+# 1. Lettura
+readingsRDD = sc.textFile(inputPath)
+
+# 2. Estrazione valori e determinazione del massimo globale
+pm10ValuesRDD = readingsRDD.map(lambda line: float(line.split(',')[2]))
+maxPM10Value = pm10ValuesRDD.reduce(lambda v1, v2: max(v1,v2))
+
+# 3. Filtraggio: teniamo tutte le righe corrispondenti al massimo (Es. 34)
+selectedRecordsRDD = readingsRDD.filter(
+    lambda line: float(line.split(',')[2]) == maxPM10Value
+)
+selectedRecordsRDD.saveAsTextFile("res_out_Ex34")
+
+# Estensione per l'Esercizio 35 (Estraiamo solo le date distinte)
+datesRDD = selectedRecordsRDD.map(lambda line: line.split(',')[1])
+distinctDatesRDD = datesRDD.distinct()
+distinctDatesRDD.saveAsTextFile("res_out_Ex35")
+\end{lstlisting}
+Il valore \texttt{maxPM10Value} calcolato da \texttt{reduce} (azione) risiede sul nodo locale driver, ma Spark, richiamando \texttt{filter} (trasformazione) lo serializza e lo invia automaticamente a tutti gli \textit{executor} nel cluster affinché possano effettuare il confronto sulle loro partizioni.
+
+\section{Calcolo della Media e Ottimizzazione del Numero di Azioni (Esercizio 36)}
+\label{sec:spark_ex36}
+
+\subsection{Definizione del Problema}
+L'Esercizio 36 richiede di elaborare il solito dataset (sensorId, date, PM10) calcolando e restituendo il \textbf{valore medio complessivo} del PM10 sull'intera mole di dati.
+
+\subsection{Inefficienza delle Azioni Multiple: Il problema della Rilettura}
+Un primo approccio per calcolare la media prevede di ottenere due valori separati: la somma dei PM10 e il conteggio totale delle misurazioni, impiegando per ciascuna un'azione dedicata.
+
+\begin{lstlisting}[language=Python, title={Soluzione Inefficiente (Basata su due azioni)}]
+pm10ValuesRDD = readingsRDD.map(lambda line: float(line.split(',')[2]))
+
+# Azione 1: Somma
+sumPM10 = pm10ValuesRDD.reduce(lambda v1, v2: v1 + v2)
+# Azione 2: Conteggio
+numLines = pm10ValuesRDD.count()
+
+print("Average =", sumPM10 / numLines)
+\end{lstlisting}
+Questa soluzione funziona ma, come chiarito dal professore, soffre di un grave limite prestazionale.
+Come abbiamo appreso discutendo di \textit{lazy evaluation}, di default Spark \textbf{non} memorizza (es. in cache) l'esito dei passaggi intermedi.
+Ogni volta che incontra un'azione, il sistema ricostruisce e riesegue l'intera catena di trasformazioni partendo dalla sorgente (il disco o HDFS). Nel caso specifico:
+\begin{itemize}
+    \item L'esecuzione di \texttt{reduce} impone al sistema di leggere l'intero file csv ed estrarre i valori \texttt{float} per calcolare la somma.
+    \item L'esecuzione successiva di \texttt{count} impone al sistema di riaprire il file csv dall'inizio e svolgere nuovamente tutte le procedure di estrazione per contare gli elementi.
+\end{itemize}
+In definitiva, i dati di ingresso vengono letti interamente due volte. Questo comporta un enorme spreco di risorse, specialmente quando si opera con file di input dell'ordine dei Terabyte. 
+
+\subsection{Soluzioni Ottimizzate (Singola Azione)}
+L'obiettivo è ottenere una combinazione di somma e conteggio tramite \textbf{un'unica azione}. In MapReduce avremmo ottenuto questo scopo emettendo coppie o tuple parziali verso un modulo \textit{Combiner}. In Spark, possiamo replicare il concetto avvalendoci della trasformazione \texttt{map} per emettere una tupla \texttt{(valore, 1)}, procedendo successivamente con un'azione di riduzione sulle tuple.
+
+Poiché né il calcolo della media diretta, né l'emissione di stringhe sono associativi o commutativi, la somma dei valori affiancata dal conteggio (tramite costanti \texttt{1}) soddisfa pienamente i requisiti della funzione di riduzione.
+
+\textbf{Soluzione con Map a tuple e Reduce:}
+\begin{lstlisting}[language=Python]
+# Emettiamo una tupla: (PM10_value, 1) per permettere il conteggio
+pm10ValuesRDD = readingsRDD.map(
+    lambda line: (float(line.split(',')[2]), 1)
+)
+
+# Riduciamo eseguendo una doppia operazione, sulle due componenti della tupla
+# (Somma_valori_accumulati, Conteggio_accumulato)
+sumAndCount = pm10ValuesRDD.reduce(
+    lambda t1, t2: (t1[0] + t2[0], t1[1] + t2[1])
+)
+
+average = sumAndCount[0] / sumAndCount[1]
+print("Average =", average)
+\end{lstlisting}
+In questa modalità efficiente, i dati di input dal disco vengono scansionati una volta sola.
+
+\textbf{Soluzione Alternativa usando aggregate():}
+Spark dispone anche dell'azione specializzata \texttt{aggregate}, concepita precisamente per restituire un tipo di dato differente da quello contenuto all'interno dell'RDD originario, unendo l'operazione di raggruppamento e combinazione in modo formale. La sintassi richiede il passaggio di un accumulatore neutro (nel nostro caso \texttt{(0,0)}) e due funzioni distinte: la prima per combinare un nuovo elemento all'accumulatore, la seconda per fondere (merge) due accumulatori parziali provenienti da nodi separati.
+\begin{lstlisting}[language=Python]
+sumAndCount = readingsRDD.aggregate(
+    (0, 0), # Valore iniziale dell'accumulatore (sum, count)
+    # 1. seqOp: come sommare un nuovo elemento a un accumulatore parziale locale
+    lambda acc, line: (acc[0] + float(line.split(',')[2]), acc[1] + 1),
+    # 2. combOp: come unire i risultati (somme e conteggi) di due partizioni diverse
+    lambda acc1, acc2: (acc1[0] + acc2[0], acc1[1] + acc2[1])
+)
+print("Average =", sumAndCount[0] / sumAndCount[1])
+\end{lstlisting}
+
+% ==========================================
+% SEZIONE VERIFICA IMMAGINI E PROBLEMI
+% ==========================================
+
+\vspace{1cm}
+\hrule
+\vspace{0.5cm}
+\textbf{Immagini da recuperare:}
+\begin{itemize}
+    \item Non ci sono immagini da recuperare. Le slide fornite nel materiale sorgente non contengono alcun diagramma, schema visivo o grafico vettoriale; esse presentano esclusivamente testo descrittivo, formati di input/output e snippets concettuali, che sono stati interamente riprodotti tramite blocchi \texttt{verbatim} e descrizioni testuali.
+\end{itemize}
+
+\textbf{Problemi da verificare:}
+\begin{itemize}
+    \item Non si segnalano problemi, formule ambigue o contraddizioni tra le slide e la trascrizione del professore. I codici di errore (come quello mostrato esplicitamente per l'esercizio 34 e l'esercizio 32 legato al cast) erano inseriti nel materiale didattico con puro scopo educativo e sono stati spiegati dettagliatamente nella dispensa.
+\end{itemize}

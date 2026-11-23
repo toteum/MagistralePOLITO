@@ -1,0 +1,333 @@
+\chapter{L'Architettura ARM e i Sistemi on-Chip}
+
+\section{Introduzione ad ARM}
+
+L'architettura ARM (Advanced RISC Machines) rappresenta oggi uno standard de facto per la progettazione di sistemi integrati e dispositivi a basso consumo. Nata tra il 1983 e il 1985 ad opera di Acorn Computers (con sede a Cambridge, nel Regno Unito), la progettazione dei primi processori ARM fu fortemente influenzata dai concetti introdotti a Berkeley per le architetture RISC (Reduced Instruction Set Computer). L'obiettivo iniziale era sviluppare dispositivi per le telecomunicazioni (come i router), i quali necessitavano di processori in grado di offrire elevate prestazioni a fronte di un basso consumo di potenza.
+
+Nel 1990, dalla collaborazione tra Acorn, Apple e VLSI, è stata fondata ARM Ltd. Da quel momento, l'architettura si è evoluta attraverso diverse versioni, conquistando il mercato grazie all'ottimo compromesso tra prestazioni (performance) e consumo energetico.
+
+Un aspetto peculiare e fondamentale del modello di business di questa azienda è che \textbf{ARM non produce fisicamente dispositivi in silicio}. L'azienda si limita a progettare l'architettura e a vendere le licenze (IP - Intellectual Property) sotto forma di \textit{core} ad altri fabbricanti. Questi core possono essere forniti in due modalità:
+\begin{itemize}
+    \item \textbf{Hard cores:} ARM fornisce il layout fisico già implementato per una specifica tecnologia di fabbricazione.
+    \item \textbf{Soft cores:} ARM fornisce una descrizione ad alto livello (software/RTL) che il cliente può poi sintetizzare e adattare alla propria tecnologia di produzione.
+\end{itemize}
+Ad esempio, aziende come STMicroelectronics o NXP acquistano i \textit{soft core} di ARM e li integrano insieme ad altri componenti (come memorie e periferiche) nei propri dispositivi, che poi fabbricano e marchiano. Pertanto, sul mercato non si troverà mai un circuito integrato con il marchio "ARM" stampato sopra, ma troveremo l'architettura ARM all'interno di dispositivi marchiati ST, NXP, Apple o Samsung.
+
+\subsection{Diffusione e Penetrazione nel Mercato}
+Oggi, la tecnologia ARM è onnipresente. Secondo le statistiche (aggiornate al momento della lezione), circa il 70\% della popolazione mondiale utilizza quotidianamente tecnologie basate su ARM. Alcuni dati impressionanti includono:
+\begin{itemize}
+    \item Il 95\% degli smartphone a livello globale (inclusi i dispositivi Apple) è basato su ARM.
+    \item Il 90\% dei dispositivi \textit{wearable} (come gli smartwatch) utilizza architetture ARM.
+    \item Nel mondo \textit{automotive}, il 50\% dei microcontrollori (MCU) sfrutta sistemi ARM.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 3
+% Tipo: Immagini illustrative
+% Descrizione: Esempi di prodotti iconici basati su ARM (Nokia 3310, PS Vita, Galaxy Watch, Graviton3).
+% Punto di inserimento: Qui, per illustrare l'evoluzione e la pervasività.
+
+Un esempio interessante discusso a lezione riguarda i cluster HPC e il cloud computing. Sebbene storicamente i processori ARM fossero relegati a compiti a basso consumo, Amazon Web Services (AWS) ha sviluppato per i propri nodi di calcolo i processori Graviton (ad esempio il Graviton 3), che integrano al loro interno core ARM Neoverse. Questo dimostra la scalabilità dell'architettura verso alte prestazioni.
+
+\section{Famiglie di Processori ARM}
+Con l'evoluzione dell'architettura (dalla versione v4 alle più recenti v7 e v8), ARM ha segmentato la propria offerta in tre grandi famiglie per rispondere a diverse esigenze di mercato, raggruppate sotto il prefisso \textbf{Cortex}:
+
+\begin{enumerate}
+    \item \textbf{Cortex-A (Application):} Processori destinati ad applicazioni ad alte prestazioni che richiedono un sistema operativo completo (Rich OS) come Linux o Android. Sono impiegati in smartphone, tablet e nei data center/cloud. Implementano architetture superscalari con avanzati meccanismi di predizione dei salti.
+    \item \textbf{Cortex-R (Real Time):} Processori ottimizzati per applicazioni in tempo reale che richiedono tempi di risposta rigidi e garantiti. Trovano impiego nell'avionica, nei dispositivi medici e nel settore \textit{automotive} (ad esempio, per i sistemi di frenata, dove un ritardo nell'elaborazione non è tollerabile).
+    \item \textbf{Cortex-M (Microcontroller):} Processori più piccoli, progettati per sistemi \textit{embedded} a basso consumo e dispositivi IoT (Internet of Things). Spesso impiegati nelle applicazioni quotidiane (dalla macchina del caffè agli elettrodomestici) e in alcuni sistemi automotive meno critici in termini di tempistiche estreme. Offrono un consumo minimo e un ingombro ridotto (small footprint).
+\end{enumerate}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 8
+% Tipo: Tabella comparativa
+% Descrizione: Tabella che confronta Cortex-M, Cortex-R e Cortex-A (MCU vs RTOS vs Rich OS).
+% Punto di inserimento: Alla fine dell'elenco delle tre famiglie Cortex.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/17_IntroARM/images/arm_cortex_families.png}
+    \caption{Confronto tra le famiglie di processori ARM Cortex: M, R e A.}
+\end{figure}
+
+\subsection{L'Esempio Automotive (Architetture Multicore)}
+Per evidenziare la flessibilità di questi sistemi, il professore ha citato la famiglia di dispositivi NXP S32G (es. S32G274A), pensata per il settore automotive. Questa centralina può includere, ad esempio, tre processori Cortex-M7 associati a quattro processori Cortex-A53, oltre a un modulo hardware dedicato per la sicurezza (HSM). 
+In contesti critici (come il controllo dello sterzo), la presenza di processori multipli (es. i quattro Cortex-A53) permette di eseguire le operazioni in parallelo in configurazione di \textit{lockstep}: due processori eseguono lo stesso calcolo e i risultati vengono confrontati; se c'è una discrepanza, il sistema rileva un guasto hardware e mette il veicolo in uno stato di sicurezza.
+
+\section{System-on-Chip (SoC) e Strumenti di Sviluppo}
+
+\subsection{Il Concetto di SoC e il Collaudo (Testing)}
+Un \textbf{System-on-Chip (SoC)} è un sistema integrato su un singolo pezzo di silicio che include non solo il microprocessore, ma anche memorie (RAM, ROM/Flash) e moduli periferici.
+Quando aziende come ST o NXP creano un SoC, assemblano componenti proprietari, componenti acquistati da ARM (il processore) e altri blocchi funzionali.
+
+Un aspetto fondamentale dei SoC moderni è il meccanismo di collaudo e diagnostica. Nello schema tipico di un SoC sono presenti catene di collaudo (\textit{Logic BIST} e \textit{Memory BIST}) e porte di accesso (\textit{boundary scan TAP control}).
+Il professore ha fornito una motivazione applicativa chiara: quando accendiamo un'automobile, nei primi istanti (meno di un secondo) il sistema esegue un rapido test di salute dell'hardware. Vengono iniettati segnali semi-casuali ma deterministici per verificare che la memoria (scrivendo/leggendo 0 e 1 in tutte le celle) e il processore rispondano correttamente. Se il check fallisce, si accende una spia e si impedisce la partenza del veicolo per ragioni di sicurezza.
+
+Queste stesse infrastrutture di test comunicano con l'esterno tramite porte standard come la \textbf{JTAG} (IEEE 1149.1). Noi ingegneri utilizzeremo proprio questa porta JTAG non solo per il collaudo, ma soprattutto per la fase di \textit{debug}: essa ci permetterà di fermare l'esecuzione del codice (breakpoint), eseguire il codice passo-passo e ispezionare o modificare il valore dei registri e della memoria a runtime.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 15
+% Tipo: Diagramma a blocchi
+% Descrizione: Schema di un System-on-Chip (SoC) con evidenziati i blocchi Logic BIST, Memory BIST e le porte JTAG.
+% Punto di inserimento: Subito dopo la spiegazione del collaudo hardware.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/17_IntroARM/images/soc_bist_jtag.png}
+    \caption{Schema di un SoC con moduli di collaudo e porta JTAG per il debug.}
+    \label{fig:soc_bist_jtag}
+\end{figure}
+
+\subsection{La Toolchain e l'Ambiente di Lavoro}
+Lo sviluppo su dispositivi ARM richiede una \textit{toolchain} composta da:
+\begin{enumerate}
+    \item \textbf{Cross-compiler:} Compilatore in esecuzione sulla nostra macchina (es. un PC x86) che genera codice oggetto eseguibile sul processore target (ARM).
+    \item \textbf{Ambiente di Debug/Emulazione:} Utilizzeremo l'IDE \textbf{Keil $\mu$Vision}, che permette sia di emulare in software l'hardware, sia di interfacciarsi con l'hardware reale.
+    \item \textbf{Target Hardware:} La scheda didattica \textbf{Landtiger}, equipaggiata con un SoC \textbf{NXP LPC1768} (basato su architettura Cortex-M3). Questo SoC offre 512 kB di Flash e 64 kB di RAM.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/17_IntroARM/images/toolchain.png}
+    \caption{Toolchain per lo sviluppo su dispositivi ARM: Cross-compiler, IDE Keil $\mu$Vision e scheda Landtiger con SoC NXP LPC1768.}
+    \label{fig:toolchain}
+\end{figure}
+
+Il professore ha sottolineato l'importanza di testare il codice non solo sull'emulatore, ma anche sull'hardware reale, in quanto l'emulatore è molto più lento. Temporizzazioni critiche (come far lampeggiare un LED ogni secondo tramite un timer) sono difficilmente misurabili su emulatore, mentre sull'hardware si comportano in tempo reale. Il debug hardware avverrà tramite uno strumento (scatolotto) che funge da interfaccia JTAG/SWD tra il PC e la scheda.
+
+\section{Architettura ARM Cortex-M3 (Versione v7-M)}
+
+L'architettura studiata in dettaglio è la \textbf{v7-M}, implementata nel \textbf{Cortex-M3}.
+Questa architettura è dotata di una \textbf{pipeline a 3 stadi}:
+\begin{enumerate}
+    \item \textbf{Fetch:} Prelievo dell'istruzione dalla memoria.
+    \item \textbf{Decode:} Decodifica dell'istruzione, lettura dei registri operandi dal Register Bank.
+    \item \textbf{Execute:} Esecuzione del calcolo (ALU, moltiplicatore, barrel shifter) e scrittura del risultato (Write Back).
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/17_IntroARM/images/pipeline_3_stages.png}
+    \caption{Pipeline a 3 stadi del Cortex-M3: Fetch, Decode, Execute.}
+    \label{fig:pipeline_3_stages}
+\end{figure}
+
+Il Datapath presenta una particolarità importante introdotta da un modulo chiamato \textbf{Barrel Shifter}. Questo modulo si trova a monte dell'ALU e permette di manipolare uno dei due operandi (eseguendo traslazioni o rotazioni dei bit) \textit{prima} che avvenga l'operazione aritmetico-logica, tutto all'interno dello stesso ciclo di clock. Questo è estremamente utile per la creazione di costanti complesse o manipolazioni veloci.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 24 (o 25)
+% Tipo: Diagramma a blocchi del Datapath
+% Descrizione: Rappresentazione orizzontale o verticale del datapath con Fetch, Decode, Execute, Register Bank, Barrel Shifter e ALU.
+% Punto di inserimento: Dopo la descrizione della pipeline a 3 stadi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/17_IntroARM/images/datapath_cortex_m3.png}
+    \caption{Datapath del Cortex-M3 con pipeline a 3 stadi e Barrel Shifter.}
+    \label{fig:datapath_cortex_m3}
+\end{figure}
+
+\subsection{Esecuzione delle Istruzioni e Impatti Temporali}
+Non tutte le istruzioni si risolvono perfettamente nel singolo ciclo dell'Execute stage.
+
+\subsubsection{Istruzioni Load/Store (\texttt{LDR} / \texttt{STR})}
+Le istruzioni di accesso in memoria non separano fisicamente una fase di memoria da quella di execute come nell'architettura MIPS. In ARM, la fase di esecuzione di un'istruzione \texttt{LDR} o \texttt{STR} richiede \textbf{due cicli di clock}:
+\begin{itemize}
+    \item \textit{Primo ciclo:} Calcolo dell'indirizzo effettivo (Effective Address) sommando un registro e un offset.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.2\textwidth]{capitoli/17_IntroARM/images/first_cycle.png}
+        \caption{Primo ciclo di esecuzione per le istruzioni Load/Store: calcolo dell'indirizzo effettivo.}
+        \label{fig:first_cycle}
+    \end{figure}
+    
+    \item \textit{Secondo ciclo:} Accesso fisico alla memoria per leggere (Load) o scrivere (Store) il dato, e un eventuale auto-incremento del registro indice.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.2\textwidth]{capitoli/17_IntroARM/images/second_cycle.png}
+        \caption{Secondo ciclo di esecuzione per le istruzioni Load/Store: accesso alla memoria e aggiornamento del registro indice.}
+        \label{fig:second_cycle}    
+    \end{figure}
+\end{itemize}
+Se l'istruzione successiva ha bisogno del dato appena caricato da una \texttt{LDR}, essa dovrà attendere il completamento della lettura, generando uno stallo nella pipeline.
+
+\subsubsection{Istruzioni di Salto (Branch)}
+I salti condizionati vengono risolti e completati soltanto nella fase di Execute. Se la condizione è verificata e il processore decide di saltare, scoprirà l'indirizzo di destinazione solo alla fine del terzo stadio. Questo comporta che le due istruzioni successive, già prelevate e decodificate nei primi due stadi della pipeline, debbano essere scartate (\textit{flush} della pipeline). 
+Di conseguenza, **si perdono 2 cicli di clock** per ogni salto eseguito effettivamente (Branch Taken). Nel caso di salti a sottoprogrammi con salvataggio dell'indirizzo di ritorno (istruzione \textit{Branch and Link}), si impiega un ciclo addizionale per salvare l'indirizzo di ritorno nel Link Register.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/17_IntroARM/images/branch_taken.png}
+    \caption{Esempio di salto condizionato (Branch Taken) con flush della pipeline e perdita di 2 cicli di clock.}
+    \label{fig:branch_taken}
+\end{figure}
+
+\section{Modello del Programmatore}
+
+Il modello dei registri in ARM presenta caratteristiche uniche rispetto ai tradizionali processori RISC. Il banco dei registri (Register File) possiede in teoria 16 registri a 32 bit, ma il loro utilizzo effettivo riduce lo spazio disponibile per i dati generali.
+
+\begin{itemize}
+    \item \textbf{R0 -- R12:} Registri \textit{general purpose} (il professore nota che, a differenza del RISC-V, \texttt{R0} \textbf{non} è cablato allo zero; è un registro normale).
+    \item \textbf{R13 (SP - Stack Pointer):} Utilizzato per gestire lo stack. Esistono in realtà due versioni nascoste di questo registro (Sp\_proc e Sp\_main) utilizzate in contesti operativi diversi (User/Privileged).
+    \item \textbf{R14 (LR - Link Register):} Salva l'indirizzo di ritorno quando si effettua una chiamata a funzione (Branch and Link).
+    \item \textbf{R15 (PC - Program Counter):} \textbf{Attenzione:} Il Program Counter non è separato, ma fa parte del banco dei registri. Questo implica che il banco dei registri deve avere porte di lettura/scrittura dedicate per aggiornare R15 ad ogni colpo di clock.
+\end{itemize}
+Sottraendo PC, LR e SP, ci rimangono solo 13 registri \textit{general purpose} per l'elaborazione.
+
+\subsection{Program Status Register (PSR)}
+Mentre le architetture come RISC-V spesso non usano flag, ARM Cortex-M3 usa il \textbf{PSR (Program Status Register)} a 32 bit per conservare lo stato del processore. Il PSR può essere letto per intero, oppure acceduto nelle sue tre componenti logiche:
+\begin{enumerate}
+    \item \textbf{APSR (Application PSR):} Contiene i flag logico-matematici:
+    \begin{itemize}
+        \item \textbf{N (Negative), Z (Zero), C (Carry), V (Overflow).}
+        \item \textbf{Q (Sticky bit):} Un flag speciale usato nell'aritmetica saturante. Il professore spiega che in certe applicazioni sui sensori, i valori non devono superare una soglia massima o minima (saturazione). Se il risultato sfora questo limite, il sistema lo mantiene al valore massimo/minimo consentito e alza il flag \texttt{Q}. Una volta a 1, questo bit resta "appiccicoso" (sticky) e deve essere resettato manualmente. Il professore suggerisce scherzosamente che potrebbe essere usato per gestire le divisioni per zero, saturando al valore massimo.
+    \end{itemize}
+    \item \textbf{EPSR (Execution PSR):} Contiene i bit \textbf{IT} (If-Then, usati per l'esecuzione condizionata di piccoli blocchi di istruzioni) e il fondamentale \textbf{bit T (Thumb)}.
+    \item \textbf{IPSR (Interrupt PSR):} Riporta il numero dell'ultima interruzione (Exception Number) in gestione.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/17_IntroARM/images/psr_structure.png}
+    \caption{Struttura del Program Status Register (PSR) con le sue componenti APSR, EPSR e IPSR.}
+    \label{fig:psr_structure}
+\end{figure}
+
+\subsection{Instruction Set: ARM, Thumb e Thumb-2}
+ARM storicamente dispone di più set di istruzioni. Il \textbf{bit T} dell'EPSR definisce come il processore deve interpretare il codice:
+\begin{itemize}
+    \item \textbf{Codice ARM (32 bit):} Istruzioni molto performanti ma che richiedono più memoria (bassa densità di codice). Formato a tre operandi.
+    \item \textbf{Codice Thumb (16 bit):} Introdotto per risparmiare memoria (alta densità di codice). Le istruzioni sono meno espressive (es. formato a due operandi, dove la destinazione è anche uno dei sorgenti) e richiedono più cicli per compiere operazioni complesse (basse prestazioni). In passato, per passare da un set all'altro, il programmatore doveva forzare un salto speciale che modificasse il bit T.
+\end{itemize}
+\textbf{Thumb-2 (utilizzato nel nostro Cortex-M3):} È l'evoluzione che unisce i due mondi. È un instruction set ibrido che mescola istruzioni a 16 bit e a 32 bit in modo trasparente. Garantisce una densità di codice vicina a quella del Thumb, ma con prestazioni quasi pari all'ARM a 32 bit. Sarà il compilatore a decidere automaticamente quale versione dell'istruzione usare a seconda del contesto, sollevando il programmatore dall'onere di gestire la transizione.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 39 (circa, grafico densità/performance)
+% Tipo: Grafico cartesiano o a barre
+% Descrizione: Confronto tra le prestazioni e la dimensione del codice (Code density vs performance) tra ARM, Thumb e Thumb-2.
+% Punto di inserimento: Dopo la descrizione di Thumb-2.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/17_IntroARM/images/thumb2_performance_density.png}
+    \caption{Confronto tra ARM, Thumb e Thumb-2 in termini di densità del codice e prestazioni.}
+    \label{fig:thumb2_performance_density}
+\end{figure}
+
+\section{Modi Operativi e Livelli di Accesso}
+Il Cortex-M3 implementa due modi operativi e due livelli di privilegi, fondamentali per il supporto ai sistemi operativi (OS) e per la sicurezza del sistema:
+
+\begin{itemize}
+    \item \textbf{Thread Mode:} È il modo in cui il processore opera di base per eseguire i programmi dell'utente (applicazioni).
+    \item \textbf{Handler Mode:} È il modo forzato automaticamente quando il processore deve gestire un'eccezione o un'interruzione. È sempre eseguito con privilegi massimi.
+\end{itemize}
+A questi modi si associano i livelli di accesso:
+\begin{itemize}
+    \item \textbf{User Level:} Livello a privilegi limitati. Non è possibile accedere a registri critici o modificare le configurazioni di sistema (es. gestione energetica). Le normali applicazioni operano in \textit{Thread Mode - User Level}.
+    \item \textbf{Privileged Level:} Livello che permette l'accesso completo a tutte le risorse (memoria, periferiche di configurazione). Il sistema operativo, le procedure di boot e l'Handler Mode operano a questo livello.
+\end{itemize}
+Questa separazione protegge il sistema: un'applicazione utente non può alterare l'hardware, ma deve generare un'eccezione (es. una \textit{System Call}) affinché l'OS (in Handler mode) esegua la configurazione richiesta.
+
+\section{Organizzazione del Sistema e Bus AMBA}
+I componenti all'interno del SoC non comunicano tutti alla stessa velocità. ARM definisce lo standard \textbf{AMBA (Advanced Microcontroller Bus Architecture)}, che prevede una gerarchia di bus:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/17_IntroARM/images/amba_bus_hierarchy.png}
+    \caption{Gerarchia dei bus AMBA: AHB per le periferiche veloci e APB per quelle lente.}
+    \label{fig:amba_bus_hierarchy}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{AHB (Advanced High-Performance Bus):} È il bus veloce. Collega il processore (Core Cortex-M3) con la memoria RAM, la ROM/Flash e le periferiche che richiedono ampia banda (es. controller Ethernet, DMA, USB). Lavora in parallelo (pipelined) ed è riferito al clock primario (\texttt{CCLK}).
+    \item \textbf{APB (Advanced Peripheral Bus):} È un bus più lento e a basso consumo. Usato per connettere periferiche che non necessitano di velocità elevate, come i Timer, la porta Seriale (UART), l'ADC (Convertitore Analogico/Digitale) e le porte di I/O (Pulsanti, LED). Lavora a una frequenza di clock ridotta (\texttt{PCLK}).
+\end{enumerate}
+La comunicazione tra il mondo veloce (AHB) e quello lento (APB) avviene tramite dei \textbf{Bridge} (Ponti) hardware. 
+
+\subsection{Gestione del Clock e del Consumo di Potenza}
+Un SoC non ha un singolo clock. Partendo da un oscillatore a quarzo esterno a frequenza fissa, un circuito \textbf{PLL (Phase Lock Loop)} moltiplica la frequenza per generare il clock veloce per il processore (fino a 100 MHz). Un divisore successivo riduce questa frequenza per alimentare le periferiche lente sul bus APB (es. a 12 MHz o 10 MHz).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/17_IntroARM/images/clock_management.png}
+    \caption{Gestione del clock nel SoC: oscillatore a quarzo, PLL e divisore per periferiche lente.}
+    \label{fig:clock_management}
+\end{figure}
+
+Il Cortex-M3 prevede funzioni avanzate di \textit{Power Management} per addormentare il sistema e risparmiare energia:
+\begin{itemize}
+    \item \textbf{Sleep / Deep Sleep:} Spegne progressivamente le periferiche e ferma il clock del processore.
+    \item \textbf{WIC (Wake-Up Interrupt Controller):} Modulo che rimane sempre sveglio e in ascolto di interruzioni esterne per risvegliare il processore.
+\end{itemize}
+\textbf{Avvertenza didattica:} Il professore avverte categoricamente di non sperimentare in laboratorio con il "Deep Sleep" profondo. Se si spegne anche il modulo che gestisce il clock di debug, il processore non risponderà più nemmeno all'emulatore JTAG. La scheda si "addormenta per sempre" aspettando un "bacio del principe" (un wakeup hardware) difficile da ripristinare.
+
+\section{Gestione della Memoria e Memory Map}
+L'architettura ARM è a 32 bit, il che garantisce uno spazio di indirizzamento lineare di $2^{32}$ byte, ovvero \textbf{4 Gigabyte (GB)}. 
+Tuttavia, questi 4 GB non sono tutti occupati da memoria fisica reale (il nostro chip ha solo 512 kB di Flash). La memoria è suddivisa in "regioni" logiche (\textbf{Memory Map}). L'aspetto cruciale è il \textbf{Memory-Mapped I/O}: sia la RAM, sia il codice, sia i registri delle periferiche sono mappati in questa mappa lineare. Per inviare un dato a una periferica, il processore esegue una normale istruzione di store (scrittura in memoria) all'indirizzo associato a quella periferica.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: 49 (Memory Map dell'LPC1768)
+% Tipo: Schema a blocchi o Mappa lineare
+% Descrizione: Diagramma della Memory Map (indirizzi da 0x00000000 a 0xFFFFFFFF) con regioni Code, RAM, Peripherals.
+% Punto di inserimento: In questa posizione.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/17_IntroARM/images/memory_map_lpc1768.png}
+    \caption{Memory Map semplificata del SoC NXP LPC1768.}
+    \label{fig:memory_map_lpc1768}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Indirizzo Base} & \textbf{Regione allocata (LPC 1768)} \\
+        \hline
+        \texttt{0x0000 0000} & On-chip Flash (512 kB - Codice e IVT) \\
+        \texttt{0x1000 0000} & Local Static RAM (32 kB) \\
+        \texttt{0x2007 C000} & AHB SRAM (blocchi aggiuntivi) \\
+        \texttt{0x4000 0000} & Periferiche APB0 (Timer 0/1, UART 0/1, PWM) \\
+        \texttt{0x4008 0000} & Periferiche APB1 (Timer 2/3, DAC, System Control) \\
+        \texttt{0x5000 0000} & Periferiche AHB veloci (Ethernet, USB) \\
+        \hline
+    \end{tabular}
+    \caption{Semplificazione della Memory Map del SoC NXP LPC1768.}
+\end{table}
+
+Come si nota dalla tabella, i due blocchi APB (gestiti dai rispettivi bridge) sono mappati a indirizzi ben specifici (\texttt{0x40000000} e \texttt{0x40080000}). Quando scriveremo codice, le librerie C maschereranno questi indirizzi dietro strutture dati ben definite, evitandoci di dover memorizzare e calcolare l'offset di ogni singolo registro.
+
+\section{Gestione delle Eccezioni e Interruzioni (NVIC)}
+Le eccezioni in ARM coprono tutti gli eventi che interrompono il normale flusso (Thread mode). Includono: Reset, eccezioni hardware (Hard fault, Memory fault), chiamate software (SVCall) e interruzioni generate da periferiche esterne o interne (Timer, pulsanti).
+
+Il processore gestisce questi eventi tramite un controller strettamente accoppiato al core: il \textbf{NVIC (Nested Vectored Interrupt Controller)}.
+Il NVIC può gestire fino a 240 interruzioni hardware con livelli di priorità configurabili. La caratteristica di essere "Nested" (annidato) significa che, se il processore sta gestendo una routine di interruzione (ISR) e sopraggiunge una nuova interruzione a priorità \textit{più alta}, l'elaborazione corrente viene sospesa (e il contesto salvato) per servire l'interruzione più urgente. Terminato il compito a priorità più alta, si riprende quello precedente in modo automatico.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/17_IntroARM/images/nvic_nested.png}
+    \caption{Esempio di gestione annidata delle interruzioni (Nested Interrupts) tramite NVIC.}
+    \label{fig:nvic_nested}
+\end{figure}
+
+\subsection{Interrupt Vector Table (IVT)}
+La \textbf{Interrupt Vector Table} è la struttura dati che associa ogni eccezione alla routine software che la deve gestire. 
+\textbf{Differenza fondamentale:} A differenza di altre architetture in cui la tabella contiene istruzioni di salto (\texttt{JMP}), in ARM v7-M la IVT contiene \textbf{gli indirizzi di memoria a 32 bit} delle funzioni da richiamare.
+
+La IVT è posizionata all'indirizzo base della memoria (\texttt{0x00000000}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/17_IntroARM/images/ivt_structure.png}
+    \caption{Struttura della Interrupt Vector Table (IVT) con indirizzi delle routine di gestione delle eccezioni.}
+    \label{fig:ivt_structure}
+\end{figure}
+
+Il comportamento al momento del \textbf{Reset} (accensione) è molto particolare e deve essere ricordato:
+\begin{enumerate}
+    \item Il processore hardware va all'indirizzo \texttt{0x00000000}. Lì NON c'è l'indirizzo del codice da eseguire. Viene letto il valore a 32 bit memorizzato lì e lo \textbf{carica automaticamente nello Stack Pointer (R13)}. Questo perché è vitale che lo Stack sia inizializzato prima di poter chiamare qualsiasi funzione (soprattutto in C).
+    \item Subito dopo, il processore va all'indirizzo successivo (\texttt{0x00000004}), vi legge l'indirizzo del codice di avvio, lo carica nel Program Counter e inizia la vera e propria elaborazione.
+\end{enumerate}
+Tutte le eccezioni successive all'indice 15 (partendo dall'indirizzo \texttt{0x00000040}) sono dedicate alle interruzioni delle periferiche (Timer, GPIO, UART, ecc.).

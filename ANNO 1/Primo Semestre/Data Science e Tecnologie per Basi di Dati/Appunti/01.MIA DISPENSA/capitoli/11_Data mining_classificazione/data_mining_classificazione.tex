@@ -1,2 +1,484 @@
-\chapter{Data Mining: Classificazione}
+\chapter{Algoritmi di Classificazione}
 
+\section{Introduzione alla Classificazione}
+Le tecniche di classificazione rientrano nell'ambito dell'apprendimento supervisionato (\textit{supervised learning}). Per poter essere utilizzate, richiedono un dataset di partenza, chiamato \textbf{dataset di training}, in cui i dati sono già stati opportunamente etichettati. In altre parole, per ogni record del dataset sono noti sia i valori degli attributi di input, sia il valore dell'etichetta di classe (\textit{class label}) che si desidera prevedere.
+
+L'obiettivo della classificazione è trovare un profilo descrittivo di ogni classe, ovvero modellare le relazioni che intercorrono tra i dati di input e i valori di output. Una volta addestrato, questo modello viene utilizzato per assegnare automaticamente l'etichetta di classe ad un insieme di nuovi record (non etichettati) per i quali si conoscono esclusivamente gli attributi di input. 
+
+Le applicazioni di queste tecniche sono innumerevoli: spaziano dai sistemi di \textit{fraud detection} all'annotazione automatica di pazienti con le rispettive patologie, fino alla previsione dell'abbandono di una determinata compagnia da parte di un cliente (churn rate). I dati di input si presentano tipicamente come database strutturati o tabelle in cui ogni colonna rappresenta un attributo e una colonna specifica è riservata all'etichetta di classe.
+
+Per misurare l'efficacia del modello generato, è necessario disporre di un secondo insieme di dati, denominato \textbf{test set}. Anch'esso deve contenere la \textit{ground truth} (il valore reale dell'etichetta di classe), ma questa informazione viene nascosta al modello durante la fase di classificazione. Il modello assegnerà le sue previsioni ai record del test set; successivamente, confrontando le previsioni con i valori reali, sarà possibile calcolare delle metriche di qualità per valutare le prestazioni dell'algoritmo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/11_Data mining_classificazione/images/classification_workflow.png}
+    \caption{Flusso di lavoro tipico per la classificazione supervisionata.}
+    \label{fig:classification_workflow}
+\end{figure}
+\subsection{Dimensioni di valutazione dei modelli}
+Esistono svariate tecniche di classificazione, ciascuna con i propri punti di forza e di debolezza. Poiché gli approcci sono di tipo \textit{data-driven}, la scelta dell'algoritmo migliore per uno specifico \textit{use case} richiede un'approfondita campagna di esperimenti. Le performance di algoritmi diversi, o dello stesso algoritmo con parametri differenti, vengono confrontate lungo sei dimensioni di analisi:
+
+\begin{enumerate}
+    \item \textbf{Performance (Accuratezza):} La capacità del modello di effettuare correttamente le previsioni sul test set. Il professore sottolinea la preferenza per il termine "performance" rispetto ad "accuratezza", in quanto l'accuratezza è solo una delle metriche possibili e non sempre è la più indicata (in particolare nei problemi sbilanciati).
+    \item \textbf{Interpretabilità:} La capacità dell'essere umano di comprendere la logica decisionale dell'algoritmo. Modelli come gli alberi decisionali sono nativamente interpretabili, a patto che non diventino troppo grandi (la \textit{compattezza} è un requisito fondamentale per l'interpretabilità). Modelli basati sul \textit{Deep Learning} sono invece \textit{black box} e, per essere impiegati in contesti critici (es. approvazione di mutui, ambito medico), necessitano dell'integrazione di strati di \textit{explainability}.
+    \item \textbf{Incrementalità:} Riguarda l'aggiornamento del modello all'arrivo di nuovi dati. Un modello è incrementale se può essere aggiornato processando \textit{esclusivamente} i nuovi record, senza dover ripetere la fase di training includendo i dati vecchi.
+    \item \textbf{Efficienza:} Si riferisce ai tempi di esecuzione, valutati sia nella fase di generazione (\textit{model building}) sia nella fase di utilizzo del modello (\textit{classification time}). Molti algoritmi richiedono tempo per l'addestramento ma sono estremamente rapidi in fase di predizione.
+    \item \textbf{Scalabilità:} La capacità dell'algoritmo di mantenere tempi di esecuzione gestibili all'aumentare della cardinalità del dataset, valutata sia in funzione del numero di record, sia in funzione del numero di attributi (colonne).
+    \item \textbf{Robustezza:} La capacità del modello di fornire previsioni corrette anche in presenza di dati rumorosi (\textit{noise}), valori mancanti (\textit{missing data}) o dati che deviano leggermente dalla distribuzione del training set.
+\end{enumerate}
+
+\section{Alberi Decisionali (Decision Trees)}
+L'albero decisionale è un algoritmo di classificazione nativamente interpretabile. Generare un albero significa analizzare le distribuzioni dei dati nel training set per identificare i migliori attributi su cui testare delle condizioni di \textit{split} (partizionamento).
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Cap 10, Slide "Example of decision tree"
+% Tipo: Albero decisionale
+% Descrizione: Albero decisionale di esempio con nodi (Refund, Marital Status, Taxable Income) e nodi foglia per la classe Cheat (Yes/No).
+% Punto di inserimento: Inizio spiegazione della struttura dell'albero.
+% File da inserire: placeholder_decision_tree_example.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/11_Data mining_classificazione/images/decision_tree_example.png}
+    \caption{Esempio di struttura di un albero decisionale.}
+    \label{fig:decision_tree_example}
+\end{figure}
+
+Come spiegato dal professore tramite un esempio, supponiamo di avere un dataset con l'identificativo, il rimborso (Refund: Sì/No), lo stato civile (Singolo, Sposato, Divorziato) e il reddito lordo (Taxable Income), con lo scopo di predire se l'utente è un evasore (Cheat: Sì/No). L'ID della transazione viene scartato poiché è un valore distinto per ogni record e non porta alcun potere predittivo.
+
+Il processo di esplorazione inizia dalla radice. Se come primo attributo di split si sceglie \texttt{Refund}, si separano i dati in base al suo valore:
+\begin{itemize}
+    \item Se \texttt{Refund = Yes}, tutti i record (nell'esempio fornito) appartengono alla classe \texttt{Cheat = No}. Si è formato un \textbf{nodo puro}. A questo ramo viene assegnato direttamente un nodo foglia.
+    \item Se \texttt{Refund = No}, i record restanti appartengono in parte alla classe \texttt{Cheat = No} e in parte alla classe \texttt{Cheat = Yes}. Il nodo \textbf{non è puro}, ed è necessario raffinare il partizionamento scegliendo un nuovo attributo di split (es. \texttt{Marital Status}).
+\end{itemize}
+
+Questo processo continua finché non si ottengono gruppi omogenei o finché non si esauriscono gli attributi da testare. Se si esauriscono gli attributi e un nodo finale risulta ancora impuro (es. 70\% classe positiva, 30\% classe negativa), la foglia assegnerà l'etichetta in base al \textbf{criterio maggioritario}.
+
+È importante sottolineare che, a parità di dataset, è possibile generare alberi differenti cambiando i parametri dell'algoritmo o l'ordine di selezione degli attributi (come mostrato nel secondo esempio delle slide). La scelta del "modello migliore" viene fatta per via sperimentale testandone le performance.
+
+\subsection{Algoritmo di induzione (Algoritmo di Hunt)}
+Esistono diverse implementazioni per la generazione degli alberi decisionali (CART, ID3, C4.5, C5.0, SLIQ, SPRINT), molte delle quali si basano sulla struttura generale dell'Algoritmo di Hunt.
+
+L'approccio utilizzato è di tipo \textit{greedy}: a ogni passo viene scelto localmente l'attributo migliore per lo split, senza garanzia di ottenere l'ottimo globale per l'albero completo.
+L'algoritmo segue questi passaggi di base dato un set di dati \( D_t \) nel nodo \( t \):
+\begin{enumerate}
+    \item Se \( D_t \) contiene record di più classi, si seleziona il "miglior" attributo \( A \) per partizionare i dati e si applica ricorsivamente la procedura su ogni sottoinsieme.
+    \item Se \( D_t \) contiene record di un'unica classe \( y_t \), il nodo \( t \) diventa un nodo foglia etichettato come \( y_t \) (nodo puro).
+    \item Se \( D_t \) è un insieme vuoto, \( t \) diventa un nodo foglia etichettato con la classe maggioritaria del nodo genitore \( y_d \).
+\end{enumerate}
+
+Le principali sfide nella costruzione dell'albero riguardano la struttura della condizione di test, la metrica per selezionare il miglior attributo e le condizioni di terminazione.
+
+\subsubsection{Struttura della condizione di split}
+L'algoritmo differisce in base al tipo di dato e al numero di ramificazioni in uscita:
+\begin{itemize}
+    \item \textbf{Attributi Nominali:} Si può adottare un partizionamento \textit{multi-way} (un ramo per ogni valore distinto) oppure un partizionamento \textit{binario} (raggruppando i valori in due sottoinsiemi).
+    \item \textbf{Attributi Ordinali:} Simili ai nominali, ma nel raggruppamento binario deve essere rispettato il concetto di ordine (es. per le taglie, ha senso il partizionamento \{Small, Medium\} contro \{Large\}, ma non ha senso \{Small, Large\} contro \{Medium\}).
+    \item \textbf{Attributi Continui:} Devono subire un processo di discretizzazione. Questa può essere \textit{statica} (effettuata come fase di pre-processing prima dell'algoritmo) o \textit{dinamica} (interna all'algoritmo di induzione, che definisce i bucket ottimali a runtime). Si può generare un test binario (es. \( A < v \) e \( A \ge v \)) o \textit{multi-way} utilizzando range specifici.
+\end{itemize}
+
+\subsection{Selezione del miglior attributo e Indici di Impurità}
+Il principio guida per la scelta dell'attributo di split è massimizzare l'omogeneità (purezza) dei nodi generati rispetto alle etichette di classe. 
+Durante la lezione il professore porta l'esempio di tre possibili attributi per uno split: uno che distribuisce i record 5-5 sui nodi figli (pessimo), uno che li distribuisce 9-1 (buono, quasi puro) e uno che isola i singoli record (l'ID transazione, inefficace perché non generalizza). L'obiettivo è avere nodi con la minor impurità possibile.
+
+Per valutare matematicamente l'impurità (\textit{impurity}) di un nodo, vengono utilizzate specifiche metriche. Il beneficio ottenuto da uno split (\textit{Gain}) si calcola come differenza tra l'impurità del nodo padre (prima dello split) e l'impurità pesata dei nodi figli (dopo lo split).
+
+\subsubsection{Gini Index}
+L'indice di Gini è utilizzato in algoritmi come CART, SLIQ e SPRINT. Per un nodo \( t \), si calcola come:
+\[
+\text{GINI}(t) = 1 - \sum_{j=1}^{c} [P(j|t)]^2
+\]
+dove \( P(j|t) \) è la frequenza relativa della classe \( j \) nel nodo \( t \), e \( c \) è il numero totale di classi.
+\begin{itemize}
+    \item Il valore \textbf{massimo} è \( 1 - 1/c \), ottenuto quando i record sono distribuiti uniformemente tra le classi (massima impurità).
+    \item Il valore \textbf{minimo} è \( 0.0 \), ottenuto quando tutti i record del nodo appartengono a una sola classe (nodo puro).
+\end{itemize}
+
+Quando un nodo \( p \) viene diviso in \( k \) partizioni figli, la qualità globale dello split (l'impurità dell'attributo testato) si calcola con la somma pesata degli indici di Gini dei figli:
+\[
+\text{GINI}_{\text{split}} = \sum_{i=1}^{k} \frac{n_i}{n} \text{GINI}(i)
+\]
+dove \( n_i \) è il numero di record nel nodo figlio \( i \) e \( n \) è il numero totale di record nel nodo genitore \( p \). Si preferisce l'attributo che minimizza \( \text{GINI}_{\text{split}} \) (massimizzando così il Gain).
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Cap 10, Slide "Computing GINI index: Continuous attribute"
+% Tipo: Tabella / Diagramma
+% Descrizione: Esempio di calcolo del GINI su attributo continuo, con la scansione lineare dei valori e l'aggiornamento della matrice dei conteggi.
+% Punto di inserimento: Subito dopo la definizione della formula GINI.
+% File da inserire: placeholder_gini_continuous.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/11_Data mining_classificazione/images/gini_continuous.png}
+    \caption{Scelta della soglia di partizionamento per attributi continui basata sull'indice GINI.}
+    \label{fig:gini_continuous}
+\end{figure}
+
+\subsubsection{Entropia e Information Gain}
+Un'altra metrica ampiamente diffusa (usata ad esempio in ID3 e C4.5) è l'entropia, derivata dalla teoria dell'informazione:
+\[
+\text{Entropy}(t) = - \sum_{j=1}^{c} P(j|t) \log_2 P(j|t)
+\]
+Similmente all'indice di Gini, l'entropia è zero per un nodo puro e raggiunge il suo massimo (\( \log_2 c \)) per una distribuzione uniforme. 
+
+La riduzione di entropia causata da uno split prende il nome di \textbf{Information Gain} (\(\Delta_{\text{info}}\)):
+\[
+\text{GAIN} = \text{Entropy}(p) - \left( \sum_{i=1}^{k} \frac{n_i}{n} \text{Entropy}(i) \right)
+\]
+Un limite dell'Information Gain è che tende a preferire split che producono un grande numero di partizioni piccole ma pure (come accadrebbe se usassimo un attributo ID). Per ovviare a questo problema, algoritmi come il C4.5 utilizzano il \textbf{Gain Ratio}, che penalizza le suddivisioni con un'entropia di partizionamento (SplitINFO) troppo elevata.
+Il professore consiglia che la scelta tra Gini ed Entropy debba essere sempre dettata da un approccio sperimentale (valutando le metriche di test).
+
+\subsection{Overfitting e Pruning}
+Nella fase di generazione di un albero non si deve cercare ostinatamente di ottenere esclusivamente nodi perfettamente puri. Spingere l'algoritmo a creare regole per isolare singoli punti devia dalla generalizzazione, portando al fenomeno dell'\textbf{overfitting} (sovradattamento).
+
+L'overfitting si verifica quando il modello mappa in modo troppo specifico le relazioni (e il rumore) presenti nel training set. 
+Tracciando le curve di apprendimento (Errore in funzione del numero di nodi), si osserva che:
+\begin{itemize}
+    \item L'errore sul \textit{training set} (curva rossa) decresce costantemente all'aumentare della dimensione dell'albero.
+    \item L'errore sul \textit{test set} (curva blu) inizialmente diminuisce, si stabilizza (minimo locale), ma a un certo punto \textbf{inverte la rotta e inizia ad aumentare}. Il punto di divergenza indica l'inizio dell'overfitting, suggerendo la dimensione massima oltre la quale l'albero non dovrebbe crescere.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Cap 10, Slide "Underfitting and Overfitting"
+% Tipo: Grafico
+% Descrizione: Grafico con il numero di nodi sull'asse X e il training/test error sull'asse Y, mostra la curva rossa (training) che decresce e la blu (test) che risale.
+% Punto di inserimento: Qui, durante la spiegazione dell'overfitting.
+% File da inserire: placeholder_overfitting_chart.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/11_Data mining_classificazione/images/overfitting_chart.png}
+    \caption{Curva dell'errore per training e test set in funzione della dimensione dell'albero (Overfitting e Underfitting).}
+    \label{fig:overfitting_chart}
+\end{figure}
+
+Per mitigare l'overfitting si ricorre al \textbf{Pruning} (potatura):
+\begin{itemize}
+    \item \textbf{Pre-pruning (Early Stopping):} Si interrompe la crescita dell'albero definendo condizioni di arresto basate su soglie (es. numero minimo di istanze nel nodo o variazione minima dell'impurità ignorabile). Se un nodo non è puro ma la maggioranza (es. 98\%) appartiene a una classe, si accetta l'impurità.
+    \item \textbf{Post-pruning:} Si genera l'albero completo e, a posteriori (spesso tramite l'intervento di un esperto di dominio o usando il validation set), si "tagliano" dal basso i rami troppo specifici, sostituendoli con foglie etichettate tramite criterio maggioritario, al fine di ridurre l'errore di generalizzazione.
+\end{itemize}
+
+\subsection{Problemi con i Missing Values e Sintesi del Modello}
+Gli alberi decisionali gestiscono con difficoltà i valori mancanti (\textit{missing values}). Durante il calcolo degli indici (Gini o Entropy), l'assenza di un dato sfalsa il computo della metrica. Le prestazioni tendono a peggiorare, e occorre indirizzare il problema tramite pre-processing (es. inferenza dei dati mancanti o rimozione della colonna).
+
+\textbf{Valutazione finale degli Alberi Decisionali:}
+\begin{itemize}
+    \item \textit{Performance:} Buone per dataset strutturati di media complessità.
+    \item \textit{Interpretabilità:} Elevata (se l'albero non è di dimensioni spropositate).
+    \item \textit{Incrementalità:} Non presente (richiede il retraining).
+    \item \textit{Efficienza:} Creazione veloce e classificazione istantanea.
+    \item \textit{Scalabilità:} Discreta.
+    \item \textit{Robustezza:} Bassa in presenza di missing values e rumore (rischio overfitting).
+\end{itemize}
+
+
+\section{Metodi Ensemble e Random Forest}
+Per superare i limiti di robustezza del singolo albero decisionale, si ricorre all'\textbf{Ensemble Learning}. Questo paradigma non utilizza un singolo modello, ma ne addestra una molteplicità (\( N \)) in parallelo. Per un nuovo oggetto, tutti gli \( N \) modelli producono una previsione; la classificazione finale è stabilita combinando gli output, tipicamente attraverso un meccanismo di \textit{majority voting} (per le classi) o facendo una media matematica (per valori continui). L'obiettivo è migliorare l'accuratezza e la stabilità, in quanto l'errore o l'overfitting di un singolo modello viene "diluito" e compensato dalla risposta degli altri.
+
+La \textbf{Random Forest} è la declinazione dell'ensemble learning che adotta come modello base esclusivamente l'albero decisionale. Per far sì che gli alberi non risultino identici tra loro, vengono generate variazioni sistematiche nei dati di addestramento sfruttando la casualità:
+\begin{itemize}
+    \item \textbf{Bootstrap Aggregation (Bagging):} Dati \( n \) record nel training set, si estraggono in modo randomico campioni di righe (con o senza rimpiazzamento). Ogni albero verrà addestrato su un set di righe diverso.
+    \item \textbf{Feature Bagging:} Per rendere gli alberi ancora più incorrelati, per ogni tentativo di split si restringe la scelta dell'attributo migliore solo ad un sottoinsieme casuale delle colonne (feature) totali. 
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Cap 10, Slide "Random Forest - Algorithm Recap"
+% Tipo: Diagramma architetturale
+% Descrizione: Schema del partizionamento del dataset iniziale, generazione di N alberi in parallelo, e combinazione tramite majority voting per la predizione.
+% Punto di inserimento: Spiegazione del meccanismo della Random Forest.
+% File da inserire: placeholder_random_forest.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/11_Data mining_classificazione/images/random_forest.png}
+    \caption{Architettura e logica di funzionamento della Random Forest.}
+    \label{fig:random_forest_arch}
+\end{figure}
+
+\textbf{Valutazione finale del Random Forest:}
+L'accuratezza è nettamente superiore rispetto al singolo \textit{decision tree}. Essendo formata da molti modelli indipendenti, è facilmente parallelizzabile garantendo un'ottima efficienza e scalabilità. Diventa estremamente \textbf{robusta} rispetto a noise e outlier. L'unico vero svantaggio è la \textbf{perdita di interpretabilità}: non è possibile leggere un'intera foresta. Per colmare questa lacuna si ricorre al concetto di \textit{Feature Importance}, misurando globalmente l'impatto di un attributo sugli split indipendentemente dall'albero in cui compare.
+
+
+\section{Classificatori Basati su Regole (Rule-based)}
+In questo modello, le logiche di classificazione sono espresse tramite collezioni di regole "Se... Allora...". 
+La forma base è \( \text{Condizione} \rightarrow y \), dove \( y \) è la classe e la Condizione è una congiunzione (AND logico) di predicati semplici (es. \( \text{Reddito} < 50k \land \text{Rimborso} = \text{Sì} \rightarrow \text{Classe} = \text{No} \)). 
+
+Le regole possono essere estratte in due modi:
+\begin{itemize}
+    \item \textbf{Metodi Diretti:} Estraggono le regole processando direttamente il dataset di training (es. algoritmo RIPPER).
+    \item \textbf{Metodi Indiretti:} Generano prima un albero decisionale, e successivamente estraggono una regola per ogni percorso radice-foglia (es. C4.5rules).
+\end{itemize}
+Il professore ricorda che i metodi indiretti sono utili anche per creare \textit{strati di explainability}: approssimare un modello \textit{black box} (come una rete neurale) tramite regole estraendone la logica di base per renderla comprensibile all'utente.
+
+Inizialmente, le regole di un modello presentano due proprietà ideali:
+\begin{enumerate}
+    \item \textbf{Mutuamente esclusive:} Un record non può mai attivare contemporaneamente due regole diverse.
+    \item \textbf{Esaustive:} Qualsiasi combinazione di attributi in ingresso trova sempre almeno una regola in grado di classificarla.
+\end{enumerate}
+
+Tuttavia, per evitare l'overfitting, le regole vengono soggette a \textit{pruning} (semplificazione). Semplificando una regola, la si rende più generale, ma si perdono le due proprietà di base.
+Se le regole non sono più mutuamente esclusive, un record potrebbe innescare più regole conflittuali; la soluzione è creare un set di \textbf{regole ordinate} (decision list) sulla base di metriche di qualità. Al primo match riscontrato, la ricerca si interrompe e la classe viene assegnata, oppure si adotta un majority voting tra le regole che fanno match. 
+Se le regole non sono più esaustive, potrebbero esistere record "scoperti". La soluzione è assegnare una \textbf{classe di default} al termine della validazione.
+
+
+\section{Classificazione Associativa}
+Una variante dell'approccio a regole è la classificazione associativa. Invece di usare algoritmi standard per la ricerca di pattern logici, si sfruttano gli algoritmi per l'estrazione delle \textbf{regole di associazione} (es. Apriori o varianti), studiati nel campo dell'Association Rule Mining.
+
+La regola di estrazione è vincolata: vengono processati gli \textit{itemset frequenti} in base a supporto e confidenza, ma si mantengono \textbf{esclusivamente} le regole il cui conseguente (la parte destra della freccia) coincide con il valore dell'etichetta di classe che si vuole predire.
+
+Il professore evidenzia un vantaggio cruciale: il comportamento rispetto ai \textbf{missing values}. A differenza dell'albero decisionale, se un record non ha il valore dello stato civile, semplicemente non contribuirà al calcolo della frequenza dell'item corrispondente. L'assenza del dato non influisce negativamente o matematicamente sul calcolo di assegnazione per le altre variabili presenti.
+
+Il lato negativo dell'approccio associativo risiede nella \textbf{scalabilità rispetto agli attributi}. Essendo basato sulla ricerca di itemset frequenti, un dataset con molte colonne provocherà un'esplosione combinatoria, rendendo la generazione del modello (model building) estremamente lenta e inefficiente.
+
+
+\section{k-Nearest Neighbors (k-NN)}
+Il k-NN è un classificatore \textit{Instance-Based}. A differenza di tutti i modelli precedenti, \textbf{non possiede una reale fase di apprendimento} (model building). Memorizza semplicemente il training set; per questo motivo, è intrinsecamente e totalmente \textbf{incrementale} (è sufficiente aggiungere nuovi dati annotati alla collezione).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/11_Data mining_classificazione/images/nearest_neighbor.png}
+    \caption{Nearest-Neighbor Classifiers}
+    \label{fig:neirest_neighbor}
+\end{figure}
+
+Quando riceve un nuovo record \( X \) da classificare, il modello cerca le \( k \) istanze più simili ad \( X \) all'interno del training set e gli assegna la classe attraverso il \textit{majority voting} dei vicini.
+
+\subsection{Distanza, Normalizzazione e Curse of Dimensionality}
+Il concetto di "vicinanza" necessita di una metrica geometrica (come la distanza Euclidea). 
+Come enfatizzato durante la lezione, l'uso di una metrica di distanza impone un pre-processing fondamentale: la \textbf{normalizzazione}. Se si calcola la distanza tra due record caratterizzati da altezza (es. 1.5 - 2.0 m) e reddito (es. 10.000 - 1.000.000 \$), la scala del reddito dominerà l'intero calcolo. Tutti gli attributi devono essere riportati su una scala comune.
+
+La scelta del parametro \( k \) deve essere svolta sperimentalmente:
+\begin{itemize}
+    \item Se \( k \) è troppo piccolo (es. \( k = 1 \)), l'algoritmo è fortemente sensibile al rumore (basta un \textit{outlier} vicino per sbagliare la predizione).
+    \item Se \( k \) è troppo grande, il raggio si espande includendo oggetti concettualmente lontani, peggiorando le performance.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/11_Data mining_classificazione/images/k_value.png}
+    \caption{k value}
+    \label{fig:neirest_neighbork_value}
+\end{figure}
+
+Il limite principale del k-NN è la \textit{curse of dimensionality} (maledizione della dimensionalità). Se il dataset presenta centinaia di attributi (dimensioni), lo spazio diventa estremamente sparso. La metrica di distanza perde di significato, risultando nella classificazione di punti che matematicamente appaiono equidistanti. In questi casi, il k-NN richiede tecniche preparatorie di \textit{feature selection} o \textit{dimensionality reduction} (come la PCA o SVD) prima dell'applicazione dell'algoritmo. L'efficienza di classificazione cala drasticamente con database di grandi dimensioni poiché per ogni istanza è necessario ricalcolare le distanze sull'intero corpus.
+
+
+\section{Classificazione Bayesiana (Naïve Bayes)}
+La classificazione Bayesiana poggia le sue basi sulla statistica e sul teorema di Bayes. 
+Sia \( C \) la classe e \( X = \langle x_1, \dots, x_k \rangle \) il record da classificare composto da \( k \) attributi. L'algoritmo calcola la probabilità a posteriori che il record appartenga a una determinata classe, selezionando infine la classe che massimizza tale probabilità.
+
+Secondo il teorema di Bayes:
+\[
+P(C|X) = \frac{P(X|C) P(C)}{P(X)}
+\]
+Dato che il denominatore \( P(X) \) è costante per tutte le classi, viene ignorato nel calcolo del massimo. La priorità diviene calcolare \( P(C) \), che corrisponde alla probabilità a priori della classe nel training set, e soprattutto \( P(X|C) = P(x_1, \dots, x_k | C) \).
+
+Per semplificare drasticamente la computazione, si introduce la \textbf{Naïve Hypothesis (Ipotesi ingenua)}, secondo cui tutti gli attributi \( x_i \) si considerano \textbf{statisticamente indipendenti} tra loro rispetto alla classe \( C \). Grazie a questa assunzione:
+\[
+P(x_1, \dots, x_k | C) \approx P(x_1 | C) \cdot P(x_2 | C) \dots P(x_k | C)
+\]
+Il modello diviene di fatto un vasto array di probabilità individuali, calcolate semplicemente contando le occorrenze sul training set. Per un nuovo record si esegue il prodotto delle singole probabilità degli attributi e lo si moltiplica per \( P(C) \).
+
+Le peculiarità del Naïve Bayes:
+\begin{itemize}
+    \item \textbf{Efficienza ed incrementalità:} Essendo formato solo da calcoli probabilistici diretti, è estremamente rapido in creazione e classificazione, oltre ad essere pienamente incrementale.
+    \item \textbf{Vulnerabilità:} L'assunzione di indipendenza statistica è un'ipotesi "forte", quasi mai verificata nella realtà. Se gli attributi sono fortemente correlati, le performance dell'algoritmo peggioreranno significativamente. Un attento pre-processing per rimuovere variabili dipendenti è cruciale.
+\end{itemize}
+
+
+\section{Support Vector Machines (SVM)}
+Il Support Vector Machine è un algoritmo basato sull'ottimizzazione matematica. L'obiettivo dell'SVM è trovare l'\textbf{iperpiano lineare} che separa le istanze delle diverse classi all'interno dello spazio.
+
+Dato che possono esistere infiniti iperpiani che separano due set di dati, l'SVM inserisce una \textit{funzione di ottimizzazione} il cui scopo è scegliere l'iperpiano che \textbf{massimizza il margine di distanza} rispetto agli oggetti più vicini di entrambe le classi (i vettori di supporto). Massimizzando questo margine si garantisce maggiore robustezza contro eventuali scostamenti dei dati futuri (minor overfitting).
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Cap 10, Slide "Support Vector Machines (Which one is better?)"
+% Tipo: Rappresentazione geometrica
+% Descrizione: Grafico 2D con punti appartenenti a due classi. Mostra due retti (B1 e B2) di separazione per illustrare visivamente il concetto di massimizzazione del margine (B1).
+% Punto di inserimento: Qui, durante la spiegazione dell'ottimizzazione del margine.
+% File da inserire: placeholder_svm_margin.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/11_Data mining_classificazione/images/svm_margin.png}
+    \caption{Ottimizzazione nell'SVM: la scelta dell'iperpiano B1 massimizza il margine rispetto alle classi.}
+    \label{fig:svm_margin}
+\end{figure}
+
+Il limite fisiologico di questo approccio è che spesso le classi non sono linearmente separabili nello spazio originale. L'SVM supera questo problema applicando specifiche \textbf{funzioni di trasformazione} (Kernel trick) che proiettano i dati in uno spazio multidimensionale superiore (o diverso) dove diviene possibile trovare un iperpiano lineare risolutivo.
+
+L'SVM garantisce ottime performance e una forte robustezza in caso di noise, grazie al focus sul margine. Tuttavia, la ricerca della trasformazione corretta (tuning del Kernel) e la risoluzione della complessa funzione di ottimizzazione comportano tempi di generazione del modello lenti (time-consuming). Infine, il processo trasforma i dati rendendo il modello una vera e propria \textbf{black box} non interpretabile.
+
+
+\section{Reti Neurali Artificiali}
+Le Reti Neurali si ispirano al funzionamento del cervello umano, sostituendo il concetto di regola statistica con complessi grafi di unità di elaborazione (\textit{neuroni}). Spostandoci verso architetture neurali perdiamo completamente l'interpretabilità (totale black-box), scambiandola però con la capacità di elaborare distribuzioni fortemente complesse.
+
+\subsection{Feed Forward Neural Network (FFNN)}
+L'architettura base è la FFNN. I dati viaggiano esclusivamente in avanti. È organizzata in livelli (\textit{layers}):
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/11_Data mining_classificazione/images/ffnn.png}
+    \caption{Architettura di una rete neurale feed-forward (FFNN).}
+    \label{fig:ffnn}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Input layer:} Riceve un dato espresso sempre come vettore numerico.
+    \item \textbf{Hidden layers:} Uno o più livelli di calcolo intermedi. Nelle reti classiche l'architettura è \textit{fully connected} (ogni nodo è connesso a tutti i nodi del livello successivo).
+    \item \textbf{Output layer:} Genera la predizione. Questo layer in classificazione utilizza solitamente la funzione di attivazione \textbf{Softmax}, che trasforma l'output di rete in una distribuzione discreta di probabilità per assegnare l'oggetto alla classe con probabilità massima.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Cap 10, Slide "Structure of a neuron"
+% Tipo: Diagramma architetturale
+% Descrizione: Schema del singolo neurone con pesi in ingresso, funzione somma con offset, e funzione di attivazione in uscita.
+% Punto di inserimento: Spiegazione del funzionamento del neurone.
+% File da inserire: placeholder_neuron_structure.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/11_Data mining_classificazione/images/neuron_structure.png}
+    \caption{Struttura e componenti matematiche di un singolo neurone.}
+    \label{fig:neuron_structure}
+\end{figure}
+
+Il singolo neurone riceve il vettore in ingresso, ne calcola la somma pesata attraverso i \textbf{pesi delle connessioni} (\(W\)) e aggiunge un valore di \textbf{offset} o bias (\(\mu_k\)), che funge da fattore di correzione. Il risultato è passato attraverso una \textbf{funzione di attivazione} (\(F\)), la quale simula l'attivazione biologica e introduce la fondamentale proprietà di \textit{non linearità}. Esempi di funzioni di attivazione discussi:
+\begin{itemize}
+    \item \textit{Binary Step}: discretizza brutalmente a 0 o 1 (problematico per via della derivata nulla nel processo di discesa del gradiente).
+    \item \textit{ReLU (Rectified Linear Unit)}: Restituisce 0 per input negativi e funzione lineare identità per positivi. Standard di de-facto nel deep learning per ridurre i problemi di \textit{vanishing gradient}.
+    \item \textit{Sigmoide}: Satura l'input restituendo valori reali tra 0 e 1, utile per valutazioni probabilistiche.
+    \item \textit{Tangente iperbolica (Tanh)}: Satura restituendo valori tra -1 e 1.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/11_Data mining_classificazione/images/activation_functions.png}
+    \caption{Esempi di funzioni di attivazione: Binary Step, ReLU, Sigmoide e Tanh.}
+    \label{fig:activation_functions}
+\end{figure}
+
+\textbf{Il processo di addestramento (Training):} 
+Il training ha lo scopo di calibrare tutti i pesi (\(W\)) e gli offset dell'intera rete. L'inizializzazione avviene con valori casuali. Poi si processano ciclicamente tutti i record del training set iterazione dopo iterazione (ogni ciclo sull'intero dataset è chiamato \textbf{epoca}). 
+Per ogni epoca: si fa previsione (\textit{forward propagation}), si calcola l'errore rispetto al target reale, e si propaga l'errore all'indietro (\textit{backpropagation}) aggiornando i pesi e gli offset per ridurre l'errore dell'epoca successiva. L'algoritmo si arresta quando raggiunge il limite di epoche prestabilite, o in base a regole di \textit{early stopping} (quando la variazione dell'errore tra l'epoca \(X\) e \(X-1\) scende sotto una soglia minima utile o l'accuratezza supera un target prefissato).
+
+\subsection{Convolutional Neural Networks (CNN)}
+Quando il dato d'ingresso non è più un semplice vettore tabellare numerico, ma un dato altamente strutturato come un'\textbf{immagine}, un approccio vettoriale semplice non è più sufficiente poiché un'immagine contiene forti dipendenze spaziali (pixel vicini formano contesti, bordi, feature complesse). La soluzione sono le CNN, in cui si antepongono \textbf{livelli convoluzionali} ad un'architettura FFNN classica (che occuperà solo il comparto finale per l'etichettatura).
+
+Il dato non scorre come vettore unidimensionale ma sotto forma di \textbf{Tensore} (matrice multi-dimensionale caratterizzata da \textit{rango} e \textit{shape}). 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/11_Data mining_classificazione/images/cnn.png}
+    \caption{Architettura di una rete neurale convoluzionale (CNN).}
+    \label{fig:cnn}
+\end{figure}
+
+L'elaborazione nei layer si articola in:
+\begin{enumerate}
+    \item \textbf{Convoluzione (\textit{Sliding Filter}):} Sulla matrice originale scorrono dei filtri quadrati (\textit{feature detector}). Come spiegato dal professore, il filtro generalizza il significato del pixel inserendolo nel suo contesto di vicinato. I primi layer rilevano caratteristiche fini (texture, margini), quelli più profondi assemblano componenti più ampie dell'oggetto.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/11_Data mining_classificazione/images/convolution.png}
+        \caption{Esempio di convoluzione: il filtro 2x2 scorre sull'immagine originale, generando una mappa di feature.}
+        \label{fig:convolution}
+    \end{figure}
+    \item \textbf{Attivazione:} Solitamente con funzione ReLU per rimuovere i pesi negativi e linearizzare l'analisi.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/11_Data mining_classificazione/images/relu.png}
+        \caption{Esempio di attivazione ReLU: tutti i valori negativi vengono azzerati.}
+        \label{fig:relu}
+    \end{figure}
+    \item \textbf{Pooling (\textit{Downsampling}):} Applicando una logica sintetica (es. Max Pooling), una sottomatrice (es. 2x2) viene condensata nel suo solo valore massimo. Ciò abbassa la risoluzione riducendo il carico computazionale mantenendo solo la \textit{feature} più reattiva della zona.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/11_Data mining_classificazione/images/max_pooling.png}
+        \caption{Esempio di Max Pooling: la sottomatrice 2x2 viene condensata nel suo valore massimo.}
+        \label{fig:max_pooling}
+    \end{figure}
+
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/11_Data mining_classificazione/images/cnn_layers.png}
+    \caption{Esempio di elaborazione in una CNN: Convoluzione, Attivazione e Pooling.}
+    \label{fig:cnn_layers}
+\end{figure}
+
+Le architetture basate su convoluzione sono le basi per \textbf{Encoder/Decoder} o \textbf{Autoencoders}. Ad esempio, un'immagine rumorosa subisce livelli di contrazione via filtri convoluzionali (Encoder) e poi viene riespansa (Decoder) depurata dal rumore (\textit{Denoising}), oppure la si usa per task di \textit{Segmentazione Semantica} (classificando percorsi, veicoli e pedoni nei sistemi di guida autonoma).
+
+\subsection{Recurrent Neural Networks (RNN) e Dati Sequenziali}
+Se il dato d'ingresso possiede un concetto intrinseco di continuità o linea del tempo (testo di una frase in traduzione, misurazioni sensoristiche di \textit{time-series}), le CNN non sono sufficienti. Un algoritmo di traduzione non può traslare parola per parola individualmente, deve conoscere il "contesto".
+
+Nelle RNN l'elaborazione del nodo all'istante temporale \( T \) riceve due elementi: il nuovo input all'istante \( T \) e \textbf{l'output/stato del neurone all'istante \( T-1 \)}. Viene introdotto nativamente il concetto di \textbf{memoria}, permettendo al network di creare retroazioni o contesti logici per parole successive. 
+Gestire reti a lunghissima memoria causa blocchi matematici (\textit{vanishing gradient}). A tal scopo sono nate le reti \textbf{LSTM (Long Short-Term Memory)}, dotate di \textit{gates} (porte intelligenti) in grado di scartare le informazioni remote inutili e focalizzarsi sulla memoria recente pertinente per calibrare correttamente la predizione successiva.
+
+A corollario, il professore cita il concetto di \textbf{Word Embeddings (Word2Vec)}. Si tratta di tecniche che proiettano la semantica del testo in spazi vettoriali n-dimensionali. In questo modo le parole diventano vettori numerici operabili; parole affini (es. uomo e re) si raggrupperanno geometricamente o potranno subire operazioni matematiche vettoriali di sottrazione e proiezione (intuizione fondamentale alla base dei futuri Large Language Models). Negli LLM, il paradigma viene alterato: per superare il collo di bottiglia del dataset annotato a mano, l'addestramento volge verso approcci semi o self-supervised in cui la rete deve, iterativamente, "predire il prossimo token" analizzando colossali porzioni del web.
+
+
+\section{Valutazione dei Modelli di Classificazione}
+Generare un modello è inutile se non si possiede l'infrastruttura scientifica per validarlo. In fase progettuale, il dataset a disposizione viene frammentato in tre sottoinsiemi isolati:
+\begin{enumerate}
+    \item \textbf{Training Set (es. 60\%):} Per addestrare le molteplici configurazioni degli algoritmi.
+    \item \textbf{Validation Set (es. 20\%):} Per validare sperimentalmente i modelli (Hyperparameter tuning) ed eleggere l'algoritmo matematicamente migliore.
+    \item \textbf{Test Set (es. 20\%):} I dati assolutamente mai visti dall'algoritmo, per definire le metriche ufficiali del modello scelto.
+\end{enumerate}
+
+\subsection{Tecniche di Partizionamento}
+\begin{itemize}
+    \item \textbf{Holdout:} Suddivisione statica (es. 80-20 o 60-20-20). Utile esclusivamente quando la dimensione del dataset è gigantesca, potendo contare sulla legge dei grandi numeri affinché la divisione mantenga in modo naturale le proporzioni interne e le distribuzioni delle classi.
+    \item \textbf{Cross Validation (k-fold):} Obbligatoria per dataset più piccoli. Il set si divide in \( K \) blocchi (\textit{folds}). Si eseguono \( K \) esperimenti indipendenti. Ad ogni iterazione, \( K-1 \) blocchi vengono usati per il training e 1 blocco per il validation. Questo assicura che un singolo blocco "fortunato" non sbilanci mai la metrica finale dell'algoritmo, perché tutti i dati rotano coprendo interamente le fasi. Si usa un $K$ maggiore per dataset piccoli. Un caso estremo per l'ambiente medico limitato è il \textit{Leave-One-Out} (dove $K=N$).
+    \item \textbf{Stratified Sampling:} Durante il campionamento (Holdout o K-Fold che sia), la stratificazione assicura matematicamente che la distribuzione originale percentuale delle classi venga mantenuta fedelmente identica all'interno di ciascun "blocco" estratto.
+\end{itemize}
+
+\subsection{Matrice di Confusione e Metriche}
+Quando le prestazioni dipendono dai costi applicativi di un errore, la sola e semplice \textit{Accuracy} diviene pericolosa se interpretata in contesti sbagliati. Si parte dalla \textbf{Matrice di Confusione}, che per un modello binario riporta i veri e finti positivi incrociando "Reale" (sulle righe) e "Predetto" (sulle colonne). Sulla diagonale ricadono sempre le risposte esatte (True Positives e True Negatives). Fuori dalla diagonale risedono gli errori sistematici (False Positives e False Negatives).
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Cap 10, Slide "Metrics for model evaluation (Confusion matrix)"
+% Tipo: Tabella a matrice
+% Descrizione: Tabella 2x2 classica della Confusion Matrix, con le celle a, b, c, d (TP, FN, FP, TN) usate per illustrare numericamente i calcoli successivi.
+% Punto di inserimento: Inizio sezione delle metriche.
+% File da inserire: placeholder_confusion_matrix.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/11_Data mining_classificazione/images/confusion_matrix.png}
+    \caption{Costruzione della matrice di confusione su un problema binario.}
+    \label{fig:confusion_matrix}
+\end{figure}
+
+\textbf{L'Accuratezza (Accuracy):}
+\[
+\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+\]
+È una metrica globale formidabile se il problema in esame è \textbf{perfettamente bilanciato}. Se, invece, il problema è \textbf{sbilanciato}, essa risulta ingannevole. 
+\textit{Esempio del Professore}: Un problema fraudolento vanta 10.000 transazioni totali; 9.900 sono legali (Classe 0) e 100 sono fraudolente (Classe 1). Un algoritmo "inutile", non istruito ma programmato brutalmente per dichiarare qualsiasi cosa "Classe 0", centrerà 9.900 target su 10.000 ottenendo un'\textbf{Accuracy del 99\%}. Il 99\% inganna, poiché l'algoritmo non ha intercettato nemmeno mezza frode.
+
+\textbf{Costo della Misclassification (Class-specific measures):}
+Specie in campo biomedico, l'errore di misclassification non ha pesi omogenei. Classificare erroneamente un malato grave restituendolo come "Sano" (Falso Negativo) ha un costo -e un impatto medico ed umano- immensamente maggiore del classificare un paziente sano come "Malato" (Falso Positivo) il quale richiederà per l'appunto "solo" maggiori indagini di smentita.
+Se si necessita l'ottimizzazione chirurgica sulla classe minoritaria sensibile, si impiegano le metriche:
+\begin{itemize}
+    \item \textbf{Recall (Richiamo):} \(\frac{TP}{TP+FN}\). Il rapporto tra gli oggetti della classe \(C\) correttamente intercettati rispetto al numero totale degli oggetti realmente appartenenti alla classe \(C\). "Di tutte le frodi reali, quante ne ho individuate?"
+    \item \textbf{Precision:} \(\frac{TP}{TP+FP}\). Il rapporto tra gli oggetti correttamente assegnati alla classe \(C\) rispetto al totale delle entità assegnate alla classe \(C\) dal classificatore. Misura l'affidabilità: se è bassa, il classificatore spara nel mucchio commettendo eccessivi falsi positivi.
+\end{itemize}
+
+Poiché esiste spesso un trade-off di compensazione tra Richiamo e Precisione, in data science si impiega una metrica armonica sintetica detta \textbf{F-measure (o F1-Score)} per ottimizzarle sincronicamente, essenziale nei problemi sbilanciati.
+
+\subsection{Curva ROC (Receiver Operating Characteristic)}
+Ideata nell'ingegneria dei segnali ed ereditata dalla statistica, la curva ROC fornisce il confronto visivo e matematico finale tra due modelli.
+Sulle ascisse (\(X\)) si posiziona il \textit{False Positive Rate} (\( \frac{FP}{FP+TN} \)). Sulle ordinate (\(Y\)) risiede il \textit{True Positive Rate} (o Recall).
+
+Tracciando la diagonale centrale, si delimita la "zona casuale" in cui le probabilità sono puramente aleatorie. Le curve dei modelli vengono plottate su assi cartesiani analizzando lo score decrescente associato (il modello crea una soglia fluttuante della probabilità a posteriori del test set).
+Un modello le cui tracce collassano sotto la diagonale centrale ha performance dannose e capovolte (inverse al reale). Un modello perfetto, al contrario, punta ad incrociare il vertice ideale (X=0, Y=1).
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: Cap 10, Slide "Using ROC for Model Comparison"
+% Tipo: Grafico
+% Descrizione: Curve ROC a confronto (M1 e M2) per illustrare visivamente l'area sottesa e capire come modelli sovrapposti presentino comportamenti ottimali in zone di FPR diverse.
+% Punto di inserimento: Fine sezione sulla ROC Curve.
+% File da inserire: placeholder_roc_comparison.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/11_Data mining_classificazione/images/roc_comparison.png}
+    \caption{Confronto di modelli (M1 vs M2) utilizzando le curve ROC e l'Area sotto la Curva (AUC).}
+    \label{fig:roc_comparison}
+\end{figure}
+
+Il confronto risolutivo si esegue per misurazione geometrica tramite il calcolo dell'\textbf{Area sottesa alla curva (Area Under Curve - AUC)}. 
+L'area randomica è 0.5. L'area ideale e utopica corrisponde a 1.0. Se le due curve di due modelli diversi (es. \textit{M1} e \textit{M2}) si intersecano in punti sfalsati (dimostrando per esempio che M1 primeggia per valori di FPR bassi, ma M2 è più solido al variare dello scostamento di FPR ad alti regimi), si calcola l'area di entrambe. L'algoritmo che vanta il delta di AUC maggiore viene considerato il modello globale più efficiente e performante.

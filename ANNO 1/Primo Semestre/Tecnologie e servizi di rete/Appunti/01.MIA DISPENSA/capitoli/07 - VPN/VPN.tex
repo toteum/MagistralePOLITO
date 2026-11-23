@@ -1,0 +1,358 @@
+\chapter{Reti Private Virtuali (VPN)}
+
+\section{Introduzione alle VPN}
+
+Il concetto di \textbf{Virtual Private Network (VPN)} nasce dalla necessità di unire due mondi: l'infrastruttura condivisa (e spesso insicura) di Internet e la volontà di applicare policy stringenti tipiche di una rete privata. 
+L'utente finale, o l'azienda, ha solitamente il controllo esclusivo sulle proprie risorse locali (il proprio PC, i propri server, la propria porzione di rete o \textit{subnet}), ma non ha alcun controllo sull'infrastruttura di rete globale che i pacchetti attraversano per raggiungere la destinazione. La rete Internet in mezzo si comporta come una "scatola nera".
+
+Una VPN permette di realizzare una connettività su un'infrastruttura condivisa (che può essere una rete pubblica IP, ATM, o Internet stesso) imponendo delle policy di gestione e sicurezza identiche a quelle di una rete privata fisica.
+
+\subsection{Policy e Obiettivi Principali}
+Quando realizziamo una VPN, desideriamo attuare alcune policy fondamentali, che superano la semplice connettività:
+
+\begin{itemize}
+    \item \textbf{Sicurezza (Security):} Sebbene spesso trascurata dall'utente domestico, la sicurezza è il motivo principale per cui le VPN sono state ideate. L'infrastruttura Internet è condivisa e soggetta ad attacchi (il professore cita l'esempio delle compromissioni IoT, come gli attacchi ai frigoriferi connessi, per sottolineare la vulnerabilità delle reti). In reti pubbliche (aeroporti, alberghi), un router intermedio potrebbe leggere o alterare i pacchetti. La VPN crea un canale protetto.
+    \item \textbf{Quality of Service (QoS) e Affidabilità (Reliability):} Soprattutto in ambito aziendale, si vuole garantire un certo livello di prestazioni e affidabilità della comunicazione, emulando le prestazioni di un cavo dedicato.
+    \item \textbf{Indirizzamento (Addressing):} Le aziende utilizzano piani di indirizzamento IP privati (es. il blocco $10.0.0.0/8$). La VPN permette a due host in sedi fisicamente distanti di comunicare usando i rispettivi indirizzi IP privati, come se fossero collegati al medesimo switch locale, superando l'impossibilità di instradare indirizzi privati sulla rete pubblica (problema del NAT traversal).
+\end{itemize}
+
+\subsection{Motivazioni e Scenari d'Uso}
+Storicamente, per collegare due sedi aziendali (ad esempio San Francisco e New York), l'alternativa alla VPN era stendere cavi fisici proprietari o pagare costosi abbonamenti agli Internet Service Provider (come storicamente faceva AT\&T negli Stati Uniti) per avere linee dedicate (\textit{private leased lines}).
+Le VPN permettono di \textbf{tagliare drasticamente i costi}: è sufficiente che ogni sede abbia una normale ed economica connessione a Internet.
+
+Inoltre, la VPN garantisce \textbf{accesso selettivo e flessibile}. I servizi aziendali non vengono esposti liberamente su Internet. Un utente (es. in \textit{smart working}) attraversa il firewall aziendale tramite la connessione VPN, ottenendo l'accesso ai servizi interni (Intranet) come se si trovasse fisicamente in ufficio. 
+In ambito \textit{consumer}, le VPN sono diffusamente impiegate per "fingere" di trovarsi in una nazione diversa (es. per aggirare blocchi geografici di servizi di streaming). 
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: "Example" / "Why VPN"
+% Tipo: schema
+% Descrizione: Rappresentazione di due sedi (es. San Francisco e New York) connesse tramite router attraverso un'infrastruttura IP, in contrasto con le linee dedicate.
+% Punto di inserimento: Inizio sezione concetti base.
+% File da inserire: vpn_example_hq.png
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/07 - VPN/images/vpn_example_hq.png}
+    \caption{Connessione di sedi remote tramite infrastruttura Internet condivisa.}
+    \label{fig:vpn-example}
+\end{figure}
+
+\section{Terminologia di Base e Principi di Funzionamento}
+
+\subsection{Obiettivi di Sicurezza}
+Per proteggere le comunicazioni sull'infrastruttura condivisa, la VPN può implementare diverse proprietà (non è obbligatorio implementarle tutte contemporaneamente):
+
+\begin{enumerate}
+    \item \textbf{Autenticazione dell'endpoint (Endpoint Authentication):} Garantisce che la sorgente o la destinazione (che sia un utente umano o un dispositivo hardware, come il VPN Gateway stesso) sia realmente chi dichiara di essere. Non si usano solo \textit{username} e \textit{password}, ma certificati o meccanismi a "sfida" (challenge).
+    \item \textbf{Integrità dei dati (Data Integrity):} Assicura che il messaggio non venga alterato (es. inserimento di byte malevoli da parte di un router compromesso) durante il tragitto. Si implementa associando al messaggio una firma (o hash) che il ricevitore ricalcola per verifica.
+    \item \textbf{Confidenzialità (Data Confidentiality):} Assicura che nessuno, a parte il destinatario legittimo, possa leggere il contenuto del messaggio. Si ottiene offuscando o cifrando i byte (payload) del pacchetto. Il router intermedio continua a instradare il pacchetto leggendo l'header esterno, ma non può comprenderne il contenuto.
+    \item \textbf{Separazione dei dati (Data Separation):} Sebbene non sia un concetto strettamente crittografico, si ottiene mediante il \textit{tunneling}, separando il traffico di diverse applicazioni, utenti o aziende sulla medesima infrastruttura fisica (simile al concetto delle VLAN).
+\end{enumerate}
+
+\subsection{Il Meccanismo del Tunneling}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/07 - VPN/images/vpn_tunneling.png}
+    \caption{Concetto di tunneling: il pacchetto interno (IP privato) viene incapsulato in un pacchetto esterno (IP pubblico) per attraversare la rete condivisa.}
+    \label{fig:vpn-tunneling}
+\end{figure}
+
+Il principio fondante di una VPN è il \textbf{tunneling}. Consiste nell'imbustare (incapsulare) un pacchetto (o un frame) generato dalla rete privata all'interno di un altro pacchetto gestito dai nodi della rete pubblica.
+Se, ad esempio, l'host $10.0.0.1$ vuole parlare con il server $10.0.0.2$, invia il suo pacchetto IP. Il \textbf{VPN Gateway} cattura questo pacchetto, lo protegge (cifrandolo), e lo inserisce come \textit{payload} all'interno di un nuovo pacchetto IP (pacchetto esterno). 
+Il pacchetto esterno avrà come indirizzo IP sorgente quello del Gateway mittente (es. IP pubblico) e come destinazione l'indirizzo IP del Gateway ricevente. In questo modo, la rete Internet vede solo la comunicazione tra i due Gateway. Il Gateway di destinazione estrarrà il pacchetto interno e lo inoltrerà al server.
+
+\subsection{Tipologie di VPN}
+A seconda di dove il tunnel viene iniziato e terminato (\textit{tunnel endpoint}), distinguiamo tre varianti:
+
+\begin{itemize}
+    \item \textbf{Site-to-Site VPN:} Collega reti remote virtualizzando una linea dedicata. Il tunnel è stabilito tra i due VPN Gateway posti ai confini delle rispettive reti aziendali. All'interno delle sedi fisiche, i pacchetti viaggiano in chiaro; la protezione avviene solo per la tratta su Internet.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/07 - VPN/images/vpn_site_to_site.png}
+        \caption{Esempio di Site-to-Site VPN: il tunnel collega due reti aziendali tramite i rispettivi VPN Gateway.}
+        \label{fig:vpn-site-to-site}        
+    \end{figure}
+    
+    \item \textbf{End-to-End VPN:} Collega direttamente due host. Il tunnel inizia sul PC sorgente e termina sul PC destinazione. L'intera tratta, comprese le LAN aziendali interne, è protetta.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/07 - VPN/images/vpn_end_to_end.png}
+        \caption{Esempio di End-to-End VPN: il tunnel collega direttamente due host.}
+        \label{fig:vpn-end-to-end}
+    \end{figure}
+
+    \item \textbf{Access VPN (o Remote VPN):} È la modalità classica per lo \textit{smart working} o l'uso consumer. Un estremo del tunnel è terminato direttamente sull'host dell'utente (tramite un applicativo software a livello di sistema operativo), mentre l'altro estremo è il VPN Gateway aziendale o del \textit{VPN provider}.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{capitoli/07 - VPN/images/vpn_access.png}
+        \caption{Esempio di Access VPN: il tunnel collega un host remoto al VPN Gateway aziendale.}
+        \label{fig:vpn-access}
+    \end{figure}
+\end{itemize}
+
+\subsection{Scenari Aziendali: Intranet ed Extranet}
+A seconda di chi interconnettiamo, l'architettura VPN cambia:
+\begin{itemize}
+    \item \textbf{Intranet VPN:} Connette il quartier generale, sedi remote e dipendenti in viaggio appartenenti \textit{alla stessa azienda}. Anche se alcuni server sensibili possono avere protezioni extra (firewall interni), c'è un'unica gestione amministrativa. In questo scenario, gli indirizzi IP sono assegnati dallo stesso server DHCP centrale per tutta l'azienda, evitando conflitti.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{capitoli/07 - VPN/images/vpn_intranet.png}
+        \caption{Esempio di Intranet VPN: il tunnel collega diverse sedi e utenti della stessa azienda.}
+        \label{fig:vpn-intranet}
+    \end{figure}
+
+    \item \textbf{Extranet VPN:} Connette l'Intranet aziendale con clienti, fornitori o partner (es. un'azienda di consulenza software che accede temporaneamente ai server del cliente). Qui la fiducia è limitata: vengono inseriti numerosi firewall per controllare rigorosamente gli accessi. Emerge inoltre il problema degli \textbf{Overlapping Address Spaces}: sia il cliente che il fornitore potrebbero usare la subnet $10.0.0.0/8$, generando indirizzi duplicati. Questo richiede meccanismi di Network Address Translation (NAT) complessi sui gateway per disambiguare il traffico.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{capitoli/07 - VPN/images/vpn_extranet.png}
+        \caption{Esempio di Extranet VPN: il tunnel collega l'azienda con clienti, fornitori e partner, con numerosi firewall per la sicurezza.}
+        \label{fig:vpn-extranet}
+    \end{figure}
+
+\end{itemize}
+
+
+\subsection{Modalità di Accesso a Internet}
+Un host collegato in VPN ha due modi per raggiungere il traffico Internet generico (es. navigazione web al di fuori della rete aziendale):
+
+\begin{itemize}
+    \item \textbf{Centralized Internet Access:} Tutto il traffico, sia quello aziendale sia quello diretto a Internet (es. verso Netflix), viene incapsulato nel tunnel e mandato al VPN Gateway aziendale. Il Gateway spacchetta il traffico e, facendo NAT, lo inoltra a Internet. Il traffico di risposta torna al Gateway e poi all'utente.
+    \begin{itemize}
+        \item \textit{Vantaggi:} L'azienda o l'utente può applicare policy di sicurezza sull'intero traffico (utile se si usa un Wi-Fi pubblico non sicuro). Permette inoltre di mascherare la propria posizione geografica, apparendo su Internet con l'IP del Gateway (meccanismo sfruttato dai provider commerciali). L'azienda mantiene il controllo degli accessi.
+        \item \textit{Svantaggi:} Aumenta notevolmente il ritardo (\textit{delay}) perché il traffico fa percorsi sub-ottimi (es. per raggiungere un server vicino, il pacchetto viaggia prima fino al Gateway in un'altra nazione e poi torna indietro).
+    \end{itemize}
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{capitoli/07 - VPN/images/vpn_centralized_internet.png}
+        \caption{Esempio di Centralized Internet Access: tutto il traffico passa attraverso il VPN Gateway aziendale.}
+        \label{fig:vpn-centralized-internet}
+    \end{figure}
+
+    \item \textbf{Distributed Internet Access (Split Tunneling):} Il software sul PC distingue le destinazioni. Se il pacchetto è diretto alla rete aziendale, lo invia nel tunnel usando l'IP privato. Se è diretto a Internet, bypassa la VPN e usa direttamente la connessione e l'indirizzo IP forniti dall'ISP locale.
+    \begin{itemize}
+        \item \textit{Vantaggi:} Ritardo minimo per il traffico Internet, meno carico sul Gateway aziendale.
+        \item \textit{Svantaggi:} Si perde il controllo centralizzato delle policy e la sicurezza per il traffico non aziendale.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{capitoli/07 - VPN/images/vpn_distributed_internet.png}
+        \caption{Esempio di Distributed Internet Access (Split Tunneling): il traffico aziendale e quello per Internet vengono gestiti in modo diverso.}
+        \label{fig:vpn-distributed-internet}
+    \end{figure}
+\end{itemize}
+
+\subsection{Topologie di Rete}
+Quando si collegano siti multipli, si possono usare due topologie logiche:
+\begin{itemize}
+    \item \textbf{Hub and Spoke:} Tutte le sedi remote comunicano tra loro passando dal Quartier Generale (Hub). Questo accentra il controllo e la configurazione, ma il routing è sub-ottimo e l'Hub può diventare un collo di bottiglia.
+    \item \textbf{Mesh:} Le sedi remote stabiliscono tunnel diretti tra loro. Offre instradamento ottimo, ma richiede di configurare e gestire un numero molto maggiore di tunnel (complessità in scala).
+\end{itemize}
+
+
+\section{Modelli di Deployment, Provisioning e Livelli Protocollari}
+
+La classificazione delle VPN avviene su uno spazio a tre dimensioni: il modello di Deployment, il modello di Provisioning e il Livello Protocollare (ISO/OSI) a cui si opera.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: "Many VPN solutions (grafico 3D)"
+% Tipo: grafico tridimensionale
+% Descrizione: Un grafico a tre assi che classifica le VPN in base a Deployment (Overlay/Peer), Provisioning (Customer/Provider) e Livello (2, 3, 4).
+% Punto di inserimento: Introduzione alla classificazione.
+% File da inserire: vpn_3d_classification.png
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/07 - VPN/images/vpn_3d_classification.png}
+    \caption{Spazio di classificazione tridimensionale delle soluzioni VPN.}
+    \label{fig:vpn-3d-class}
+\end{figure}
+
+\subsection{Modelli di Deployment: Overlay vs Peer}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/07 - VPN/images/vpn_overlay_vs_peer.png}
+    \caption{Confronto tra i modelli di deployment Overlay e Peer.}
+    \label{fig:vpn-overlay-vs-peer}
+\end{figure}
+
+\textbf{Modello Overlay:}
+La rete pubblica non partecipa alla realizzazione della VPN; è vista come una scatola nera che offre semplice connettività. Non conosce le destinazioni private. La decisione di routing (ossia capire verso quale Gateway mandare il pacchetto incapsulato per raggiungere la subnet di destinazione) spetta interamente ai VPN Gateway. Questa architettura ricalca i meccanismi studiati per la transizione IPv4/IPv6, dove si creavano tunnel (Virtual Link) su infrastrutture ignare del protocollo incapsulato.
+
+\textbf{Modello Peer:}
+Ogni VPN Gateway scambia attivamente informazioni di routing con un router della rete pubblica del provider (il suo \textit{peer}). I router pubblici, quindi, sanno come instradare il traffico verso le subnet private e mantengono lo stato della VPN. Spesso, in questo modello, non è neanche necessario fare tunneling nel senso stretto, perché i router del provider sanno già come gestire l'instradamento in base a speciali etichette o identificatori di flusso (data separation). È una soluzione molto più performante (minore overhead) ma più costosa, poiché delegata al provider.
+
+\subsection{Modelli di Provisioning: Customer vs Provider}
+
+\textbf{Customer Provisioned VPN:}
+È l'utente (o l'azienda) a implementare, gestire e configurare i dispositivi (Customer Equipment - CE). Il provider di rete (ISP) non è consapevole che il traffico trasportato appartenga a una VPN. 
+L'host (o il router) remoto dispone di \textbf{due indirizzi IP}: quello assegnato dall'ISP e quello aziendale assegnato tramite tunnel (simulando un DHCP locale). La VPN può essere usata da qualsiasi connessione Internet nel mondo. I tunnel vengono terminati dai dispositivi CE.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/07 - VPN/images/vpn_customer_provisioned.png}
+    \caption{Esempio di Customer Provisioned VPN: il cliente gestisce i propri dispositivi e il provider non è consapevole della VPN.}
+    \label{fig:vpn-customer-provisioned}
+\end{figure}
+
+\textbf{Provider Provisioned VPN:}
+L'Internet Service Provider (es. TIM, Vodafone) possiede, configura e gestisce i dispositivi (Provider Equipment - PE). 
+Il router del cliente (CE) agisce come se fosse collegato a una normale LAN privata: invia i pacchetti senza imbustarli. È il PE del provider a intercettarli, separare il traffico dalle altre VPN e instradarlo verso la sede corretta. Questo approccio funziona solo se il cliente è collegato alla rete di quello specifico ISP. L'host remoto ha un solo indirizzo IP (quello aziendale).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/07 - VPN/images/vpn_provider_provisioned.png}
+    \caption{Esempio di Provider Provisioned VPN: il provider gestisce i propri dispositivi e il cliente non è consapevole della VPN.}
+    \label{fig:vpn-provider-provisioned}
+\end{figure}
+
+\subsection{Classificazione in base al Livello (Layer N)}
+Il "Livello N" indica quale protocollo viene utilizzato per trasportare il pacchetto interno.
+
+
+\begin{itemize}
+    \item \textbf{Layer 2 VPN:} (Tipicamente Provider Provisioned). Emula le funzionalità di una LAN. 
+    \begin{itemize}
+        \item \textit{Virtual Private LAN Service (VPLS):} Connette segmenti di LAN rendendoli un'unica rete broadcast. Il routing interno ai PE avviene basandosi sui \textit{MAC address}.
+        \item \textit{Virtual Private Wire Service (VPWS):} Emula una linea punto-punto.
+    \end{itemize}
+    \item \textbf{Layer 3 VPN:} Il livello esterno è IP. La decisione di inoltro si basa sugli indirizzi IP (pubblici o del backbone). I tunnel trasportano pacchetti all'interno di altri pacchetti IP. Può trasportare sia pacchetti IP (IP-in-IP, come GRE e IPsec) sia frame di livello 2 (L2TP, PPTP).
+    \item \textbf{Layer 4 VPN:} Si utilizza il livello di trasporto, in genere instaurando una sessione TCP. La sicurezza è garantita da protocolli applicativi come SSL/TLS (utilizzati ad esempio per HTTPS). Questo approccio garantisce la cifratura dell'intero flusso della sessione end-to-end senza necessitare di complesse configurazioni a livello di routing.
+\end{itemize}
+
+\section{Protocolli di Tunneling a Livello 3 e Livello 2}
+
+Analizziamo i principali protocolli utilizzati (tutti con focus su approcci Customer Provisioned / Overlay).
+
+\subsection{GRE (Generic Routing Encapsulation)}
+GRE è un protocollo base, standardizzato da IETF, che avevamo già incontrato per il tunneling di IPv6 su IPv4. La sua funzione primaria è il semplice incapsulamento di qualsiasi protocollo di rete all'interno di un pacchetto IP.
+\textbf{Attenzione:} GRE da solo \textit{non offre alcuna funzionalità di sicurezza} (né cifratura, né autenticazione). 
+
+L'header GRE viene inserito subito dopo l'header IP esterno e specifica quale protocollo è contenuto nel \textit{payload}.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: "Header fields" (GRE)
+% Tipo: schema struttura pacchetto
+% Descrizione: Header di GRE, mostrando i flag C, R, K, S, Version, Protocol e i campi opzionali.
+% Punto di inserimento: Prima di spiegare i campi GRE.
+% File da inserire: gre_header_structure.png
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/07 - VPN/images/gre_header_structure.png}
+    \caption{Struttura dell'header GRE e dei suoi campi opzionali.}
+    \label{fig:gre-header}
+\end{figure}
+
+L'header GRE presenta una serie di flag (C, R, K, S) che indicano la presenza di campi opzionali successivi:
+\begin{itemize}
+    \item \textbf{Protocol:} Identifica il protocollo del payload (es. IP, o altri).
+    \item \textbf{s (Strict source routing):} Se impostato a 1, nel campo routing viene inserita una lista definita di router da attraversare.
+\end{itemize}
+
+È stata sviluppata una \textbf{Enhanced GRE (version 1)}, utilizzata poi in PPTP, che introduce rudimentali controlli di affidabilità basati su logiche simili a TCP, ma molto alleggerite:
+\begin{itemize}
+    \item Inserisce un \textbf{Sequence Number} e un \textbf{Acknowledge Number} (ACK cumulativo) per rilevare errori e pacchetti persi.
+    \item Introduce un \textbf{Sliding Window Mechanism} per il controllo di flusso e un calcolo dinamico dei \textbf{Timeout}.
+    \item \textbf{Differenza fondamentale rispetto a TCP:} Se un pacchetto è fuori sequenza (\textit{out-of-order}), viene direttamente \textit{scartato}. Se scade un timeout, \textbf{non vi è alcuna ritrasmissione} (i pacchetti restano persi). GRE delega l'effettivo recupero dell'errore ai protocolli di livello superiore, limitandosi a fornire un servizio di \textit{error detection} leggero.
+\end{itemize}
+
+
+\subsection{L2TP (Layer 2 Tunneling Protocol)}
+L2TP è progettato per incapsulare \textbf{trame di livello 2} (specificamente \textit{frame PPP}) all'interno di pacchetti IP. Nasce come soluzione \textit{Provider Provisioned} ma è oggi ampiamente usato come \textit{Customer Provisioned} (integrazione del client nei sistemi operativi).
+L'architettura definisce due entità logiche:
+\begin{itemize}
+    \item \textbf{LAC (L2TP Access Concentrator):} È il dispositivo lato client (che può essere un router dell'ISP o un software sul PC).
+    \item \textbf{LNS (L2TP Network Server):} È il VPN Gateway aziendale che termina il tunnel.
+\end{itemize}
+
+In L2TP si instaurano un \textbf{tunnel} tra LAC e LNS, e, al suo interno, diverse \textbf{sessioni} logiche associate ai vari utenti.
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: "Tunnels and sessions" / "L2TP Header"
+% Tipo: schema
+% Descrizione: Mostra la differenza tra i pacchetti di controllo e pacchetti dati in L2TP.
+% Punto di inserimento: Spiegazione del meccanismo di trasporto L2TP.
+% File da inserire: l2tp_packets.png
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/07 - VPN/images/l2tp_packets.png}
+    \caption{Struttura dei pacchetti Dati (PPP) e di Controllo in L2TP.}
+    \label{fig:l2tp-packets}
+\end{figure}
+
+\subsubsection{Trasporto e Sicurezza in L2TP}
+L2TP utilizza \textbf{UDP} sia per i messaggi di controllo che per i messaggi dati. La scelta ricade su UDP perché la gestione dello stato richiesta da TCP è considerata troppo pesante per i router che terminano i tunnel.
+Tuttavia, i messaggi si comportano diversamente a seconda del loro scopo:
+\begin{itemize}
+    \item \textbf{Messaggi di Controllo:} Servono per stabilire e mantenere tunnel e sessioni. Sono vitali. L2TP implementa su UDP un proprio meccanismo affidabile (\textit{Selective Repeat} con finestre, \textit{sequence number} $Ns$ e $Nr$) che garantisce la ritrasmissione in caso di perdita.
+    \item \textbf{Messaggi Dati:} Trasportano il traffico dell'utente all'interno di frame PPP. Non prevedono ACK né ritrasmissione a livello L2TP. Se il pacchetto si perde, si affida al protocollo di livello superiore.
+\end{itemize}
+
+Per quanto riguarda la sicurezza, L2TP autentica unicamente il \textit{tunnel endpoint} durante la fase di setup, tramite un meccanismo simile al \textbf{CHAP (Challenge-Handshake Authentication Protocol)} basato su un segreto condiviso. \textbf{Non garantisce autenticazione end-to-end, integrità o cifratura del pacchetto dati.} Per ottenere queste proprietà, L2TP deve essere affiancato ad altri protocolli, tipicamente \textbf{IPsec}.
+Ogni header L2TP contiene un \textit{Tunnel ID} e un \textit{Session ID} (con significato unicamente locale) per instradare correttamente i flussi.
+
+\subsection{PPTP (Point-to-Point Tunneling Protocol)}
+Proposto inizialmente da Microsoft, Apple e altri vendor, PPTP nasce come soluzione esplicitamente \textit{Customer Provisioned}. Introduce i concetti di \textbf{PAC (PPTP Access Concentrator)} e \textbf{PNS (PPTP Network Server)}.
+
+La sua peculiarità strutturale è la netta separazione fisica dei canali:
+\begin{itemize}
+    \item La connessione di \textbf{controllo} per gestire tunnel e sessioni viaggia direttamente su \textbf{TCP} (porta 1723 sul PNS). Microsoft scelse TCP per demandare la garanzia di affidabilità al sistema operativo, evitando di re-implementare macchine a stati complesse come in L2TP.
+    \item I \textbf{dati} utente sono incapsulati in frame \textbf{PPP}, a loro volta incapsulati dentro pacchetti \textbf{GRE} (Enhanced version).
+\end{itemize}
+I protocolli proprietari Microsoft utilizzati storicamente per cifratura (MPPE) e autenticazione (MS CHAP) si sono dimostrati crittograficamente deboli nel tempo, portando alla progressiva deprecazione di PPTP in favore di L2TP/IPsec e soluzioni TLS.
+
+\section{Sicurezza a Livello Rete: IPsec}
+
+\textbf{IPsec} è una suite di protocolli operante a livello 3 (Rete) che rende sicura la comunicazione IP aggiungendo specifici header supplementari. Essendo implementato a livello rete, protegge in modo trasparente l'intero traffico applicativo che vi transita sopra.
+IPsec fornisce due protocolli primari per la protezione del pacchetto: \textbf{AH} e \textbf{ESP}. Possono essere usati separatamente o combinati insieme (modalità più sicura).
+
+\subsection{Authentication Header (AH)}
+L'header AH viene inserito tra l'header IP esterno e il payload (Protocol field = 51).
+AH fornisce:
+\begin{itemize}
+    \item \textbf{Autenticazione della sorgente:} Verifica matematica che il mittente sia legittimo.
+    \item \textbf{Integrità dei dati:} Assicura che i dati (e parti invariabili dell'header IP) non siano stati alterati.
+\end{itemize}
+\textbf{Non fornisce confidenzialità (cifratura).} I dati restano leggibili durante il transito. All'interno dell'header AH, il parametro \textbf{SPI (Security Parameter Index)} indica alla destinazione quale sessione e quali algoritmi crittografici sono in uso per verificare la firma.
+
+\subsection{Encapsulating Security Payload (ESP)}
+ESP (Protocol field = 50) è il protocollo cardine per la privacy. A differenza di AH, ESP avvolge il pacchetto inserendo sia un \textit{Header} prima del payload, sia un \textit{Trailer} (con i dati di autenticazione) in coda.
+ESP fornisce:
+\begin{itemize}
+    \item \textbf{Confidenzialità (Cifratura):} Il payload dati viene cifrato ed è incomprensibile ai router intermedi.
+    \item \textbf{Autenticazione dell'host e Integrità:} Similmente ad AH, ma limitata al payload (o all'intero pacchetto interno).
+\end{itemize}
+
+\subsection{Modalità operative: Transport Mode vs Tunnel Mode}
+IPsec (e in particolare ESP) può operare in due modalità distinte, che determinano il livello di privacy (e di overhead) applicato alla comunicazione:
+
+\begin{itemize}
+    \item \textbf{Transport Mode:} L'header IP originale viene mantenuto in chiaro per permettere l'instradamento su Internet. L'header IPsec (AH o ESP) viene inserito \textit{dopo} l'header IP originale, e va a proteggere esclusivamente il payload (livello 4 e successivi). 
+    \textit{Svantaggio:} L'attaccante in ascolto sulla rete pubblica vede gli IP reali della sorgente e della destinazione, potendo effettuare analisi del traffico.
+    \item \textbf{Tunnel Mode:} L'intero pacchetto IP originale (incluso l'header IP reale della sorgente e della destinazione finale) viene trattato come payload, cifrato (se si usa ESP) e incapsulato all'interno di un \textbf{nuovo pacchetto IP esterno}. 
+    \textit{Vantaggio per la privacy:} L'header esterno mostra unicamente gli IP dei due VPN Gateway. Nessun osservatore esterno può risalire all'host reale (sorgente) né tantomeno al server specifico (es. Netflix o server sensibile) che l'utente sta contattando. Questa proprietà è fondamentale contro attacchi basati su tracciamento e sorveglianza.
+\end{itemize}
+
+% FIGURA ORIGINALE DA RECUPERARE DALLE SLIDE
+% Slide di provenienza: "Transport Mode" e "Tunnel Mode"
+% Tipo: schema confronto pacchetti
+% Descrizione: Mostra la struttura dei pacchetti IPsec nelle modalità Transport (protezione solo del payload) e Tunnel (protezione dell'intero pacchetto IP interno con l'aggiunta del New IP Header).
+% Punto di inserimento: Alla fine della spiegazione Transport/Tunnel mode.
+% File da inserire: ipsec_modes_comparison.png
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/07 - VPN/images/ipsec_modes_transport.png}
+    \includegraphics[width=0.4\textwidth]{capitoli/07 - VPN/images/ipsec_modes_tunnel.png}
+    \caption{Confronto strutturale tra IPsec in Transport Mode e Tunnel Mode.}
+    \label{fig:ipsec-modes}
+\end{figure}

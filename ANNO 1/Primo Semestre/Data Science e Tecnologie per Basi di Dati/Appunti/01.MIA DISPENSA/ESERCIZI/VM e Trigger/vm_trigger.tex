@@ -1,0 +1,326 @@
+\chapter{Esercitazione: Viste Materializzate e Trigger}
+
+In questo capitolo affrontiamo un esercizio completo, tipico in ambito accademico, riguardante la progettazione e la gestione di una \textit{Materialized View} (Vista Materializzata). L'obiettivo è ripercorrere tutti i passaggi fondamentali: dall'analisi delle query di interesse per definire il contenuto della vista, all'individuazione dell'identificatore minimale, fino al popolamento dei dati e alla scrittura di \textit{Trigger} e \textit{Log} per l'aggiornamento (refresh) dei dati a fronte di modifiche.
+
+\section{Introduzione all'Esercizio e Schema Logico}
+
+Il punto di partenza dell'esercizio è uno schema relazionale di un \textit{data mart}, composto da una tabella dei fatti (\texttt{INCASSO}) e da una serie di dimensioni (\texttt{SERVIZIO}, \texttt{TEMPO}, \texttt{SEDE-CONSULENTI}, \texttt{AZIENDA}).
+
+\textbf{Schema logico di riferimento:}
+\begin{itemize}
+    \item \texttt{INCASSO(IdSede, IdServizio, IdCategoriaAzienda, IdTempo, \#Consulenze, Incasso)}
+    \item \texttt{SERVIZIO(IdServizio, Servizio, TipologiaServizio)}
+    \item \texttt{TEMPO(IdTempo, Data, Mese, Bimestre, Trimestre, Quadrimestre, Semestre, Anno)}
+    \item \texttt{SEDE-CONSULENTI(IdSede, Sede, Citt\`a, Regione, AreaGeografica, \#Consulenti)}
+    \item \texttt{AZIENDA(IdCategoriaAzienda, CategoriaAzienda, SettoreCommerciale, Nazionalit\`a)}
+\end{itemize}
+
+L'obiettivo generale è definire una vista materializzata che consenta di ridurre il tempo di risposta per un insieme specifico di query.
+
+\section{Punto 1: Creazione della Vista Materializzata (Blocco A)}
+
+Il primo punto richiede di analizzare tre query di interesse e di definire il \textbf{Blocco A} di un'istruzione \texttt{CREATE MATERIALIZED VIEW}. 
+L'istruzione completa fornita dal testo è:
+
+\begin{lstlisting}[language=SQL, basicstyle=\ttfamily\small, frame=single]
+CREATE MATERIALIZED VIEW ViewIncassi
+BUILD IMMEDIATE
+REFRESH FAST ON COMMIT
+AS
+    <Blocco A>
+\end{lstlisting}
+
+Il professore chiarisce il significato delle clausole introduttive:
+\begin{itemize}
+    \item \texttt{BUILD IMMEDIATE}: indica che la vista deve essere istanziata e popolata immediatamente al momento della creazione.
+    \item \texttt{REFRESH FAST ON COMMIT}: specifica la modalità di aggiornamento. \textit{Fast} significa che verranno aggiornati solo i dati modificati (aggiornamento incrementale e non ricalcolo totale), mentre \textit{On Commit} indica che l'aggiornamento avviene contestualmente al momento in cui le modifiche sulla tabella base vengono salvate definitivamente nel database (a differenza di \textit{On Demand}, dove l'aggiornamento viene lanciato manualmente).
+\end{itemize}
+
+\subsection{Analisi delle query di interesse}
+
+Per scrivere correttamente il Blocco A (ovvero la query \texttt{SELECT} che definisce la vista), dobbiamo "distillare" dalle tre query richieste le tabelle coinvolte (\texttt{FROM}), le variabili di raggruppamento (\texttt{GROUP BY}), le metriche da aggregare e gli eventuali filtri.
+
+Le query richieste sono:
+\begin{enumerate}
+    \item[\textbf{(a)}] Per ogni coppia (\textit{tipologia dei servizi, semestre}), visualizzare l'incasso totale e il numero totale di consulenze, effettuate dai consulenti delle sedi site in Lombardia.
+    \item[\textbf{(b)}] Considerando solo le aziende italiane e tedesche, selezionare per ogni coppia (\textit{Regione delle sedi dei consulenti, Servizio}), l'incasso totale e il numero di consulenze effettuate, separatamente per ogni anno.
+    \item[\textbf{(c)}] Considerando solo gli incassi del 2017, 2018 e 2019, per ogni coppia (\textit{Tipologia dei servizi, nazionalit\`a dell'azienda}), visualizzare l'incasso semestrale e l'incasso semestrale medio per consulenza.
+\end{enumerate}
+
+\subsubsection{Estrazione delle variabili e logica di aggregazione}
+
+Il professore analizza le query per estrarre gli elementi necessari alla vista.
+
+\paragraph{Tabelle necessarie:}
+Dalla lettura dei testi si evince che la \textit{fact table} \texttt{INCASSO} è sempre necessaria. Analizzando le dimensioni menzionate:
+\begin{itemize}
+    \item La query (a) fa riferimento a Semestre (tabella \texttt{TEMPO}), Tipologia Servizio (\texttt{SERVIZIO}) e Lombardia (\texttt{SEDE-CONSULENTI}, campo Regione).
+    \item La query (b) introduce l'Azienda (Italiane e Tedesche, parametro Nazionalità dalla tabella \texttt{AZIENDA}).
+\end{itemize}
+Di conseguenza, la clausola \texttt{FROM} della vista dovrà includere la tabella dei fatti e tutte e quattro le tabelle dimensionali affinché possa rispondere a tutte le query.
+
+\paragraph{Aggregazioni e Medie:}
+Tutte le query richiedono "l'incasso totale" (\texttt{SUM(Incasso)}) e "il numero totale di consulenze" (\texttt{SUM(\#Consulenze)}). 
+La query (c) richiede anche l'\textit{incasso semestrale medio per consulenza}. Il professore sottolinea un punto fondamentale: \textbf{nella vista materializzata non si salvano mai le medie già calcolate}. Questo perché la media non è una metrica additiva e complicherebbe eventuali ulteriori aggregazioni. Al contrario, si portano nella vista sempre e solo numeratore e denominatore (\texttt{SUM(Incasso)} e \texttt{SUM(\#Consulenze)}), demandando il calcolo del loro rapporto alla query finale eseguita dall'utente.
+
+\paragraph{Gestione dei filtri:}
+Le query presentano filtri specifici: Regione = Lombardia; Nazionalità = ITA, DE; Anno = 2017, 2018, 2019. 
+Il professore fa un'osservazione cruciale sulla progettazione: se inserissimo il filtro "Lombardia" direttamente nel \texttt{WHERE} della vista materializzata, staremmo \textit{tagliando i dati} e la vista potrebbe rispondere solo a query riguardanti la Lombardia. La query (b), ad esempio, fallirebbe. Pertanto, \textbf{i filtri applicati a valori specifici non vanno riportati nella query della vista materializzata} (a meno che non siano comuni a \textit{tutte} le query possibili).
+L'unica cosa fondamentale è che gli \textit{attributi} usati per filtrare (Regione, Nazionalità, Anno) vengano \textbf{portati all'interno della clausola GROUP BY} (e quindi nella \texttt{SELECT}) della vista. Solo così i dati rimarranno disponibili affinché l'utente finale possa applicare il filtro interrogando la vista. Le uniche condizioni nel \texttt{WHERE} della vista dovranno essere le \textit{join conditions}.
+
+\subsubsection{Tabella riassuntiva dei requisiti}
+Il risultato di questa fase di analisi è riassunto nella seguente tabella:
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|p{0.15\textwidth}|p{0.25\textwidth}|p{0.25\textwidth}|p{0.25\textwidth}|}
+    \hline
+    \textbf{Elemento} & \textbf{Query A} & \textbf{Query B} & \textbf{Query C} \\
+    \hline
+    \textbf{FROM} & INCASSO, TEMPO, SERVIZIO, SEDE-CONSULENTI & INCASSO, AZIENDA, SEDE-CONSULENTI, SERVIZIO, TEMPO & INCASSO, TEMPO, AZIENDA, SERVIZIO \\
+    \hline
+    \textbf{Aggregazioni} & SUM(\#Consulenze), SUM(Incasso) & SUM(\#Consulenze), SUM(Incasso) & SUM(\#Consulenze), SUM(Incasso) \\
+    \hline
+    \textbf{Filtri} & Regione (Lombardia) & Nazionalit\`a (ITA, DE) & Anno (2017, 2018, 2019) \\
+    \hline
+    \textbf{GROUP BY} & Semestre, TipoServizio & Regione, Servizio, Anno & Nazionalit\`a, TipoServizio, Semestre \\
+    \hline
+    \end{tabular}
+    \caption{Estrazione delle caratteristiche dalle query in esame.}
+\end{table}
+
+\subsection{Soluzione Punto 1: Il Codice del Blocco A}
+Raccogliendo tutti gli elementi dalla \texttt{GROUP BY} e dai \texttt{Filtri} analizzati, inserendoli nella \texttt{SELECT} e unendo le tabelle necessarie, otteniamo la query finale:
+
+\begin{lstlisting}[language=SQL, basicstyle=\ttfamily\small, frame=single]
+-- Blocco A della materialized view
+SELECT Semestre, Anno, Servizio, TipologiaServizio, Regione, Nazionalita,
+       SUM("#Consulenze"), SUM(Incasso)
+FROM INCASSO, TEMPO, SERVIZIO, SEDE-CONSULENTI, AZIENDA
+WHERE <join conditions>
+GROUP BY Semestre, Anno, Servizio, TipologiaServizio, Regione, Nazionalita
+\end{lstlisting}
+
+\begin{remark}
+Nel \texttt{WHERE} è sufficiente inserire le \textit{join conditions} basate sulle \textit{primary key} e \textit{foreign key} (quattro condizioni per collegare le cinque tabelle). Non è necessario, ed è anzi scorretto in questo contesto, inserire ulteriori filtri.
+\end{remark}
+
+\section{Punto 2: Identificatore della Vista Materializzata}
+
+Il secondo punto richiede di individuare la \textbf{combinazione minimale} di attributi che costituisce un identificatore per la vista materializzata.
+
+Il professore spiega che per "identificazione" (o minima cardinalità) si intende l'insieme minimo di variabili in grado di identificare univocamente una riga aggregata della vista, ovvero il \textit{massimo livello di granularità} presente per ciascuna dimensione. Se abbiamo gerarchie tra attributi all'interno di una stessa dimensione, dobbiamo scegliere quello più specifico (a grana più fine) presente nel nostro \texttt{GROUP BY}.
+
+Analizziamo le dimensioni coinvolte:
+\begin{itemize}
+    \item \textbf{Tempo (\texttt{Anno}, \texttt{Semestre}):} Tra i due attributi richiesti, \texttt{Semestre} è la granularità più piccola (più specifica). Non stiamo guardando dimensioni temporali minori (come il giorno o il mese).
+    \item \textbf{Servizio (\texttt{Servizio}, \texttt{TipologiaServizio}):} Poiché \texttt{Servizio} è più specifico e identifica il livello più basso tra quelli esaminati per questa dimensione, teniamo \texttt{Servizio}.
+    \item \textbf{Sede-Consulenti (\texttt{Regione}):} È presente solo \texttt{Regione}.
+    \item \textbf{Azienda (\texttt{Nazionalit\`a}):} È presente solo \texttt{Nazionalit\`a}.
+\end{itemize}
+
+La \textbf{combinazione minimale} risulta pertanto essere:
+\textbf{Servizio, Semestre, Regione, Nazionalit\`a}.
+
+Questa informazione è essenziale non solo per comprendere il funzionamento logico della vista, ma anche per definire chiavi primarie qualora decidessimo di istanziare la vista come una normale tabella fisica (come vedremo nei punti successivi) o per limitare il numero di colonne usate nei test di equivalenza (join) all'interno di procedure automatizzate.
+
+\section{Punto 3: Popolamento Iniziale tramite INSERT}
+
+In questo punto si immagina di non disporre dell'istruzione \texttt{CREATE MATERIALIZED VIEW} e di gestire manualmente il processo. Viene creata una tabella standard denominata \texttt{ViewIncassi} tramite una classica \texttt{CREATE TABLE}, in cui la combinazione minimale trovata al punto precedente diventa la \texttt{PRIMARY KEY}.
+
+Viene richiesto di scrivere l'istruzione per il popolamento iniziale della tabella appena definita utilizzando il costrutto \texttt{INSERT INTO ... SELECT ...}.
+
+Come spiegato dal professore, concettualmente il procedimento è semplice: stiamo informando il database su quali colonne valorizzare, andandole a riempire in sequenza riga per riga (o meglio, in modo massivo parallelizzato) sfruttando il risultato di una query. La \texttt{SELECT} da inserire è esattamente quella che abbiamo elaborato al Punto 1 (il \textit{Blocco A}), esplicitando questa volta le condizioni di \textit{join}.
+
+\begin{lstlisting}[language=SQL, basicstyle=\ttfamily\small, frame=single]
+INSERT INTO ViewIncassi (
+    Servizio, TipologiaServizio, Semestre, Anno, Regione, Nazionalita,
+    IncassoTot, NumConsulenzeTot
+)
+SELECT Servizio, TipologiaServizio, Semestre, Anno, Regione, Nazionalita,
+       SUM(Incasso), SUM("#Consulenze")
+FROM AZIENDA A, SERVIZIO S, TEMPO T, INCASSO I, SEDE-CONSULENTI SC
+WHERE I.IdServizio = S.IdServizio
+  AND I.IdCategoriaAzienda = A.IdCategoriaAzienda
+  AND I.IdTempo = T.IdTempo
+  AND I.IdSede = SC.IdSede
+GROUP BY Servizio, TipologiaServizio, Semestre, Anno, Regione, Nazionalita;
+\end{lstlisting}
+
+\section{Punto 4: Aggiornamento della Vista tramite Trigger (INSERT)}
+
+Il punto 4 richiede di implementare la logica di aggiornamento automatico della vista materializzata (gestita come semplice tabella fisica) a fronte di un \textbf{inserimento di un nuovo record} nella tabella dei fatti \texttt{INCASSO}, utilizzando un \textbf{Trigger}.
+
+Questo passaggio è cruciale per comprendere la differenza tra ricalcolo totale e aggiornamento incrementale. Se arrivano nuovi dati, non è pensabile cancellare la vista e ricalcolarla interamente; si preferisce usare un "campanello" (il trigger) che si attiva riga per riga per sommare solo le nuove informazioni arrivate.
+
+\subsection{Costruzione del Trigger e Logica del Codice}
+Il professore scompone la logica di questo trigger in varie fasi:
+
+\begin{enumerate}
+    \item \textbf{Definizione dell'evento:} Il trigger viene attivato da \texttt{AFTER INSERT ON INCASSO FOR EACH ROW}. Significa che verrà eseguito una volta per ogni riga inserita. A livello logico, i dati appena inseriti risiedono in uno speciale record temporaneo di sistema chiamato \texttt{:NEW}.
+    \item \textbf{Dichiarazione delle Variabili (\texttt{DECLARE}):} La tabella \texttt{INCASSO} (e quindi il record \texttt{:NEW}) contiene solo le chiavi primarie delle dimensioni (\texttt{IdServizio}, \texttt{IdTempo}, ecc.), ma la nostra vista è costruita tramite attributi descrittivi (\texttt{Regione}, \texttt{Semestre}, ecc.). Dichiariamo quindi delle variabili temporanee (\texttt{VarServizio}, \texttt{VarRegione}, ecc.) per accogliere questi dati dimensionali. Dichiariamo inoltre una variabile contatore \texttt{N} per stabilire se un determinato aggregato dimensionale è già presente nella vista.
+    \item \textbf{Popolamento delle Variabili (\texttt{SELECT ... INTO}):} Eseguiamo query specifiche sulle singole tabelle dimensionali filtrandole con la chiave esterna fornita da \texttt{:NEW}, in modo da estrarre gli attributi (ad es. la regione associata a quella specifica sede inserita) e salvarli nelle variabili temporanee.
+    \item \textbf{Controllo di Pre-esistenza e Logica Branch (\texttt{IF/ELSE}):} 
+    Tramite \texttt{SELECT COUNT(*) INTO N FROM ViewIncassi WHERE...} contiamo quante righe della vista corrispondono \textit{esattamente} alla combinazione minimale degli attributi appena recuperati.
+    \begin{itemize}
+        \item Se \texttt{N > 0} (la riga aggregata esiste già per quel semestre/regione/etc.): si procede con una \texttt{UPDATE}, sommando al valore esistente (\texttt{IncassoTot}) il nuovo valore in ingresso (\texttt{:NEW.Incasso}).
+        \item Se \texttt{N = 0} (non esiste ancora una riga aggregata per questa combinazione, ad esempio è un nuovo anno solare): si esegue una normale \texttt{INSERT INTO} popolando le colonne con i valori delle variabili temporanee appena reperite e le metriche prese da \texttt{:NEW}.
+    \end{itemize}
+\end{enumerate}
+
+Ecco il codice SQL del Trigger:
+
+\begin{lstlisting}[language=SQL, basicstyle=\ttfamily\small, frame=single]
+CREATE OR REPLACE TRIGGER Trigger_IncassiMV
+AFTER INSERT ON INCASSO
+FOR EACH ROW
+DECLARE
+    VarServizio VARCHAR(20); 
+    VarTipologiaServizio VARCHAR(20);
+    VarRegione VARCHAR(20);
+    VarNazionalita VARCHAR(20);
+    VarSemestre VARCHAR(20);
+    VarAnno DATE;
+    N INTEGER;
+
+BEGIN
+    -- 1. Popolamento delle variabili tramite :NEW
+    -- :NEW contiene solo le chiavi (es. IdServizio), a noi servono i descrittori
+    SELECT Servizio, TipologiaServizio
+    INTO VarServizio, VarTipologiaServizio
+    FROM SERVIZIO
+    WHERE IdServizio = :NEW.IdServizio;
+
+    SELECT Nazionalita
+    INTO VarNazionalita
+    FROM AZIENDA
+    WHERE IdCategoriaAzienda = :NEW.IdCategoriaAzienda;
+
+    SELECT Regione
+    INTO VarRegione
+    FROM SEDE-CONSULENTI
+    WHERE IdSede = :NEW.IdSede;
+
+    SELECT Semestre, Anno
+    INTO VarSemestre, VarAnno
+    FROM TEMPO
+    WHERE IdTempo = :NEW.IdTempo;
+
+    -- 2. Verifica dell'esistenza della riga aggregata nella View
+    SELECT COUNT(*)
+    INTO N
+    FROM ViewIncassi
+    WHERE Nazionalita = VarNazionalita AND Semestre = VarSemestre
+      AND Regione = VarRegione AND Servizio = VarServizio;
+
+    -- 3. Logica Condizionale: Aggiornamento o Inserimento
+    IF N > 0 THEN
+        -- Esiste: aggiorniamo le metriche sommando il nuovo input
+        UPDATE ViewIncassi
+        SET IncassoTot = IncassoTot + :NEW.Incasso,
+            NumConsulenzeTot = NumConsulenzeTot + :NEW."#Consulenze"
+        WHERE Nazionalita = VarNazionalita AND Semestre = VarSemestre
+          AND Regione = VarRegione AND Servizio = VarServizio;
+    ELSE
+        -- Non esiste: creiamo una nuova riga aggregata
+        INSERT INTO ViewIncassi (
+            Servizio, TipologiaServizio, Nazionalita, Semestre, 
+            Anno, Regione, IncassoTot, NumConsulenzeTot
+        )
+        VALUES (
+            VarServizio, VarTipologiaServizio, VarNazionalita, VarSemestre,
+            VarAnno, VarRegione, :NEW.Incasso, :NEW."#Consulenze"
+        );
+    END IF;
+END;
+\end{lstlisting}
+
+\begin{remark}
+Nel definire il filtro di esistenza (la \texttt{WHERE} nella \texttt{SELECT COUNT} e nell'\texttt{UPDATE}), il professore ha specificato che è sufficiente e ottimale utilizzare la sola \textit{combinazione minimale} (Nazionalità, Semestre, Regione, Servizio) individuata al Punto 2. Sarebbe ridondante (e causerebbe un inutile calcolo) inserire tutti gli attributi della \texttt{GROUP BY}.
+\end{remark}
+
+\section{Punto 5: Aggiornamento della Vista tramite Trigger (UPDATE Tipo 1)}
+
+Questo punto affronta il tema dell'aggiornamento della vista a fronte non dell'arrivo di nuovi incassi, bensì della \textbf{modifica di un dato dimensionale} preesistente. Nello specifico, la variazione dell'attributo \texttt{TipologiaServizio} nella tabella \texttt{SERVIZIO}, gestita come variazione temporale di \textbf{Tipo 1}.
+
+Una gestione delle \textit{Slowly Changing Dimensions (SCD)} di Tipo 1 presuppone la sovrascrittura (replacing) dell'attributo storico con quello attuale, applicando la modifica in modo retroattivo. Di conseguenza, il trigger dovrà intercettare ogni operazione di modifica (update) su questa colonna e propagarla ciecamente alla vista materializzata, aggiornando la vecchia tipologia con la nuova, indipendentemente dallo storico.
+
+Non è necessario calcolare quante righe vengano impattate (come nel caso precedente con la variabile N): l'istruzione \texttt{UPDATE} di base si preoccuperà da sola di non fare nulla nel caso in cui il vecchio dato non fosse presente nella vista.
+
+\begin{lstlisting}[language=SQL, basicstyle=\ttfamily\small, frame=single]
+CREATE OR REPLACE TRIGGER Trigger_IncassiMV_UPD
+AFTER UPDATE OF TipologiaServizio ON SERVIZIO
+FOR EACH ROW
+BEGIN
+    UPDATE ViewIncassi
+    SET TipologiaServizio = :NEW.TipologiaServizio
+    WHERE TipologiaServizio = :OLD.TipologiaServizio;
+END;
+\end{lstlisting}
+
+\section{Punto 6: Log per il Refresh Automatico}
+
+Nell'ultimo punto viene introdotta la necessità di permettere al motore RDBMS (nello specifico, Oracle) di occuparsi internamente dell'aggiornamento incrementale (\textit{FAST REFRESH}), evitando così la costruzione manuale dei trigger appena visti. 
+
+Per istruire Oracle su cosa è variato sulle tabelle sorgente affinché la vista materializzata si possa sincronizzare (sia che la clausola di rinfresco sia settata su \texttt{ON DEMAND} o \texttt{ON COMMIT}), è \textbf{indispensabile creare dei log appositi} (\texttt{MATERIALIZED VIEW LOG}) su tutte le tabelle coinvolte nella \texttt{FROM} della vista.
+
+La regola fondamentale esposta è che per l'aggiornamento automatico FAST è necessario definire \textit{tutti e soli} i log necessari, indicandovi all'interno \textit{tutti e soli} gli attributi (colonne) che vengono richiamati dalla vista materializzata (nella sua \texttt{SELECT}, nel suo \texttt{GROUP BY} o nelle \textit{join conditions}). 
+
+Per le viste che prevedono funzioni aggregate, è generalmente richiesta l'aggiunta di \texttt{WITH ROWID} e della clausola \texttt{INCLUDING NEW VALUES}.
+
+\begin{lstlisting}[language=SQL, basicstyle=\ttfamily\small, frame=single]
+-- Log sulla Fact Table
+CREATE MATERIALIZED VIEW LOG ON INCASSO
+WITH ROWID, SEQUENCE (
+    IdServizio, IdCategoriaAzienda, IdSede, IdTempo,
+    Incasso, "#Consulenze"
+)
+INCLUDING NEW VALUES;
+
+-- Log sulle Dimensioni
+CREATE MATERIALIZED VIEW LOG ON SERVIZIO
+WITH ROWID, SEQUENCE (
+    IdServizio, Servizio, TipologiaServizio
+)
+INCLUDING NEW VALUES;
+
+CREATE MATERIALIZED VIEW LOG ON TEMPO
+WITH ROWID, SEQUENCE (
+    IdTempo, Semestre, Anno
+)
+INCLUDING NEW VALUES;
+
+CREATE MATERIALIZED VIEW LOG ON SEDE-CONSULENTI
+WITH ROWID, SEQUENCE (
+    IdSede, Regione
+)
+INCLUDING NEW VALUES;
+
+CREATE MATERIALIZED VIEW LOG ON AZIENDA
+WITH ROWID, SEQUENCE (
+    IdCategoriaAzienda, Nazionalita
+)
+INCLUDING NEW VALUES;
+\end{lstlisting}
+
+
+% =======================================================================
+% IMMAGINI DA RECUPERARE
+% (Nessuna immagine da recuperare per questa lezione: i contenuti visivi
+% delle slide consistevano esclusivamente in tabelle di testo e snippet di 
+% codice SQL, che sono stati interamente ricostruiti fedelmente in LaTeX 
+% all'interno del corpo della spiegazione).
+% =======================================================================
+
+% =======================================================================
+% PROBLEMI DA VERIFICARE
+% - Al Punto 4 (Trigger sull'INSERT), le slide presentavano leggeri 
+%   refusi SQL per Oracle (come variabili dichiarate senza la size nel 
+%   VARCHAR o refusi nell'aliasing "WHERE I.IdCategoriaAzienda"). Il 
+%   codice in questa dispensa è stato ripulito (aggiunte le lunghezze di
+%   massima e rimosso l'aliasing errato dalla clausola WHERE) per renderlo
+%   sintatticamente valido in base a quanto discusso dal professore. È 
+%   comunque consigliato verificarlo a seconda dello standard SQL o RDBMS 
+%   esatto adottato dal corso di riferimento.
+% =======================================================================

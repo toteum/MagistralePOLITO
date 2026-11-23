@@ -1,0 +1,11 @@
+{
+    "java.project.sourcePaths": [
+        "src"
+    ],
+    "java.project.outputPath": "bin",
+    "java.project.referencedLibraries": [
+        "c:\\Users\\toteu\\Documents\\POLITO\\ANNO 1\\Primo Semestre\\Big data processing and analytics\\Lab\\Lab2_NumericalSummarization\\Lab2_Skeleton_with_libraries_vscode\\lib\\hadoop-common-2.6.0-cdh5.14.0.jar",
+        "c:\\Users\\toteu\\Documents\\POLITO\\ANNO 1\\Primo Semestre\\Big data processing and analytics\\Lab\\Lab2_NumericalSummarization\\Lab2_Skeleton_with_libraries_vscode\\lib\\hadoop-mapreduce-client-core-2.6.0-cdh5.14.0.jar",
+        "c:\\Users\\toteu\\Documents\\POLITO\\ANNO 1\\Primo Semestre\\Big data processing and analytics\\Lab\\Lab2_NumericalSummarization\\Lab2_Skeleton_with_libraries_vscode\\lib\\hadoop-client-2.6.0-cdh5.14.0.jar"
+    ]
+}

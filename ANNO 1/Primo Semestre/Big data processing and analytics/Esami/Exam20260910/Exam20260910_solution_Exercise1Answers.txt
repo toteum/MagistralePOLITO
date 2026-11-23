@@ -1,0 +1,11 @@
+Exam 10/09/2026 - Exercise 1
+
+Exercise 1.2 - Number of instances of the reducer - Job 1
+(c) any number >= 1 (the reduce phase can be parallelized)
+
+Exercise 1.3 - Number of instances of the reducer - Job 2
+(a) One single job is needed
+
+The solution is based on one MapReduce job. This implementation does not use a
+combiner: removing duplicate airline names would lose the number of flights,
+whereas aggregating only the number of flights would lose the distinct names.

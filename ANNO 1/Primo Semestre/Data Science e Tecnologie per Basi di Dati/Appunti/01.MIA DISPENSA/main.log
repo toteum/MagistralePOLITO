@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  2 NOV 2026 18:18
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  17 NOV 2026 12:49
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -486,7 +486,7 @@ File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 
 LaTeX Warning: Label `fig:kdd-process' multiply defined.
 
-) (capitoli/09_Data preparation/data_preparation.aux) (capitoli/10_Data mining_association rules/data_mining_association_rules.aux) (capitoli/11_Data mining_classificazione/data_mining_classificazione.aux) (capitoli/12_Data mining_clustering/data_mining_clustering.aux) (ESERCIZI/SQL Esteso/sql_esteso.aux) (ESERCIZI/Progettazione di un data warehouse/progettazione_di_un_data_warehouse.aux))
+) (capitoli/09_Data preparation/data_preparation.aux) (capitoli/10_Data mining_association rules/data_mining_association_rules.aux) (capitoli/11_Data mining_classificazione/data_mining_classificazione.aux) (capitoli/12_Data mining_clustering/data_mining_clustering.aux) (ESERCIZI/SQL Esteso/sql_esteso.aux) (ESERCIZI/Progettazione di un data warehouse/progettazione_di_un_data_warehouse.aux) (ESERCIZI/VM e Trigger/vm_trigger.aux))
 \openout1 = `main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 7.
@@ -634,7 +634,7 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.42 ...p-Down vs Bottom-Up}{24}{subsection.3.1.2}
+l.42 ...p-Down vs Bottom-Up}{25}{subsection.3.1.2}
                                                   % [1
 
 ] [2]
@@ -646,305 +646,305 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `lmtt' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
- [3] [4])
+ [3] [4] [5])
 \tf@toc=\write3
 \openout3 = `main.toc'.
 
- [5]
+ [6]
 \openout2 = `capitoli/introduzione/introduzione.aux'.
 
  (capitoli/introduzione/introduzione.tex
 LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 11.
  (C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex/latex/lm\ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-) [6
+) [7
 
 
-{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ts1.enc}]) [7]
+{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ts1.enc}]) [8]
 \openout2 = `"capitoli/01_Data Science_introduzione/data_science_introduzione.aux"'.
 
  (capitoli/01_Data Science_introduzione/data_science_introduzione.tex
 Capitolo 1.
-[8
+[9
 
 
 
 
 ]
-<capitoli/01_Data Science_introduzione/images/fig_pope_election_2005_2013.png, id=479, 851.18pt x 393.47pt>
+<capitoli/01_Data Science_introduzione/images/fig_pope_election_2005_2013.png, id=549, 851.18pt x 393.47pt>
 File: capitoli/01_Data Science_introduzione/images/fig_pope_election_2005_2013.png Graphic file (type png)
 <use capitoli/01_Data Science_introduzione/images/fig_pope_election_2005_2013.png>
 Package pdftex.def Info: capitoli/01_Data Science_introduzione/images/fig_pope_election_2005_2013.png  used on input line 34.
 (pdftex.def)             Requested size: 372.4491pt x 172.17271pt.
- [9 <./capitoli/01_Data Science_introduzione/images/fig_pope_election_2005_2013.png>]
-<capitoli/01_Data Science_introduzione/images/kdd_process1.png, id=488, 474.27188pt x 196.23312pt>
+ [10 <./capitoli/01_Data Science_introduzione/images/fig_pope_election_2005_2013.png>]
+<capitoli/01_Data Science_introduzione/images/kdd_process1.png, id=558, 474.27188pt x 196.23312pt>
 File: capitoli/01_Data Science_introduzione/images/kdd_process1.png Graphic file (type png)
 <use capitoli/01_Data Science_introduzione/images/kdd_process1.png>
 Package pdftex.def Info: capitoli/01_Data Science_introduzione/images/kdd_process1.png  used on input line 68.
 (pdftex.def)             Requested size: 416.26231pt x 172.23651pt.
- [10 <./capitoli/01_Data Science_introduzione/images/kdd_process1.png>] [11] [12{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc}]) [13] [14]
+ [11 <./capitoli/01_Data Science_introduzione/images/kdd_process1.png>] [12] [13{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc}]) [14] [15]
 \openout2 = `"capitoli/02_Data warehouse_introduzione/data_warehouse_introduzione.aux"'.
 
  (capitoli/02_Data warehouse_introduzione/data_warehouse_introduzione.tex
 Capitolo 2.
-[15
+[16
 
 
 
 
-] [16]
-<capitoli/02_Data warehouse_introduzione/images/ipercubo_multidimensionale.png, id=526, 1434.35875pt x 898.35625pt>
+] [17]
+<capitoli/02_Data warehouse_introduzione/images/ipercubo_multidimensionale.png, id=596, 1434.35875pt x 898.35625pt>
 File: capitoli/02_Data warehouse_introduzione/images/ipercubo_multidimensionale.png Graphic file (type png)
 <use capitoli/02_Data warehouse_introduzione/images/ipercubo_multidimensionale.png>
 Package pdftex.def Info: capitoli/02_Data warehouse_introduzione/images/ipercubo_multidimensionale.png  used on input line 73.
 (pdftex.def)             Requested size: 306.71924pt x 192.10103pt.
- [17{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc} <./capitoli/02_Data warehouse_introduzione/images/ipercubo_multidimensionale.png (PNG copy)>]
-<capitoli/02_Data warehouse_introduzione/images/modello_a_stella.png, id=533, 701.62125pt x 227.85126pt>
+ [18{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc} <./capitoli/02_Data warehouse_introduzione/images/ipercubo_multidimensionale.png (PNG copy)>]
+<capitoli/02_Data warehouse_introduzione/images/modello_a_stella.png, id=604, 701.62125pt x 227.85126pt>
 File: capitoli/02_Data warehouse_introduzione/images/modello_a_stella.png Graphic file (type png)
 <use capitoli/02_Data warehouse_introduzione/images/modello_a_stella.png>
 Package pdftex.def Info: capitoli/02_Data warehouse_introduzione/images/modello_a_stella.png  used on input line 106.
 (pdftex.def)             Requested size: 350.53915pt x 113.83842pt.
- [18 <./capitoli/02_Data warehouse_introduzione/images/modello_a_stella.png>] [19{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}]
-<capitoli/02_Data warehouse_introduzione/images/architettura_elementi_costitutivi.png, id=549, 935.495pt x 489.32813pt>
+ [19 <./capitoli/02_Data warehouse_introduzione/images/modello_a_stella.png>] [20{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}]
+<capitoli/02_Data warehouse_introduzione/images/architettura_elementi_costitutivi.png, id=619, 935.495pt x 489.32813pt>
 File: capitoli/02_Data warehouse_introduzione/images/architettura_elementi_costitutivi.png Graphic file (type png)
 <use capitoli/02_Data warehouse_introduzione/images/architettura_elementi_costitutivi.png>
 Package pdftex.def Info: capitoli/02_Data warehouse_introduzione/images/architettura_elementi_costitutivi.png  used on input line 176.
 (pdftex.def)             Requested size: 394.35236pt x 206.27798pt.
- [20 <./capitoli/02_Data warehouse_introduzione/images/architettura_elementi_costitutivi.png>]
-<capitoli/02_Data warehouse_introduzione/images/architettura_2_livelli.png, id=556, 960.58875pt x 556.0775pt>
+ [21 <./capitoli/02_Data warehouse_introduzione/images/architettura_elementi_costitutivi.png>]
+<capitoli/02_Data warehouse_introduzione/images/architettura_2_livelli.png, id=626, 960.58875pt x 556.0775pt>
 File: capitoli/02_Data warehouse_introduzione/images/architettura_2_livelli.png Graphic file (type png)
 <use capitoli/02_Data warehouse_introduzione/images/architettura_2_livelli.png>
 Package pdftex.def Info: capitoli/02_Data warehouse_introduzione/images/architettura_2_livelli.png  used on input line 225.
 (pdftex.def)             Requested size: 350.53915pt x 202.9284pt.
- [21]
-<capitoli/02_Data warehouse_introduzione/images/architettura_3_livelli.png, id=566, 965.6075pt x 533.49312pt>
+ [22]
+<capitoli/02_Data warehouse_introduzione/images/architettura_3_livelli.png, id=636, 965.6075pt x 533.49312pt>
 File: capitoli/02_Data warehouse_introduzione/images/architettura_3_livelli.png Graphic file (type png)
 <use capitoli/02_Data warehouse_introduzione/images/architettura_3_livelli.png>
 Package pdftex.def Info: capitoli/02_Data warehouse_introduzione/images/architettura_3_livelli.png  used on input line 250.
 (pdftex.def)             Requested size: 262.90604pt x 145.24985pt.
-) [22 <./capitoli/02_Data warehouse_introduzione/images/architettura_2_livelli.png> <./capitoli/02_Data warehouse_introduzione/images/architettura_3_livelli.png>]
+) [23 <./capitoli/02_Data warehouse_introduzione/images/architettura_2_livelli.png> <./capitoli/02_Data warehouse_introduzione/images/architettura_3_livelli.png>]
 \openout2 = `"capitoli/03_Data warehouse_progettazione concettuale e logica/data_warehouse_progettazione_concettuale_e_logica.aux"'.
 
  (capitoli/03_Data warehouse_progettazione concettuale e logica/data_warehouse_progettazione_concettuale_e_logica.tex
 Capitolo 3.
-[23
+[24
 
 
 
 
 ]
-<capitoli/03_Data warehouse_progettazione concettuale e logica/images/approccio_bottom_up.png, id=582, 1684.2925pt x 999.735pt>
+<capitoli/03_Data warehouse_progettazione concettuale e logica/images/approccio_bottom_up.png, id=653, 1684.2925pt x 999.735pt>
 File: capitoli/03_Data warehouse_progettazione concettuale e logica/images/approccio_bottom_up.png Graphic file (type png)
 <use capitoli/03_Data warehouse_progettazione concettuale e logica/images/approccio_bottom_up.png>
 Package pdftex.def Info: capitoli/03_Data warehouse_progettazione concettuale e logica/images/approccio_bottom_up.png  used on input line 39.
 (pdftex.def)             Requested size: 328.6292pt x 195.06195pt.
- [24 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/approccio_bottom_up.png (PNG copy)>]
+ [25 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/approccio_bottom_up.png (PNG copy)>]
 Overfull \hbox (9.47328pt too wide) in paragraph at lines 73--73
 []\T1/lmr/bx/n/14.4 (-20) Progettazione Con-cet-tua-le: Di-men-sio-nal Fact Mo-del (DFM) 
  []
 
-[25]
-<capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_base_vendita.png, id=598, 912.40875pt x 484.81125pt>
+[26]
+<capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_base_vendita.png, id=668, 912.40875pt x 484.81125pt>
 File: capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_base_vendita.png Graphic file (type png)
 <use capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_base_vendita.png>
 Package pdftex.def Info: capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_base_vendita.png  used on input line 104.
 (pdftex.def)             Requested size: 262.90604pt x 139.68915pt.
- [26 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_base_vendita.png (PNG copy)>]
-<capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_vs_er.png, id=605, 1976.38374pt x 1069.9975pt>
+ [27 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_base_vendita.png (PNG copy)>]
+<capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_vs_er.png, id=675, 1976.38374pt x 1069.9975pt>
 File: capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_vs_er.png Graphic file (type png)
 <use capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_vs_er.png>
 Package pdftex.def Info: capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_vs_er.png  used on input line 120.
 (pdftex.def)             Requested size: 416.26231pt x 225.35918pt.
- [27 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_vs_er.png (PNG copy)>] [28]
-<capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_costrutti_avanzati.png, id=618, 1033.8625pt x 199.24437pt>
+ [28 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_vs_er.png (PNG copy)>] [29]
+<capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_costrutti_avanzati.png, id=688, 1033.8625pt x 199.24437pt>
 File: capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_costrutti_avanzati.png Graphic file (type png)
 <use capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_costrutti_avanzati.png>
 Package pdftex.def Info: capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_costrutti_avanzati.png  used on input line 202.
 (pdftex.def)             Requested size: 394.35236pt x 75.99942pt.
- [29 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_costrutti_avanzati.png>]
+ [30 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/dfm_costrutti_avanzati.png>]
 Overfull \hbox (11.78331pt too wide) in paragraph at lines 242--251
  [][] 
  []
 
-[30]
-<capitoli/03_Data warehouse_progettazione concettuale e logica/images/sparsita.png, id=632, 1011.78pt x 351.3125pt>
+[31]
+<capitoli/03_Data warehouse_progettazione concettuale e logica/images/sparsita.png, id=702, 1011.78pt x 351.3125pt>
 File: capitoli/03_Data warehouse_progettazione concettuale e logica/images/sparsita.png Graphic file (type png)
 <use capitoli/03_Data warehouse_progettazione concettuale e logica/images/sparsita.png>
 Package pdftex.def Info: capitoli/03_Data warehouse_progettazione concettuale e logica/images/sparsita.png  used on input line 273.
 (pdftex.def)             Requested size: 306.71924pt x 106.49884pt.
- [31 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/sparsita.png>]
-<capitoli/03_Data warehouse_progettazione concettuale e logica/images/star_schema.png, id=639, 632.86438pt x 508.90125pt>
+ [32 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/sparsita.png>]
+<capitoli/03_Data warehouse_progettazione concettuale e logica/images/star_schema.png, id=709, 632.86438pt x 508.90125pt>
 File: capitoli/03_Data warehouse_progettazione concettuale e logica/images/star_schema.png Graphic file (type png)
 <use capitoli/03_Data warehouse_progettazione concettuale e logica/images/star_schema.png>
 Package pdftex.def Info: capitoli/03_Data warehouse_progettazione concettuale e logica/images/star_schema.png  used on input line 300.
 (pdftex.def)             Requested size: 328.6292pt x 264.26521pt.
-<capitoli/03_Data warehouse_progettazione concettuale e logica/images/snowflake_schema.png, id=640, 745.28438pt x 560.59438pt>
+<capitoli/03_Data warehouse_progettazione concettuale e logica/images/snowflake_schema.png, id=710, 745.28438pt x 560.59438pt>
 File: capitoli/03_Data warehouse_progettazione concettuale e logica/images/snowflake_schema.png Graphic file (type png)
 <use capitoli/03_Data warehouse_progettazione concettuale e logica/images/snowflake_schema.png>
 Package pdftex.def Info: capitoli/03_Data warehouse_progettazione concettuale e logica/images/snowflake_schema.png  used on input line 314.
 (pdftex.def)             Requested size: 328.6292pt x 247.18407pt.
- [32 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/star_schema.png>]
-<capitoli/03_Data warehouse_progettazione concettuale e logica/images/archi_multipli.png, id=647, 941.01563pt x 443.15562pt>
+ [33 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/star_schema.png>]
+<capitoli/03_Data warehouse_progettazione concettuale e logica/images/archi_multipli.png, id=717, 941.01563pt x 443.15562pt>
 File: capitoli/03_Data warehouse_progettazione concettuale e logica/images/archi_multipli.png Graphic file (type png)
 <use capitoli/03_Data warehouse_progettazione concettuale e logica/images/archi_multipli.png>
 Package pdftex.def Info: capitoli/03_Data warehouse_progettazione concettuale e logica/images/archi_multipli.png  used on input line 337.
 (pdftex.def)             Requested size: 328.6292pt x 154.76192pt.
- [33 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/snowflake_schema.png>]
-<capitoli/03_Data warehouse_progettazione concettuale e logica/images/junk_dimension.png, id=656, 487.8225pt x 352.31625pt>
+ [34 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/snowflake_schema.png>]
+<capitoli/03_Data warehouse_progettazione concettuale e logica/images/junk_dimension.png, id=726, 487.8225pt x 352.31625pt>
 File: capitoli/03_Data warehouse_progettazione concettuale e logica/images/junk_dimension.png Graphic file (type png)
 <use capitoli/03_Data warehouse_progettazione concettuale e logica/images/junk_dimension.png>
 Package pdftex.def Info: capitoli/03_Data warehouse_progettazione concettuale e logica/images/junk_dimension.png  used on input line 353.
 (pdftex.def)             Requested size: 328.6292pt x 237.34625pt.
-) [34 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/archi_multipli.png>] [35 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/junk_dimension.png>]
+) [35 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/archi_multipli.png>] [36 <./capitoli/03_Data warehouse_progettazione concettuale e logica/images/junk_dimension.png>]
 \openout2 = `"capitoli/04_Data warehouse_analisi/data_warehouse_analisi.aux"'.
 
  (capitoli/04_Data warehouse_analisi/data_warehouse_analisi.tex
 Capitolo 4.
-[36
+[37
 
 
 
 
 ]
-<capitoli/04_Data warehouse_analisi/images/roll_up_schema.png, id=676, 409.53pt x 315.1775pt>
+<capitoli/04_Data warehouse_analisi/images/roll_up_schema.png, id=746, 409.53pt x 315.1775pt>
 File: capitoli/04_Data warehouse_analisi/images/roll_up_schema.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/roll_up_schema.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/roll_up_schema.png  used on input line 33.
 (pdftex.def)             Requested size: 219.08614pt x 168.61589pt.
-<capitoli/04_Data warehouse_analisi/images/roll_up_hierarchy.png, id=677, 621.82312pt x 492.84125pt>
+<capitoli/04_Data warehouse_analisi/images/roll_up_hierarchy.png, id=747, 621.82312pt x 492.84125pt>
 File: capitoli/04_Data warehouse_analisi/images/roll_up_hierarchy.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/roll_up_hierarchy.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/roll_up_hierarchy.png  used on input line 43.
 (pdftex.def)             Requested size: 328.6292pt x 260.46011pt.
- [37 <./capitoli/04_Data warehouse_analisi/images/roll_up_schema.png>]
-<capitoli/04_Data warehouse_analisi/images/roll_up_dimension.png, id=685, 1264.725pt x 931.48pt>
+ [38 <./capitoli/04_Data warehouse_analisi/images/roll_up_schema.png>]
+<capitoli/04_Data warehouse_analisi/images/roll_up_dimension.png, id=755, 1264.725pt x 931.48pt>
 File: capitoli/04_Data warehouse_analisi/images/roll_up_dimension.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/roll_up_dimension.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/roll_up_dimension.png  used on input line 52.
 (pdftex.def)             Requested size: 328.6292pt x 242.03696pt.
- [38 <./capitoli/04_Data warehouse_analisi/images/roll_up_hierarchy.png> <./capitoli/04_Data warehouse_analisi/images/roll_up_dimension.png (PNG copy)>]
-<capitoli/04_Data warehouse_analisi/images/drill_down_schema.png, id=694, 405.01312pt x 347.79938pt>
+ [39 <./capitoli/04_Data warehouse_analisi/images/roll_up_hierarchy.png> <./capitoli/04_Data warehouse_analisi/images/roll_up_dimension.png (PNG copy)>]
+<capitoli/04_Data warehouse_analisi/images/drill_down_schema.png, id=764, 405.01312pt x 347.79938pt>
 File: capitoli/04_Data warehouse_analisi/images/drill_down_schema.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/drill_down_schema.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/drill_down_schema.png  used on input line 71.
 (pdftex.def)             Requested size: 131.45302pt x 112.88486pt.
-<capitoli/04_Data warehouse_analisi/images/drill_down_hierarchy.png, id=695, 630.85687pt x 343.78438pt>
+<capitoli/04_Data warehouse_analisi/images/drill_down_hierarchy.png, id=765, 630.85687pt x 343.78438pt>
 File: capitoli/04_Data warehouse_analisi/images/drill_down_hierarchy.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/drill_down_hierarchy.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/drill_down_hierarchy.png  used on input line 81.
 (pdftex.def)             Requested size: 328.6292pt x 179.08888pt.
-<capitoli/04_Data warehouse_analisi/images/drill_down_dimension.png, id=696, 635.87563pt x 343.2825pt>
+<capitoli/04_Data warehouse_analisi/images/drill_down_dimension.png, id=766, 635.87563pt x 343.2825pt>
 File: capitoli/04_Data warehouse_analisi/images/drill_down_dimension.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/drill_down_dimension.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/drill_down_dimension.png  used on input line 90.
 (pdftex.def)             Requested size: 328.6292pt x 177.4184pt.
- [39 <./capitoli/04_Data warehouse_analisi/images/drill_down_schema.png> <./capitoli/04_Data warehouse_analisi/images/drill_down_hierarchy.png>]
-<capitoli/04_Data warehouse_analisi/images/slice_dice_schema.png, id=707, 428.09938pt x 286.06876pt>
+ [40 <./capitoli/04_Data warehouse_analisi/images/drill_down_schema.png> <./capitoli/04_Data warehouse_analisi/images/drill_down_hierarchy.png>]
+<capitoli/04_Data warehouse_analisi/images/slice_dice_schema.png, id=777, 428.09938pt x 286.06876pt>
 File: capitoli/04_Data warehouse_analisi/images/slice_dice_schema.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/slice_dice_schema.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/slice_dice_schema.png  used on input line 113.
 (pdftex.def)             Requested size: 219.08614pt x 146.39948pt.
-<capitoli/04_Data warehouse_analisi/images/slice_schema.png, id=708, 627.84563pt x 419.06563pt>
+<capitoli/04_Data warehouse_analisi/images/slice_schema.png, id=778, 627.84563pt x 419.06563pt>
 File: capitoli/04_Data warehouse_analisi/images/slice_schema.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/slice_schema.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/slice_schema.png  used on input line 123.
 (pdftex.def)             Requested size: 328.6292pt x 219.34772pt.
- [40 <./capitoli/04_Data warehouse_analisi/images/drill_down_dimension.png> <./capitoli/04_Data warehouse_analisi/images/slice_dice_schema.png>]
-<capitoli/04_Data warehouse_analisi/images/dice_schema.png, id=717, 1262.7175pt x 1087.06125pt>
+ [41 <./capitoli/04_Data warehouse_analisi/images/drill_down_dimension.png> <./capitoli/04_Data warehouse_analisi/images/slice_dice_schema.png>]
+<capitoli/04_Data warehouse_analisi/images/dice_schema.png, id=787, 1262.7175pt x 1087.06125pt>
 File: capitoli/04_Data warehouse_analisi/images/dice_schema.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/dice_schema.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/dice_schema.png  used on input line 132.
 (pdftex.def)             Requested size: 328.6292pt x 282.91124pt.
- [41 <./capitoli/04_Data warehouse_analisi/images/slice_schema.png> <./capitoli/04_Data warehouse_analisi/images/dice_schema.png (PNG copy)>]
-<capitoli/04_Data warehouse_analisi/images/pivot_schema.png, id=725, 456.70625pt x 179.67125pt>
+ [42 <./capitoli/04_Data warehouse_analisi/images/slice_schema.png> <./capitoli/04_Data warehouse_analisi/images/dice_schema.png (PNG copy)>]
+<capitoli/04_Data warehouse_analisi/images/pivot_schema.png, id=796, 456.70625pt x 179.67125pt>
 File: capitoli/04_Data warehouse_analisi/images/pivot_schema.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/pivot_schema.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/pivot_schema.png  used on input line 152.
 (pdftex.def)             Requested size: 328.6292pt x 129.28915pt.
-<capitoli/04_Data warehouse_analisi/images/pivot_schema_2.png, id=726, 277.035pt x 444.66125pt>
+<capitoli/04_Data warehouse_analisi/images/pivot_schema_2.png, id=797, 277.035pt x 444.66125pt>
 File: capitoli/04_Data warehouse_analisi/images/pivot_schema_2.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/pivot_schema_2.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/pivot_schema_2.png  used on input line 159.
 (pdftex.def)             Requested size: 219.08614pt x 351.6517pt.
- [42 <./capitoli/04_Data warehouse_analisi/images/pivot_schema.png> <./capitoli/04_Data warehouse_analisi/images/pivot_schema_2.png>]
+ [43 <./capitoli/04_Data warehouse_analisi/images/pivot_schema.png> <./capitoli/04_Data warehouse_analisi/images/pivot_schema_2.png>]
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10.95> not available
 (Font)              Font shape `T1/lmtt/b/n' tried instead on input line 176.
- [43]
-<capitoli/04_Data warehouse_analisi/images/media_mobile.png, id=747, 822.57312pt x 470.25688pt>
+ [44]
+<capitoli/04_Data warehouse_analisi/images/media_mobile.png, id=817, 822.57312pt x 470.25688pt>
 File: capitoli/04_Data warehouse_analisi/images/media_mobile.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/media_mobile.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/media_mobile.png  used on input line 236.
 (pdftex.def)             Requested size: 328.6292pt x 187.8698pt.
- [44]
-<capitoli/04_Data warehouse_analisi/images/somma_cumulativa.png, id=753, 808.52063pt x 461.22313pt>
+ [45]
+<capitoli/04_Data warehouse_analisi/images/somma_cumulativa.png, id=823, 808.52063pt x 461.22313pt>
 File: capitoli/04_Data warehouse_analisi/images/somma_cumulativa.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/somma_cumulativa.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/somma_cumulativa.png  used on input line 257.
 (pdftex.def)             Requested size: 328.6292pt x 187.46996pt.
- [45 <./capitoli/04_Data warehouse_analisi/images/media_mobile.png> <./capitoli/04_Data warehouse_analisi/images/somma_cumulativa.png>]
-<capitoli/04_Data warehouse_analisi/images/confronto_dato_macro.png, id=762, 799.48688pt x 451.6875pt>
+ [46 <./capitoli/04_Data warehouse_analisi/images/media_mobile.png> <./capitoli/04_Data warehouse_analisi/images/somma_cumulativa.png>]
+<capitoli/04_Data warehouse_analisi/images/confronto_dato_macro.png, id=832, 799.48688pt x 451.6875pt>
 File: capitoli/04_Data warehouse_analisi/images/confronto_dato_macro.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/confronto_dato_macro.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/confronto_dato_macro.png  used on input line 275.
 (pdftex.def)             Requested size: 328.6292pt x 185.66862pt.
- [46 <./capitoli/04_Data warehouse_analisi/images/confronto_dato_macro.png>]
+ [47 <./capitoli/04_Data warehouse_analisi/images/confronto_dato_macro.png>]
 Overfull \hbox (28.24039pt too wide) in paragraph at lines 295--300
 \T1/lmtt/m/n/10.95 Supermercato(SK, Città, Regione, Provincia)\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 Tempo(TK, Data, Mese, Anno, Semestre)\T1/lmr/m/n/10.95 (-20) . 
  []
 
-[47]
-<capitoli/04_Data warehouse_analisi/images/rollup_schema.png, id=775, 553.06625pt x 431.11063pt>
+[48]
+<capitoli/04_Data warehouse_analisi/images/rollup_schema.png, id=846, 553.06625pt x 431.11063pt>
 File: capitoli/04_Data warehouse_analisi/images/rollup_schema.png Graphic file (type png)
 <use capitoli/04_Data warehouse_analisi/images/rollup_schema.png>
 Package pdftex.def Info: capitoli/04_Data warehouse_analisi/images/rollup_schema.png  used on input line 362.
 (pdftex.def)             Requested size: 328.6292pt x 256.16206pt.
- [48]) [49 <./capitoli/04_Data warehouse_analisi/images/rollup_schema.png>]
+ [49]) [50 <./capitoli/04_Data warehouse_analisi/images/rollup_schema.png>]
 \openout2 = `"capitoli/05_Data warehouse_progettazione fisica e alimentazione/data_warehouse_progettazione_fisica_e_alimentazione.aux"'.
 
  (capitoli/05_Data warehouse_progettazione fisica e alimentazione/data_warehouse_progettazione_fisica_e_alimentazione.tex
 Capitolo 5.
-[50
+[51
 
 
 
 
 ]
-<capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/def_vista_v3.png, id=796, 593.71812pt x 207.77625pt>
+<capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/def_vista_v3.png, id=866, 593.71812pt x 207.77625pt>
 File: capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/def_vista_v3.png Graphic file (type png)
 <use capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/def_vista_v3.png>
 Package pdftex.def Info: capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/def_vista_v3.png  used on input line 38.
 (pdftex.def)             Requested size: 306.71924pt x 107.3436pt.
-<capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/reticolo_viste.png, id=797, 660.96938pt x 367.87437pt>
+<capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/reticolo_viste.png, id=867, 660.96938pt x 367.87437pt>
 File: capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/reticolo_viste.png Graphic file (type png)
 <use capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/reticolo_viste.png>
 Package pdftex.def Info: capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/reticolo_viste.png  used on input line 59.
 (pdftex.def)             Requested size: 372.4491pt x 207.29929pt.
- [51 <./capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/def_vista_v3.png>]
-<capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/grafici_scelta_viste.png, id=806, 1507.13063pt x 888.31876pt>
+ [52 <./capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/def_vista_v3.png>]
+<capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/grafici_scelta_viste.png, id=876, 1507.13063pt x 888.31876pt>
 File: capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/grafici_scelta_viste.png Graphic file (type png)
 <use capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/grafici_scelta_viste.png>
 Package pdftex.def Info: capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/grafici_scelta_viste.png  used on input line 88.
 (pdftex.def)             Requested size: 394.35236pt x 232.43488pt.
- [52 <./capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/reticolo_viste.png>] [53 <./capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/grafici_scelta_viste.png>] [54] [55]
-<capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/schemi_pulitura.png, id=839, 588.69937pt x 459.7175pt>
+ [53 <./capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/reticolo_viste.png>] [54 <./capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/grafici_scelta_viste.png>] [55] [56]
+<capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/schemi_pulitura.png, id=909, 588.69937pt x 459.7175pt>
 File: capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/schemi_pulitura.png Graphic file (type png)
 <use capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/schemi_pulitura.png>
 Package pdftex.def Info: capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/schemi_pulitura.png  used on input line 231.
 (pdftex.def)             Requested size: 328.6292pt x 256.62633pt.
- [56 <./capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/schemi_pulitura.png>]
-<capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/diagrammi_caricamento.png, id=846, 1318.42563pt x 423.5825pt>
+ [57 <./capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/schemi_pulitura.png>]
+<capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/diagrammi_caricamento.png, id=916, 1318.42563pt x 423.5825pt>
 File: capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/diagrammi_caricamento.png Graphic file (type png)
 <use capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/diagrammi_caricamento.png>
 Package pdftex.def Info: capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/diagrammi_caricamento.png  used on input line 262.
 (pdftex.def)             Requested size: 438.17227pt x 140.77155pt.
-) [57 <./capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/diagrammi_caricamento.png>]
+) [58 <./capitoli/05_Data warehouse_progettazione fisica e alimentazione/images/diagrammi_caricamento.png>]
 \openout2 = `"capitoli/06_Data warehouse in Oracle/Data_warehouse_in_Oracle.aux"'.
 
  (capitoli/06_Data warehouse in Oracle/Data_warehouse_in_Oracle.tex
 Capitolo 6.
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <12> not available
 (Font)              Font shape `T1/lmtt/b/n' tried instead on input line 22.
-[58
+[59
 
 
 
@@ -954,22 +954,22 @@ File: lstlang1.sty 2025/11/14 1.11b listings language file
 )
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10> not available
 (Font)              Font shape `T1/lmtt/b/n' tried instead on input line 38.
- [59]
+ [60]
 Overfull \hbox (18.0589pt too wide) in paragraph at lines 105--117
  [][] 
  []
 
-[60] [61] [62]) [63]
+[61] [62] [63]) [64]
 \openout2 = `"capitoli/07_Data lakes/data_lakes.aux"'.
 
  (capitoli/07_Data lakes/data_lakes.tex
 Capitolo 7.
-[64
+[65
 
 
 
 
-] [65]
+] [66]
 Underfull \hbox (badness 1910) in paragraph at lines 93--94
 []|\T1/lmr/m/n/10.95 (+20) Strutturati e Non Re-la-zio-na-
  []
@@ -979,110 +979,110 @@ Overfull \hbox (15.69669pt too wide) in paragraph at lines 89--106
  [][] 
  []
 
-[66] [67]) [68]
+[67] [68]) [69]
 \openout2 = `"capitoli/08_Data mining process/data_mining_process.aux"'.
 
  (capitoli/08_Data mining process/data_mining_process.tex
 Capitolo 8.
-<capitoli/08_Data mining process/images/kdd_process.png, id=977, 338.76563pt x 179.16937pt>
+<capitoli/08_Data mining process/images/kdd_process.png, id=1047, 338.76563pt x 179.16937pt>
 File: capitoli/08_Data mining process/images/kdd_process.png Graphic file (type png)
 <use capitoli/08_Data mining process/images/kdd_process.png>
 Package pdftex.def Info: capitoli/08_Data mining process/images/kdd_process.png  used on input line 23.
 (pdftex.def)             Requested size: 219.08614pt x 115.87639pt.
-[69
+[70
 
 
 
 
-]) [70 <./capitoli/08_Data mining process/images/kdd_process.png>]
+]) [71 <./capitoli/08_Data mining process/images/kdd_process.png>]
 \openout2 = `"capitoli/09_Data preparation/data_preparation.aux"'.
 
  (capitoli/09_Data preparation/data_preparation.tex
 Capitolo 9.
-[71
+[72
 
 
 
 
 ]
-<capitoli/09_Data preparation/images/tabular_data_example.png, id=1000, 149.05687pt x 165.61874pt>
+<capitoli/09_Data preparation/images/tabular_data_example.png, id=1071, 149.05687pt x 165.61874pt>
 File: capitoli/09_Data preparation/images/tabular_data_example.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/tabular_data_example.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/tabular_data_example.png  used on input line 53.
 (pdftex.def)             Requested size: 175.26622pt x 194.75114pt.
-<capitoli/09_Data preparation/images/text_data_example.png, id=1001, 299.61937pt x 140.525pt>
+<capitoli/09_Data preparation/images/text_data_example.png, id=1072, 299.61937pt x 140.525pt>
 File: capitoli/09_Data preparation/images/text_data_example.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/text_data_example.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/text_data_example.png  used on input line 62.
 (pdftex.def)             Requested size: 175.26622pt x 82.20357pt.
- [72 <./capitoli/09_Data preparation/images/tabular_data_example.png>]
-<capitoli/09_Data preparation/images/transaction_data_example.png, id=1010, 201.75375pt x 102.3825pt>
+ [73 <./capitoli/09_Data preparation/images/tabular_data_example.png>]
+<capitoli/09_Data preparation/images/transaction_data_example.png, id=1080, 201.75375pt x 102.3825pt>
 File: capitoli/09_Data preparation/images/transaction_data_example.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/transaction_data_example.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/transaction_data_example.png  used on input line 71.
 (pdftex.def)             Requested size: 175.26622pt x 88.94238pt.
-<capitoli/09_Data preparation/images/graph_data_example.png, id=1011, 263.48438pt x 200.75pt>
+<capitoli/09_Data preparation/images/graph_data_example.png, id=1081, 263.48438pt x 200.75pt>
 File: capitoli/09_Data preparation/images/graph_data_example.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/graph_data_example.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/graph_data_example.png  used on input line 80.
 (pdftex.def)             Requested size: 175.26622pt x 133.54301pt.
-<capitoli/09_Data preparation/images/ordered_data_example.png, id=1012, 185.69376pt x 192.72pt>
+<capitoli/09_Data preparation/images/ordered_data_example.png, id=1082, 185.69376pt x 192.72pt>
 File: capitoli/09_Data preparation/images/ordered_data_example.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/ordered_data_example.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/ordered_data_example.png  used on input line 89.
 (pdftex.def)             Requested size: 175.26622pt x 181.90079pt.
- [73 <./capitoli/09_Data preparation/images/text_data_example.png> <./capitoli/09_Data preparation/images/transaction_data_example.png> <./capitoli/09_Data preparation/images/graph_data_example.png>] [74 <./capitoli/09_Data preparation/images/ordered_data_example.png>]
-<capitoli/09_Data preparation/images/precipitation_aggregation.png, id=1031, 1023.825pt x 483.8075pt>
+ [74 <./capitoli/09_Data preparation/images/text_data_example.png> <./capitoli/09_Data preparation/images/transaction_data_example.png> <./capitoli/09_Data preparation/images/graph_data_example.png>] [75 <./capitoli/09_Data preparation/images/ordered_data_example.png>]
+<capitoli/09_Data preparation/images/precipitation_aggregation.png, id=1101, 1023.825pt x 483.8075pt>
 File: capitoli/09_Data preparation/images/precipitation_aggregation.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/precipitation_aggregation.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/precipitation_aggregation.png  used on input line 144.
 (pdftex.def)             Requested size: 372.4491pt x 176.00137pt.
- [75 <./capitoli/09_Data preparation/images/precipitation_aggregation.png>]
-<capitoli/09_Data preparation/images/pca_image_reduction.png, id=1038, 596.72937pt x 498.86375pt>
+ [76 <./capitoli/09_Data preparation/images/precipitation_aggregation.png>]
+<capitoli/09_Data preparation/images/pca_image_reduction.png, id=1108, 596.72937pt x 498.86375pt>
 File: capitoli/09_Data preparation/images/pca_image_reduction.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/pca_image_reduction.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/pca_image_reduction.png  used on input line 185.
 (pdftex.def)             Requested size: 175.26622pt x 146.52411pt.
- [76 <./capitoli/09_Data preparation/images/pca_image_reduction.png>]
+ [77 <./capitoli/09_Data preparation/images/pca_image_reduction.png>]
 Overfull \hbox (1.03278pt too wide) in paragraph at lines 222--223
 []\T1/lmr/bx/n/10.95 (-20) Min-Max Nor-ma-li-za-tion\T1/lmr/m/n/10.95 (-20) : map-pa i va-lo-ri in un nuo-vo ran-ge $\OT1/lmr/m/n/10.95 (-20) [\OML/lmm/m/it/10.95 new[]min[]; new[]max[]\OT1/lmr/m/n/10.95 (-20) ]$\T1/lmr/m/n/10.95 (-20) . 
  []
 
-[77] [78{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathex.enc}]
-<capitoli/09_Data preparation/images/mahalanobis_distance.png, id=1068, 1017.8025pt x 561.59813pt>
+[78] [79{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathex.enc}]
+<capitoli/09_Data preparation/images/mahalanobis_distance.png, id=1138, 1017.8025pt x 561.59813pt>
 File: capitoli/09_Data preparation/images/mahalanobis_distance.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/mahalanobis_distance.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/mahalanobis_distance.png  used on input line 301.
 (pdftex.def)             Requested size: 219.08614pt x 120.87834pt.
- [79 <./capitoli/09_Data preparation/images/mahalanobis_distance.png>]
-<capitoli/09_Data preparation/images/jaccard_similarity.png, id=1079, 918.93312pt x 521.44812pt>
+ [80 <./capitoli/09_Data preparation/images/mahalanobis_distance.png>]
+<capitoli/09_Data preparation/images/jaccard_similarity.png, id=1149, 918.93312pt x 521.44812pt>
 File: capitoli/09_Data preparation/images/jaccard_similarity.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/jaccard_similarity.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/jaccard_similarity.png  used on input line 329.
 (pdftex.def)             Requested size: 219.08614pt x 124.31465pt.
-<capitoli/09_Data preparation/images/cosine_similarity.png, id=1080, 930.97812pt x 365.86688pt>
+<capitoli/09_Data preparation/images/cosine_similarity.png, id=1150, 930.97812pt x 365.86688pt>
 File: capitoli/09_Data preparation/images/cosine_similarity.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/cosine_similarity.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/cosine_similarity.png  used on input line 344.
 (pdftex.def)             Requested size: 219.08614pt x 86.09596pt.
- [80 <./capitoli/09_Data preparation/images/jaccard_similarity.png> <./capitoli/09_Data preparation/images/cosine_similarity.png>]
-<capitoli/09_Data preparation/images/correlation_example.png, id=1090, 942.52126pt x 564.60938pt>
+ [81 <./capitoli/09_Data preparation/images/jaccard_similarity.png> <./capitoli/09_Data preparation/images/cosine_similarity.png>]
+<capitoli/09_Data preparation/images/correlation_example.png, id=1160, 942.52126pt x 564.60938pt>
 File: capitoli/09_Data preparation/images/correlation_example.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/correlation_example.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/correlation_example.png  used on input line 367.
 (pdftex.def)             Requested size: 372.4491pt x 223.10872pt.
- [81 <./capitoli/09_Data preparation/images/correlation_example.png>]
-<capitoli/09_Data preparation/images/correlation_matrix.png, id=1097, 950.04938pt x 441.65pt>
+ [82 <./capitoli/09_Data preparation/images/correlation_example.png>]
+<capitoli/09_Data preparation/images/correlation_matrix.png, id=1167, 950.04938pt x 441.65pt>
 File: capitoli/09_Data preparation/images/correlation_matrix.png Graphic file (type png)
 <use capitoli/09_Data preparation/images/correlation_matrix.png>
 Package pdftex.def Info: capitoli/09_Data preparation/images/correlation_matrix.png  used on input line 379.
 (pdftex.def)             Requested size: 372.4491pt x 173.13908pt.
-) [82 <./capitoli/09_Data preparation/images/correlation_matrix.png>]
+) [83 <./capitoli/09_Data preparation/images/correlation_matrix.png>]
 \openout2 = `"capitoli/10_Data mining_association rules/data_mining_association_rules.aux"'.
 
  (capitoli/10_Data mining_association rules/data_mining_association_rules.tex
 Capitolo 10.
-[83
+[84
 
 
 
@@ -1092,79 +1092,180 @@ Overfull \hbox (26.4556pt too wide) in paragraph at lines 52--53
 []\T1/lmr/bx/n/10.95 (-20) Itemset: \T1/lmr/m/n/10.95 (-20) È un in-sie-me con-te-nen-te uno o più og-get-ti. Ad esem-pio, l'in-sie-me $\OMS/lmsy/m/n/10.95 f[]g$\T1/lmr/m/n/10.95 (-20) . 
  []
 
-[84]
-<capitoli/10_Data mining_association rules/images/lattice_candidates.png, id=1116, 2078.76625pt x 1238.6275pt>
+[85]
+<capitoli/10_Data mining_association rules/images/lattice_candidates.png, id=1186, 2078.76625pt x 1238.6275pt>
 File: capitoli/10_Data mining_association rules/images/lattice_candidates.png Graphic file (type png)
 <use capitoli/10_Data mining_association rules/images/lattice_candidates.png>
 Package pdftex.def Info: capitoli/10_Data mining_association rules/images/lattice_candidates.png  used on input line 111.
 (pdftex.def)             Requested size: 328.6292pt x 195.80305pt.
- [85] [86 <./capitoli/10_Data mining_association rules/images/lattice_candidates.png (PNG copy)>] [87] [88]
-<capitoli/10_Data mining_association rules/images/transactional_database.png, id=1146, 288.07625pt x 521.44812pt>
+ [86] [87 <./capitoli/10_Data mining_association rules/images/lattice_candidates.png (PNG copy)>] [88] [89]
+<capitoli/10_Data mining_association rules/images/transactional_database.png, id=1216, 288.07625pt x 521.44812pt>
 File: capitoli/10_Data mining_association rules/images/transactional_database.png Graphic file (type png)
 <use capitoli/10_Data mining_association rules/images/transactional_database.png>
 Package pdftex.def Info: capitoli/10_Data mining_association rules/images/transactional_database.png  used on input line 254.
 (pdftex.def)             Requested size: 131.45302pt x 237.95149pt.
- [89]
-<capitoli/10_Data mining_association rules/images/fptree_construction_1.png, id=1154, 1747.52875pt x 804.00375pt>
+ [90]
+<capitoli/10_Data mining_association rules/images/fptree_construction_1.png, id=1225, 1747.52875pt x 804.00375pt>
 File: capitoli/10_Data mining_association rules/images/fptree_construction_1.png Graphic file (type png)
 <use capitoli/10_Data mining_association rules/images/fptree_construction_1.png>
 Package pdftex.def Info: capitoli/10_Data mining_association rules/images/fptree_construction_1.png  used on input line 290.
 (pdftex.def)             Requested size: 219.08614pt x 100.79465pt.
- [90 <./capitoli/10_Data mining_association rules/images/transactional_database.png>]
-<capitoli/10_Data mining_association rules/images/fptree_construction_2.png, id=1164, 1734.48pt x 1045.9075pt>
+ [91 <./capitoli/10_Data mining_association rules/images/transactional_database.png>]
+<capitoli/10_Data mining_association rules/images/fptree_construction_2.png, id=1234, 1734.48pt x 1045.9075pt>
 File: capitoli/10_Data mining_association rules/images/fptree_construction_2.png Graphic file (type png)
 <use capitoli/10_Data mining_association rules/images/fptree_construction_2.png>
 Package pdftex.def Info: capitoli/10_Data mining_association rules/images/fptree_construction_2.png  used on input line 300.
 (pdftex.def)             Requested size: 240.99608pt x 145.3089pt.
-<capitoli/10_Data mining_association rules/images/final_fptree.png, id=1165, 1422.31375pt x 1029.8475pt>
+<capitoli/10_Data mining_association rules/images/final_fptree.png, id=1235, 1422.31375pt x 1029.8475pt>
 File: capitoli/10_Data mining_association rules/images/final_fptree.png Graphic file (type png)
 <use capitoli/10_Data mining_association rules/images/final_fptree.png>
 Package pdftex.def Info: capitoli/10_Data mining_association rules/images/final_fptree.png  used on input line 317.
 (pdftex.def)             Requested size: 372.4491pt x 269.67117pt.
- [91 <./capitoli/10_Data mining_association rules/images/fptree_construction_1.png (PNG copy)> <./capitoli/10_Data mining_association rules/images/fptree_construction_2.png (PNG copy)>]
+ [92 <./capitoli/10_Data mining_association rules/images/fptree_construction_1.png (PNG copy)> <./capitoli/10_Data mining_association rules/images/fptree_construction_2.png (PNG copy)>]
 Overfull \hbox (74.84705pt too wide) in paragraph at lines 339--340
 \T1/lmr/m/n/10.95 (-20) Attraverso que-sto me-to-do, le com-bi-na-zio-ni ven-go-no stam-pa-te pro-gres-si-va-men-te (es. $\OMS/lmsy/m/n/10.95 f\OML/lmm/m/it/10.95 D; B\OMS/lmsy/m/n/10.95 g\OML/lmm/m/it/10.95 ; \OMS/lmsy/m/n/10.95 f\OML/lmm/m/it/10.95 D; A; B\OMS/lmsy/m/n/10.95 g\OML/lmm/m/it/10.95 ; \OMS/lmsy/m/n/10.95 f\OML/lmm/m/it/10.95 D; A\OMS/lmsy/m/n/10.95 g$\T1/lmr/m/n/10.95 (-20) ,
  []
 
-[92 <./capitoli/10_Data mining_association rules/images/final_fptree.png (PNG copy)>]
-<capitoli/10_Data mining_association rules/images/vertical_layout.png, id=1180, 656.95438pt x 370.88562pt>
+[93 <./capitoli/10_Data mining_association rules/images/final_fptree.png (PNG copy)>]
+<capitoli/10_Data mining_association rules/images/vertical_layout.png, id=1250, 656.95438pt x 370.88562pt>
 File: capitoli/10_Data mining_association rules/images/vertical_layout.png Graphic file (type png)
 <use capitoli/10_Data mining_association rules/images/vertical_layout.png>
 Package pdftex.def Info: capitoli/10_Data mining_association rules/images/vertical_layout.png  used on input line 366.
 (pdftex.def)             Requested size: 219.08614pt x 123.6886pt.
- [93 <./capitoli/10_Data mining_association rules/images/vertical_layout.png>]
+ [94 <./capitoli/10_Data mining_association rules/images/vertical_layout.png>]
 Overfull \hbox (26.45306pt too wide) in paragraph at lines 383--385
 []\T1/lmr/m/n/10.95 (-20) Dal pun-to di vi-sta del-la car-di-na-li-tà de-gli in-sie-mi di out-put, si ha sem-pre: $[] \OMS/lmsy/m/n/10.95 ^^T
  []
 
-<capitoli/10_Data mining_association rules/images/maximal_closed.png, id=1187, 639.89063pt x 531.9875pt>
+<capitoli/10_Data mining_association rules/images/maximal_closed.png, id=1257, 639.89063pt x 531.9875pt>
 File: capitoli/10_Data mining_association rules/images/maximal_closed.png Graphic file (type png)
 <use capitoli/10_Data mining_association rules/images/maximal_closed.png>
 Package pdftex.def Info: capitoli/10_Data mining_association rules/images/maximal_closed.png  used on input line 394.
 (pdftex.def)             Requested size: 219.08614pt x 182.13968pt.
-[94 <./capitoli/10_Data mining_association rules/images/maximal_closed.png>] [95]) [96]
+[95 <./capitoli/10_Data mining_association rules/images/maximal_closed.png>] [96]) [97]
 \openout2 = `"capitoli/11_Data mining_classificazione/data_mining_classificazione.aux"'.
 
  (capitoli/11_Data mining_classificazione/data_mining_classificazione.tex
 Capitolo 11.
-) [97
+<capitoli/11_Data mining_classificazione/images/classification_workflow.png, id=1278, 750.30313pt x 327.2225pt>
+File: capitoli/11_Data mining_classificazione/images/classification_workflow.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/classification_workflow.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/classification_workflow.png  used on input line 14.
+(pdftex.def)             Requested size: 372.4491pt x 162.4325pt.
+[98
 
 
 
 
-]
+] [99 <./capitoli/11_Data mining_classificazione/images/classification_workflow.png>]
+<capitoli/11_Data mining_classificazione/images/decision_tree_example.png, id=1295, 982.16937pt x 580.1675pt>
+File: capitoli/11_Data mining_classificazione/images/decision_tree_example.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/decision_tree_example.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/decision_tree_example.png  used on input line 41.
+(pdftex.def)             Requested size: 372.4491pt x 220.00558pt.
+ [100 <./capitoli/11_Data mining_classificazione/images/decision_tree_example.png>] [101]
+<capitoli/11_Data mining_classificazione/images/gini_continuous.png, id=1311, 1007.765pt x 309.155pt>
+File: capitoli/11_Data mining_classificazione/images/gini_continuous.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/gini_continuous.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/gini_continuous.png  used on input line 110.
+(pdftex.def)             Requested size: 372.4491pt x 114.25818pt.
+ [102 <./capitoli/11_Data mining_classificazione/images/gini_continuous.png>]
+<capitoli/11_Data mining_classificazione/images/overfitting_chart.png, id=1320, 602.25pt x 477.28313pt>
+File: capitoli/11_Data mining_classificazione/images/overfitting_chart.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/overfitting_chart.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/overfitting_chart.png  used on input line 147.
+(pdftex.def)             Requested size: 262.90604pt x 208.35931pt.
+ [103 <./capitoli/11_Data mining_classificazione/images/overfitting_chart.png>]
+<capitoli/11_Data mining_classificazione/images/random_forest.png, id=1327, 710.655pt x 398.99063pt>
+File: capitoli/11_Data mining_classificazione/images/random_forest.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/random_forest.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/random_forest.png  used on input line 189.
+(pdftex.def)             Requested size: 262.90604pt x 147.60596pt.
+ [104 <./capitoli/11_Data mining_classificazione/images/random_forest.png>] [105]
+<capitoli/11_Data mining_classificazione/images/nearest_neighbor.png, id=1340, 369.38pt x 391.4625pt>
+File: capitoli/11_Data mining_classificazione/images/nearest_neighbor.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/nearest_neighbor.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/nearest_neighbor.png  used on input line 235.
+(pdftex.def)             Requested size: 175.26622pt x 185.74352pt.
+<capitoli/11_Data mining_classificazione/images/k_value.png, id=1341, 313.17pt x 259.46938pt>
+File: capitoli/11_Data mining_classificazione/images/k_value.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/k_value.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/k_value.png  used on input line 254.
+(pdftex.def)             Requested size: 175.26622pt x 145.21475pt.
+ [106 <./capitoli/11_Data mining_classificazione/images/nearest_neighbor.png>] [107 <./capitoli/11_Data mining_classificazione/images/k_value.png>]
+<capitoli/11_Data mining_classificazione/images/svm_margin.png, id=1354, 596.72937pt x 404.00937pt>
+File: capitoli/11_Data mining_classificazione/images/svm_margin.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/svm_margin.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/svm_margin.png  used on input line 298.
+(pdftex.def)             Requested size: 262.90604pt x 177.99892pt.
+<capitoli/11_Data mining_classificazione/images/ffnn.png, id=1355, 598.235pt x 317.68687pt>
+File: capitoli/11_Data mining_classificazione/images/ffnn.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/ffnn.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/ffnn.png  used on input line 316.
+(pdftex.def)             Requested size: 262.90604pt x 139.61298pt.
+ [108 <./capitoli/11_Data mining_classificazione/images/svm_margin.png>]
+<capitoli/11_Data mining_classificazione/images/neuron_structure.png, id=1363, 578.66188pt x 288.07625pt>
+File: capitoli/11_Data mining_classificazione/images/neuron_structure.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/neuron_structure.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/neuron_structure.png  used on input line 335.
+(pdftex.def)             Requested size: 219.08614pt x 109.0657pt.
+ [109 <./capitoli/11_Data mining_classificazione/images/ffnn.png> <./capitoli/11_Data mining_classificazione/images/neuron_structure.png>]
+<capitoli/11_Data mining_classificazione/images/activation_functions.png, id=1372, 304.63812pt x 242.9075pt>
+File: capitoli/11_Data mining_classificazione/images/activation_functions.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/activation_functions.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/activation_functions.png  used on input line 350.
+(pdftex.def)             Requested size: 175.26622pt x 139.75597pt.
+<capitoli/11_Data mining_classificazione/images/cnn.png, id=1373, 617.80812pt x 242.40562pt>
+File: capitoli/11_Data mining_classificazione/images/cnn.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/cnn.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/cnn.png  used on input line 366.
+(pdftex.def)             Requested size: 262.90604pt x 103.15602pt.
+<capitoli/11_Data mining_classificazione/images/convolution.png, id=1374, 543.53062pt x 163.10938pt>
+File: capitoli/11_Data mining_classificazione/images/convolution.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/convolution.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/convolution.png  used on input line 376.
+(pdftex.def)             Requested size: 175.26622pt x 52.59676pt.
+ [110 <./capitoli/11_Data mining_classificazione/images/activation_functions.png> <./capitoli/11_Data mining_classificazione/images/cnn.png>]
+<capitoli/11_Data mining_classificazione/images/relu.png, id=1383, 544.0325pt x 186.6975pt>
+File: capitoli/11_Data mining_classificazione/images/relu.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/relu.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/relu.png  used on input line 383.
+(pdftex.def)             Requested size: 175.26622pt x 60.14609pt.
+<capitoli/11_Data mining_classificazione/images/max_pooling.png, id=1384, 599.74063pt x 233.87375pt>
+File: capitoli/11_Data mining_classificazione/images/max_pooling.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/max_pooling.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/max_pooling.png  used on input line 390.
+(pdftex.def)             Requested size: 175.26622pt x 68.34622pt.
+<capitoli/11_Data mining_classificazione/images/cnn_layers.png, id=1385, 421.575pt x 229.35687pt>
+File: capitoli/11_Data mining_classificazione/images/cnn_layers.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/cnn_layers.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/cnn_layers.png  used on input line 399.
+(pdftex.def)             Requested size: 175.26622pt x 95.3528pt.
+ [111 <./capitoli/11_Data mining_classificazione/images/convolution.png> <./capitoli/11_Data mining_classificazione/images/relu.png> <./capitoli/11_Data mining_classificazione/images/max_pooling.png> <./capitoli/11_Data mining_classificazione/images/cnn_layers.png>] [112]
+<capitoli/11_Data mining_classificazione/images/confusion_matrix.png, id=1408, 687.06688pt x 243.91125pt>
+File: capitoli/11_Data mining_classificazione/images/confusion_matrix.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/confusion_matrix.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/confusion_matrix.png  used on input line 441.
+(pdftex.def)             Requested size: 262.90604pt x 93.3311pt.
+ [113 <./capitoli/11_Data mining_classificazione/images/confusion_matrix.png>]
+<capitoli/11_Data mining_classificazione/images/roc_comparison.png, id=1415, 733.23938pt x 372.39125pt>
+File: capitoli/11_Data mining_classificazione/images/roc_comparison.png Graphic file (type png)
+<use capitoli/11_Data mining_classificazione/images/roc_comparison.png>
+Package pdftex.def Info: capitoli/11_Data mining_classificazione/images/roc_comparison.png  used on input line 478.
+(pdftex.def)             Requested size: 262.90604pt x 133.52094pt.
+) [114 <./capitoli/11_Data mining_classificazione/images/roc_comparison.png>]
 \openout2 = `"capitoli/12_Data mining_clustering/data_mining_clustering.aux"'.
 
  (capitoli/12_Data mining_clustering/data_mining_clustering.tex
 Capitolo 12.
-) [98
+) [115
 
 
 
 
 ]
 Capitolo 13.
-[99
+[116
 
 
 
@@ -1178,7 +1279,7 @@ Overfull \hbox (44.6925pt too wide) in paragraph at lines 21--22
 []\T1/lmr/bx/n/10.95 (-20) Fatturato \T1/lmr/m/n/10.95 (-20) (\T1/lmtt/m/n/10.95 CodTempo\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 CodCliente\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 CodCatArticolo\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 CodAgente\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 TotFatturato\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 NumArticoli\T1/lmr/m/n/10.95 (-20) ,
  []
 
-[100
+[117
 
 
 ]
@@ -1186,22 +1287,22 @@ Overfull \hbox (14.93034pt too wide) in paragraph at lines 30--31
 []\T1/lmr/bx/n/10.95 (-20) Dimensione Ca-te-go-ria: \T1/lmr/m/n/10.95 (-20) Que-sta ta-bel-la pos-sie-de un so-lo at-tri-bu-to de-scrit-ti-vo (\T1/lmtt/m/n/10.95 Categoria\T1/lmr/m/n/10.95 (-20) )
  []
 
-[101] [102] [103] [104] [105]) [106]
+[118] [119] [120] [121] [122]) [123]
 \openout2 = `"ESERCIZI/Progettazione di un data warehouse/progettazione_di_un_data_warehouse.aux"'.
 
  (ESERCIZI/Progettazione di un data warehouse/progettazione_di_un_data_warehouse.tex
 Capitolo 15.
-[107
+[124
 
 
 
 
-] [108] [109]
+] [125] [126]
 Overfull \hbox (11.65193pt too wide) in paragraph at lines 123--123
 []\T1/lmr/bx/n/14.4 (-20) Rappresentazione Te-stua-le del-lo Sche-ma (Mer-maid/Estesa) 
  []
 
-[110]
+[127]
 Overfull \hbox (13.17188pt too wide) in paragraph at lines 152--153
 []\T1/lmtt/m/n/10.95 Tempo (ID_tempo [PK], data, mese, trimestre, quadrimestre, semestre, anno) 
  []
@@ -1216,7 +1317,7 @@ Overfull \hbox (40.47836pt too wide) in paragraph at lines 160--161
 []\T1/lmtt/m/n/10.95 F_Prodotti_Polizze (ID_magazzino [PK/FK], ID_tempo [PK/FK], ID_modello [PK/FK],
  []
 
-[111]
+[128]
 Overfull \hbox (1.04152pt too wide) in paragraph at lines 176--177
 []\T1/lmr/bx/n/10.95 (-20) Filtri (\T1/lmtt/b/n/10.95 WHERE\T1/lmr/bx/n/10.95 (-20) ): \T1/lmr/m/n/10.95 (-20) L'in-ter-ro-ga-zio-ne ri-chie-de una \T1/lmr/m/it/10.95 (-20) Join \T1/lmr/m/n/10.95 (-20) tra \T1/lmtt/m/n/10.95 F_Prodotti_Polizze\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 Magazzino
  []
@@ -1226,7 +1327,7 @@ Overfull \hbox (0.92212pt too wide) in paragraph at lines 181--182
 []\T1/lmr/m/n/10.95 (-20) La clau-so-la ana-li-ti-ca cor-ret-ta de-ve iso-la-re il sin-go-lo ma-gaz-zi-no (\T1/lmtt/m/n/10.95 PARTITION BY magazzino\T1/lmr/m/n/10.95 (-20) ),
  []
 
-[112]
+[129]
 Overfull \hbox (15.97768pt too wide) in paragraph at lines 228--228
 []    \T1/lmtt/m/n/10.95 (SUM(f.superficie_libera) / SUM(f.superficie_totale)) * 100 AS percentuale,[] 
  []
@@ -1236,7 +1337,92 @@ Overfull \hbox (27.47514pt too wide) in paragraph at lines 254--254
 []    \T1/lmtt/m/n/10.95 SELECT m.magazzino, t.mese, t.data, SUM(f.valore_prodotti) AS tot_giornaliero[] 
  []
 
-[113] [114] [115]) [116] (main.aux (capitoli/introduzione/introduzione.aux) (capitoli/01_Data Science_introduzione/data_science_introduzione.aux) (capitoli/02_Data warehouse_introduzione/data_warehouse_introduzione.aux) (capitoli/03_Data warehouse_progettazione concettuale e logica/data_warehouse_progettazione_concettuale_e_logica.aux) (capitoli/04_Data warehouse_analisi/data_warehouse_analisi.aux) (capitoli/05_Data warehouse_progettazione fisica e alimentazione/data_warehouse_progettazione_fisica_e_alimentazione.aux) (capitoli/06_Data warehouse in Oracle/Data_warehouse_in_Oracle.aux) (capitoli/07_Data lakes/data_lakes.aux) (capitoli/08_Data mining process/data_mining_process.aux) (capitoli/09_Data preparation/data_preparation.aux) (capitoli/10_Data mining_association rules/data_mining_association_rules.aux) (capitoli/11_Data mining_classificazione/data_mining_classificazione.aux) (capitoli/12_Data mining_clustering/data_mining_clustering.aux) (ESERCIZI/SQL Esteso/sql_esteso.aux) (ESERCIZI/Progettazione di un data warehouse/progettazione_di_un_data_warehouse.aux))
+[130] [131] [132]) [133]
+\openout2 = `"ESERCIZI/VM e Trigger/vm_trigger.aux"'.
+
+ (ESERCIZI/VM e Trigger/vm_trigger.tex
+Capitolo 16.
+
+Overfull \hbox (36.45425pt too wide) in paragraph at lines 11--12
+[]\T1/lmtt/m/n/10.95 INCASSO(IdSede, IdServizio, IdCategoriaAzienda, IdTempo, #Consulenze, Incasso) 
+ []
+
+
+Overfull \hbox (30.41808pt too wide) in paragraph at lines 13--14
+[]\T1/lmtt/m/n/10.95 TEMPO(IdTempo, Data, Mese, Bimestre, Trimestre, Quadrimestre, Semestre, Anno) 
+ []
+
+
+Overfull \hbox (13.45932pt too wide) in paragraph at lines 14--15
+[]\T1/lmtt/m/n/10.95 SEDE-CONSULENTI(IdSede, Sede, Città, Regione, AreaGeografica, #Consulenti) 
+ []
+
+
+Overfull \hbox (36.16681pt too wide) in paragraph at lines 15--16
+[]\T1/lmtt/m/n/10.95 AZIENDA(IdCategoriaAzienda, CategoriaAzienda, SettoreCommerciale, Nazionalità) 
+ []
+
+[134
+
+
+
+
+] [135]
+Underfull \hbox (badness 10000) in paragraph at lines 81--81
+[]|\T1/lmr/m/n/10.95 (+20) INCASSO, TEM-PO,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 81--81
+\T1/lmr/m/n/10.95 (+20) SER-VI-ZIO, SEDE-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 81--82
+[]|\T1/lmr/m/n/10.95 (+20) INCASSO, TEM-PO,
+ []
+
+
+Overfull \hbox (4.22133pt too wide) in paragraph at lines 83--83
+[]|\T1/lmr/bx/n/10.95 (-20) Aggregazioni| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 83--83
+[]|\T1/lmr/m/n/10.95 (+20) SUM(#Consulenze),
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 83--83
+[]|\T1/lmr/m/n/10.95 (+20) SUM(#Consulenze),
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 83--84
+[]|\T1/lmr/m/n/10.95 (+20) SUM(#Consulenze),
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 85--86
+[]|\T1/lmr/m/n/10.95 (+20) Anno (2017, 2018,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 87--87
+[]|\T1/lmr/bx/n/10.95 (+20) GROUP
+ []
+
+
+Overfull \hbox (6.18004pt too wide) in paragraph at lines 77--90
+ [][] 
+ []
+
+[136] [137] [138]
+Overfull \hbox (4.26155pt too wide) in paragraph at lines 240--241
+[][]\T1/lmr/m/it/10.95 (-20) Osservazione \T1/lmr/m/n/10.95 (-20) 16.2\T1/lmr/m/it/10.95 (-20) . []\T1/lmr/m/n/10.95 (-20) Nel de-fi-ni-re il fil-tro di esi-sten-za (la \T1/lmtt/m/n/10.95 WHERE \T1/lmr/m/n/10.95 (-20) nel-la \T1/lmtt/m/n/10.95 SELECT COUNT \T1/lmr/m/n/10.95 (-20) e nell'\T1/lmtt/m/n/10.95 UPDATE\T1/lmr/m/n/10.95 (-20) ),
+ []
+
+[139] [140]) [141] (main.aux (capitoli/introduzione/introduzione.aux) (capitoli/01_Data Science_introduzione/data_science_introduzione.aux) (capitoli/02_Data warehouse_introduzione/data_warehouse_introduzione.aux) (capitoli/03_Data warehouse_progettazione concettuale e logica/data_warehouse_progettazione_concettuale_e_logica.aux) (capitoli/04_Data warehouse_analisi/data_warehouse_analisi.aux) (capitoli/05_Data warehouse_progettazione fisica e alimentazione/data_warehouse_progettazione_fisica_e_alimentazione.aux) (capitoli/06_Data warehouse in Oracle/Data_warehouse_in_Oracle.aux) (capitoli/07_Data lakes/data_lakes.aux) (capitoli/08_Data mining process/data_mining_process.aux) (capitoli/09_Data preparation/data_preparation.aux) (capitoli/10_Data mining_association rules/data_mining_association_rules.aux) (capitoli/11_Data mining_classificazione/data_mining_classificazione.aux) (capitoli/12_Data mining_clustering/data_mining_clustering.aux) (ESERCIZI/SQL Esteso/sql_esteso.aux) (ESERCIZI/Progettazione di un data warehouse/progettazione_di_un_data_warehouse.aux) (ESERCIZI/VM e Trigger/vm_trigger.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
@@ -1247,17 +1433,17 @@ LaTeX Warning: There were multiply-defined labels.
 
  ) 
 Here is how much of TeX's memory you used:
- 22894 strings out of 467871
- 470296 string characters out of 5418376
- 1089541 words of memory out of 5000000
- 50292 multiletter control sequences out of 15000+600000
- 735061 words of font info for 276 fonts, out of 8000000 for 9000
+ 23404 strings out of 467871
+ 485545 string characters out of 5418376
+ 1277787 words of memory out of 5000000
+ 50538 multiletter control sequences out of 15000+600000
+ 735896 words of font info for 284 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 80i,11n,86p,1124b,2652s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 80i,11n,86p,1124b,2656s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbxi10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmex10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr17.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr6.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtk10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb>
-Output written on main.pdf (117 pages, 12854782 bytes).
+Output written on main.pdf (142 pages, 13991434 bytes).
 PDF statistics:
- 2280 PDF objects out of 2487 (max. 8388607)
- 706 named destinations out of 1000 (max. 500000)
- 61881 words of extra memory for PDF output out of 61914 (max. 10000000)
+ 2814 PDF objects out of 2984 (max. 8388607)
+ 945 named destinations out of 1000 (max. 500000)
+ 62235 words of extra memory for PDF output out of 74296 (max. 10000000)
 

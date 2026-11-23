@@ -1,0 +1,88 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {17}L'Architettura ARM e i Sistemi on-Chip}{132}{chapter.17}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {17.1}Introduzione ad ARM}{132}{section.17.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.1.1}Diffusione e Penetrazione nel Mercato}{132}{subsection.17.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.2}Famiglie di Processori ARM}{133}{section.17.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.1}{\ignorespaces Confronto tra le famiglie di processori ARM Cortex: M, R e A.}}{133}{figure.17.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.2.1}L'Esempio Automotive (Architetture Multicore)}{133}{subsection.17.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.3}System-on-Chip (SoC) e Strumenti di Sviluppo}{134}{section.17.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.3.1}Il Concetto di SoC e il Collaudo (Testing)}{134}{subsection.17.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.2}{\ignorespaces Schema di un SoC con moduli di collaudo e porta JTAG per il debug.}}{134}{figure.17.2}\protected@file@percent }
+\newlabel{fig:soc_bist_jtag}{{17.2}{134}{Schema di un SoC con moduli di collaudo e porta JTAG per il debug}{figure.17.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.3.2}La Toolchain e l'Ambiente di Lavoro}{135}{subsection.17.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.3}{\ignorespaces Toolchain per lo sviluppo su dispositivi ARM: Cross-compiler, IDE Keil $\mu $Vision e scheda Landtiger con SoC NXP LPC1768.}}{135}{figure.17.3}\protected@file@percent }
+\newlabel{fig:toolchain}{{17.3}{135}{Toolchain per lo sviluppo su dispositivi ARM: Cross-compiler, IDE Keil $\mu $Vision e scheda Landtiger con SoC NXP LPC1768}{figure.17.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {17.4}Architettura ARM Cortex-M3 (Versione v7-M)}{135}{section.17.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.4}{\ignorespaces Pipeline a 3 stadi del Cortex-M3: Fetch, Decode, Execute.}}{136}{figure.17.4}\protected@file@percent }
+\newlabel{fig:pipeline_3_stages}{{17.4}{136}{Pipeline a 3 stadi del Cortex-M3: Fetch, Decode, Execute}{figure.17.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17.5}{\ignorespaces Datapath del Cortex-M3 con pipeline a 3 stadi e Barrel Shifter.}}{136}{figure.17.5}\protected@file@percent }
+\newlabel{fig:datapath_cortex_m3}{{17.5}{136}{Datapath del Cortex-M3 con pipeline a 3 stadi e Barrel Shifter}{figure.17.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.4.1}Esecuzione delle Istruzioni e Impatti Temporali}{136}{subsection.17.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Istruzioni Load/Store (\texttt  {LDR} / \texttt  {STR})}{136}{section*.46}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.6}{\ignorespaces Primo ciclo di esecuzione per le istruzioni Load/Store: calcolo dell'indirizzo effettivo.}}{137}{figure.17.6}\protected@file@percent }
+\newlabel{fig:first_cycle}{{17.6}{137}{Primo ciclo di esecuzione per le istruzioni Load/Store: calcolo dell'indirizzo effettivo}{figure.17.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17.7}{\ignorespaces Secondo ciclo di esecuzione per le istruzioni Load/Store: accesso alla memoria e aggiornamento del registro indice.}}{137}{figure.17.7}\protected@file@percent }
+\newlabel{fig:second_cycle}{{17.7}{137}{Secondo ciclo di esecuzione per le istruzioni Load/Store: accesso alla memoria e aggiornamento del registro indice}{figure.17.7}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Istruzioni di Salto (Branch)}{137}{section*.47}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.8}{\ignorespaces Esempio di salto condizionato (Branch Taken) con flush della pipeline e perdita di 2 cicli di clock.}}{138}{figure.17.8}\protected@file@percent }
+\newlabel{fig:branch_taken}{{17.8}{138}{Esempio di salto condizionato (Branch Taken) con flush della pipeline e perdita di 2 cicli di clock}{figure.17.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {17.5}Modello del Programmatore}{138}{section.17.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.5.1}Program Status Register (PSR)}{138}{subsection.17.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.9}{\ignorespaces Struttura del Program Status Register (PSR) con le sue componenti APSR, EPSR e IPSR.}}{139}{figure.17.9}\protected@file@percent }
+\newlabel{fig:psr_structure}{{17.9}{139}{Struttura del Program Status Register (PSR) con le sue componenti APSR, EPSR e IPSR}{figure.17.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.5.2}Instruction Set: ARM, Thumb e Thumb-2}{139}{subsection.17.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.10}{\ignorespaces Confronto tra ARM, Thumb e Thumb-2 in termini di densità del codice e prestazioni.}}{140}{figure.17.10}\protected@file@percent }
+\newlabel{fig:thumb2_performance_density}{{17.10}{140}{Confronto tra ARM, Thumb e Thumb-2 in termini di densità del codice e prestazioni}{figure.17.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {17.6}Modi Operativi e Livelli di Accesso}{140}{section.17.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.7}Organizzazione del Sistema e Bus AMBA}{140}{section.17.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.11}{\ignorespaces Gerarchia dei bus AMBA: AHB per le periferiche veloci e APB per quelle lente.}}{141}{figure.17.11}\protected@file@percent }
+\newlabel{fig:amba_bus_hierarchy}{{17.11}{141}{Gerarchia dei bus AMBA: AHB per le periferiche veloci e APB per quelle lente}{figure.17.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.7.1}Gestione del Clock e del Consumo di Potenza}{141}{subsection.17.7.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.12}{\ignorespaces Gestione del clock nel SoC: oscillatore a quarzo, PLL e divisore per periferiche lente.}}{141}{figure.17.12}\protected@file@percent }
+\newlabel{fig:clock_management}{{17.12}{141}{Gestione del clock nel SoC: oscillatore a quarzo, PLL e divisore per periferiche lente}{figure.17.12}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {17.8}Gestione della Memoria e Memory Map}{142}{section.17.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.13}{\ignorespaces Memory Map semplificata del SoC NXP LPC1768.}}{142}{figure.17.13}\protected@file@percent }
+\newlabel{fig:memory_map_lpc1768}{{17.13}{142}{Memory Map semplificata del SoC NXP LPC1768}{figure.17.13}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17.1}{\ignorespaces Semplificazione della Memory Map del SoC NXP LPC1768.}}{142}{table.17.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.9}Gestione delle Eccezioni e Interruzioni (NVIC)}{143}{section.17.9}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.14}{\ignorespaces Esempio di gestione annidata delle interruzioni (Nested Interrupts) tramite NVIC.}}{143}{figure.17.14}\protected@file@percent }
+\newlabel{fig:nvic_nested}{{17.14}{143}{Esempio di gestione annidata delle interruzioni (Nested Interrupts) tramite NVIC}{figure.17.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.9.1}Interrupt Vector Table (IVT)}{143}{subsection.17.9.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.15}{\ignorespaces Struttura della Interrupt Vector Table (IVT) con indirizzi delle routine di gestione delle eccezioni.}}{144}{figure.17.15}\protected@file@percent }
+\newlabel{fig:ivt_structure}{{17.15}{144}{Struttura della Interrupt Vector Table (IVT) con indirizzi delle routine di gestione delle eccezioni}{figure.17.15}{}}
+\@setckpt{capitoli/17_IntroARM/17_IntroARM}{
+\setcounter{page}{145}
+\setcounter{equation}{0}
+\setcounter{enumi}{2}
+\setcounter{enumii}{0}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{17}
+\setcounter{section}{9}
+\setcounter{subsection}{1}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{15}
+\setcounter{table}{1}
+\setcounter{parentequation}{0}
+\setcounter{lstnumber}{18}
+\setcounter{float@type}{8}
+\setcounter{section@level}{2}
+\setcounter{Item}{145}
+\setcounter{Hfootnote}{0}
+\setcounter{bookmark@seq@number}{0}
+\setcounter{definizione}{0}
+\setcounter{teorema}{0}
+\setcounter{esempio}{0}
+\setcounter{definition}{0}
+\setcounter{example}{0}
+\setcounter{remark}{0}
+\setcounter{lstlisting}{0}
+}

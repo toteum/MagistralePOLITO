@@ -1,0 +1,126 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {18}Introduzione all'Instruction Set ARM e ambiente Keil $\mu $Vision}{145}{chapter.18}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {18.1}Caratteristiche principali dell'Instruction Set ARM}{145}{section.18.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {18.2}Il set di registri del Cortex-M3}{146}{section.18.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18.1}{\ignorespaces Set di registri del Cortex-M3: \texttt  {r0}--\texttt  {r12} di uso generale, \texttt  {r13} (SP) con le due copie \texttt  {Sp\_main} e \texttt  {Sp\_proc}, \texttt  {r14} (LR), \texttt  {r15} (PC) e il registro di stato \texttt  {xPSR}.}}{146}{figure.18.1}\protected@file@percent }
+\newlabel{fig:registri_cortex_m3}{{18.1}{146}{Set di registri del Cortex-M3: \texttt {r0}--\texttt {r12} di uso generale, \texttt {r13} (SP) con le due copie \texttt {Sp\_main} e \texttt {Sp\_proc}, \texttt {r14} (LR), \texttt {r15} (PC) e il registro di stato \texttt {xPSR}}{figure.18.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.2.1}Il Program Counter (R15)}{147}{subsection.18.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.2.2}Il Link Register (R14)}{147}{subsection.18.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.2.3}Lo Stack Pointer (R13)}{147}{subsection.18.2.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18.2}{\ignorespaces Lo stack pointer \texttt  {R13} e la vector table: il primo elemento della tabella (indirizzo \texttt  {0x00000000}) contiene il valore iniziale dello stack pointer, caricato dall'hardware al reset.}}{148}{figure.18.2}\protected@file@percent }
+\newlabel{fig:stack_pointer_ivt}{{18.2}{148}{Lo stack pointer \texttt {R13} e la vector table: il primo elemento della tabella (indirizzo \texttt {0x00000000}) contiene il valore iniziale dello stack pointer, caricato dall'hardware al reset}{figure.18.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Inizializzazione al reset}{148}{section*.48}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {18.3}Modi operativi, livelli di accesso e registri di sistema}{149}{section.18.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.3.1}Modi operativi e livelli di accesso}{149}{subsection.18.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.3.2}Registri di sistema}{149}{subsection.18.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.3.3}Il registro CONTROL}{150}{subsection.18.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {18.4}Il Program Status Register e i flag}{150}{section.18.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18.3}{\ignorespaces Disposizione dei campi nel Program Status Register: flag \texttt  {N Z C V Q} e \texttt  {GE} (APSR), bit \texttt  {IT}, \texttt  {T} e \texttt  {ICI/IT} (EPSR), numero dell'eccezione \texttt  {ISRNUM} (IPSR).}}{151}{figure.18.3}\protected@file@percent }
+\newlabel{fig:psr_flag}{{18.3}{151}{Disposizione dei campi nel Program Status Register: flag \texttt {N Z C V Q} e \texttt {GE} (APSR), bit \texttt {IT}, \texttt {T} e \texttt {ICI/IT} (EPSR), numero dell'eccezione \texttt {ISRNUM} (IPSR)}{figure.18.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {18.1}{\ignorespaces Significato dei flag di condizione per istruzioni logiche e aritmetiche.}}{151}{table.18.1}\protected@file@percent }
+\newlabel{tab:condition_flags}{{18.1}{151}{Significato dei flag di condizione per istruzioni logiche e aritmetiche}{table.18.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {18.5}Esecuzione condizionata}{151}{section.18.5}\protected@file@percent }
+\newlabel{sec:esecuzione_condizionata}{{18.5}{151}{Esecuzione condizionata}{section.18.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.5.1}Perché conviene}{152}{subsection.18.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.5.2}Il campo di condizione}{152}{subsection.18.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {18.2}{\ignorespaces Codifica del campo di condizione (bit \([31:28]\)) delle istruzioni ARM.}}{153}{table.18.2}\protected@file@percent }
+\newlabel{tab:condition_field}{{18.2}{153}{Codifica del campo di condizione (bit \([31:28]\)) delle istruzioni ARM}{table.18.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.5.3}Usare e aggiornare il campo di condizione}{153}{subsection.18.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.5.4}Un esempio}{154}{subsection.18.5.4}\protected@file@percent }
+\newlabel{subsec:esempio_condizionato}{{18.5.4}{154}{Un esempio}{subsection.18.5.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {18.6}L'ambiente di sviluppo Keil $\mu $Vision}{154}{section.18.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.6.1}Che cos'è}{154}{subsection.18.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.6.2}Installazione}{155}{subsection.18.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Il pacchetto legacy per l'LPC1768}{155}{section*.49}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.6.3}I template e la struttura di un progetto}{155}{subsection.18.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18.4}{\ignorespaces Cartella degli esempi: ogni progetto (a partire da \texttt  {00\_ASM\_template}) contiene parecchi file; si consiglia di creare progetti diversi in cartelle diverse.}}{156}{figure.18.4}\protected@file@percent }
+\newlabel{fig:cartella_template}{{18.4}{156}{Cartella degli esempi: ogni progetto (a partire da \texttt {00\_ASM\_template}) contiene parecchi file; si consiglia di creare progetti diversi in cartelle diverse}{figure.18.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.6.4}Il file \texttt  {startup.s}}{156}{subsection.18.6.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18.5}{\ignorespaces Il file \texttt  {startup.s} aperto in $\mu $Vision: le sue funzionalità si limitano a portare l'esecuzione al reset handler (che nel template si trova attorno alla riga 125).}}{157}{figure.18.5}\protected@file@percent }
+\newlabel{fig:startup_reset_handler}{{18.5}{157}{Il file \texttt {startup.s} aperto in $\mu $Vision: le sue funzionalità si limitano a portare l'esecuzione al reset handler (che nel template si trova attorno alla riga 125)}{figure.18.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Aree, costanti simboliche e stack}{157}{section*.50}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{La vector table}{158}{section*.51}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Il reset handler}{159}{section*.52}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.6.5}Compilazione}{160}{subsection.18.6.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18.6}{\ignorespaces I pulsanti Compile, Build e Rebuild nella barra degli strumenti di $\mu $Vision.}}{160}{figure.18.6}\protected@file@percent }
+\newlabel{fig:build_compile_rebuild}{{18.6}{160}{I pulsanti Compile, Build e Rebuild nella barra degli strumenti di $\mu $Vision}{figure.18.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.6.6}Le opzioni del target (la ``bacchetta magica'')}{160}{subsection.18.6.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18.7}{\ignorespaces L'icona della ``bacchetta magica'' apre la finestra \textit  {Options for Target}; evidenziata la scheda Debug.}}{161}{figure.18.7}\protected@file@percent }
+\newlabel{fig:debug_setup_bacchetta}{{18.7}{161}{L'icona della ``bacchetta magica'' apre la finestra \textit {Options for Target}; evidenziata la scheda Debug}{figure.18.7}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Scelta del tipo di debug}{161}{section*.53}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18.8}{\ignorespaces Scheda Debug: a sinistra il debug software (funzionalità emulate), a destra il debug hardware (con la scheda).}}{161}{figure.18.8}\protected@file@percent }
+\newlabel{fig:tipo_debug_sw_hw}{{18.8}{161}{Scheda Debug: a sinistra il debug software (funzionalità emulate), a destra il debug hardware (con la scheda)}{figure.18.8}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Target diversi per obiettivi diversi}{162}{section*.54}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18.9}{\ignorespaces Selezione del target: \texttt  {SW\_DEBUG} per il simulatore, \texttt  {LandTiger LPC1768 (release)} per la scheda reale.}}{162}{figure.18.9}\protected@file@percent }
+\newlabel{fig:target_swdebug_release}{{18.9}{162}{Selezione del target: \texttt {SW\_DEBUG} per il simulatore, \texttt {LandTiger LPC1768 (release)} per la scheda reale}{figure.18.9}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Parametri per l'emulazione delle periferiche}{162}{section*.55}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18.10}{\ignorespaces Modifica dei parametri della Dialog DLL per l'emulatore: da \texttt  {-pCM3} a \texttt  {-pLPC1768 -dLandTiger}.}}{163}{figure.18.10}\protected@file@percent }
+\newlabel{fig:dll_parametri_emulatore}{{18.10}{163}{Modifica dei parametri della Dialog DLL per l'emulatore: da \texttt {-pCM3} a \texttt {-pLPC1768 -dLandTiger}}{figure.18.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.6.7}Il debug}{163}{subsection.18.6.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18.11}{\ignorespaces Avvio del debug nella modalità selezionata; la freccia gialla indica la prossima istruzione da eseguire.}}{163}{figure.18.11}\protected@file@percent }
+\newlabel{fig:breakpoint_avvio_debug}{{18.11}{163}{Avvio del debug nella modalità selezionata; la freccia gialla indica la prossima istruzione da eseguire}{figure.18.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {18.12}{\ignorespaces Comandi di debug: reset, run to cursor, step into (F11), step over (F10), breakpoint e indicazione del tempo di esecuzione.}}{164}{figure.18.12}\protected@file@percent }
+\newlabel{fig:controlli_debug}{{18.12}{164}{Comandi di debug: reset, run to cursor, step into (F11), step over (F10), breakpoint e indicazione del tempo di esecuzione}{figure.18.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {18.13}{\ignorespaces Finestre delle periferiche: nell'esempio lo schema di generazione del clock dell'LPC1768.}}{165}{figure.18.13}\protected@file@percent }
+\newlabel{fig:finestre_periferiche}{{18.13}{165}{Finestre delle periferiche: nell'esempio lo schema di generazione del clock dell'LPC1768}{figure.18.13}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {18.7}Primo esempio nel simulatore: salti contro istruzioni condizionate}{165}{section.18.7}\protected@file@percent }
+\newlabel{sec:esempio_simulatore}{{18.7}{165}{Primo esempio nel simulatore: salti contro istruzioni condizionate}{section.18.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.7.1}Versione con i salti}{165}{subsection.18.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Caso 1: registri diversi.}{166}{section*.56}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Caso 2: registri uguali.}{166}{section*.57}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.7.2}Versione con istruzioni condizionate}{166}{subsection.18.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Caso 1: registri diversi}{167}{section*.58}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Caso 2: registri uguali}{167}{section*.59}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.7.3}Considerazioni}{167}{subsection.18.7.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {18.3}{\ignorespaces Tempi indicati dal simulatore nelle due versioni dell'esempio (unità del simulatore).}}{167}{table.18.3}\protected@file@percent }
+\newlabel{tab:confronto_tempi}{{18.3}{167}{Tempi indicati dal simulatore nelle due versioni dell'esempio (unità del simulatore)}{table.18.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{L'istruzione IT inserita dall'assemblatore}{167}{section*.60}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {18.8}Istruzioni ALU e flag aritmetici}{167}{section.18.8}\protected@file@percent }
+\newlabel{sec:flag_aritmetici}{{18.8}{167}{Istruzioni ALU e flag aritmetici}{section.18.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.8.1}Come si aggiornano i flag}{168}{subsection.18.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.8.2}Richiamo: sottrazione e complemento a due}{168}{subsection.18.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.8.3}Il flag di carry C}{168}{subsection.18.8.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.8.4}Il flag negativo N}{169}{subsection.18.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.8.5}Il flag di overflow V}{169}{subsection.18.8.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.8.6}Il flag di zero Z}{170}{subsection.18.8.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Che cosa fare in caso di carry o overflow.}{170}{section*.61}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.8.7}Istruzioni di confronto}{171}{subsection.18.8.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Le costanti immediate.}{171}{section*.62}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{CMP e CMN}{171}{section*.63}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{TST e TEQ}{172}{section*.64}\protected@file@percent }
+\@setckpt{capitoli/18_ARM_ISA_intro/18_ARM_ISA_intro}{
+\setcounter{page}{173}
+\setcounter{equation}{0}
+\setcounter{enumi}{4}
+\setcounter{enumii}{0}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{18}
+\setcounter{section}{8}
+\setcounter{subsection}{7}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{13}
+\setcounter{table}{3}
+\setcounter{parentequation}{0}
+\setcounter{lstnumber}{3}
+\setcounter{float@type}{8}
+\setcounter{section@level}{3}
+\setcounter{Item}{154}
+\setcounter{Hfootnote}{0}
+\setcounter{bookmark@seq@number}{0}
+\setcounter{definizione}{0}
+\setcounter{teorema}{0}
+\setcounter{esempio}{2}
+\setcounter{definition}{0}
+\setcounter{example}{0}
+\setcounter{remark}{0}
+\setcounter{lstlisting}{0}
+}

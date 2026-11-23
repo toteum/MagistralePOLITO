@@ -1,60 +1,60 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {3}Progettazione di un Data Warehouse}{23}{chapter.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {3}Progettazione di un Data Warehouse}{24}{chapter.3}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {3.1}Fattori di Rischio e Approcci alla Progettazione}{23}{section.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.1}Fattori di rischio}{23}{subsection.3.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.2}Approcci: Top-Down vs Bottom-Up}{24}{subsection.3.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{Approccio Top-Down}{24}{section*.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{Approccio Bottom-Up}{24}{section*.9}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Approccio Bottom-Up: si parte da un data mart specifico e si procede all'integrazione con altri data mart per formare il data warehouse completo.}}{24}{figure.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.2}Analisi dei Requisiti}{24}{section.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.1}Requisiti Applicativi}{25}{subsection.3.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.2}Requisiti Strutturali}{25}{subsection.3.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.3}Progettazione Concettuale: Dimensional Fact Model (DFM)}{25}{section.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.1}Elementi Base del DFM}{26}{subsection.3.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{Le Gerarchie e le Dipendenze Funzionali}{26}{section*.10}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Esempio di Dimensional Fact Model per le vendite, con dimensioni (Negozio, Prodotto, Data), gerarchie (es. Negozio $\rightarrow $ Città) e misure (Qta, Incasso).}}{26}{figure.3.2}\protected@file@percent }
-\newlabel{fig:dfm-base}{{3.2}{26}{Esempio di Dimensional Fact Model per le vendite, con dimensioni (Negozio, Prodotto, Data), gerarchie (es. Negozio $\rightarrow $ Città) e misure (Qta, Incasso)}{figure.3.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.2}Confronto: DFM vs Modello ER}{27}{subsection.3.3.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces Confronto tra la notazione compatta del DFM (a sinistra) e la complessità di un modello ER equivalente (a destra) dove tutte le dipendenze funzionali sono esplicitate in tabelle separate.}}{27}{figure.3.3}\protected@file@percent }
-\newlabel{fig:dfm-vs-er}{{3.3}{27}{Confronto tra la notazione compatta del DFM (a sinistra) e la complessità di un modello ER equivalente (a destra) dove tutte le dipendenze funzionali sono esplicitate in tabelle separate}{figure.3.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.4}Misure e Operatori di Aggregazione}{27}{section.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.1}Classificazione delle Misure}{27}{subsection.3.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Operatori di Aggregazione}{28}{subsection.3.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.5}Costrutti Avanzati nel DFM}{28}{section.3.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}Attributi Descrittivi e Gerarchie Condivise}{28}{subsection.3.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}L'Arco Multiplo}{29}{subsection.3.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.3}L'Attributo Configurazione}{29}{subsection.3.5.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.4}{\ignorespaces Rappresentazione di un arco multiplo (a sinistra) e di un attributo configurazione (a destra) nel Dimensional Fact Model.}}{29}{figure.3.4}\protected@file@percent }
-\newlabel{fig:dfm-costrutti-avanzati}{{3.4}{29}{Rappresentazione di un arco multiplo (a sinistra) e di un attributo configurazione (a destra) nel Dimensional Fact Model}{figure.3.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.4}Schemi di Fatto Vuoti}{29}{subsection.3.5.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.6}La Rappresentazione del Tempo (Slowly Changing Dimensions)}{30}{section.3.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.1}Rappresentazione di Tipo 1 (Sovrascrittura)}{30}{subsection.3.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.2}Rappresentazione di Tipo 2 (Nuova Istanza)}{30}{subsection.3.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.3}Rappresentazione di Tipo 3 (Campionamento Temporale)}{30}{subsection.3.6.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces Esempio di gestione di una variazione dimensionale con il Tipo 3}}{30}{table.3.1}\protected@file@percent }
-\newlabel{tab:scd-tipo3}{{3.1}{30}{Esempio di gestione di una variazione dimensionale con il Tipo 3}{table.3.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.7}Dimensionamento del Data Warehouse: Carico di Lavoro e Volume dei Dati}{31}{section.3.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.1}La Sparsità dei Dati}{31}{subsection.3.7.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.5}{\ignorespaces Esempio di sparsità dei dati: la matrice teorica (a sinistra) mostra tutte le combinazioni possibili, mentre la matrice reale (a destra) evidenzia solo le combinazioni effettivamente verificatesi.}}{31}{figure.3.5}\protected@file@percent }
-\newlabel{fig:sparsita}{{3.5}{31}{Esempio di sparsità dei dati: la matrice teorica (a sinistra) mostra tutte le combinazioni possibili, mentre la matrice reale (a destra) evidenzia solo le combinazioni effettivamente verificatesi}{figure.3.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.8}Progettazione Logica: Il Modello Relazionale per il Data Warehouse}{31}{section.3.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.1}Lo Schema a Stella (Star Schema)}{31}{subsection.3.8.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.6}{\ignorespaces Struttura di uno Schema a Stella (Star Schema): il fatto centrale è circondato da tabelle dimensionali completamente denormalizzate.}}{32}{figure.3.6}\protected@file@percent }
-\newlabel{fig:star-schema}{{3.6}{32}{Struttura di uno Schema a Stella (Star Schema): il fatto centrale è circondato da tabelle dimensionali completamente denormalizzate}{figure.3.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.2}Lo Schema a Fiocco di Neve (Snowflake Schema)}{32}{subsection.3.8.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.7}{\ignorespaces Struttura di uno Schema a Fiocco di Neve (Snowflake Schema): la gerarchia geografica è separata dalla tabella Negozio, richiedendo un join aggiuntivo per ricostruire l'informazione.}}{33}{figure.3.7}\protected@file@percent }
-\newlabel{fig:snowflake-schema}{{3.7}{33}{Struttura di uno Schema a Fiocco di Neve (Snowflake Schema): la gerarchia geografica è separata dalla tabella Negozio, richiedendo un join aggiuntivo per ricostruire l'informazione}{figure.3.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.3}Traduzione Logica degli Archi Multipli}{33}{subsection.3.8.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.8}{\ignorespaces Traduzione logica di un arco multiplo: a sinistra la soluzione con Bridge Table, a destra la soluzione Push Down.}}{34}{figure.3.8}\protected@file@percent }
-\newlabel{fig:archi-multipli}{{3.8}{34}{Traduzione logica di un arco multiplo: a sinistra la soluzione con Bridge Table, a destra la soluzione Push Down}{figure.3.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.4}Dimensioni Degeneri e Junk Dimension}{34}{subsection.3.8.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.9}{\ignorespaces Esempio di Junk Dimension: le dimensioni degeneri "Tipo Spedizione" e "Flag Stato" vengono combinate in un'unica tabella dimensionale, riducendo il numero di join nella Tabella dei Fatti.}}{35}{figure.3.9}\protected@file@percent }
-\newlabel{fig:junk-dimension}{{3.9}{35}{Esempio di Junk Dimension: le dimensioni degeneri "Tipo Spedizione" e "Flag Stato" vengono combinate in un'unica tabella dimensionale, riducendo il numero di join nella Tabella dei Fatti}{figure.3.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.1}Fattori di Rischio e Approcci alla Progettazione}{24}{section.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.1}Fattori di rischio}{24}{subsection.3.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.2}Approcci: Top-Down vs Bottom-Up}{25}{subsection.3.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Approccio Top-Down}{25}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Approccio Bottom-Up}{25}{section*.9}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Approccio Bottom-Up: si parte da un data mart specifico e si procede all'integrazione con altri data mart per formare il data warehouse completo.}}{25}{figure.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.2}Analisi dei Requisiti}{25}{section.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.1}Requisiti Applicativi}{26}{subsection.3.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.2}Requisiti Strutturali}{26}{subsection.3.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}Progettazione Concettuale: Dimensional Fact Model (DFM)}{26}{section.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.1}Elementi Base del DFM}{27}{subsection.3.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Le Gerarchie e le Dipendenze Funzionali}{27}{section*.10}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Esempio di Dimensional Fact Model per le vendite, con dimensioni (Negozio, Prodotto, Data), gerarchie (es. Negozio $\rightarrow $ Città) e misure (Qta, Incasso).}}{27}{figure.3.2}\protected@file@percent }
+\newlabel{fig:dfm-base}{{3.2}{27}{Esempio di Dimensional Fact Model per le vendite, con dimensioni (Negozio, Prodotto, Data), gerarchie (es. Negozio $\rightarrow $ Città) e misure (Qta, Incasso)}{figure.3.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.2}Confronto: DFM vs Modello ER}{28}{subsection.3.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces Confronto tra la notazione compatta del DFM (a sinistra) e la complessità di un modello ER equivalente (a destra) dove tutte le dipendenze funzionali sono esplicitate in tabelle separate.}}{28}{figure.3.3}\protected@file@percent }
+\newlabel{fig:dfm-vs-er}{{3.3}{28}{Confronto tra la notazione compatta del DFM (a sinistra) e la complessità di un modello ER equivalente (a destra) dove tutte le dipendenze funzionali sono esplicitate in tabelle separate}{figure.3.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.4}Misure e Operatori di Aggregazione}{28}{section.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.1}Classificazione delle Misure}{28}{subsection.3.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Operatori di Aggregazione}{29}{subsection.3.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.5}Costrutti Avanzati nel DFM}{29}{section.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}Attributi Descrittivi e Gerarchie Condivise}{29}{subsection.3.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}L'Arco Multiplo}{30}{subsection.3.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.3}L'Attributo Configurazione}{30}{subsection.3.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.4}{\ignorespaces Rappresentazione di un arco multiplo (a sinistra) e di un attributo configurazione (a destra) nel Dimensional Fact Model.}}{30}{figure.3.4}\protected@file@percent }
+\newlabel{fig:dfm-costrutti-avanzati}{{3.4}{30}{Rappresentazione di un arco multiplo (a sinistra) e di un attributo configurazione (a destra) nel Dimensional Fact Model}{figure.3.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.4}Schemi di Fatto Vuoti}{30}{subsection.3.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.6}La Rappresentazione del Tempo (Slowly Changing Dimensions)}{31}{section.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.1}Rappresentazione di Tipo 1 (Sovrascrittura)}{31}{subsection.3.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.2}Rappresentazione di Tipo 2 (Nuova Istanza)}{31}{subsection.3.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.3}Rappresentazione di Tipo 3 (Campionamento Temporale)}{31}{subsection.3.6.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces Esempio di gestione di una variazione dimensionale con il Tipo 3}}{31}{table.3.1}\protected@file@percent }
+\newlabel{tab:scd-tipo3}{{3.1}{31}{Esempio di gestione di una variazione dimensionale con il Tipo 3}{table.3.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.7}Dimensionamento del Data Warehouse: Carico di Lavoro e Volume dei Dati}{32}{section.3.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.1}La Sparsità dei Dati}{32}{subsection.3.7.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.5}{\ignorespaces Esempio di sparsità dei dati: la matrice teorica (a sinistra) mostra tutte le combinazioni possibili, mentre la matrice reale (a destra) evidenzia solo le combinazioni effettivamente verificatesi.}}{32}{figure.3.5}\protected@file@percent }
+\newlabel{fig:sparsita}{{3.5}{32}{Esempio di sparsità dei dati: la matrice teorica (a sinistra) mostra tutte le combinazioni possibili, mentre la matrice reale (a destra) evidenzia solo le combinazioni effettivamente verificatesi}{figure.3.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.8}Progettazione Logica: Il Modello Relazionale per il Data Warehouse}{32}{section.3.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.1}Lo Schema a Stella (Star Schema)}{32}{subsection.3.8.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.6}{\ignorespaces Struttura di uno Schema a Stella (Star Schema): il fatto centrale è circondato da tabelle dimensionali completamente denormalizzate.}}{33}{figure.3.6}\protected@file@percent }
+\newlabel{fig:star-schema}{{3.6}{33}{Struttura di uno Schema a Stella (Star Schema): il fatto centrale è circondato da tabelle dimensionali completamente denormalizzate}{figure.3.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.2}Lo Schema a Fiocco di Neve (Snowflake Schema)}{33}{subsection.3.8.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.7}{\ignorespaces Struttura di uno Schema a Fiocco di Neve (Snowflake Schema): la gerarchia geografica è separata dalla tabella Negozio, richiedendo un join aggiuntivo per ricostruire l'informazione.}}{34}{figure.3.7}\protected@file@percent }
+\newlabel{fig:snowflake-schema}{{3.7}{34}{Struttura di uno Schema a Fiocco di Neve (Snowflake Schema): la gerarchia geografica è separata dalla tabella Negozio, richiedendo un join aggiuntivo per ricostruire l'informazione}{figure.3.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.3}Traduzione Logica degli Archi Multipli}{34}{subsection.3.8.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.8}{\ignorespaces Traduzione logica di un arco multiplo: a sinistra la soluzione con Bridge Table, a destra la soluzione Push Down.}}{35}{figure.3.8}\protected@file@percent }
+\newlabel{fig:archi-multipli}{{3.8}{35}{Traduzione logica di un arco multiplo: a sinistra la soluzione con Bridge Table, a destra la soluzione Push Down}{figure.3.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.4}Dimensioni Degeneri e Junk Dimension}{35}{subsection.3.8.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.9}{\ignorespaces Esempio di Junk Dimension: le dimensioni degeneri "Tipo Spedizione" e "Flag Stato" vengono combinate in un'unica tabella dimensionale, riducendo il numero di join nella Tabella dei Fatti.}}{36}{figure.3.9}\protected@file@percent }
+\newlabel{fig:junk-dimension}{{3.9}{36}{Esempio di Junk Dimension: le dimensioni degeneri "Tipo Spedizione" e "Flag Stato" vengono combinate in un'unica tabella dimensionale, riducendo il numero di join nella Tabella dei Fatti}{figure.3.9}{}}
 \@setckpt{capitoli/03_Data warehouse_progettazione concettuale e logica/data_warehouse_progettazione_concettuale_e_logica}{
-\setcounter{page}{36}
+\setcounter{page}{37}
 \setcounter{equation}{0}
 \setcounter{enumi}{2}
 \setcounter{enumii}{0}

@@ -116,6 +116,13 @@ Quando si crea un RDD, Spark non lo mantiene su un solo server, ma lo divide in 
 % Punto di inserimento: Qui.
 % File da inserire: rdd_partitions
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/10_IntroSpark/images/rdd_partitions.png}
+    \caption{Partizionamento di un RDD su tre Worker Node.}
+    \label{fig:rdd_partitions}
+\end{figure}
+
 Di default, se lo spazio lo consente, le partizioni vengono allocate nella \textbf{memoria principale (RAM)} dei vari server. Tuttavia, Spark è intelligente: se l'ammontare dei dati supera la capacità della RAM, le partizioni in eccesso vengono "scaricate" e memorizzate nel \textbf{file system locale} dei server (attenzione: il file system locale, non il file system distribuito HDFS, per mantenere velocità ed evitare il sovraccarico di rete). Pertanto, teoricamente, la generazione di un RDD non dovrebbe mai generare un errore di insufficienza di memoria (\textit{Out Of Memory Error}), proprio per la sua capacità di riversarsi su disco.
 
 \subsection{Immutabilità e Tolleranza ai Guasti (Lineage)}
@@ -159,6 +166,13 @@ Il passaggio dei dati sulla rete definisce un limite esatto: \textbf{uno Shuffle
 % Punto di inserimento: Qui.
 % File da inserire: distributed_execution
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/10_IntroSpark/images/distributed_execution.png}
+    \caption{Esecuzione distribuita di un'applicazione Spark su un cluster.}
+    \label{fig:distributed_execution}
+\end{figure}
+
 \subsection{Esecuzione Locale}
 Spark può essere eseguito anche su un singolo computer senza un reale cluster (modalità locale), molto utile per il debug (ad esempio usando Visual Studio Code). In questo caso, il Driver e lo Scheduler locale girano sullo stesso PC. Invece di usare server distinti, il parallelismo viene simulato creando un processo \textit{Executor} associato a un diverso \textit{Thread} della CPU locale per ogni blocco di dati del file system locale. Il programmatore non deve preoccuparsi di gestire manualmente i thread.
 
@@ -168,6 +182,13 @@ Spark può essere eseguito anche su un singolo computer senza un reale cluster (
 % Descrizione: Rappresentazione dell'esecuzione locale su Single PC. Mostra il Driver Program e i finti Worker nodes (thread) rappresentati come Executor che lavorano sul Local File System.
 % Punto di inserimento: Qui.
 % File da inserire: local_execution
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/10_IntroSpark/images/local_execution.png}
+    \caption{Esecuzione locale di un'applicazione Spark su un singolo PC.}
+    \label{fig:local_execution}
+\end{figure}
 
 \section{Programmazione in Spark con Python}
 
@@ -270,21 +291,3 @@ if __name__ == "__main__":
 
 È possibile anche scrivere la pipeline in forma più compatta, concatenando direttamente i metodi l'uno dopo l'altro sulla stessa riga, sebbene l'approccio passo-passo visto sopra risulti più didattico per esplicitare la creazione sequenziale dei vari RDD intermedi immutabili.
 
-% FINE DISPENSA
-
-\vspace{1cm}
-\textbf{Immagini da recuperare}
-\begin{itemize}
-    \item \textbf{Slide 7/8:} Schema MapReduce Iterative Jobs. Da inserire nella Sezione "I limiti di MapReduce nei job iterativi".
-    \item \textbf{Slide 10:} Schema Spark Iterative Jobs con Distributed Memory. Da inserire nella Sezione "La soluzione di Spark: elaborazione in-memory".
-    \item \textbf{Slide 17:} Schema Spark Components (Spark Core, SQL, MLlib ecc). Da inserire all'inizio della Sezione "Struttura e Componenti di Spark".
-    \item \textbf{Slide 27:} Schema Partizioni RDD distribuite sui Worker Node. Da inserire nella Sottosezione "Partizionamento e posizionamento in memoria".
-    \item \textbf{Slide 38:} Schema Architettura Distributed Execution (Driver e Worker Nodes). Da inserire nella Sottosezione "L'importanza degli Stage e delle operazioni di Shuffle" (o alla fine di "Terminologia ed Esecuzione in un Cluster Spark").
-    \item \textbf{Slide 40:} Schema Architettura Local Execution su Single PC. Da inserire nella Sottosezione "Esecuzione Locale".
-\end{itemize}
-
-\vspace{0.5cm}
-\textbf{Problemi da verificare}
-\begin{itemize}
-    \item \textbf{Ambiente lstlisting:} Il codice Python è stato formattato utilizzando l'ambiente standard \texttt{lstlisting}. Assicurati di avere il pacchetto \texttt{listings} importato nel preambolo del tuo documento originale (\texttt{\textbackslash usepackage\{listings\}}), eventualmente configurando i colori per rendere il codice esteticamente gradevole.
-\end{itemize}

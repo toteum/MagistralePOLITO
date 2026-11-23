@@ -221,6 +221,9 @@ INPUT ESERCIZI\SQL Esteso\sql_esteso.aux
 INPUT .\ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.aux
 INPUT .\ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.aux
 INPUT ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.aux
+INPUT .\ESERCIZI\VM e Trigger\vm_trigger.aux
+INPUT .\ESERCIZI\VM e Trigger\vm_trigger.aux
+INPUT ESERCIZI\VM e Trigger\vm_trigger.aux
 OUTPUT main.aux
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\microtype\mt-cmr.cfg
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\microtype\mt-cmr.cfg
@@ -778,6 +781,132 @@ OUTPUT capitoli\11_Data mining_classificazione\data_mining_classificazione.aux
 INPUT .\capitoli\11_Data mining_classificazione\data_mining_classificazione.tex
 INPUT .\capitoli\11_Data mining_classificazione\data_mining_classificazione.tex
 INPUT capitoli\11_Data mining_classificazione\data_mining_classificazione.tex
+INPUT .\capitoli\11_Data mining_classificazione\images\classification_workflow.png
+INPUT .\capitoli\11_Data mining_classificazione\images\classification_workflow.png
+INPUT .\capitoli\11_Data mining_classificazione\images\classification_workflow.png
+INPUT .\capitoli\11_Data mining_classificazione\images\classification_workflow.png
+INPUT .\capitoli\11_Data mining_classificazione\images\classification_workflow.png
+INPUT .\capitoli\11_Data mining_classificazione\images\classification_workflow.png
+INPUT .\capitoli\11_Data mining_classificazione\images\classification_workflow.png
+INPUT .\capitoli\11_Data mining_classificazione\images\decision_tree_example.png
+INPUT .\capitoli\11_Data mining_classificazione\images\decision_tree_example.png
+INPUT .\capitoli\11_Data mining_classificazione\images\decision_tree_example.png
+INPUT .\capitoli\11_Data mining_classificazione\images\decision_tree_example.png
+INPUT .\capitoli\11_Data mining_classificazione\images\decision_tree_example.png
+INPUT .\capitoli\11_Data mining_classificazione\images\decision_tree_example.png
+INPUT .\capitoli\11_Data mining_classificazione\images\decision_tree_example.png
+INPUT .\capitoli\11_Data mining_classificazione\images\gini_continuous.png
+INPUT .\capitoli\11_Data mining_classificazione\images\gini_continuous.png
+INPUT .\capitoli\11_Data mining_classificazione\images\gini_continuous.png
+INPUT .\capitoli\11_Data mining_classificazione\images\gini_continuous.png
+INPUT .\capitoli\11_Data mining_classificazione\images\gini_continuous.png
+INPUT .\capitoli\11_Data mining_classificazione\images\gini_continuous.png
+INPUT .\capitoli\11_Data mining_classificazione\images\gini_continuous.png
+INPUT .\capitoli\11_Data mining_classificazione\images\overfitting_chart.png
+INPUT .\capitoli\11_Data mining_classificazione\images\overfitting_chart.png
+INPUT .\capitoli\11_Data mining_classificazione\images\overfitting_chart.png
+INPUT .\capitoli\11_Data mining_classificazione\images\overfitting_chart.png
+INPUT .\capitoli\11_Data mining_classificazione\images\overfitting_chart.png
+INPUT .\capitoli\11_Data mining_classificazione\images\overfitting_chart.png
+INPUT .\capitoli\11_Data mining_classificazione\images\overfitting_chart.png
+INPUT .\capitoli\11_Data mining_classificazione\images\random_forest.png
+INPUT .\capitoli\11_Data mining_classificazione\images\random_forest.png
+INPUT .\capitoli\11_Data mining_classificazione\images\random_forest.png
+INPUT .\capitoli\11_Data mining_classificazione\images\random_forest.png
+INPUT .\capitoli\11_Data mining_classificazione\images\random_forest.png
+INPUT .\capitoli\11_Data mining_classificazione\images\random_forest.png
+INPUT .\capitoli\11_Data mining_classificazione\images\random_forest.png
+INPUT .\capitoli\11_Data mining_classificazione\images\nearest_neighbor.png
+INPUT .\capitoli\11_Data mining_classificazione\images\nearest_neighbor.png
+INPUT .\capitoli\11_Data mining_classificazione\images\nearest_neighbor.png
+INPUT .\capitoli\11_Data mining_classificazione\images\nearest_neighbor.png
+INPUT .\capitoli\11_Data mining_classificazione\images\nearest_neighbor.png
+INPUT .\capitoli\11_Data mining_classificazione\images\nearest_neighbor.png
+INPUT .\capitoli\11_Data mining_classificazione\images\nearest_neighbor.png
+INPUT .\capitoli\11_Data mining_classificazione\images\k_value.png
+INPUT .\capitoli\11_Data mining_classificazione\images\k_value.png
+INPUT .\capitoli\11_Data mining_classificazione\images\k_value.png
+INPUT .\capitoli\11_Data mining_classificazione\images\k_value.png
+INPUT .\capitoli\11_Data mining_classificazione\images\k_value.png
+INPUT .\capitoli\11_Data mining_classificazione\images\k_value.png
+INPUT .\capitoli\11_Data mining_classificazione\images\k_value.png
+INPUT .\capitoli\11_Data mining_classificazione\images\svm_margin.png
+INPUT .\capitoli\11_Data mining_classificazione\images\svm_margin.png
+INPUT .\capitoli\11_Data mining_classificazione\images\svm_margin.png
+INPUT .\capitoli\11_Data mining_classificazione\images\svm_margin.png
+INPUT .\capitoli\11_Data mining_classificazione\images\svm_margin.png
+INPUT .\capitoli\11_Data mining_classificazione\images\svm_margin.png
+INPUT .\capitoli\11_Data mining_classificazione\images\svm_margin.png
+INPUT .\capitoli\11_Data mining_classificazione\images\ffnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\ffnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\ffnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\ffnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\ffnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\ffnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\ffnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\neuron_structure.png
+INPUT .\capitoli\11_Data mining_classificazione\images\neuron_structure.png
+INPUT .\capitoli\11_Data mining_classificazione\images\neuron_structure.png
+INPUT .\capitoli\11_Data mining_classificazione\images\neuron_structure.png
+INPUT .\capitoli\11_Data mining_classificazione\images\neuron_structure.png
+INPUT .\capitoli\11_Data mining_classificazione\images\neuron_structure.png
+INPUT .\capitoli\11_Data mining_classificazione\images\neuron_structure.png
+INPUT .\capitoli\11_Data mining_classificazione\images\activation_functions.png
+INPUT .\capitoli\11_Data mining_classificazione\images\activation_functions.png
+INPUT .\capitoli\11_Data mining_classificazione\images\activation_functions.png
+INPUT .\capitoli\11_Data mining_classificazione\images\activation_functions.png
+INPUT .\capitoli\11_Data mining_classificazione\images\activation_functions.png
+INPUT .\capitoli\11_Data mining_classificazione\images\activation_functions.png
+INPUT .\capitoli\11_Data mining_classificazione\images\activation_functions.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn.png
+INPUT .\capitoli\11_Data mining_classificazione\images\convolution.png
+INPUT .\capitoli\11_Data mining_classificazione\images\convolution.png
+INPUT .\capitoli\11_Data mining_classificazione\images\convolution.png
+INPUT .\capitoli\11_Data mining_classificazione\images\convolution.png
+INPUT .\capitoli\11_Data mining_classificazione\images\convolution.png
+INPUT .\capitoli\11_Data mining_classificazione\images\convolution.png
+INPUT .\capitoli\11_Data mining_classificazione\images\convolution.png
+INPUT .\capitoli\11_Data mining_classificazione\images\relu.png
+INPUT .\capitoli\11_Data mining_classificazione\images\relu.png
+INPUT .\capitoli\11_Data mining_classificazione\images\relu.png
+INPUT .\capitoli\11_Data mining_classificazione\images\relu.png
+INPUT .\capitoli\11_Data mining_classificazione\images\relu.png
+INPUT .\capitoli\11_Data mining_classificazione\images\relu.png
+INPUT .\capitoli\11_Data mining_classificazione\images\relu.png
+INPUT .\capitoli\11_Data mining_classificazione\images\max_pooling.png
+INPUT .\capitoli\11_Data mining_classificazione\images\max_pooling.png
+INPUT .\capitoli\11_Data mining_classificazione\images\max_pooling.png
+INPUT .\capitoli\11_Data mining_classificazione\images\max_pooling.png
+INPUT .\capitoli\11_Data mining_classificazione\images\max_pooling.png
+INPUT .\capitoli\11_Data mining_classificazione\images\max_pooling.png
+INPUT .\capitoli\11_Data mining_classificazione\images\max_pooling.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn_layers.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn_layers.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn_layers.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn_layers.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn_layers.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn_layers.png
+INPUT .\capitoli\11_Data mining_classificazione\images\cnn_layers.png
+INPUT .\capitoli\11_Data mining_classificazione\images\confusion_matrix.png
+INPUT .\capitoli\11_Data mining_classificazione\images\confusion_matrix.png
+INPUT .\capitoli\11_Data mining_classificazione\images\confusion_matrix.png
+INPUT .\capitoli\11_Data mining_classificazione\images\confusion_matrix.png
+INPUT .\capitoli\11_Data mining_classificazione\images\confusion_matrix.png
+INPUT .\capitoli\11_Data mining_classificazione\images\confusion_matrix.png
+INPUT .\capitoli\11_Data mining_classificazione\images\confusion_matrix.png
+INPUT .\capitoli\11_Data mining_classificazione\images\roc_comparison.png
+INPUT .\capitoli\11_Data mining_classificazione\images\roc_comparison.png
+INPUT .\capitoli\11_Data mining_classificazione\images\roc_comparison.png
+INPUT .\capitoli\11_Data mining_classificazione\images\roc_comparison.png
+INPUT .\capitoli\11_Data mining_classificazione\images\roc_comparison.png
+INPUT .\capitoli\11_Data mining_classificazione\images\roc_comparison.png
+INPUT .\capitoli\11_Data mining_classificazione\images\roc_comparison.png
 INPUT .\capitoli\12_Data mining_clustering\data_mining_clustering.tex
 INPUT .\capitoli\12_Data mining_clustering\data_mining_clustering.tex
 OUTPUT capitoli\12_Data mining_clustering\data_mining_clustering.aux
@@ -796,6 +925,12 @@ OUTPUT ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_ware
 INPUT .\ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.tex
 INPUT .\ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.tex
 INPUT ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.tex
+INPUT .\ESERCIZI\VM e Trigger\vm_trigger.tex
+INPUT .\ESERCIZI\VM e Trigger\vm_trigger.tex
+OUTPUT ESERCIZI\VM e Trigger\vm_trigger.aux
+INPUT .\ESERCIZI\VM e Trigger\vm_trigger.tex
+INPUT .\ESERCIZI\VM e Trigger\vm_trigger.tex
+INPUT ESERCIZI\VM e Trigger\vm_trigger.tex
 INPUT main.aux
 INPUT .\capitoli\introduzione\introduzione.aux
 INPUT .\capitoli\introduzione\introduzione.aux
@@ -842,6 +977,9 @@ INPUT ESERCIZI\SQL Esteso\sql_esteso.aux
 INPUT .\ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.aux
 INPUT .\ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.aux
 INPUT ESERCIZI\Progettazione di un data warehouse\progettazione_di_un_data_warehouse.aux
+INPUT .\ESERCIZI\VM e Trigger\vm_trigger.aux
+INPUT .\ESERCIZI\VM e Trigger\vm_trigger.aux
+INPUT ESERCIZI\VM e Trigger\vm_trigger.aux
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx12.pfb
