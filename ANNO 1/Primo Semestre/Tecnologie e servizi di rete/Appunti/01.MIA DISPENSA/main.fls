@@ -207,6 +207,9 @@ INPUT capitoli\06 - QoS\QoS.aux
 INPUT .\capitoli\07 - VPN\VPN.aux
 INPUT .\capitoli\07 - VPN\VPN.aux
 INPUT capitoli\07 - VPN\VPN.aux
+INPUT .\capitoli\08 - Optical Networks\OpticalNetworks.aux
+INPUT .\capitoli\08 - Optical Networks\OpticalNetworks.aux
+INPUT capitoli\08 - Optical Networks\OpticalNetworks.aux
 OUTPUT main.aux
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\microtype\mt-cmr.cfg
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\microtype\mt-cmr.cfg
@@ -1253,6 +1256,105 @@ INPUT .\capitoli\07 - VPN\images\ipsec_modes_tunnel.png
 INPUT .\capitoli\07 - VPN\images\ipsec_modes_tunnel.png
 INPUT .\capitoli\07 - VPN\images\ipsec_modes_tunnel.png
 INPUT .\capitoli\07 - VPN\images\ipsec_modes_tunnel.png
+INPUT .\capitoli\08 - Optical Networks\OpticalNetworks.tex
+INPUT .\capitoli\08 - Optical Networks\OpticalNetworks.tex
+OUTPUT capitoli\08 - Optical Networks\OpticalNetworks.aux
+INPUT .\capitoli\08 - Optical Networks\OpticalNetworks.tex
+INPUT .\capitoli\08 - Optical Networks\OpticalNetworks.tex
+INPUT capitoli\08 - Optical Networks\OpticalNetworks.tex
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmri8.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmri7.tfm
+INPUT .\capitoli\08 - Optical Networks\images\lambda_switch.png
+INPUT .\capitoli\08 - Optical Networks\images\lambda_switch.png
+INPUT .\capitoli\08 - Optical Networks\images\lambda_switch.png
+INPUT .\capitoli\08 - Optical Networks\images\lambda_switch.png
+INPUT .\capitoli\08 - Optical Networks\images\lambda_switch.png
+INPUT .\capitoli\08 - Optical Networks\images\lambda_switch.png
+INPUT .\capitoli\08 - Optical Networks\images\lambda_switch.png
+INPUT .\capitoli\08 - Optical Networks\images\optical_mesh.png
+INPUT .\capitoli\08 - Optical Networks\images\optical_mesh.png
+INPUT .\capitoli\08 - Optical Networks\images\optical_mesh.png
+INPUT .\capitoli\08 - Optical Networks\images\optical_mesh.png
+INPUT .\capitoli\08 - Optical Networks\images\optical_mesh.png
+INPUT .\capitoli\08 - Optical Networks\images\optical_mesh.png
+INPUT .\capitoli\08 - Optical Networks\images\optical_mesh.png
+INPUT .\capitoli\08 - Optical Networks\images\traffic_dilemma.png
+INPUT .\capitoli\08 - Optical Networks\images\traffic_dilemma.png
+INPUT .\capitoli\08 - Optical Networks\images\traffic_dilemma.png
+INPUT .\capitoli\08 - Optical Networks\images\traffic_dilemma.png
+INPUT .\capitoli\08 - Optical Networks\images\traffic_dilemma.png
+INPUT .\capitoli\08 - Optical Networks\images\traffic_dilemma.png
+INPUT .\capitoli\08 - Optical Networks\images\traffic_dilemma.png
+INPUT .\capitoli\08 - Optical Networks\images\cost_curve.png
+INPUT .\capitoli\08 - Optical Networks\images\cost_curve.png
+INPUT .\capitoli\08 - Optical Networks\images\cost_curve.png
+INPUT .\capitoli\08 - Optical Networks\images\cost_curve.png
+INPUT .\capitoli\08 - Optical Networks\images\cost_curve.png
+INPUT .\capitoli\08 - Optical Networks\images\cost_curve.png
+INPUT .\capitoli\08 - Optical Networks\images\cost_curve.png
+INPUT .\capitoli\08 - Optical Networks\images\price_trends.png
+INPUT .\capitoli\08 - Optical Networks\images\price_trends.png
+INPUT .\capitoli\08 - Optical Networks\images\price_trends.png
+INPUT .\capitoli\08 - Optical Networks\images\price_trends.png
+INPUT .\capitoli\08 - Optical Networks\images\price_trends.png
+INPUT .\capitoli\08 - Optical Networks\images\price_trends.png
+INPUT .\capitoli\08 - Optical Networks\images\price_trends.png
+INPUT .\capitoli\08 - Optical Networks\images\electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\n2_problem.png
+INPUT .\capitoli\08 - Optical Networks\images\n2_problem.png
+INPUT .\capitoli\08 - Optical Networks\images\n2_problem.png
+INPUT .\capitoli\08 - Optical Networks\images\n2_problem.png
+INPUT .\capitoli\08 - Optical Networks\images\n2_problem.png
+INPUT .\capitoli\08 - Optical Networks\images\n2_problem.png
+INPUT .\capitoli\08 - Optical Networks\images\n2_problem.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_electrical_core.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_oeo.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_oeo.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_oeo.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_oeo.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_oeo.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_oeo.png
+INPUT .\capitoli\08 - Optical Networks\images\wc_oeo.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_setup.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_setup.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_setup.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_setup.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_setup.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_setup.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_setup.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_release.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_release.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_release.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_release.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_release.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_release.png
+INPUT .\capitoli\08 - Optical Networks\images\provisioning_release.png
+INPUT .\capitoli\08 - Optical Networks\images\protection_restoration.png
+INPUT .\capitoli\08 - Optical Networks\images\protection_restoration.png
+INPUT .\capitoli\08 - Optical Networks\images\protection_restoration.png
+INPUT .\capitoli\08 - Optical Networks\images\protection_restoration.png
+INPUT .\capitoli\08 - Optical Networks\images\protection_restoration.png
+INPUT .\capitoli\08 - Optical Networks\images\protection_restoration.png
+INPUT .\capitoli\08 - Optical Networks\images\protection_restoration.png
+INPUT .\capitoli\08 - Optical Networks\images\encapsulation_options.png
+INPUT .\capitoli\08 - Optical Networks\images\encapsulation_options.png
+INPUT .\capitoli\08 - Optical Networks\images\encapsulation_options.png
+INPUT .\capitoli\08 - Optical Networks\images\encapsulation_options.png
+INPUT .\capitoli\08 - Optical Networks\images\encapsulation_options.png
+INPUT .\capitoli\08 - Optical Networks\images\encapsulation_options.png
+INPUT .\capitoli\08 - Optical Networks\images\encapsulation_options.png
 INPUT main.aux
 INPUT .\capitoli\00 - intro\main.aux
 INPUT .\capitoli\00 - intro\main.aux
@@ -1287,6 +1389,9 @@ INPUT capitoli\06 - QoS\QoS.aux
 INPUT .\capitoli\07 - VPN\VPN.aux
 INPUT .\capitoli\07 - VPN\VPN.aux
 INPUT capitoli\07 - VPN\VPN.aux
+INPUT .\capitoli\08 - Optical Networks\OpticalNetworks.aux
+INPUT .\capitoli\08 - Optical Networks\OpticalNetworks.aux
+INPUT capitoli\08 - Optical Networks\OpticalNetworks.aux
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmbx12.pfb

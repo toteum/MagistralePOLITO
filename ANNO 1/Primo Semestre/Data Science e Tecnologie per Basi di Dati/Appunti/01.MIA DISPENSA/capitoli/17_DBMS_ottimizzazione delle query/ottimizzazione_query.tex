@@ -1,0 +1,704 @@
+\chapter{Ottimizzazione delle query}
+
+\section{L'ottimizzatore}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/17_DBMS_ottimizzazione delle query/images/dbms_architecture_optimizer.png}
+    \caption{Architettura del DBMS: in evidenza l'ottimizzatore, il modulo più vicino all'istruzione SQL.}
+    \label{fig:oq_dbms_architecture}
+\end{figure}
+
+Tra il disco, dove sono memorizzati i dati, e l'utente che interroga la base di dati esistono diversi livelli software: il buffer manager, il gestore dei metodi di accesso, il controllo della concorrenza e la gestione dell'affidabilità. Il blocco più vicino all'istruzione SQL è l'\textbf{ottimizzatore} (\textit{query optimizer}), evidenziato in Figura~\ref{fig:oq_dbms_architecture}.
+
+SQL è un linguaggio \textbf{dichiarativo}: si scrive che cosa interessa, ma non come la query debba essere eseguita. Il ruolo dell'ottimizzatore è trasformare la query dichiarativa in un \textbf{piano di esecuzione}, cioè nella sequenza di operazioni da effettuare e, per ciascuna operazione, nel \textbf{metodo} con cui eseguirla. A ogni operazione con il proprio metodo è associata una \textbf{funzione di costo}, che serve a calcolare il costo totale di esecuzione del piano.
+
+Questa informazione è necessaria perché, data una query SQL, esistono in generale \textbf{piani di esecuzione alternativi} con costi diversi. L'ottimizzatore non deve solo trovare un piano di esecuzione, ma auspicabilmente un \textbf{buon} piano, di costo il più basso possibile. L'obiettivo non è mai trovare a ogni costo la soluzione ottima: si cerca un compromesso tra il tempo di esecuzione della query e il tempo necessario per individuare il piano.
+
+\subsection{Caratteristiche dell'ottimizzatore}
+L'ottimizzatore:
+\begin{itemize}
+    \item \textbf{seleziona una strategia efficiente} per l'esecuzione della query;
+    \item è un componente \textbf{fondamentale} di un DBMS relazionale;
+    \item \textbf{garantisce la proprietà di indipendenza dei dati}:
+    \begin{itemize}
+        \item la forma in cui la query SQL è scritta non influisce sul modo in cui viene implementata;
+        \item una riorganizzazione fisica dei dati non richiede di riscrivere le query SQL.
+    \end{itemize}
+\end{itemize}
+Il livello fisico è quindi indipendente dal livello logico: si possono modificare l'uno o l'altro senza impattare sull'altro, e le applicazioni che accedono alla base di dati tramite SQL restano invariate.
+
+Inoltre l'ottimizzatore:
+\begin{itemize}
+    \item \textbf{genera automaticamente} un piano di esecuzione per la query. In passato il piano era scritto a mano (\textit{hard-coded}) da un programmatore; il piano generato automaticamente è di solito più efficiente;
+    \item \textbf{valuta molte alternative diverse}: una tabella si può leggere in modo sequenziale o tramite un indice, il join si può eseguire con quattro metodi diversi, la group by con quattro varianti, e così via;
+    \item sfrutta le \textbf{statistiche sui dati}, memorizzate nel catalogo di sistema, per prendere le decisioni: sono informazioni aggiuntive usate per stimare il tempo di lettura, di esecuzione di un join, di ordinamento o di una group by;
+    \item sfrutta le \textbf{migliori strategie note};
+    \item si \textbf{adatta dinamicamente} ai cambiamenti nella distribuzione dei dati.
+\end{itemize}
+
+L'ultimo punto è importante. Il piano scelto oggi per una query si basa sulla distribuzione attuale dei dati, ma domani i dati potrebbero avere una distribuzione diversa. Per questo:
+\begin{enumerate}
+    \item le statistiche vanno \textbf{aggiornate periodicamente}, altrimenti l'ottimizzatore prende decisioni sulla base di caratteristiche dei dati non più reali;
+    \item è fondamentale che il piano di esecuzione rispecchi le distribuzioni reali, altrimenti il costo di esecuzione aumenta.
+\end{enumerate}
+Se la base di dati viene modificata senza aggiornare le statistiche, l'ottimizzatore sceglie comunque un piano sulla base delle informazioni che ha: se queste sono molto diverse dalla distribuzione effettiva dei dati, il tempo di esecuzione e l'uso di risorse possono risultare maggiori.
+
+\subsection{Le fasi dell'ottimizzazione}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{capitoli/17_DBMS_ottimizzazione delle query/images/query_optimizer_flow.png}
+    \caption{Fasi dell'ottimizzatore: dall'interrogazione SQL al programma di accesso e all'insieme di dipendenze.}
+    \label{fig:oq_optimizer_flow}
+\end{figure}
+
+Il processo di ottimizzazione (Figura~\ref{fig:oq_optimizer_flow}) è composto da tre fasi: analisi lessicale, sintattica e semantica; ottimizzazione algebrica; ottimizzazione basata sui costi.
+
+\subsubsection{Analisi lessicale, sintattica e semantica}
+La query SQL ricevuta viene prima analizzata per individuare:
+\begin{itemize}
+    \item \textbf{errori lessicali}, ad esempio parole chiave scritte in modo errato (la keyword \texttt{FROM} digitata male);
+    \item \textbf{errori sintattici}, cioè errori nella grammatica del linguaggio SQL: ad esempio \texttt{FROM A; B}, perché il punto e virgola non è il separatore corretto dell'elenco di tabelle nella clausola \texttt{FROM};
+    \item \textbf{errori semantici}, cioè riferimenti a oggetti che non esistono nella base di dati: il nome sbagliato di una tabella o di un attributo, oppure un attributo che non appartiene alla tabella indicata. Per rilevarli servono le informazioni del \textbf{dizionario dei dati} (\textit{data dictionary}), che contiene l'elenco di tutti gli oggetti accessibili nel DBMS (tabelle, indici, attributi) con le loro caratteristiche, oltre alle informazioni che descrivono la distribuzione dei dati.
+\end{itemize}
+
+L'output di questa fase è una \textbf{rappresentazione interna} della query in \textbf{algebra relazionale} (estesa). Si usa l'algebra relazionale perché:
+\begin{itemize}
+    \item rappresenta \textbf{esplicitamente l'ordine} in cui gli operatori vengono applicati;
+    \item è \textbf{procedurale}, a differenza di SQL: scrivere un'espressione algebrica significa indicare la sequenza con cui le operazioni vanno effettuate. La traduzione serve proprio a passare da un linguaggio non procedurale a uno procedurale;
+    \item esiste un corpo di \textbf{teoremi e proprietà} che si possono sfruttare per modificare l'albero iniziale della query.
+\end{itemize}
+
+\subsubsection{Ottimizzazione algebrica}
+L'ottimizzazione algebrica:
+\begin{itemize}
+    \item esegue trasformazioni algebriche considerate \textbf{sempre vantaggiose}, ad esempio l'anticipo della selezione rispetto al join;
+    \item dovrebbe eliminare le differenze tra formulazioni diverse della stessa query;
+    \item è di solito \textbf{indipendente dalla distribuzione dei dati}.
+\end{itemize}
+L'output è un \textbf{albero della query in forma ``canonica''}.
+
+\subsubsection{Ottimizzazione basata sui costi}
+L'ottimizzazione basata sui costi seleziona il ``miglior'' piano di esecuzione valutandone il costo. In particolare sceglie:
+\begin{itemize}
+    \item il miglior \textbf{metodo di accesso} per ogni tabella;
+    \item il miglior \textbf{algoritmo} per ogni operatore relazionale tra le alternative disponibili.
+\end{itemize}
+A ogni blocco dell'espressione algebrica si associa un costo: alla lettura di una tabella il costo stimato per leggere i dati da disco, a un join il costo del metodo scelto, e così via. La scelta si basa su un \textbf{modello di costo} dei metodi di accesso e degli algoritmi, che usa i \textbf{profili dei dati} (statistiche); infine viene generato il codice che implementa la strategia migliore.
+
+L'output di questa fase è:
+\begin{itemize}
+    \item il \textbf{programma di accesso} in formato eseguibile, che sfrutta le strutture interne del DBMS;
+    \item l'\textbf{insieme delle dipendenze}, cioè le condizioni da cui dipende la validità del piano: ad esempio l'esistenza di un indice.
+\end{itemize}
+Il piano generato viene poi eseguito dal sistema.
+
+\subsection{Modalità di esecuzione}
+\begin{itemize}
+    \item \textbf{Compile and go}: compilazione ed esecuzione immediata dell'istruzione. Il piano non viene memorizzato e quindi le dipendenze non servono. È la modalità più usata: il piano generato serve solo per la query considerata.
+    \item \textbf{Compile and store}: il piano di accesso viene memorizzato nella base di dati insieme alle sue dipendenze ed è eseguito su richiesta. Va ricompilato quando cambia la struttura dei dati. Il piano è legato alle dipendenze e alla distribuzione dei dati: questa modalità si può usare quando si è certi che la query venga eseguita in un intervallo di tempo in cui la base di dati non cambia in modo significativo, perché altrimenti la query verrebbe eseguita con il piano memorizzato, che potrebbe non essere più quello ottimale.
+\end{itemize}
+
+\section{Ottimizzazione algebrica}
+L'ottimizzazione algebrica si basa su \textbf{trasformazioni di equivalenza}.
+
+\begin{definizione}
+Due espressioni relazionali sono \textbf{equivalenti} se producono lo stesso risultato per qualunque istanza della base di dati.
+\end{definizione}
+
+Le trasformazioni interessanti sono quelle che:
+\begin{itemize}
+    \item \textbf{riducono la dimensione del risultato intermedio} da memorizzare;
+    \item preparano un'espressione all'applicazione di una trasformazione che riduce la dimensione del risultato intermedio.
+\end{itemize}
+
+\paragraph{Notazione.} \(\sigma_F(E)\) indica la \textbf{selezione} con predicato \(F\) sull'espressione \(E\) (ad esempio \(F\) = ``provincia uguale a Torino''); \(\pi_X(E)\) indica la \textbf{proiezione} sugli attributi \(X\), che in SQL corrisponde alla clausola \texttt{SELECT} (\texttt{SELECT Nome, Cognome FROM Studenti} proietta la tabella sui soli attributi nome e cognome); \(E_1 \bowtie_p E_2\) indica il \textbf{join} con predicato \(p\).
+
+\subsection{Le trasformazioni}
+
+\paragraph{1. Atomizzazione della selezione.}
+\[
+\sigma_{F_1 \wedge F_2}(E) \equiv \sigma_{F_2}(\sigma_{F_1}(E)) \equiv \sigma_{F_1}(\sigma_{F_2}(E))
+\]
+Due predicati in AND (ad esempio provincia uguale a Torino e anno di nascita uguale a 2004) si possono applicare insieme oppure con due selezioni in cascata, in qualunque ordine, ottenendo lo stesso risultato. Per semplicità si applicano di solito direttamente in AND.
+
+\paragraph{2. Proiezioni in cascata.}
+\[
+\pi_X(E) \equiv \pi_X(\pi_{X,Y}(E))
+\]
+Proiettare su \(X\) equivale a proiettare prima su un insieme più ampio \(X, Y\) e poi su \(X\). Nella pratica si proietta direttamente sugli attributi di interesse.
+
+\paragraph{3. Anticipo della selezione rispetto al join (\textit{pushing selection down}).}
+\[
+\sigma_F(E_1 \bowtie E_2) \equiv E_1 \bowtie \sigma_F(E_2)
+\]
+dove \(F\) è un predicato sui soli attributi di \(E_2\). La selezione individua un sottoinsieme delle tuple e quindi \textbf{riduce la cardinalità}: va applicata sempre il prima possibile, prima del join, direttamente in fase di lettura della tabella. Ad esempio, se l'attributo \texttt{Grade} di una tabella di studenti assume valori tra 0 e 100 e interessano solo gli studenti con \(\texttt{Grade} = 95\), conviene applicare il predicato già durante la lettura della tabella, così che alle operazioni successive arrivino solo i pochi record di interesse.
+
+\paragraph{4. Anticipo della proiezione rispetto al join.}
+\[
+\pi_L(E_1 \bowtie_p E_2) \equiv \pi_L\big(\pi_{L_1, J}(E_1) \bowtie_p \pi_{L_2, J}(E_2)\big)
+\]
+dove
+\begin{itemize}
+    \item \(L_1 = L - \text{Schema}(E_2)\), cioè gli attributi di \(L\) che provengono da \(E_1\);
+    \item \(L_2 = L - \text{Schema}(E_1)\), cioè gli attributi di \(L\) che provengono da \(E_2\);
+    \item \(J\) è l'insieme degli attributi necessari per valutare il predicato di join \(p\).
+\end{itemize}
+Prima del join ogni operando può essere proiettato sui soli attributi che servono al risultato finale e al join stesso.
+
+\paragraph{5. Derivazione del join dal prodotto cartesiano.}
+\[
+\sigma_F(E_1 \times E_2) \equiv E_1 \bowtie_F E_2
+\]
+dove il predicato \(F\) mette in relazione solo attributi di \(E_1\) e di \(E_2\). Il join è infatti un operatore derivato: è un prodotto cartesiano su cui si applica una condizione di selezione. Nella pratica si scrive direttamente il join.
+
+\paragraph{6. Distribuzione della selezione rispetto all'unione.}
+\[
+\sigma_F(E_1 \cup E_2) \equiv \sigma_F(E_1) \cup \sigma_F(E_2)
+\]
+
+\paragraph{7. Distribuzione della selezione rispetto alla differenza.}
+\[
+\sigma_F(E_1 - E_2) \equiv \sigma_F(E_1) - \sigma_F(E_2) \equiv \sigma_F(E_1) - E_2
+\]
+
+\paragraph{8. Distribuzione della proiezione rispetto all'unione.}
+\[
+\pi_X(E_1 \cup E_2) \equiv \pi_X(E_1) \cup \pi_X(E_2)
+\]
+La proiezione \textbf{non} si può invece distribuire in generale rispetto alla differenza:
+\[
+\pi_X(E_1 - E_2) \not\equiv \pi_X(E_1) - \pi_X(E_2)
+\]
+Questa equivalenza vale \textbf{solo} se \(X\) include la chiave primaria, o un insieme di attributi con le stesse proprietà (unico e non nullo).
+
+\begin{osservazione}
+Alcuni operatori richiedono la compatibilità degli schemi degli operandi; uno di questi è la differenza, che in SQL si esprime con \texttt{NOT IN} o \texttt{NOT EXISTS}. Per applicare in algebra la differenza tra due insiemi, questi vanno prima proiettati sull'attributo o sugli attributi comuni; altrimenti l'operatore non si può applicare. Negli esercizi questa operazione viene spesso rappresentata con l'\textbf{anti-join}, che ha a che fare proprio con la differenza.
+\end{osservazione}
+
+\paragraph{9. Altre proprietà.}
+\begin{align*}
+\sigma_{F_1 \vee F_2}(E) &\equiv \sigma_{F_1}(E) \cup \sigma_{F_2}(E)\\
+\sigma_{F_1 \wedge F_2}(E) &\equiv \sigma_{F_1}(E) \cap \sigma_{F_2}(E)
+\end{align*}
+
+\paragraph{10. Distribuzione del join rispetto all'unione.}
+\[
+E \bowtie (E_1 \cup E_2) \equiv (E \bowtie E_1) \cup (E \bowtie E_2)
+\]
+Tutti gli operatori binari sono \textbf{commutativi e associativi, tranne la differenza}.
+
+\subsection{Esempio di ottimizzazione algebrica}
+Si considerino le tabelle
+\begin{center}
+\texttt{EMP(Emp\#, \dots, Dept\#, Salary)} \qquad \texttt{DEPT(Dept\#, DName, \dots)}
+\end{center}
+e la query
+\begin{lstlisting}[language=SQL]
+SELECT DISTINCT DName
+FROM EMP, DEPT
+WHERE EMP.Dept# = DEPT.Dept#
+  AND Salary > 1000;
+\end{lstlisting}
+
+La traduzione diretta in algebra relazionale è
+\[
+\pi_{\text{DName}}\big(\sigma_{\text{EMP.Dept\#} = \text{DEPT.Dept\#} \,\wedge\, \text{Salary} > 1000}(\text{EMP} \times \text{DEPT})\big)
+\]
+Applicando la \textbf{proprietà 1} (atomizzazione della selezione) si separano i due predicati:
+\[
+\pi_{\text{DName}}\big(\sigma_{\text{Salary} > 1000}(\sigma_{\text{EMP.Dept\#} = \text{DEPT.Dept\#}}(\text{EMP} \times \text{DEPT}))\big)
+\]
+Con la \textbf{proprietà 5} la selezione sul predicato di join applicata al prodotto cartesiano diventa un join:
+\[
+\pi_{\text{DName}}\big(\sigma_{\text{Salary} > 1000}(\text{EMP} \bowtie \text{DEPT})\big)
+\]
+Con la \textbf{proprietà 3} la selezione, che riguarda solo attributi di \texttt{EMP}, viene anticipata rispetto al join:
+\[
+\pi_{\text{DName}}\big(\sigma_{\text{Salary} > 1000}(\text{EMP}) \bowtie \text{DEPT}\big)
+\]
+Infine con le \textbf{proprietà 2 e 4} si anticipano le proiezioni: da \texttt{EMP} serve solo \texttt{Dept\#} (per il join), da \texttt{DEPT} servono \texttt{Dept\#} (per il join) e \texttt{DName} (per il risultato):
+\[
+\pi_{\text{DName}}\big(\pi_{\text{Dept\#}}(\sigma_{\text{Salary} > 1000}(\text{EMP})) \bowtie \pi_{\text{Dept\#},\,\text{DName}}(\text{DEPT})\big)
+\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/17_DBMS_ottimizzazione delle query/images/example_query_tree.png}
+    \caption{Albero finale della query dell'esempio.}
+    \label{fig:oq_query_tree}
+\end{figure}
+
+L'espressione finale si può rappresentare come \textbf{albero} (Figura~\ref{fig:oq_query_tree}); l'algebra relazionale si può scrivere anche in linea, ma la rappresentazione ad albero è più immediata da interpretare. L'albero si legge \textbf{dal basso verso l'alto}, e la prima operazione è sempre la lettura delle tabelle: si legge \texttt{EMP}, si applica la selezione \(\text{Salary} > 1000\) e si proietta su \texttt{Dept\#}; si legge \texttt{DEPT} e si proietta su \texttt{Dept\#} e \texttt{DName}; si esegue il join e infine la proiezione su \texttt{DName}.
+
+\begin{osservazione}
+Quando si disegna un operatore di join, semi-join o anti-join, conviene scrivere sotto di esso l'attributo su cui viene eseguito. È utile sia per ragionare sulle cardinalità dei diversi blocchi, sia per valutare quali metodi sono più efficaci per eseguire l'operazione.
+\end{osservazione}
+
+Le cardinalità delle tabelle dell'esempio sono:
+\begin{itemize}
+    \item \(\text{Card}(\text{EMP}) \approx 10\,000\);
+    \item \(\text{Card}(\text{DEPT}) \approx 100\);
+    \item \(\text{Card}(\text{EMP where Salary} > 1000) \approx 50\).
+\end{itemize}
+Grazie all'anticipo della selezione, al join arrivano circa 50 tuple di \texttt{EMP} invece di 10\,000, e il risultato intermedio da memorizzare è molto più piccolo.
+
+\section{Ottimizzazione basata sui costi}
+L'ottimizzazione basata sui costi si fonda su:
+\begin{itemize}
+    \item i \textbf{profili dei dati} (\textit{data profiles}): informazioni statistiche che descrivono la distribuzione dei dati nelle tabelle e nelle espressioni relazionali intermedie;
+    \item \textbf{formule di costo approssimate} per le operazioni di accesso, che permettono di valutare il costo delle diverse alternative per eseguire un operatore relazionale.
+\end{itemize}
+Le statistiche sintetizzano e caratterizzano le distribuzioni dei dati e vengono usate per applicare le funzioni di costo, che associano un costo a ogni nodo della rappresentazione algebrica.
+
+\subsection{Profili delle tabelle}
+I profili contengono informazioni quantitative sulle caratteristiche di tabelle e colonne:
+\begin{itemize}
+    \item la \textbf{cardinalità} (numero di tuple) di ogni tabella \(T\), stimata anche per le espressioni relazionali intermedie. Negli esercizi è sempre indicata, tipicamente come ordine di grandezza (\(10^3\), \(10^5\), \(10^8\) \dots);
+    \item la \textbf{dimensione in byte} delle tuple di \(T\);
+    \item la dimensione in byte di ogni attributo \(A_j\) di \(T\). Queste due statistiche sono usate dal DBMS, ma per semplicità non vengono considerate negli esercizi;
+    \item il \textbf{numero di valori distinti} di ogni attributo in \(T\), cioè la cardinalità del \textbf{dominio attivo} dell'attributo;
+    \item il \textbf{valore minimo e massimo} di ogni attributo \(A_j\) in \(T\).
+\end{itemize}
+
+Il numero di valori distinti caratterizza la distribuzione dei valori. Se in una tabella di 1000 record l'attributo regione di provenienza assume 20 valori distinti e si ipotizza una distribuzione uniforme, un predicato \(\text{Regione} = x\) ha un \textbf{fattore di riduzione} pari a \(1/20\): la selezione restituisce \(1000/20 = 50\) tuple. Il valore minimo e massimo permettono invece di stimare, con le informazioni disponibili, il numero di record che soddisfano un predicato di intervallo.
+
+I profili delle tabelle:
+\begin{itemize}
+    \item sono memorizzati nel \textbf{dizionario dei dati}, in tabelle gestite dal DBMS che si possono anche interrogare con query SQL, ad esempio per capire perché l'ottimizzatore sceglie di leggere una tabella tramite un indice oppure con una lettura sequenziale;
+    \item vanno \textbf{aggiornati periodicamente}, rianalizzando i dati delle tabelle con il comando di aggiornamento delle statistiche (\textit{update statistics}), altrimenti l'intero processo di ottimizzazione viene in parte invalidato;
+    \item il comando è eseguito \textbf{su richiesta}: aggiornarli immediatamente durante l'esecuzione delle transazioni sovraccaricherebbe il sistema.
+\end{itemize}
+
+\subsection{Stima della cardinalità della selezione}
+I profili servono a stimare la dimensione delle espressioni relazionali intermedie. Per l'operatore di selezione con predicato di uguaglianza:
+\[
+\text{Card}(\sigma_{A_i = v}(T)) \approx \frac{\text{Card}(T)}{\text{Val}(A_i \text{ in } T)}
+\]
+dove
+\begin{itemize}
+    \item \(\text{Card}(T)\) è il numero di tuple della tabella \(T\);
+    \item \(\text{Val}(A_i \text{ in } T)\) è il numero di valori distinti dell'attributo \(A_i\) in \(T\) (dominio attivo);
+    \item \(v\) è il valore costante del predicato.
+\end{itemize}
+La formula vale \textbf{solo nell'ipotesi di distribuzione uniforme}. È esattamente il ragionamento dell'esempio precedente: \(\text{Card}(T) = 1000\), \(\text{Val}(\text{Regione}) = 20\), quindi il predicato \(\text{Regione} = \text{Torino}\) seleziona circa \(1000/20 = 50\) tuple.
+
+\section{Operatori di accesso}
+
+\subsection{L'albero della query}
+L'espressione relazionale è rappresentata internamente come \textbf{albero della query} (come in Figura~\ref{fig:oq_query_tree}):
+\begin{itemize}
+    \item le \textbf{foglie} corrispondono alle strutture fisiche: tabelle e indici;
+    \item i \textbf{nodi intermedi} sono operazioni sui dati supportate dalle strutture fisiche: scansione, join, group by, ordinamento.
+\end{itemize}
+La rappresentazione algebrica dice quali operazioni fare, non come farle. Per passare dalla rappresentazione algebrica al piano di esecuzione bisogna associare a ogni nodo un \textbf{metodo}. Selezioni e proiezioni applicate direttamente a una tabella vengono eseguite durante la lettura: la lettura, la selezione e la proiezione formano un unico nodo a cui va associato un metodo di accesso ai dati; al nodo di join va associato il metodo con cui eseguire il join, e così via.
+
+\paragraph{Più istanze della stessa tabella.} Una query può contenere più istanze della stessa tabella, ad esempio in una query annidata:
+\begin{lstlisting}[language=SQL]
+SELECT *
+FROM Studenti
+WHERE Matricola IN (SELECT Matricola
+                    FROM Studenti, Corsi, Docenti
+                    WHERE ...);
+\end{lstlisting}
+La tabella \texttt{Studenti} viene letta sia nella query esterna sia in quella interna. Istanze diverse della stessa tabella sono considerate come \textbf{tabelle diverse}: ogni istanza corrisponde a una foglia dell'albero e a una propria operazione di I/O, e le due letture possono anche avvenire con metodi diversi, perché la tabella può servire a recuperare informazioni diverse.
+
+\subsection{Scansione sequenziale}
+La \textbf{scansione sequenziale} esegue un accesso sequenziale a tutte le tuple di una tabella; è detta anche \textbf{full table scan}. Durante la scansione si possono eseguire:
+\begin{itemize}
+    \item la \textbf{proiezione}, che scarta le colonne non necessarie: se serve solo la matricola, non ha senso portarsi dietro gli altri attributi;
+    \item la \textbf{selezione su un predicato semplice} (\(A_i = v\)): un record che non soddisfa le condizioni della query è inutile caricarlo nelle operazioni successive;
+    \item l'\textbf{ordinamento} in base a una lista di attributi;
+    \item \textbf{inserimenti, aggiornamenti e cancellazioni}.
+\end{itemize}
+In alternativa, una tabella si può leggere tramite un indice: leggendo solo l'indice, se è coprente, oppure leggendo l'indice e poi accedendo alla tabella.
+
+\subsection{Ordinamento}
+L'ordinamento è un'operazione onerosa. Si usano algoritmi classici dell'informatica, ad esempio il \textit{quick sort}, ed è rilevante la \textbf{dimensione dei dati}:
+\begin{itemize}
+    \item se i dati possono essere caricati in memoria principale, si usa un ordinamento in memoria (\textit{memory sort});
+    \item se i dati sono troppi, serve un ordinamento su disco (\textit{sort on disk}), che comporta operazioni di scambio con il disco.
+\end{itemize}
+
+\subsection{Valutazione dei predicati}
+Se disponibile, la valutazione di un predicato può sfruttare l'\textbf{accesso tramite indice} (B\(^+\)-Tree, hash o bitmap). L'ottimizzatore può usare un indice solo se esiste: non lo crea automaticamente, ci deve essere una richiesta esplicita di creazione. Esistono però indici creati dal sistema: Oracle, ad esempio, crea automaticamente un indice secondario sulla chiave primaria di ogni tabella. Essendo secondario, nelle foglie ci sono i puntatori: può servire per una lettura ordinata o per conteggi che coinvolgono solo la chiave indicizzata.
+
+Il metodo di accesso tramite indice dipende dal tipo di predicato:
+\begin{itemize}
+    \item per un \textbf{predicato di uguaglianza semplice} \(A_i = v\) sono adatti l'indice hash, il B\(^+\)-Tree e il bitmap (quest'ultimo se l'attributo è categorico con pochi valori);
+    \item per un \textbf{predicato di intervallo} \(v_1 \le A_i \le v_2\) (ad esempio anno di nascita compreso tra 2000 e 2005) è adatto \textbf{solo il B\(^+\)-Tree};
+    \item per predicati con \textbf{selettività limitata}, cioè che selezionano molte tuple, è meglio la scansione completa della tabella; se disponibile, si può considerare l'indice bitmap.
+\end{itemize}
+Quando si crea un indice l'utente non ne specifica il tipo: la struttura è scelta dal sistema, mentre il metodo di lettura dei dati è scelto dall'ottimizzatore in base alla distribuzione dei dati e al tipo di query.
+
+\subsubsection{B\texorpdfstring{\(^+\)}{+}-Tree e bitmap a confronto}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/17_DBMS_ottimizzazione delle query/images/bplustree_vs_bitmap.png}
+    \caption{Spazio su disco occupato da un indice B-Tree e da un indice bitmap al variare del numero di valori distinti \(NK\) dell'attributo indicizzato (fonte: Golfarelli, Rizzi, \textit{Data warehouse, teoria e pratica della progettazione}, McGraw Hill 2006).}
+    \label{fig:oq_btree_vs_bitmap}
+\end{figure}
+
+La Figura~\ref{fig:oq_btree_vs_bitmap} confronta lo spazio su disco richiesto dai due tipi di indice. Indicando con \(NR\) il numero di record della tabella e con \(NK\) il numero di valori distinti dell'attributo indicizzato:
+\begin{align*}
+\text{B-Tree:} &\quad NR \times \text{Len}(\text{Pointer})\\
+\text{Bitmap:} &\quad NR \times NK \times 1 \text{ bit}
+\end{align*}
+con \(\text{Len}(\text{Pointer}) = 4 \times 8 = 32\) bit. Lo spazio del B-Tree non dipende da \(NK\) (retta orizzontale nel grafico), perché per ogni record si memorizza un puntatore; lo spazio del bitmap cresce linearmente con \(NK\), perché la matrice ha una colonna per ogni valore distinto. Le due rette si incrociano quando \(NK \times 1 \text{ bit} = 32\) bit, cioè per \(NK = 32\): con meno di 32 valori distinti il bitmap occupa meno spazio del B-Tree, con più valori ne occupa di più. È la ragione per cui il bitmap è adatto ad attributi con dominio di cardinalità limitata.
+
+\subsubsection{Congiunzione di predicati}
+Per una congiunzione di predicati \(A_i = v_1 \wedge A_j = v_2\):
+\begin{itemize}
+    \item si valuta \textbf{per primo il predicato più selettivo}, leggendo la tabella tramite l'indice;
+    \item poi si valutano gli altri predicati sul risultato intermedio.
+\end{itemize}
+Ad esempio, si consideri una query con un predicato sull'anno di nascita e uno sulla regione di provenienza. Gli studenti hanno anni di nascita molto simili, mentre la regione di provenienza ha più variabilità: se l'attributo regione ha 20 valori distinti e la query ne seleziona uno solo, il predicato sulla regione (ad esempio \(\text{Regione} = \text{Abruzzo}\)) è più selettivo di quello sull'anno di nascita. Conviene allora calcolare separatamente il fattore di riduzione dei due predicati; anche dovendo scegliere su quale attributo creare un indice, conviene crearlo su quello più selettivo. Accedendo all'indice si recuperano pochi indirizzi e si leggono dalla tabella solo le tuple corrispondenti. Applicando per primo il predicato meno selettivo si dovrebbero invece leggere dalla tabella molti più record, che in parte verrebbero scartati in seguito. In generale, se si possono ridurre subito i record lo si deve fare, perché questo riduce il costo di tutte le operazioni successive.
+
+\textbf{Ottimizzazione}: se sono disponibili indici su più attributi del predicato, si calcola prima l'\textbf{intersezione delle bitmap o dei RID} provenienti dagli indici disponibili; poi si legge la tabella e si valutano i predicati rimanenti.
+
+\begin{esempio}[Valutazione di una congiunzione con indici bitmap]
+Quali studentesse residenti in Piemonte sono esonerate dal pagamento delle tasse di iscrizione? La tabella degli studenti è riportata in Tabella~\ref{tab:oq_studenti}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cccc}
+        \toprule
+        RID & Gender & Exempt & Region \\
+        \midrule
+        1 & M & Y & Piemonte \\
+        2 & F & Y & Liguria \\
+        3 & M & N & Puglia \\
+        4 & M & N & Sicilia \\
+        5 & F & Y & Piemonte \\
+        \bottomrule
+    \end{tabular}
+    \caption{Tabella degli studenti dell'esempio.}
+    \label{tab:oq_studenti}
+\end{table}
+
+Gli attributi coinvolti sono categorici con pochi valori, quindi gli indici più promettenti sono i bitmap. Da ciascun indice si estrae la colonna corrispondente al valore richiesto dalla query (Tabella~\ref{tab:oq_bitmap_and}): la colonna \(\text{Gender} = \text{F}\), la colonna \(\text{Exempt} = \text{Y}\) e la colonna \(\text{Region} = \text{Piemonte}\). Ogni indice bitmap resta una matrice con una colonna per ogni valore del dominio; i vettori della tabella sono le sole colonne di interesse, riportate in forma compatta.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cccc|c}
+        \toprule
+        RID & Gender = F & Exempt = Y & Region = Piemonte & AND \\
+        \midrule
+        1 & 0 & 1 & 1 & 0 \\
+        2 & 1 & 1 & 0 & 0 \\
+        3 & 0 & 0 & 0 & 0 \\
+        4 & 0 & 0 & 0 & 0 \\
+        5 & 1 & 1 & 1 & \textbf{1} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Colonne estratte dai tre indici bitmap e loro AND bit a bit.}
+    \label{tab:oq_bitmap_and}
+\end{table}
+
+Con l'AND bit a bit dei tre vettori si individuano subito i RID che soddisfano la query: solo la tupla con \textbf{RID 5}.
+\end{esempio}
+
+\subsubsection{Disgiunzione di predicati}
+Per una disgiunzione di predicati \(A_i = v_1 \vee A_j = v_2\), l'accesso tramite indice si può sfruttare \textbf{solo se tutti i predicati sono supportati da un indice}; altrimenti si esegue una scansione completa della tabella, che serve comunque per valutare il predicato non indicizzato.
+
+\section{Il join}
+Il join è un'operazione \textbf{critica} per un DBMS relazionale:
+\begin{itemize}
+    \item il collegamento tra le tabelle è basato su \textbf{valori} invece che su puntatori;
+    \item la dimensione del risultato intermedio è tipicamente \textbf{maggiore della tabella più piccola}.
+\end{itemize}
+
+Esistono diversi algoritmi di join, efficaci in condizioni diverse; la scelta è fatta dall'ottimizzatore:
+\begin{itemize}
+    \item nested loop;
+    \item merge scan join;
+    \item hash join;
+    \item bitmapped join.
+\end{itemize}
+
+Il join è un operatore binario. Alcuni metodi sono \textbf{simmetrici}, per cui \(A \bowtie B\) ha lo stesso costo di \(B \bowtie A\); altri non lo sono, e in quel caso bisogna decidere anche il ruolo delle due tabelle. Se la query contiene tre o più tabelle, bisogna decidere anche l'\textbf{ordine} con cui eseguire i join: ad esempio \((A \bowtie B) \bowtie C\) oppure un'altra combinazione, a seconda delle tabelle e degli attributi che hanno in comune.
+
+\subsection{Nested loop}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/17_DBMS_ottimizzazione delle query/images/nested_loop.png}
+    \caption{Nested loop: per ogni tupla della tabella esterna (\textit{outer}) si scandisce la tabella interna (\textit{inner}) cercando le tuple con lo stesso valore dell'attributo di join \(A\).}
+    \label{fig:oq_nested_loop}
+\end{figure}
+
+Nel \textbf{nested loop} (Figura~\ref{fig:oq_nested_loop}) le due tabelle hanno ruoli diversi: la \textbf{tabella esterna} (\textit{outer table}) e la \textbf{tabella interna} (\textit{inner table}).
+\begin{itemize}
+    \item Sulla tabella esterna si esegue \textbf{una sola scansione completa} (\textit{external scan}).
+    \item Per ogni tupla della tabella esterna si esegue una \textbf{scansione completa della tabella interna} (\textit{internal scan}), oppure un accesso diretto (\textit{direct scan}), cercando i valori corrispondenti dell'attributo di join: nel risultato si includono tutte e sole le coppie di tuple che soddisfano la condizione di join. In figura, la tupla esterna con valore \(a\) viene confrontata con le tuple interne e si accoppia con le tre che hanno valore \(a\).
+    \item È detto anche metodo ``\textbf{a forza bruta}'' (\textit{brute force}).
+\end{itemize}
+
+È efficiente quando:
+\begin{itemize}
+    \item la tabella interna è \textbf{piccola e sta in memoria}: la scansione interna è ottimizzata. La tabella interna viene caricata in memoria principale e letta tante volte quante sono le tuple esterne: se la sua dimensione supera lo spazio disponibile in memoria, l'operazione richiede continui scambi con il disco e il join diventa troppo lento;
+    \item l'\textbf{attributo di join della tabella interna è indicizzato}: si esegue una scansione tramite indice.
+\end{itemize}
+
+\textbf{Costo}: il nested loop \textbf{non è simmetrico}. Il costo dipende da quale tabella assume il ruolo di tabella interna: \(A\) nested loop \(B\) può avere un costo diverso da \(B\) nested loop \(A\). La tabella interna deve essere sempre la \textbf{più piccola}. Il nested loop si usa quando una tabella è grande e l'altra piccola, possibilmente con almeno due ordini di grandezza di differenza: la piccola assume il ruolo di inner e la grande di outer.
+
+\subsection{Merge scan}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/17_DBMS_ottimizzazione delle query/images/merge_scan.png}
+    \caption{Merge scan: le due tabelle, ordinate sull'attributo di join \(A\), vengono scandite in parallelo (\textit{left scan} e \textit{right scan}).}
+    \label{fig:oq_merge_scan}
+\end{figure}
+
+Nel \textbf{merge scan} (merge join, Figura~\ref{fig:oq_merge_scan}):
+\begin{itemize}
+    \item \textbf{entrambe le tabelle sono ordinate} sugli attributi di join;
+    \item le due tabelle vengono \textbf{scandite in parallelo};
+    \item le coppie di tuple vengono generate in corrispondenza dei valori uguali. In figura le due tuple della tabella sinistra con valore \(b\) si accoppiano con la tupla della tabella destra con valore \(b\): per ogni valore si considera solo l'intorno di tuple con lo stesso valore dell'attributo di join.
+\end{itemize}
+
+Il metodo è efficace perché non si confronta ogni tupla con tutte le tuple dell'altra tabella, come nel nested loop, ma solo con la porzione locale dell'altra tabella con valori uguali: grazie all'ordinamento si sa quando interrompere la scansione della seconda tabella e quando avanzare sulla prima. Non si eseguono quindi \(n\) scansioni di una delle tabelle.
+
+\textbf{Costo}:
+\begin{itemize}
+    \item il merge scan è \textbf{simmetrico}, perché entrambe le tabelle vanno ordinate;
+    \item richiede l'\textbf{ordinamento di entrambe le tabelle}, che è il suo potenziale collo di bottiglia: l'ordinamento è oneroso e, per tabelle grandi, va fatto su disco;
+    \item l'ordinamento si può evitare se le tabelle arrivano già ordinate:
+    \begin{itemize}
+        \item perché sono state ordinate da un'\textbf{operazione precedente}: ad esempio una group by sulla matricola, eseguita con un metodo che restituisce un risultato ordinato, seguita dal join con la tabella degli studenti sulla matricola per recuperarne il nome;
+        \item perché sono lette tramite un \textbf{indice clustered} sugli attributi di join;
+        \item oppure, se esiste un indice secondario B\(^+\)-Tree sull'attributo di join, perché si accede all'indice e si leggono selettivamente le tuple della tabella nell'ordine dei valori nel B\(^+\)-Tree. C'è un costo aggiuntivo, perché si legge l'indice e poi si accede alle tuple, ma si evita l'ordinamento.
+    \end{itemize}
+    Avere l'albero della query con l'attributo di join indicato aiuta: guardando l'operazione precedente si capisce se il dato arriva già ordinato. Se non ci si trova in nessuna di queste condizioni, prima del merge join le tabelle vanno ordinate.
+\end{itemize}
+
+Il merge scan era \textbf{più usato in passato} (in Oracle è stato per molti anni il metodo più efficiente): è efficiente per \textbf{tabelle grandi}, perché le tabelle ordinate possono essere memorizzate su disco, e funziona bene quando le due tabelle hanno \textbf{dimensioni simili}: l'ordinamento ha un costo, ma una volta ordinate si leggono meno blocchi e si riduce l'I/O. Va considerato quando le tabelle hanno dimensioni simili e potenzialmente una delle due arriva già ordinata.
+
+\subsection{Hash join}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/17_DBMS_ottimizzazione delle query/images/hash_join.png}
+    \caption{Hash join: la stessa funzione hash, applicata all'attributo di join di entrambe le tabelle, distribuisce le tuple in bucket corrispondenti, e il join si esegue bucket per bucket.}
+    \label{fig:oq_hash_join}
+\end{figure}
+
+Nell'\textbf{hash join} (Figura~\ref{fig:oq_hash_join}):
+\begin{itemize}
+    \item si applica la \textbf{stessa funzione hash} agli attributi di join di entrambe le tabelle;
+    \item le tuple che devono essere unite finiscono negli \textbf{stessi bucket}; si generano collisioni quando tuple con valori diversi dell'attributo ottengono lo stesso risultato della funzione hash (in figura il bucket con \(d, e\) a sinistra corrisponde al bucket con \(e, m\) a destra);
+    \item in ciascun bucket si esegue un \textbf{ordinamento e join locale}.
+\end{itemize}
+Suddividendo i dati in bucket il problema viene spezzato: non si considerano tutte le combinazioni come in un prodotto cartesiano, ma il join avviene solo localmente tra bucket corrispondenti. È una tecnica di join \textbf{molto veloce}, efficace anche con tabelle molto grandi; oggi in Oracle è il metodo più efficace e quello scelto prevalentemente. Si usa quando le tabelle sono grandi e i dati non sono ordinati.
+
+\subsection{Bitmapped join}
+
+\subsubsection{Indice bitmapped join}
+Il \textbf{bitmapped join index} è una matrice di bit che \textbf{precalcola il join} tra due tabelle \(A\) e \(B\):
+\begin{itemize}
+    \item una \textbf{colonna} per ogni RID della tabella \(A\);
+    \item una \textbf{riga} per ogni RID della tabella \(B\);
+    \item la posizione \((i, j)\) vale 1 se la tupla con RID \(j\) in \(A\) fa join con la tupla con RID \(i\) in \(B\), e 0 altrimenti.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ccccc}
+        \toprule
+        RID & 1 & 2 & \dots & \(n\) \\
+        \midrule
+        1 & 0 & 0 & \dots & 1 \\
+        2 & 0 & 1 & \dots & 0 \\
+        3 & 0 & 0 & \dots & 1 \\
+        4 & \textbf{1} & 0 & \dots & 0 \\
+        \dots & \dots & \dots & \dots & 0 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Struttura di un indice bitmapped join: sulle colonne i RID di \(A\), sulle righe i RID di \(B\). L'1 in posizione \((4, 1)\) indica che la tupla 1 di \(A\) fa join con la tupla 4 di \(B\).}
+    \label{tab:oq_bitmapped_join_index}
+\end{table}
+
+Gli \textbf{aggiornamenti possono essere lenti}, perché la matrice va mantenuta. Inoltre serve un indice per ogni coppia di tabelle da unire.
+
+\subsubsection{Uso nelle query OLAP}
+Il bitmapped join è usato tipicamente nelle \textbf{query OLAP}, che uniscono diverse tabelle con una grande tabella centrale: ad esempio la tabella degli esami unita alle tabelle degli studenti e dei corsi. In un data warehouse il join più comune è quello tra la tabella dei fatti, con moltissimi record, e una tabella dimensionale, con pochi record: avendo il join precalcolato si evita una lettura molto onerosa della tabella dei fatti.
+\begin{itemize}
+    \item Sfrutta uno o più indici bitmapped join, \textbf{uno per ogni coppia di tabelle} unite.
+    \item L'accesso alla grande tabella centrale è l'\textbf{ultimo passo}.
+    \item Le query complesse possono sfruttare insieme gli indici bitmapped join e gli \textbf{indici bitmap per i predicati sulle singole tabelle}.
+\end{itemize}
+
+Si pensi, ad esempio, a una query che calcola l'incasso delle vendite per ogni coppia città--mese, considerando solo i negozi in Piemonte e i prodotti di una categoria Z: ci sono due predicati di selezione su due tabelle dimensionali diverse, su attributi a cardinalità limitata, che possono avere un indice bitmap (sulla categoria del prodotto e sulla regione del negozio). Nelle query di SQL esteso, infatti, la clausola \texttt{WHERE} contiene predicati su attributi dimensionali con pochi valori e la \texttt{FROM} contiene join tra le dimensioni e la tabella dei fatti. Per ognuna di queste condizioni si ottiene un vettore; i vettori si combinano per ottenere i RID della tabella dei fatti che soddisfano tutte le condizioni. Il prezzo è dover creare molti indici, ma se la tabella dei fatti ha milioni di record conviene avere queste strutture accessorie piuttosto che leggerla ogni volta. L'uso combinato di bitmap join index e indici bitmap è lo strumento più usato nei sistemi di data warehouse.
+
+\begin{esempio}[Bitmapped join]
+Si vuole il voto medio degli studenti di genere maschile negli esami dei corsi del primo anno della laurea magistrale. Le tabelle sono
+\begin{center}
+\texttt{STUDENT(Reg\#, SName, Gender)}\\
+\texttt{COURSE(Course\#, CName, CourseYear)}\\
+\texttt{EXAM(Reg\#, Course\#, Date, Grade)}
+\end{center}
+e la query è
+\begin{lstlisting}[language=SQL]
+SELECT AVG(Grade)
+FROM STUDENT S, EXAM E, COURSE C
+WHERE E.Reg# = S.Reg#
+  AND E.Course# = C.Course#
+  AND CourseYear = '1M'
+  AND Gender = 'M';
+\end{lstlisting}
+Ci sono tre tabelle e due predicati di selezione in AND su attributi categorici con dominio limitato (l'anno di corso e il genere).
+
+\textbf{Passo 1: corsi del primo anno.} Si considera la parte della query che riguarda \texttt{EXAM} e \texttt{COURSE} (join su \texttt{Course\#} e predicato \(\text{CourseYear} = \text{'1M'}\)). Dall'indice bitmap sull'attributo \texttt{CourseYear} (Tabella~\ref{tab:oq_bitmap_courseyear}) si estrae la colonna del valore \texttt{1M}: valgono 1 i RID 1 e 4, cioè i corsi del primo anno.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ccccc}
+        \toprule
+        RID & \dots & \textbf{1M} & \dots & \dots \\
+        \midrule
+        1 & 0 & \textbf{1} & \dots & 0 \\
+        2 & 0 & 0 & \dots & 0 \\
+        3 & 0 & 0 & \dots & 1 \\
+        4 & 0 & \textbf{1} & \dots & 0 \\
+        5 & 1 & 0 & \dots & 0 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Indice bitmap sull'attributo \texttt{CourseYear} della tabella \texttt{COURSE}: la colonna \texttt{1M} individua i RID 1 e 4.}
+    \label{tab:oq_bitmap_courseyear}
+\end{table}
+
+\textbf{Passo 2: esami di quei corsi.} Nell'indice bitmapped join per il join corsi--esami (Tabella~\ref{tab:oq_bji_course_exam}) le colonne sono i RID della tabella \texttt{COURSE} e le righe i RID della tabella \texttt{EXAM}. La colonna 1 contiene gli esami che fanno join con il corso di RID 1, la colonna 4 quelli che fanno join con il corso di RID 4. Con l'OR bit a bit delle due colonne si ottiene il vettore \(\text{RID}_{CY}\) di tutti gli esami relativi a corsi del primo anno:
+\[
+(0, 0, 0, 1) \;\text{OR}\; (1, 1, 0, 0) = (1, 1, 0, 1) = \text{RID}_{CY}.
+\]
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ccccc}
+        \toprule
+        RID & \textbf{1} & \dots & \textbf{4} & \dots \\
+        \midrule
+        1 & 0 & \dots & 1 & 1 \\
+        2 & 0 & \dots & 1 & 0 \\
+        3 & 0 & \dots & 0 & 1 \\
+        4 & 1 & \dots & 0 & 0 \\
+        \dots & \dots & \dots & \dots & \dots \\
+        \bottomrule
+    \end{tabular}
+    \caption{Indice bitmapped join per il join corsi--esami: colonne = RID di \texttt{COURSE}, righe = RID di \texttt{EXAM}.}
+    \label{tab:oq_bji_course_exam}
+\end{table}
+
+\textbf{Passo 3: studenti di genere maschile.} Lo stesso procedimento si applica alla seconda condizione: dall'indice bitmap su \texttt{Gender} della tabella \texttt{STUDENT} si estrae la colonna del valore \texttt{M}, che fornisce i RID degli studenti maschi; questi RID sono le colonne da leggere nell'indice bitmapped join studenti--esami, e con l'OR delle colonne si ottiene il vettore \(\text{RID}_G\) degli esami sostenuti da studenti maschi.
+
+\textbf{Passo 4: combinazione.} Il vettore \(\text{RID}_{CY}\) sintetizza gli esami che soddisfano la condizione sull'anno di corso e il relativo join; il vettore \(\text{RID}_G\) quelli che soddisfano il join tra studenti ed esami con la condizione sul genere. Con l'AND bit a bit si ottengono i RID della tabella \texttt{EXAM} delle tuple da leggere (Tabella~\ref{tab:oq_bitmapped_join_and}): gli esami 1 e 4. Solo a questo punto si accede alla grande tabella centrale per leggere i voti e calcolarne la media.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        \(\text{RID}_{CY}\) & \(\text{RID}_G\) & RID \\
+        \midrule
+        1 & 1 & \textbf{1} \\
+        1 & 0 & 0 \\
+        0 & 0 & 0 \\
+        1 & 1 & \textbf{1} \\
+        \dots & \dots & \dots \\
+        \bottomrule
+    \end{tabular}
+    \caption{\(\text{RID}_{CY}\) (bitmap per i predicati e il join corsi--esami) AND \(\text{RID}_G\) (bitmap per i predicati e il join studenti--esami) = RID della tabella \texttt{EXAM} delle tuple da leggere.}
+    \label{tab:oq_bitmapped_join_and}
+\end{table}
+\end{esempio}
+
+\subsection{Criteri di scelta del metodo di join}
+Riassumendo, nei ragionamenti sugli esercizi si analizzano tutte le alternative possibili, tenendo presente che:
+\begin{itemize}
+    \item il \textbf{nested loop} si usa quando una tabella è grande e l'altra piccola (possibilmente con almeno due ordini di grandezza di differenza): la piccola è la inner, la grande la outer;
+    \item il \textbf{merge scan} si usa quando le tabelle hanno dimensioni simili e potenzialmente una delle due arriva già ordinata;
+    \item l'\textbf{hash join} si usa quando le tabelle sono grandi e i dati non sono ordinati;
+    \item il \textbf{bitmapped join} si usa nei data warehouse, nelle query OLAP.
+\end{itemize}
+
+\section{Group by}
+La group by si può eseguire con due approcci.
+\begin{itemize}
+    \item \textbf{Basato sull'ordinamento} (\textit{sort based}): si ordinano i dati sugli attributi della group by, poi si calcolano le funzioni di aggregazione sui gruppi. Ad esempio, per la media dei voti di ogni studente si ordinano i dati per matricola, si genera un gruppo per ogni matricola e lo si sintetizza in un'unica riga con la matricola e il valore medio (la group by collassa ogni gruppo in un solo record; per interpretare la media sarebbe utile riportare anche il numero di esami di ciascuno studente).
+    \item \textbf{Basato su hash} (\textit{hash based}): si applica una funzione hash sugli attributi della group by, poi si ordina ogni bucket e si calcolano le funzioni di aggregazione. È un metodo molto efficace in diversi DBMS.
+\end{itemize}
+
+Ciascun approccio ha una variante che evita il lavoro preliminare quando questo è già stato fatto da un'operazione precedente, per un totale di quattro metodi:
+\begin{itemize}
+    \item \textbf{group by sort}: l'ordinamento viene eseguito internamente prima di formare i gruppi;
+    \item \textbf{group by no sort}: i dati arrivano già ordinati sugli attributi della group by, quindi l'ordinamento non serve. Accade, ad esempio, se la group by segue una lettura tramite indice sullo stesso attributo, oppure un merge join sullo stesso attributo, il cui risultato è già ordinato;
+    \item \textbf{group by hash}: i dati vengono suddivisi in bucket con la funzione hash e la group by si esegue sui singoli bucket;
+    \item \textbf{group by no hash}: i dati sono già stati suddivisi in bucket sugli attributi della group by. Accade, ad esempio, se la group by sulla matricola segue un hash join sulla matricola: l'hash join ha già distribuito i dati con la funzione hash, quindi si usa l'approccio tipico della group by hash senza rifare la suddivisione, che arriva ``gratuitamente'' dall'operazione precedente.
+\end{itemize}
+
+Per migliorare le prestazioni delle operazioni di aggregazione si possono sfruttare anche le \textbf{viste materializzate}. Se è abilitata l'opzione di \textit{query rewriting} (disponibile in Oracle, ad esempio, nella versione business) ed esiste una vista materializzata che precalcola la group by, l'ottimizzatore riscrive automaticamente la query per usare la vista, riducendo in modo significativo il tempo di esecuzione.
+
+\section{Selezione del piano di esecuzione}
+L'ottimizzazione basata sui costi ha:
+\begin{itemize}
+    \item come \textbf{input} i profili dei dati e la rappresentazione interna dell'albero della query;
+    \item come \textbf{output} il piano di esecuzione ``ottimo'' e l'insieme delle dipendenze.
+\end{itemize}
+Valuta il costo delle diverse alternative per leggere ogni tabella e per eseguire ogni operatore relazionale, sfruttando formule di costo approssimate per le operazioni di accesso.
+
+\subsection{Approccio generale}
+La ricerca del piano ottimo si basa sulle seguenti dimensioni:
+\begin{itemize}
+    \item il \textbf{modo in cui i dati vengono letti} da disco (ad esempio scansione completa o indice);
+    \item l'\textbf{ordine di esecuzione} degli operatori (ad esempio l'ordine tra due join);
+    \item la \textbf{tecnica} con cui ogni operatore è implementato (ad esempio il metodo di join);
+    \item \textbf{quando eseguire l'ordinamento}, se serve.
+\end{itemize}
+
+L'ottimizzatore costruisce un \textbf{albero delle alternative} in cui:
+\begin{itemize}
+    \item ogni \textbf{nodo interno} prende una decisione su una variabile;
+    \item ogni \textbf{foglia} rappresenta un piano di esecuzione completo.
+\end{itemize}
+
+\begin{esempio}[Albero delle alternative]
+Date tre tabelle \(R\), \(S\), \(T\), si deve calcolare il join
+\[
+R \bowtie_1 S \bowtie_2 T.
+\]
+Le alternative di esecuzione sono:
+\begin{itemize}
+    \item 4 tecniche di join da valutare per ciascuno dei due join;
+    \item 3 ordini di join: \((R \bowtie_1 S) \bowtie_2 T\), \((S \bowtie_1 T) \bowtie_2 R\), \((R \bowtie_1 T) \bowtie_2 S\).
+\end{itemize}
+In totale ci sono al massimo
+\[
+4 \times 4 \times 3 = 48
+\]
+alternative diverse.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{capitoli/17_DBMS_ottimizzazione delle query/images/join_alternatives_tree.png}
+    \caption{Porzione dell'albero delle alternative per il join \(R \bowtie_1 S \bowtie_2 T\): ogni foglia è un piano di esecuzione completo.}
+    \label{fig:oq_join_alternatives}
+\end{figure}
+
+La Figura~\ref{fig:oq_join_alternatives} mostra una porzione dell'albero. Al primo livello si sceglie l'ordine dei join. Per l'ordine \((R \bowtie_1 S) \bowtie_2 T\) si sceglie poi la tecnica del primo join: nested loop con \(R\) come tabella interna, nested loop con \(S\) come tabella interna, merge scan oppure hash join. Scelto, ad esempio, il nested loop con \(R\) inner, si sceglie la tecnica del secondo join: le due foglie mostrate corrispondono a un nested loop con \(T\) come tabella interna e a un nested loop con \(T\) come tabella esterna, e ciascuna rappresenta un piano di esecuzione completo.
+\end{esempio}
+
+\subsection{Scelta del piano migliore}
+L'ottimizzatore seleziona la \textbf{foglia con il costo più basso}. La formula generale del costo è
+\[
+C_{\text{Total}} = C_{I/O} \times n_{I/O} + C_{cpu} \times n_{cpu}
+\]
+dove
+\begin{itemize}
+    \item \(n_{I/O}\) è il numero di operazioni di I/O e \(C_{I/O}\) il costo di ciascuna;
+    \item \(n_{cpu}\) è il numero di operazioni di CPU e \(C_{cpu}\) il costo di ciascuna.
+\end{itemize}
+La selezione si basa su tecniche di ottimizzazione della ricerca operativa, ad esempio il \textit{branch and bound}.
+
+Il piano finale è un'\textbf{approssimazione} della soluzione migliore: l'ottimizzatore cerca una soluzione dello \textbf{stesso ordine di grandezza} della soluzione ``migliore''. In modalità \textit{compile and go} la ricerca si ferma quando il tempo speso a cercare diventa paragonabile al tempo necessario per eseguire il miglior piano trovato fino a quel momento: è il compromesso tra tempo di ottimizzazione e tempo di esecuzione.

@@ -1,0 +1,116 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {14}Controllo della concorrenza}{160}{chapter.14}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {14.1}Introduzione}{160}{section.14.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.1.1}Operazioni elementari}{160}{subsection.14.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.1.2}Lo scheduler}{160}{subsection.14.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {14.2}Anomalie}{161}{section.14.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.2.1}Lost update (aggiornamento perso)}{161}{subsection.14.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.1}{\ignorespaces Anomalia di lost update.}}{161}{figure.14.1}\protected@file@percent }
+\newlabel{fig:lost_update}{{14.1}{161}{Anomalia di lost update}{figure.14.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.2.2}Dirty read (lettura sporca)}{161}{subsection.14.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.2}{\ignorespaces Anomalia di dirty read con rollback a cascata.}}{161}{figure.14.2}\protected@file@percent }
+\newlabel{fig:dirty_read}{{14.2}{161}{Anomalia di dirty read con rollback a cascata}{figure.14.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.2.3}Inconsistent read (lettura inconsistente)}{162}{subsection.14.2.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.3}{\ignorespaces Anomalia di inconsistent read.}}{162}{figure.14.3}\protected@file@percent }
+\newlabel{fig:inconsistent_read}{{14.3}{162}{Anomalia di inconsistent read}{figure.14.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.2.4}Ghost update (aggiornamento fantasma)}{162}{subsection.14.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Tipo (a)}{162}{section*.42}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.4}{\ignorespaces Anomalia di ghost update di tipo (a).}}{162}{figure.14.4}\protected@file@percent }
+\newlabel{fig:ghost_update_a}{{14.4}{162}{Anomalia di ghost update di tipo (a)}{figure.14.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Tipo (b)}{163}{section*.43}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {14.3}Teoria del controllo della concorrenza}{163}{section.14.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.3.1}Transazioni e schedule}{163}{subsection.14.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.3.2}Commit projection}{163}{subsection.14.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.3.3}Schedule seriali e serializzabili}{163}{subsection.14.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.3.4}Classi di equivalenza}{164}{subsection.14.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.3.5}View equivalence}{164}{subsection.14.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Le anomalie viste come schedule}{165}{section*.44}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Complessità}{165}{section*.45}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.3.6}Conflict equivalence}{165}{subsection.14.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Il grafo dei conflitti}{166}{section*.46}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.5}{\ignorespaces Conflitti dello schedule \(S\) e relativo grafo dei conflitti: non ci sono cicli, quindi \(S\) è CSR.}}{167}{figure.14.5}\protected@file@percent }
+\newlabel{fig:conflict_graph}{{14.5}{167}{Conflitti dello schedule \(S\) e relativo grafo dei conflitti: non ci sono cicli, quindi \(S\) è CSR}{figure.14.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Il problema nei sistemi reali}{167}{section*.47}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.3.7}VSR e CSR}{167}{subsection.14.3.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.6}{\ignorespaces Gli schedule CSR sono un sottoinsieme degli schedule VSR.}}{167}{figure.14.6}\protected@file@percent }
+\newlabel{fig:vsr_csr}{{14.6}{167}{Gli schedule CSR sono un sottoinsieme degli schedule VSR}{figure.14.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {14.4}Two Phase Locking (2PL)}{168}{section.14.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.4.1}Locking}{168}{subsection.14.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.4.2}Lock manager}{168}{subsection.14.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.4.3}Tabella dei conflitti}{168}{subsection.14.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {14.1}{\ignorespaces Tabella dei conflitti: esito della richiesta / nuovo stato della risorsa.}}{169}{table.14.1}\protected@file@percent }
+\newlabel{tab:conflict_table}{{14.1}{169}{Tabella dei conflitti: esito della richiesta / nuovo stato della risorsa}{table.14.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Read lock e lock table}{169}{section*.48}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.4.4}Il protocollo 2PL}{170}{subsection.14.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.7}{\ignorespaces Numero di risorse bloccate nel tempo: fase crescente e fase calante del 2PL.}}{170}{figure.14.7}\protected@file@percent }
+\newlabel{fig:two_phase_locking}{{14.7}{170}{Numero di risorse bloccate nel tempo: fase crescente e fase calante del 2PL}{figure.14.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14.8}{\ignorespaces Relazione tra 2PL, CSR e VSR.}}{170}{figure.14.8}\protected@file@percent }
+\newlabel{fig:two_pl_csr_vsr}{{14.8}{170}{Relazione tra 2PL, CSR e VSR}{figure.14.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14.9}{\ignorespaces Schedule CSR ma non 2PL.}}{171}{figure.14.9}\protected@file@percent }
+\newlabel{fig:example_csr_not_2pl}{{14.9}{171}{Schedule CSR ma non 2PL}{figure.14.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.4.5}Ghost update (a) con il 2PL}{171}{subsection.14.4.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.10}{\ignorespaces Esecuzione delle transazioni del ghost update (a) con il 2PL.}}{171}{figure.14.10}\protected@file@percent }
+\newlabel{fig:ghost_update_2pl}{{14.10}{171}{Esecuzione delle transazioni del ghost update (a) con il 2PL}{figure.14.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.4.6}Strict 2PL}{172}{subsection.14.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.4.7}Interfaccia del lock manager}{172}{subsection.14.4.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.4.8}Tecniche di gestione dei lock}{173}{subsection.14.4.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {14.5}Locking gerarchico}{173}{section.14.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.11}{\ignorespaces Gerarchia delle risorse: database, tabelle, frammenti, tuple, campi.}}{173}{figure.14.11}\protected@file@percent }
+\newlabel{fig:hierarchical_locking_tree}{{14.11}{173}{Gerarchia delle risorse: database, tabelle, frammenti, tuple, campi}{figure.14.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.5.1}Primitive di lock}{174}{subsection.14.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.5.2}Protocollo di richiesta}{174}{subsection.14.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.5.3}Matrice di compatibilità}{174}{subsection.14.5.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {14.2}{\ignorespaces Matrice di compatibilità del locking gerarchico.}}{174}{table.14.2}\protected@file@percent }
+\newlabel{tab:compatibility_matrix}{{14.2}{174}{Matrice di compatibilità del locking gerarchico}{table.14.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.5.4}Grafo di precedenza dei lock}{175}{subsection.14.5.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.12}{\ignorespaces Grafo di precedenza dei lock.}}{175}{figure.14.12}\protected@file@percent }
+\newlabel{fig:lock_precedence_graph}{{14.12}{175}{Grafo di precedenza dei lock}{figure.14.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.5.5}Scelta della granularità}{175}{subsection.14.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.5.6}Predicate locking}{175}{subsection.14.5.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {14.6}Locking nello standard SQL2}{175}{section.14.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.6.1}Livelli di isolamento}{176}{subsection.14.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.6.2}Impostazione del livello di isolamento}{176}{subsection.14.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {14.7}Deadlock}{176}{section.14.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.13}{\ignorespaces Situazione di deadlock tra due transazioni.}}{176}{figure.14.13}\protected@file@percent }
+\newlabel{fig:deadlock}{{14.13}{176}{Situazione di deadlock tra due transazioni}{figure.14.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.7.1}Risoluzione tramite timeout}{176}{subsection.14.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.7.2}Prevenzione del deadlock}{177}{subsection.14.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.7.3}Rilevamento del deadlock}{177}{subsection.14.7.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14.14}{\ignorespaces Grafo di attesa: un ciclo rappresenta un deadlock.}}{177}{figure.14.14}\protected@file@percent }
+\newlabel{fig:wait_graph}{{14.14}{177}{Grafo di attesa: un ciclo rappresenta un deadlock}{figure.14.14}{}}
+\@setckpt{capitoli/14_DBMS_controllo della concorrenza/controllo_concorrenza}{
+\setcounter{page}{178}
+\setcounter{equation}{0}
+\setcounter{enumi}{4}
+\setcounter{enumii}{0}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{14}
+\setcounter{section}{7}
+\setcounter{subsection}{3}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{14}
+\setcounter{table}{2}
+\setcounter{parentequation}{0}
+\setcounter{lstnumber}{5}
+\setcounter{float@type}{8}
+\setcounter{section@level}{2}
+\setcounter{Item}{136}
+\setcounter{Hfootnote}{0}
+\setcounter{bookmark@seq@number}{0}
+\setcounter{definizione}{12}
+\setcounter{teorema}{0}
+\setcounter{esempio}{3}
+\setcounter{definition}{0}
+\setcounter{example}{0}
+\setcounter{remark}{0}
+\setcounter{lstlisting}{0}
+}

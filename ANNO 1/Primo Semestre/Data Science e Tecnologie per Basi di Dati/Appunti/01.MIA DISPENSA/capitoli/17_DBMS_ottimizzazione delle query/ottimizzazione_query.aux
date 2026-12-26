@@ -1,0 +1,111 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {17}Ottimizzazione delle query}{204}{chapter.17}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {17.1}L'ottimizzatore}{204}{section.17.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.1}{\ignorespaces Architettura del DBMS: in evidenza l'ottimizzatore, il modulo più vicino all'istruzione SQL.}}{204}{figure.17.1}\protected@file@percent }
+\newlabel{fig:oq_dbms_architecture}{{17.1}{204}{Architettura del DBMS: in evidenza l'ottimizzatore, il modulo più vicino all'istruzione SQL}{figure.17.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.1.1}Caratteristiche dell'ottimizzatore}{205}{subsection.17.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.1.2}Le fasi dell'ottimizzazione}{206}{subsection.17.1.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.2}{\ignorespaces Fasi dell'ottimizzatore: dall'interrogazione SQL al programma di accesso e all'insieme di dipendenze.}}{206}{figure.17.2}\protected@file@percent }
+\newlabel{fig:oq_optimizer_flow}{{17.2}{206}{Fasi dell'ottimizzatore: dall'interrogazione SQL al programma di accesso e all'insieme di dipendenze}{figure.17.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Analisi lessicale, sintattica e semantica}{206}{section*.67}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Ottimizzazione algebrica}{207}{section*.68}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Ottimizzazione basata sui costi}{207}{section*.69}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.1.3}Modalità di esecuzione}{207}{subsection.17.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.2}Ottimizzazione algebrica}{208}{section.17.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Notazione.}{208}{section*.70}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.2.1}Le trasformazioni}{208}{subsection.17.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{1. Atomizzazione della selezione.}{208}{section*.71}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{2. Proiezioni in cascata.}{208}{section*.72}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{3. Anticipo della selezione rispetto al join (\textit  {pushing selection down}).}{208}{section*.73}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{4. Anticipo della proiezione rispetto al join.}{208}{section*.74}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{5. Derivazione del join dal prodotto cartesiano.}{209}{section*.75}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{6. Distribuzione della selezione rispetto all'unione.}{209}{section*.76}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{7. Distribuzione della selezione rispetto alla differenza.}{209}{section*.77}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{8. Distribuzione della proiezione rispetto all'unione.}{209}{section*.78}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{9. Altre proprietà.}{209}{section*.79}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{10. Distribuzione del join rispetto all'unione.}{209}{section*.80}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.2.2}Esempio di ottimizzazione algebrica}{209}{subsection.17.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.3}{\ignorespaces Albero finale della query dell'esempio.}}{210}{figure.17.3}\protected@file@percent }
+\newlabel{fig:oq_query_tree}{{17.3}{210}{Albero finale della query dell'esempio}{figure.17.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {17.3}Ottimizzazione basata sui costi}{211}{section.17.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.3.1}Profili delle tabelle}{211}{subsection.17.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.3.2}Stima della cardinalità della selezione}{212}{subsection.17.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.4}Operatori di accesso}{212}{section.17.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.4.1}L'albero della query}{212}{subsection.17.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Più istanze della stessa tabella.}{212}{section*.81}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.4.2}Scansione sequenziale}{213}{subsection.17.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.4.3}Ordinamento}{213}{subsection.17.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.4.4}Valutazione dei predicati}{213}{subsection.17.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{B\(^+\)-Tree e bitmap a confronto}{214}{section*.82}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.4}{\ignorespaces Spazio su disco occupato da un indice B-Tree e da un indice bitmap al variare del numero di valori distinti \(NK\) dell'attributo indicizzato (fonte: Golfarelli, Rizzi, \textit  {Data warehouse, teoria e pratica della progettazione}, McGraw Hill 2006).}}{214}{figure.17.4}\protected@file@percent }
+\newlabel{fig:oq_btree_vs_bitmap}{{17.4}{214}{Spazio su disco occupato da un indice B-Tree e da un indice bitmap al variare del numero di valori distinti \(NK\) dell'attributo indicizzato (fonte: Golfarelli, Rizzi, \textit {Data warehouse, teoria e pratica della progettazione}, McGraw Hill 2006)}{figure.17.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Congiunzione di predicati}{214}{section*.83}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {17.1}{\ignorespaces Tabella degli studenti dell'esempio.}}{215}{table.17.1}\protected@file@percent }
+\newlabel{tab:oq_studenti}{{17.1}{215}{Tabella degli studenti dell'esempio}{table.17.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17.2}{\ignorespaces Colonne estratte dai tre indici bitmap e loro AND bit a bit.}}{215}{table.17.2}\protected@file@percent }
+\newlabel{tab:oq_bitmap_and}{{17.2}{215}{Colonne estratte dai tre indici bitmap e loro AND bit a bit}{table.17.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Disgiunzione di predicati}{215}{section*.84}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.5}Il join}{215}{section.17.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.5.1}Nested loop}{216}{subsection.17.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.5}{\ignorespaces Nested loop: per ogni tupla della tabella esterna (\textit  {outer}) si scandisce la tabella interna (\textit  {inner}) cercando le tuple con lo stesso valore dell'attributo di join \(A\).}}{216}{figure.17.5}\protected@file@percent }
+\newlabel{fig:oq_nested_loop}{{17.5}{216}{Nested loop: per ogni tupla della tabella esterna (\textit {outer}) si scandisce la tabella interna (\textit {inner}) cercando le tuple con lo stesso valore dell'attributo di join \(A\)}{figure.17.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.5.2}Merge scan}{217}{subsection.17.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.6}{\ignorespaces Merge scan: le due tabelle, ordinate sull'attributo di join \(A\), vengono scandite in parallelo (\textit  {left scan} e \textit  {right scan}).}}{217}{figure.17.6}\protected@file@percent }
+\newlabel{fig:oq_merge_scan}{{17.6}{217}{Merge scan: le due tabelle, ordinate sull'attributo di join \(A\), vengono scandite in parallelo (\textit {left scan} e \textit {right scan})}{figure.17.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.5.3}Hash join}{219}{subsection.17.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.7}{\ignorespaces Hash join: la stessa funzione hash, applicata all'attributo di join di entrambe le tabelle, distribuisce le tuple in bucket corrispondenti, e il join si esegue bucket per bucket.}}{219}{figure.17.7}\protected@file@percent }
+\newlabel{fig:oq_hash_join}{{17.7}{219}{Hash join: la stessa funzione hash, applicata all'attributo di join di entrambe le tabelle, distribuisce le tuple in bucket corrispondenti, e il join si esegue bucket per bucket}{figure.17.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.5.4}Bitmapped join}{219}{subsection.17.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Indice bitmapped join}{219}{section*.85}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {17.3}{\ignorespaces Struttura di un indice bitmapped join: sulle colonne i RID di \(A\), sulle righe i RID di \(B\). L'1 in posizione \((4, 1)\) indica che la tupla 1 di \(A\) fa join con la tupla 4 di \(B\).}}{220}{table.17.3}\protected@file@percent }
+\newlabel{tab:oq_bitmapped_join_index}{{17.3}{220}{Struttura di un indice bitmapped join: sulle colonne i RID di \(A\), sulle righe i RID di \(B\). L'1 in posizione \((4, 1)\) indica che la tupla 1 di \(A\) fa join con la tupla 4 di \(B\)}{table.17.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Uso nelle query OLAP}{220}{section*.86}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {17.4}{\ignorespaces Indice bitmap sull'attributo \texttt  {CourseYear} della tabella \texttt  {COURSE}: la colonna \texttt  {1M} individua i RID 1 e 4.}}{221}{table.17.4}\protected@file@percent }
+\newlabel{tab:oq_bitmap_courseyear}{{17.4}{221}{Indice bitmap sull'attributo \texttt {CourseYear} della tabella \texttt {COURSE}: la colonna \texttt {1M} individua i RID 1 e 4}{table.17.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17.5}{\ignorespaces Indice bitmapped join per il join corsi--esami: colonne = RID di \texttt  {COURSE}, righe = RID di \texttt  {EXAM}.}}{221}{table.17.5}\protected@file@percent }
+\newlabel{tab:oq_bji_course_exam}{{17.5}{221}{Indice bitmapped join per il join corsi--esami: colonne = RID di \texttt {COURSE}, righe = RID di \texttt {EXAM}}{table.17.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17.6}{\ignorespaces \(\text  {RID}_{CY}\) (bitmap per i predicati e il join corsi--esami) AND \(\text  {RID}_G\) (bitmap per i predicati e il join studenti--esami) = RID della tabella \texttt  {EXAM} delle tuple da leggere.}}{222}{table.17.6}\protected@file@percent }
+\newlabel{tab:oq_bitmapped_join_and}{{17.6}{222}{\(\text {RID}_{CY}\) (bitmap per i predicati e il join corsi--esami) AND \(\text {RID}_G\) (bitmap per i predicati e il join studenti--esami) = RID della tabella \texttt {EXAM} delle tuple da leggere}{table.17.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.5.5}Criteri di scelta del metodo di join}{222}{subsection.17.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.6}Group by}{222}{section.17.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.7}Selezione del piano di esecuzione}{223}{section.17.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.7.1}Approccio generale}{223}{subsection.17.7.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17.8}{\ignorespaces Porzione dell'albero delle alternative per il join \(R \bowtie  _1 S \bowtie  _2 T\): ogni foglia è un piano di esecuzione completo.}}{224}{figure.17.8}\protected@file@percent }
+\newlabel{fig:oq_join_alternatives}{{17.8}{224}{Porzione dell'albero delle alternative per il join \(R \bowtie _1 S \bowtie _2 T\): ogni foglia è un piano di esecuzione completo}{figure.17.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.7.2}Scelta del piano migliore}{224}{subsection.17.7.2}\protected@file@percent }
+\@setckpt{capitoli/17_DBMS_ottimizzazione delle query/ottimizzazione_query}{
+\setcounter{page}{225}
+\setcounter{equation}{0}
+\setcounter{enumi}{2}
+\setcounter{enumii}{0}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{17}
+\setcounter{section}{7}
+\setcounter{subsection}{2}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{8}
+\setcounter{table}{6}
+\setcounter{parentequation}{0}
+\setcounter{lstnumber}{7}
+\setcounter{float@type}{8}
+\setcounter{section@level}{2}
+\setcounter{Item}{146}
+\setcounter{Hfootnote}{0}
+\setcounter{bookmark@seq@number}{0}
+\setcounter{definizione}{1}
+\setcounter{teorema}{0}
+\setcounter{esempio}{3}
+\setcounter{definition}{0}
+\setcounter{example}{0}
+\setcounter{remark}{0}
+\setcounter{lstlisting}{0}
+}

@@ -1,0 +1,86 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {17}Esercitazioni su Apache Spark: Pair RDD}{145}{chapter.17}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:spark_esercitazioni_pairrdd}{{17}{145}{Esercitazioni su Apache Spark: Pair RDD}{chapter.17}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {17.1}Struttura dell'esercizio Spark all'esame}{145}{section.17.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.2}Sensori con almeno due letture critiche (Esercizio 38)}{146}{section.17.2}\protected@file@percent }
+\newlabel{sec:spark_ex38}{{17.2}{146}{Sensori con almeno due letture critiche (Esercizio 38)}{section.17.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.2.1}Definizione del problema}{146}{subsection.17.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.2.2}Progettazione della soluzione}{146}{subsection.17.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.2.3}Variante: una sola \texttt  {split} per riga}{147}{subsection.17.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.3}Date critiche per sensore (Esercizio 39)}{147}{section.17.3}\protected@file@percent }
+\newlabel{sec:spark_ex39}{{17.3}{147}{Date critiche per sensore (Esercizio 39)}{section.17.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.3.1}Definizione del problema}{147}{subsection.17.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.3.2}Soluzione con \texttt  {groupByKey}}{147}{subsection.17.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.3.3}Soluzione alternativa con \texttt  {reduceByKey}}{148}{subsection.17.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.4}Date critiche per sensore, inclusi i sensori senza date critiche (Esercizio 39bis)}{148}{section.17.4}\protected@file@percent }
+\newlabel{sec:spark_ex39bis}{{17.4}{148}{Date critiche per sensore, inclusi i sensori senza date critiche (Esercizio 39bis)}{section.17.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.4.1}Definizione del problema}{148}{subsection.17.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.4.2}Perché la soluzione dell'esercizio 39 non basta}{148}{subsection.17.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.4.3}Soluzione V3 (la più efficiente): \texttt  {map} + \texttt  {reduceByKey} su liste}{148}{subsection.17.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.4.4}Soluzione V1: riuso dell'esercizio 39 + \texttt  {subtract} + \texttt  {union}}{149}{subsection.17.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.4.5}Soluzione V2: \texttt  {groupByKey} su tutte le righe}{150}{subsection.17.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.5}Esercizio 40}{151}{section.17.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.6}Top-k sensori critici (Esercizio 41)}{151}{section.17.6}\protected@file@percent }
+\newlabel{sec:spark_ex41}{{17.6}{151}{Top-k sensori critici (Esercizio 41)}{section.17.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.6.1}Definizione del problema}{151}{subsection.17.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.6.2}Soluzione con \texttt  {top}}{151}{subsection.17.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.6.3}Soluzione alternativa con \texttt  {sortBy} + \texttt  {take}}{151}{subsection.17.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.7}Analisi delle stazioni critiche di bike sharing (Esercizio 43)}{152}{section.17.7}\protected@file@percent }
+\newlabel{sec:spark_ex43}{{17.7}{152}{Analisi delle stazioni critiche di bike sharing (Esercizio 43)}{section.17.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.7.1}Definizione del problema}{152}{subsection.17.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Input.}{152}{section*.101}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Output.}{152}{section*.102}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.7.2}Parte I: soluzione meno efficiente basata su join}{153}{subsection.17.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Un possibile problema di correttezza.}{153}{section*.103}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Filtri prima e dopo la \texttt  {reduceByKey}.}{154}{section*.104}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.7.3}Parte I: soluzione efficiente in un solo passaggio}{154}{subsection.17.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.7.4}Parte II: percentuale di situazioni critiche per (timeslot, stazione)}{155}{subsection.17.7.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.7.5}Parte III: letture con stazione e vicini tutti pieni}{156}{subsection.17.7.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Simulazione sui dati.}{156}{section*.105}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Definizione dei gruppi.}{156}{section*.106}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17.8}Selezione dei profili ingannevoli (Esercizio 44)}{158}{section.17.8}\protected@file@percent }
+\newlabel{sec:spark_ex44}{{17.8}{158}{Selezione dei profili ingannevoli (Esercizio 44)}{section.17.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.8.1}Definizione del problema}{158}{subsection.17.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Input.}{158}{section*.107}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Output.}{158}{section*.108}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.8.2}Primo passo: genere dei film visti}{159}{subsection.17.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.8.3}Soluzione con \texttt  {leftOuterJoin}}{159}{subsection.17.8.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {17.8.4}Soluzione con \texttt  {cogroup}}{160}{subsection.17.8.4}\protected@file@percent }
+\@setckpt{ESERCIZI/SPARK/2/2}{
+\setcounter{page}{163}
+\setcounter{equation}{0}
+\setcounter{enumi}{3}
+\setcounter{enumii}{0}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{17}
+\setcounter{section}{8}
+\setcounter{subsection}{4}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+\setcounter{parentequation}{0}
+\setcounter{lstnumber}{64}
+\setcounter{float@type}{8}
+\setcounter{LT@tables}{4}
+\setcounter{LT@chunks}{2}
+\setcounter{section@level}{2}
+\setcounter{Item}{97}
+\setcounter{Hfootnote}{0}
+\setcounter{bookmark@seq@number}{0}
+\setcounter{definizione}{0}
+\setcounter{teorema}{0}
+\setcounter{esempio}{0}
+\setcounter{definition}{0}
+\setcounter{example}{0}
+\setcounter{remark}{5}
+\setcounter{lstlisting}{0}
+}

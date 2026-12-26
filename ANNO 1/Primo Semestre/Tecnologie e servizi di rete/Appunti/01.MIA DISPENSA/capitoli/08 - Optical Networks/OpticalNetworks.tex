@@ -1,0 +1,470 @@
+\chapter{Reti Ottiche: WDM e Lambda Switching}
+
+\section{Introduzione: il Wavelength Division Multiplexing}
+
+Il punto di partenza per parlare di reti ottiche è il concetto di \textbf{multiplexing}. L'idea è semplice: all'interno di un unico canale fisico, cioè una singola fibra ottica, si inviano \emph{più segnali ottici contemporaneamente}, ciascuno caratterizzato da una diversa \textbf{lunghezza d'onda}.
+
+Il concetto non è nuovo, ed è lo stesso del \emph{frequency multiplexing} visto in teoria dei segnali. L'esempio più familiare è la radio FM: il mezzo condiviso è l'aria, e al suo interno vengono trasmessi contemporaneamente molti segnali radio a frequenze diverse (102.5, 102.7, 103 MHz e così via). Per ascoltare una certa stazione il ricevitore si sintonizza su una specifica frequenza, ma lo stesso canale trasporta nello stesso istante tutti gli altri segnali senza che questi interferiscano fra loro. Nella fibra ottica accade esattamente la stessa cosa: il mezzo condiviso non è più l'aria ma il cavo in fibra, e se il cavo è realizzato in modo sufficientemente sofisticato si possono inviare più segnali nello stesso momento senza interferenza. Ovviamente esistono limiti fisici: nell'aria lo spazio di frequenze disponibile è molto ampio, mentre nella fibra il numero di canali ottici trasportabili è limitato.
+
+\begin{definizione}[WDM]
+Il \textbf{Wavelength Division Multiplexing (WDM)} è la tecnica di trasmissione di più segnali luminosi, ciascuno a una diversa lunghezza d'onda, sullo stesso filamento (\emph{strand}) di fibra ottica.
+\end{definizione}
+
+Nel settore delle telecomunicazioni ottiche si preferisce ragionare in termini di \emph{lunghezza d'onda} (\emph{wavelength}) anziché di frequenza, ma le due grandezze sono l'una l'inverso dell'altra: nota una, l'altra si ottiene immediatamente. La lunghezza d'onda viene tipicamente indicata con la lettera greca \(\lambda\); per questo motivo nelle reti ottiche si incontrano spesso espressioni come ``\(\lambda_1\)'', ``\(\lambda_2\)'', o termini come \emph{lambda switch}.
+%
+\emph{(Chiarimento esterno alle fonti: più precisamente vale \(\lambda = c/f\), dove \(c\) è la velocità di propagazione della luce nel mezzo e \(f\) la frequenza; le due grandezze sono quindi inversamente proporzionali.)}
+
+Nelle figure di questo capitolo le diverse lunghezze d'onda sono rappresentate con colori diversi. L'analogia non è lontana dalla realtà: se la lunghezza d'onda ricade nello spettro del visibile, a lunghezze d'onda diverse corrispondono effettivamente colori diversi.
+
+Esistono due varianti principali di WDM:
+\begin{itemize}
+    \item \textbf{DWDM (Dense WDM)}: si trasmettono molte lunghezze d'onda sulla stessa fibra, che risultano quindi ``dense'', cioè molto ravvicinate nello spettro. È una tecnologia più sofisticata e quindi più costosa.
+    \item \textbf{CWDM (Coarse WDM)}: \emph{coarse} significa ``grossolano''; si trasmette un numero minore di lunghezze d'onda, e la tecnologia è quindi più economica.
+\end{itemize}
+
+\subsection{Prima applicazione: aumentare la capacità della fibra}
+
+La prima applicazione del WDM è stata semplicemente quella di \textbf{aumentare la capacità trasmissiva di una fibra} già esistente, in particolare per i collegamenti di dorsale (\emph{trunk bandwidth}).
+
+Questo approccio rappresenta un cambio di paradigma rispetto, ad esempio, a Ethernet: lì si partiva dall'assunto che un solo nodo alla volta potesse usare il canale, e tutto il meccanismo di accesso serviva a capire se il canale fosse libero. Con il multiplexing, invece, più trasmissioni possono avvenire \emph{in parallelo} sullo stesso mezzo, con un uso molto più efficiente delle risorse.
+
+\begin{esempio}
+Si consideri una fibra con un throughput nominale di \(100\) Mb/s per canale, in grado di gestire \(5\) lunghezze d'onda diverse in parallelo. Su quella fibra possono viaggiare fino a \(5\) segnali distinti, ciascuno a \(100\) Mb/s: è come disporre di una \textbf{banda aggregata} di
+\[
+5 \times 100\ \text{Mb/s} = 500\ \text{Mb/s}.
+\]
+Come già osservato per Ethernet, la capacità aggregata è potenziale: bisogna poi vedere se effettivamente tutti e cinque i canali stanno trasmettendo alla massima velocità nello stesso istante.
+\end{esempio}
+
+Riutilizzando la stessa fibra si ottiene quindi molta più capacità, aumentando il \textbf{ROI} (\emph{Return Of Investment}), l'indice economico a cui gli operatori guardano: con un solo cavo già posato si fornisce una capacità molto maggiore.
+
+Lo svantaggio di questa prima applicazione è che le configurazioni sono \textbf{punto-punto}: ai due capi del collegamento ci devono essere dei dispositivi (commutatori ottici) che vanno configurati, tipicamente a mano, stabilendo quale flusso viaggia su quale lunghezza d'onda.
+
+\section{Il Wavelength Switch (Lambda Switch)}
+
+Per andare oltre il semplice collegamento punto-punto serve un dispositivo in grado di commutare le lunghezze d'onda fra fibre diverse: il \textbf{wavelength switch}, detto anche \textbf{lambda switch}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/08 - Optical Networks/images/lambda_switch.png}
+    \caption{Wavelength switch (lambda switch): ogni fibra trasporta più lunghezze d'onda, e lo switch inoltra ciascuna lunghezza d'onda dalla fibra di ingresso alla fibra di uscita configurata.}
+    \label{fig:lambda-switch}
+\end{figure}
+
+Nella figura~\ref{fig:lambda-switch} ogni fibra trasporta più lunghezze d'onda. Lo switch deve prendere ciascuna lunghezza d'onda in ingresso e inoltrarla sulla fibra di uscita corretta: ad esempio la lunghezza d'onda verde entra dalla fibra 1 e deve uscire sulla fibra 2, quella rossa arriva da un altro link e va mandata su un altro link ancora, e così via. La decisione su quale percorso debba seguire ciascuna lunghezza d'onda è una decisione del \textbf{piano di controllo}, e tipicamente viene configurata a mano.
+
+\begin{osservazione}
+Il termine \emph{switch} è usato qui in senso lato: oggi è un termine generico, non riservato ai dispositivi di livello 2. Un lambda switch \emph{non} si comporta come lo switch Ethernet visto in precedenza: non c'è filtering database, non c'è spanning tree. Anzi, per certi versi assomiglia più a un router (deve anche scegliere percorsi), anche se il suo forwarding è diverso sia da quello di un router sia da quello di uno switch tradizionale.
+\end{osservazione}
+
+Il forwarding di un lambda switch è concettualmente molto semplice: lo switch osserva \emph{quale lunghezza d'onda} sta ricevendo e \emph{da quale porta} di ingresso, e in base a questo la inoltra sulla porta di uscita configurata (``verde dalla fibra 1 \(\rightarrow\) fibra 2''). Non deve leggere alcun header né eseguire il \emph{longest prefix matching}: è un'operazione molto più veloce rispetto all'inoltro di un router IP.
+
+\subsection{Dove usare gli switch ottici}
+
+Gli switch ottici vengono collocati nel \textbf{core della rete}, perché la loro allocazione di banda è molto grossolana (\emph{coarse}): un singolo canale ottico porta \(2{,}4\) Gb/s o più. È nel backbone che serve una banda aggregata così alta; all'edge (aziende, data center locali, utenti) non ce n'è bisogno. Già solo \(5\) canali ottici da \(2{,}4\) Gb/s sulla stessa fibra superano i \(10\) Gb/s.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/08 - Optical Networks/images/optical_mesh.png}
+    \caption{Mesh ottica nel core della rete: gli switch ottici (in rosso) sono collegati tramite terminali WDM; ai bordi si trovano router IP (o switch ATM) e apparati SONET ADM.}
+    \label{fig:optical-mesh}
+\end{figure}
+
+L'operatore può quindi realizzare un core interamente ottico, organizzato come una \textbf{mesh} fra pochi switch (figura~\ref{fig:optical-mesh}): pochi sia perché gli switch costano molto, sia perché sono difficili da configurare, sia perché già pochi switch forniscono una banda aggregata molto elevata.
+
+Un punto fondamentale è chi siano gli ``utenti'' di questa rete ottica: \textbf{gli utenti della rete ottica sono i router IP}, non gli utenti finali. L'operatore costruisce il proprio backbone con router IP (che sa gestire, come visto nei capitoli precedenti), e la parte più interna del core la realizza, se possibile, interamente ottica. Un canale ottico viene quindi associato, ad esempio, a tutto il flusso di traffico che va da un router \(R_1\) a un router \(R_2\), router di backbone che si scambiano molto traffico. Le motivazioni sono diverse:
+\begin{itemize}
+    \item \textbf{i canali ottici sono limitati}: non si possono mettere cento canali sulla stessa fibra, quindi vanno creati con cura. Creare un canale per ogni utente farebbe esplodere il numero di canali necessari; associandoli ai router il loro numero resta in un ordine di grandezza ragionevole;
+    \item \textbf{la configurazione è onerosa}: creare un canale significa scegliere una lunghezza d'onda per ogni singolo canale, deciderne il percorso e configurare fisicamente gli switch. Non è un'operazione che si può ripetere ogni cinque secondi. Cambiare una riga in una routing table, al contrario, è banale (basta modificare il valore di una variabile in memoria), mentre qui c'è un intero meccanismo fisico che richiede tempo e molte operazioni;
+    \item \textbf{la topologia dei router è stabile}: i router non si spostano, mentre gli utenti si muovono continuamente, e gestire la loro mobilità sarebbe molto più complesso. I canali fra router possono essere configurati in modo quasi statico.
+\end{itemize}
+
+\subsection{Perché lo switching ottico: le promesse}
+
+Lo switching ottico ha il potenziale di essere \textbf{semplice}, e quindi di garantire un \textbf{costo per bit commutato molto basso}. I vantaggi promessi erano:
+\begin{itemize}
+    \item banda aggregata molto più alta a parità di fibra;
+    \item tempo di forwarding molto più basso, dato che basta osservare lunghezza d'onda e porta di ingresso;
+    \item di conseguenza, costi operativi più bassi: a parità di servizio offerto servono molti meno dispositivi, e inoltrare un singolo flusso costa molto meno, aumentando il ROI.
+\end{itemize}
+
+Per dare un'idea del contesto in cui questa tecnologia è stata proposta, si può guardare a una presentazione dei primi anni 2000 (\emph{Optical Technologies in Terabit Networks}, J.~Ryan, RHK, Optical Internetworking Forum, giugno 2000). Già allora gli operatori telefonici vivevano una crisi: il traffico cresceva a ritmi esplosivi, ma i costi della rete crescevano più velocemente dei ricavi (figura~\ref{fig:traffic-dilemma}). Da quegli anni in poi gli utenti hanno sempre voluto spendere il meno possibile per un servizio sempre migliore.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/08 - Optical Networks/images/traffic_dilemma.png}
+    \caption{Il ``dilemma del traffico'' (anni 2000): il traffico cresce in modo esplosivo e i costi di rete crescono più rapidamente dei ricavi. Le reti ottiche venivano presentate come la soluzione su larga scala.}
+    \label{fig:traffic-dilemma}
+\end{figure}
+
+Le reti ottiche, e in particolare il DWDM, venivano presentate come la soluzione definitiva a questo problema: il DWDM stava facendo crollare il costo della banda di dorsale (figura~\ref{fig:cost-curve}), e le previsioni sui prezzi indicavano che entro il 2002 gli switch ottici avrebbero offerto la maggior quantità di banda per dollaro rispetto a router di fascia alta, switch ATM e switch STM (figura~\ref{fig:price-trends}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/08 - Optical Networks/images/cost_curve.png}
+    \caption{Il DWDM riduce il costo della banda di dorsale: dal 1994 al 1998 il throughput (barre) cresce mentre il costo per Gb/s (linea) diminuisce.}
+    \label{fig:cost-curve}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/08 - Optical Networks/images/price_trends.png}
+    \caption{Andamento previsto dei prezzi degli switch di core (migliaia di dollari per OC-48, cioè per \(2{,}5\) Gb/s): i prezzi calano a favore dei sistemi da 10 Gb/s e oltre, e gli switch ottici avrebbero dovuto diventare i più convenienti.}
+    \label{fig:price-trends}
+\end{figure}
+
+\subsection{La realtà: lasciando indietro l'hype}
+
+Queste promesse sono state mantenute solo a metà. È vero che, a parità di costi, si riescono a trasportare più segnali, e quindi più banda e un servizio migliore. Ma le previsioni trascuravano alcuni aspetti fondamentali:
+\begin{itemize}
+    \item \textbf{realizzare gli switch è difficilissimo e costoso}. Le stime consideravano il costo di inoltro una volta che lo switch esiste, ma non il costo di produrlo. Uno switch che mantenga davvero le promesse (tantissime lunghezze d'onda e forwarding velocissimo) è carissimo;
+    \item \textbf{bisogna fare routing delle lunghezze d'onda}: oltre al routing a livello di indirizzi IP (che sappiamo fare), occorre decidere il percorso di ciascuna lunghezza d'onda, un problema in più;
+    \item \textbf{bisogna ``curvare'' la luce}: un segnale luminoso che entra da una porta deve essere fisicamente deviato verso la porta di uscita corretta, un'operazione tutt'altro che banale;
+    \item \textbf{poca flessibilità}: poiché la configurazione è manuale o comunque lunga, non si possono cambiare i percorsi ogni cinque minuti, mentre in IP i protocolli di routing danno grande flessibilità;
+    \item \textbf{conversione della lunghezza d'onda}: come si vedrà, a un certo punto diventa necessario convertire una lunghezza d'onda in un'altra, operazione complessa sia da realizzare in un dispositivo sia dal punto di vista fisico.
+\end{itemize}
+
+\section{Le diverse tipologie di switch ottici}
+
+Esistono molte ``varianti'' di switch ottici, che si differenziano lungo alcune dimensioni:
+\begin{itemize}
+    \item \textbf{core ottico o core elettronico};
+    \item \textbf{cross connect o switch};
+    \item presenza o meno della \textbf{conversione di lunghezza d'onda}.
+\end{itemize}
+Le diverse combinazioni comportano diversi livelli di \textbf{complessità} e diversi livelli di \textbf{flessibilità}.
+
+\subsection{Core ottico}
+
+Idealmente si vorrebbe uno switch in grado di gestire direttamente il segnale ottico, cioè che sfrutti le proprietà fisiche dei materiali per \textbf{deflettere la luce} dalla fibra di ingresso verso la fibra di uscita. I meccanismi principali sono:
+\begin{itemize}
+    \item \textbf{specchi inclinabili} (\emph{tilting mirrors}), realizzati con tecnologia \textbf{MEMS} (\emph{Micro-Electro-Mechanical Systems}) e azionati in tensione. Il principio è quello della riflessione: un segnale luminoso che colpisce uno specchio viene riflesso con un certo angolo, e inclinando lo specchio si fa sì che il segnale entrato da una porta esca da un'altra. Gli specchi devono essere piccolissimi ma controllabili elettronicamente, perché l'angolo va cambiato (magari non ogni cinque minuti, ma va cambiato): un impulso elettrico modifica l'inclinazione;
+    \item \textbf{superfici olografiche riflettenti}, realizzate con cristalli e anch'esse azionate in tensione: concettualmente il funzionamento è molto simile, e agendo elettronicamente si modificano i parametri dei cristalli per cambiare la direzione del segnale;
+    \item \textbf{materiali che cambiano proprietà} in funzione di calore, pressione o tensione/corrente.
+\end{itemize}
+
+Questi sistemi sono però estremamente \textbf{sensibili}: si parla di precisioni al millimetro o inferiori, per cui basta un minimo aumento di temperatura, una variazione di pressione o una vibrazione (anche un treno che passa vicino) perché lo specchio si sposti di qualche grado e il segnale diverga moltissimo, smettendo di funzionare come previsto.
+
+Le proprietà di un core ottico sono riassunte di seguito.
+
+\noindent\textbf{Vantaggi:}
+\begin{itemize}
+    \item \textbf{potenzialmente economico} (basso CAPEX): materiali a basso costo e processo produttivo economico, una volta che la tecnologia sarà matura;
+    \item \textbf{indipendente dal bit rate e dal tipo di segnale}: scalabilità illimitata e supporto di più standard, perché lo switch non interpreta i bit ma devia la luce;
+    \item \textbf{basso consumo energetico}, quindi bassi costi operativi (OPEX).
+\end{itemize}
+\noindent\textbf{Svantaggi:}
+\begin{itemize}
+    \item \textbf{alti costi di produzione}, perché la tecnologia è immatura;
+    \item \textbf{alta attenuazione} e \textbf{nessuna rigenerazione}: ogni volta che il segnale attraversa lo switch se ne perde un po', e il segnale non viene rigenerato.
+\end{itemize}
+
+\subsection{Core elettrico}
+
+La soluzione adottata in pratica per aggirare questi problemi è il \textbf{core elettrico}: il segnale ottico ricevuto viene convertito in segnale elettrico (\emph{conversione ottico-elettrica}, O/E), cioè in bit; i bit vengono commutati da una rete di interconnessione a circuito, con le tecniche già note; infine il segnale viene riconvertito in ottico (E/O) e rigenerato in uscita.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/08 - Optical Networks/images/electrical_core.png}
+    \caption{Switch con core elettrico: conversione O/E in ingresso, commutazione elettrica, conversione E/O in uscita.}
+    \label{fig:electrical-core}
+\end{figure}
+
+Questo switch è \textbf{molto più facile da realizzare} e costa molto meno di uno switch con migliaia di specchi: l'unico costo aggiuntivo è la doppia conversione ottico-elettrica ed elettrico-ottica, mentre il chip che esegue la commutazione elettrica è quello già usato in tutti gli switch e router precedenti, prodotto in migliaia di esemplari (e quindi riutilizzabile).
+
+Il prezzo da pagare è che si \textbf{perdono tutte le belle proprietà del core ottico}: indipendenza dal bit rate, basso consumo, basso costo di principio, e soprattutto la velocità di inoltro. Con lo specchio non serviva leggere nulla (``si riceve e si manda''), mentre qui bisogna convertire il segnale due volte e leggere comunque qualcosa per eseguire il forwarding.
+
+Ciononostante, allo stato attuale della tecnologia:
+\begin{itemize}
+    \item il core elettrico è \textbf{più economico};
+    \item è comunque \textbf{meno complesso e costoso del packet switching}.
+\end{itemize}
+
+\section{Conversione della lunghezza d'onda}
+
+\subsection{Il problema dell'assegnazione delle lunghezze d'onda}
+
+Per capire perché la conversione di lunghezza d'onda diventa necessaria, si consideri uno scenario tipico di backbone, ambientato nel Nord America (tecnologia sviluppata soprattutto oltreoceano): ci sono switch ottici nelle città principali, ad esempio Seattle, San Francisco e Los Angeles sulla costa ovest, New York sulla costa est e Chicago al centro.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/08 - Optical Networks/images/n2_problem.png}
+    \caption{Lambda switching su un backbone nordamericano e il ``problema \(N^2\)''. Nella slide: \(20\,\lambda = N\cdot(N-1)\approx N^2\); sul tratto verso New York convergono \(5\,\lambda\).}
+    \label{fig:n2-problem}
+\end{figure}
+
+L'operatore decide, ad esempio, di creare un canale ottico fra Seattle e New York, perché lì ci sono due router IP che si scambiano molto traffico. Oltre a configurare gli switch, deve \textbf{riservare una lunghezza d'onda} su tutto il percorso (per esempio la rossa). Poi vuole creare un canale fra Seattle e Los Angeles: deve scegliere un'altra lunghezza d'onda non ancora usata (la verde). Poi un canale fra San Francisco e Los Angeles (la blu), e così via.
+
+Si consideri lo switch di Chicago e si numerino le sue porte da 1 a 4. La sua configurazione sarà del tipo:
+\begin{itemize}
+    \item rosso ricevuto sulla porta 1 \(\rightarrow\) inoltrato rosso sulla porta 4;
+    \item verde ricevuto sulla porta 1 \(\rightarrow\) inoltrato verde sulla porta 2;
+    \item blu ricevuto sulla porta 1 \(\rightarrow\) inoltrato blu sulla porta 2.
+\end{itemize}
+
+Poiché lo switch basa la decisione di inoltro \textbf{unicamente sulla coppia (lunghezza d'onda, porta di ingresso)}, la lunghezza d'onda assegnata a un flusso deve essere \textbf{univoca}. Se si volesse creare un altro canale, ad esempio fra San Francisco e Austin, occorre evitare di usare il verde: altrimenti Chicago riceverebbe sulla porta 1 due segnali verdi (quello Seattle--Los Angeles e quello San Francisco--Austin) e non riuscirebbe più a distinguerli. Se si vuole mantenere \textbf{la stessa lunghezza d'onda su tutto il percorso}, bisogna garantire che lunghezze d'onda uguali non si sovrappongano mai su porzioni comuni della rete. Più canali si aggiungono, più il problema diventa complicato.
+
+Questo problema è noto come \textbf{wavelength assignment problem} ed è un classico problema di assegnazione di una risorsa (la lunghezza d'onda) a più richiedenti (i percorsi), simile al \emph{problema dello zaino} (\emph{knapsack}). In letteratura ne esistono moltissime soluzioni, ma tutte hanno una \textbf{complessità quadratica}: ogni decisione richiede potenzialmente di coordinarsi con tutti gli altri switch del percorso, perché una scelta presa per un flusso deve valere per tutti.
+
+\subsection{Possibili soluzioni senza conversione}
+
+Durante la lezione sono state discusse diverse opzioni.
+
+\paragraph{Usare tempi diversi.} Una prima idea proposta è far usare la stessa lunghezza d'onda a flussi diversi in istanti diversi. Può funzionare in principio, ma si scontra con il fatto che la configurazione dello switch non può cambiare continuamente: una volta stabilito che il verde dalla porta 1 va sulla porta 3, si vuole mantenere quella configurazione per un po' di tempo, non alternare ``3, poi 2, poi 3'' con una certa frequenza. Bisogna quindi agire \emph{prima}, in fase di assegnazione.
+
+\paragraph{Controller centralizzato.} Si introduce un server centrale, il \textbf{controller}, per automatizzare la scelta senza un operatore umano. Ogni switch comunica periodicamente al controller quali lunghezze d'onda sta usando su ogni porta (ad esempio Chicago: ``sulla porta 1 uso verde, rosso e blu''). Quando arriva una nuova richiesta di canale, un programma tutto sommato semplice in esecuzione sul controller verifica le lunghezze d'onda già occupate sugli switch del percorso e ne sceglie una libera. La parte più complessa non è l'algoritmo di scelta, ma il meccanismo che raccoglie periodicamente lo stato da tutti gli switch. L'approccio ricorda il \emph{centralized routing} visto parlando di routing, e ne condivide gli svantaggi:
+\begin{itemize}
+    \item \textbf{single point of failure}: se si guasta il controller si blocca tutto;
+    \item \textbf{scalabilità}: con troppi switch un singolo controller non basta. Si possono usare più controller (ad esempio con mille switch, partizionati in gruppi da duecento), ma a quel punto i controller devono sincronizzarsi fra loro per prendere decisioni coerenti; esistono algoritmi di consenso (ad esempio Raft) che risolvono il problema, analogo a quello dei database distribuiti.
+\end{itemize}
+
+\paragraph{Approccio distribuito.} Ispirandosi ai protocolli di routing, si elimina il controller e su ogni switch gira un processo. Per creare il canale San Francisco--Austin, lo switch di San Francisco sceglie prima il percorso sfruttando i protocolli di routing (ad esempio passando da Chicago), poi chiede direttamente agli switch interessati quali lunghezze d'onda hanno disponibili e ne sceglie una libera su tutti. Si eliminano il single point of failure e i problemi di scalabilità (a meno di reti enormi), ma resta il problema di mettersi d'accordo, e la complessità resta quadratica.
+
+\subsection{La soluzione con conversione}
+
+La terza opzione è rinunciare all'assunzione che la lunghezza d'onda sia la stessa su tutto il percorso: \textbf{la lunghezza d'onda può cambiare da un link all'altro}. L'unico vincolo che resta è che \textbf{su ciascun link ci sia una sola lunghezza d'onda per flusso}, cioè che sulla stessa porta di uno switch flussi diversi arrivino con lunghezze d'onda diverse.
+
+Riprendendo l'esempio del flusso Seattle--New York: sul tratto Seattle--San Francisco può essere verde (perché lì il verde era disponibile), sul tratto San Francisco--Chicago giallo, sull'ultimo tratto rosso. In un approccio distribuito, lo switch di Seattle chiede a quello di San Francisco una lunghezza d'onda disponibile e si accordano sul verde; poi San Francisco, che deve anch'esso creare il canale, chiede a Chicago e si accordano sul giallo; Chicago chiede a New York e si accordano sul rosso (lo stesso procedimento può essere guidato iterativamente dallo switch di partenza).
+
+Il vantaggio è che basta che \textbf{due switch adiacenti} si mettano d'accordo fra loro sul link che li collega: non serve più un accordo globale fra tutti gli switch del percorso. La complessità quadratica derivava proprio dal fatto che una decisione dovesse valere per tutti; ora una decisione vale su un solo link, e la complessità diventa lineare (dell'ordine di \(2N\)). Il piano di controllo si semplifica moltissimo.
+
+Non esiste però una soluzione con soli vantaggi: a livello di \textbf{forwarding} ogni switch non deve solo spostare una lunghezza d'onda da una porta all'altra, ma anche \textbf{convertirla}. Lo switch di San Francisco riceve il verde e, per lo stesso flusso, trasmette il giallo.
+
+Riassumendo, la conversione di lunghezza d'onda è:
+\begin{itemize}
+    \item \textbf{complessa}:
+    \begin{itemize}
+        \item se realizzata con \textbf{conversione OEO} (ottico-elettrico-ottica) è costosa e \textbf{non trasparente ai dati} (bisogna interpretare il segnale), e quindi non scala;
+        \item se realizzata sfruttando \textbf{proprietà fisiche} (ad esempio camere di risonanza) si basa su una tecnologia immatura e quindi costosa;
+    \end{itemize}
+    \item ma \textbf{non richiede la stessa lunghezza d'onda end-to-end};
+    \item e quindi \textbf{elimina il problema dell'assegnazione delle lunghezze d'onda} (il problema \(N^2\)).
+\end{itemize}
+
+Un core puramente ottico che faccia anche conversione è ancora più complesso: lo specchio non basta più, perché il segnale va di fatto interrotto e rigenerato con un'altra lunghezza d'onda. Il core elettrico, invece, si presta bene: il segnale veniva già interrotto e rigenerato, quindi basta rigenerarlo di un altro colore, con uno sforzo aggiuntivo minimo.
+
+\subsection{Combinazioni comuni}
+
+\paragraph{Core elettrico con conversione.} Una o più lunghezze d'onda di una fibra di ingresso vengono inoltrate su una o più lunghezze d'onda di una fibra di uscita, usando un core elettrico. Interrompere il segnale offre anche vantaggi aggiuntivi:
+\begin{itemize}
+    \item \textbf{monitoraggio del segnale} più semplice;
+    \item possibilità di applicare \textbf{FEC} (\emph{Forward Error Correction}) per ridurre il \textbf{BER} (\emph{Bit Error Ratio}), cioè controllare e correggere gli errori di trasmissione;
+    \item possibilità di usare SONET/SDH.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/08 - Optical Networks/images/wc_electrical_core.png}
+    \caption{Conversione di lunghezza d'onda con core elettrico: il segnale in ingresso e quello in uscita hanno lunghezze d'onda diverse.}
+    \label{fig:wc-electrical}
+\end{figure}
+
+\paragraph{Core ottico con conversione OEO.} Lo svantaggio del core elettrico è che la commutazione elettrica non è più veloce di quella di un router tradizionale, mentre tutta questa tecnologia nasceva per rendere il processing più veloce. L'alternativa è eseguire l'inoltro sempre in forma ottica (core ottico), aggiungendo ai bordi dei moduli \textbf{O/E/O}:
+\begin{enumerate}
+    \item il segnale ottico ricevuto viene convertito in elettrico, sia per i controlli di errore sia per capire a quale canale appartiene e con quale lunghezza d'onda andrà riconvertito;
+    \item viene riconvertito in ottico \emph{solo per eseguire l'inoltro}, che nel core ottico consiste semplicemente nel deflettere il segnale (anziché leggere una tabella in memoria);
+    \item in uscita una nuova conversione O/E/O genera il segnale sulla porta corretta e con la lunghezza d'onda corretta, diversa da quella ricevuta.
+\end{enumerate}
+Questi moduli forniscono anche \textbf{rigenerazione del segnale} oltre alla conversione, e se ne possono usare più d'uno lungo il percorso per rigenerare il segnale. Il risultato, però, complica ulteriormente lo switch: rispetto alle promesse iniziali di minimizzare i costi, questa soluzione è tutt'altro che economica.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/08 - Optical Networks/images/wc_oeo.png}
+    \caption{Core ottico con conversione O/E/O ai bordi: rigenerazione del segnale e conversione di lunghezza d'onda.}
+    \label{fig:wc-oeo}
+\end{figure}
+
+\begin{osservazione}
+Alla domanda se la lunghezza d'onda venga riservata per tutto il percorso o solo sul singolo collegamento, la risposta dipende dall'opzione considerata: senza conversione deve essere riservata su tutto il percorso; con conversione basta riservarla sul singolo link. Con il core elettrico, il forwarding è un misto: si basa sul segnale ricevuto ma anche su tutte le decisioni di controllo prese in precedenza fra gli switch.
+\end{osservazione}
+
+\section{Optical switching dinamico}
+
+Uno switch a lunghezza d'onda, con o senza conversione, può avere una configurazione che \textbf{cambia dinamicamente}. La configurazione può essere modificata:
+\begin{itemize}
+    \item \textbf{dal management} (l'operatore);
+    \item \textbf{in base all'ora del giorno} (ad esempio ogni giorno a mezzogiorno o a mezzanotte);
+    \item \textbf{su segnalazione di un end system} (\emph{end system signaling}), cioè quando un sistema terminale ne fa richiesta;
+    \item \textbf{per ogni pacchetto}: è il caso dell'\emph{optical packet switching} e dell'\emph{optical burst switching}. Decidere la lunghezza d'onda per ogni pacchetto è però estremamente oneroso, quasi impossibile.
+\end{itemize}
+
+Le decisioni non possono essere troppo frequenti, ed è anche per questo che i clienti della rete ottica sono i router IP: quando si parla di ``end system'' che fa una richiesta non si intende il PC dell'utente (con traffico intermittente), ma un router IP, i cui flussi durano più a lungo.
+
+Le decisioni da prendere sono più di quelle del solo routing: bisogna stabilire che esiste un flusso (ad esempio fra Seattle e New York), scegliere il suo percorso, e su ogni link scegliere la lunghezza d'onda da associare al flusso, oltre alle decisioni di basso livello sulla configurazione fisica dello switch (come l'inclinazione degli specchi).
+
+\section{Deployment}
+
+Dalla rete ottica ci si aspetta:
+\begin{itemize}
+    \item \textbf{provisioning} e \textbf{protezione} dei \emph{lightpath} end-to-end, dove ``end-to-end'' si riferisce ai router IP;
+    \item che gli apparati dei clienti (cioè i router) possano controllare il provisioning dei lightpath del livello ottico, tramite \textbf{signaling};
+    \item un deployment economicamente conveniente di reti flessibili.
+\end{itemize}
+
+\subsection{Provisioning}
+
+Fare \textbf{provisioning} significa creare il canale ottico. La procedura è illustrata nelle figure~\ref{fig:provisioning-setup} e~\ref{fig:provisioning-release}:
+\begin{enumerate}
+    \item \textbf{Step 1 -- Request Bandwidth}: il router IP, tramite un apposito protocollo di segnalazione sul canale di controllo, chiede di riservare una certa banda verso un altro router (ad esempio da \(R_1\) a \(R_2\)); in principio si potrebbero anche riservare due o tre canali ottici per lo stesso flusso;
+    \item \textbf{Step 2 -- Provide New Channel}: gli switch ottici si accordano per creare il canale; per tutta la durata della trasmissione \(R_1\) e \(R_2\) possono comunicare;
+    \item \textbf{Step 5 -- Release Bandwidth}: quando non c'è più nulla da trasmettere, il router comunica che il canale non serve più;
+    \item \textbf{Step 6 -- Disconnect Channel and Use Elsewhere}: le risorse vengono rilasciate e possono essere usate altrove.
+\end{enumerate}
+(Gli step 3 e 4 riguardano la protezione e sono trattati nella sezione successiva.)
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/08 - Optical Networks/images/provisioning_setup.png}
+    \caption{Provisioning, creazione del canale: il router IP richiede banda (step 1) e la rete ottica fornisce un nuovo canale (step 2), tramite un canale di controllo.}
+    \label{fig:provisioning-setup}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/08 - Optical Networks/images/provisioning_release.png}
+    \caption{Provisioning, rilascio del canale: il router rilascia la banda (step 5) e il canale viene disconnesso e reso disponibile altrove (step 6).}
+    \label{fig:provisioning-release}
+\end{figure}
+
+Questo meccanismo è molto simile alla \textbf{commutazione di circuito} della telefonia tradizionale, in cui si riservava un circuito fra il telefono chiamante e quello chiamato. La commutazione di circuito non piaceva perché spreca risorse: in una telefonata ci sono molti silenzi (parla uno, poi l'altro), e anche uno streaming video usa tipicamente una sola direzione e non sempre tutta la banda. Qui la situazione è accettabile proprio perché i client sono \textbf{router}: due router a San Francisco e New York si scambiano moltissimo traffico e il canale viene effettivamente usato per la maggior parte del tempo. Con l'aumentare dei router aumentano le richieste, ma il problema principale resta la prenotazione della lunghezza d'onda, per le difficoltà già discusse.
+
+\subsection{Protezione e ripristino}
+
+Un'altra proprietà che si vuole garantire è la \textbf{protezione} del canale. Questi concetti (riservare risorse, proteggere i canali) sono diversi da quanto visto finora perché derivano dal mondo delle telecomunicazioni: nella telefonia la logica \emph{best effort} non era accettabile. In IP, invece, non esisteva nulla di tutto ciò, se non in parte nella Quality of Service con la prenotazione delle risorse.
+
+Implicitamente la protezione è già stata incontrata parlando di routing: se c'è un guasto, i protocolli di routing (OSPF, RIP con distance vector) se ne accorgono e scelgono un altro percorso. Qui però si vuole una qualità del servizio molto alta e quindi una reazione al guasto \textbf{più veloce}. Si distinguono due approcci:
+\begin{itemize}
+    \item \textbf{Protection}: azione \textbf{predeterminata}. Si configura in anticipo che, in caso di guasto su un certo canale, il traffico seguirà un percorso alternativo già stabilito (magari con la lunghezza d'onda già scelta). L'utilizzo delle risorse è \emph{non ottimale}, perché risorse vengono tenute da parte;
+    \item \textbf{Restoration}: azione \textbf{determinata dinamicamente} al momento del guasto, con un'\emph{ottimizzazione} dell'uso delle risorse, ma tempi più lunghi.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/08 - Optical Networks/images/protection_restoration.png}
+    \caption{Protezione/ripristino: taglio della fibra con attesa (step 3, \emph{hold off}) e ripristino della connessione su un percorso alternativo (step 4).}
+    \label{fig:protection}
+\end{figure}
+
+In figura~\ref{fig:protection}, chiamati \(S_1\), \(S_2\) e \(S_3\) gli switch (rispettivamente quello di sinistra, quello in alto e quello di destra): al taglio della fibra fra \(S_1\) e \(S_3\) (step 3) lo switch se ne accorge e ripristina la connessione (step 4). \(S_1\) contatta \(S_2\) per creare con lui il canale e accordarsi sulla lunghezza d'onda, oppure, se l'accordo era già stato preso in anticipo con una lunghezza d'onda riservata solo come backup, attiva semplicemente quella; il flusso viene quindi inviato a \(S_2\), che lo inoltra a \(S_3\).
+
+Si tratta di un \textbf{trade-off}: se il canale è molto critico si è disposti a riservare una lunghezza d'onda fra \(S_1\) e \(S_2\) da usare \emph{solo} in caso di guasto, minimizzando il tempo di ripristino; altrimenti non si riserva nulla e si impiega semplicemente più tempo a ripristinare la connessione.
+
+\begin{osservazione}
+Impostando a mano una lunghezza d'onda non si rischia di usarne una già occupata, perché la decisione deve essere comunque fatta in modo coerente: nello scenario tipico l'operatore sceglie quali flussi proteggere e quali percorsi di backup usare, e poi gli switch si accordano automaticamente sulle lunghezze d'onda, come visto in precedenza.
+\end{osservazione}
+
+La protezione può essere realizzata a \textbf{più livelli}:
+\begin{itemize}
+    \item \textbf{livello 1} ottico (ad esempio in stile SONET);
+    \item \textbf{livello 2}, con \emph{bundle} di data link;
+    \item \textbf{livello ``2,5''}, con LSP MPLS protetti (MPLS si colloca idealmente fra livello 2 e livello 3);
+    \item \textbf{livello 3}, con il routing.
+\end{itemize}
+Possono attivarsi più livelli di ripristino, ciascuno con \textbf{tempi diversi di rilevamento e riparazione}. Bisogna evitare:
+\begin{itemize}
+    \item \textbf{spostamenti di traffico non necessari}, che causano perdita e riordino di pacchetti e instabilità del piano di controllo (\emph{control plane churn});
+    \item \textbf{feedback patologici}, cioè dinamiche che non si autostabilizzano.
+\end{itemize}
+
+\begin{osservazione}
+Questi temi sono di attualità: durante la lezione è stato citato un recente disservizio che ha bloccato o ritardato molti voli negli Stati Uniti per alcune ore, ufficialmente attribuito a congestione su switch obsoleti dell'infrastruttura di rete (anche se, secondo il docente, la causa era più probabilmente legata a un guasto avvenuto il giorno prima). Meccanismi di protezione efficaci servono proprio a evitare situazioni di questo tipo.
+\end{osservazione}
+
+\section{Piano di controllo}
+
+\subsection{Cosa serve agli switch ottici}
+
+Gli switch ottici hanno bisogno di:
+\begin{itemize}
+    \item \textbf{resource discovery}: conoscere la topologia, i punti di accesso, l'identificazione dei nodi e l'uso delle risorse. È ciò che già sanno fare i protocolli di routing, che quindi servono comunque per scegliere i percorsi migliori;
+    \item \textbf{connection management / signaling}: un client deve comunicare che vuole un certo percorso e gli switch devono accordarsi; serve quindi gestire il \emph{setup}, il \emph{take down} e la \emph{modifica} dei lightpath. Tutta la gestione del canale ottico prende il nome di \emph{connection management} o \emph{signaling};
+    \item \textbf{routing distribuito};
+    \item \textbf{protezione e recovery} su reti a maglia o ad anello;
+    \item definizione di \textbf{classi di servizio di protezione}.
+\end{itemize}
+
+\subsection{Cosa serve agli utenti della rete ottica}
+
+Gli utenti della rete ottica, cioè i router IP, hanno bisogno di:
+\begin{itemize}
+    \item \textbf{resource discovery}: conoscere gli indirizzi degli utenti raggiungibili attraverso la rete ottica;
+    \item \textbf{gestire i lightpath}: setup, take down, modifica;
+    \item \textbf{negoziare le classi di servizio di protezione}: lightpath protetti, non protetti o best effort.
+\end{itemize}
+
+Tutto questo ricorda da vicino \textbf{ATM}, dove esisteva un problema analogo. In particolare c'è un ulteriore problema: \textbf{scoprire gli endpoint}. I router IP, a loro volta, hanno come client i pacchetti IP: il router di San Francisco legge la destinazione di un pacchetto (magari conosce la subnet) e deve sapere che, per quella destinazione, l'endpoint del canale ottico è New York, oppure Austin, oppure Los Angeles. IP da solo non fornisce questa informazione, e serve quindi un meccanismo aggiuntivo, simile a quello di ATM.
+
+\subsection{Routing: modello overlay e modello peer}
+
+Nell'Internet ottico gli utenti della rete sono i router, e ci sono due modelli di interazione:
+\begin{itemize}
+    \item \textbf{Modello overlay}: la rete ottica fornisce connettività fra i router, ma router IP e switch ottici hanno \textbf{piani di controllo completamente separati}. I router vedono la rete ottica come una \textbf{scatola nera} (\emph{black box}) e al più ricevono informazioni di raggiungibilità. Il router \(R_1\) a San Francisco sa solo che il suo endpoint è \(R_2\) a New York, senza sapere nulla della rete ottica in mezzo. Il termine è lo stesso usato per le VPN: la rete esterna (qui la rete IP) non partecipa al controllo della rete interna (qui la rete ottica).
+    \item \textbf{Modello peer}: router e switch partecipano agli \textbf{stessi protocolli di routing}. I router conoscono la topologia della rete ottica e possono scegliere il percorso preferito per i lightpath fra loro, per raggiungere specifiche destinazioni. Lo switch ottico \(S_1\) comunica con il router \(R_1\) e si scambiano informazioni: il router sa che il next hop per una certa destinazione IP è lo switch ottico \(S_1\), e i due possono anche accordarsi sulla lunghezza d'onda, perché ``parlano la stessa lingua'', cioè usano gli stessi protocolli. Anche questo concetto è analogo alla modalità peer delle VPN, in cui customer equipment e provider equipment si accordano e il gateway del cliente conosce il next hop nella rete del provider.
+\end{itemize}
+
+\subsection{Come controllare la rete ottica}
+
+Le opzioni per controllare la rete ottica sono molte:
+\begin{itemize}
+    \item un piano di controllo di livello 3;
+    \item MPLS/LDP, con gli LSP mappati sulle lunghezze d'onda;
+    \item OSPF, BGP4;
+    \item nuovi standard di segnalazione e di routing;
+    \item soluzioni proprietarie, specifiche di un vendor.
+\end{itemize}
+Il controllo può inoltre essere \textbf{out of band} o \textbf{in band}, ad esempio tramite un canale di controllo Ethernet dedicato.
+
+\subsection{La scelta di MPLS per il piano di controllo ottico}
+
+La soluzione che si è affermata riutilizza protocolli già noti:
+\begin{itemize}
+    \item \textbf{MP\(\lambda\)S} (\emph{Multi-Protocol Lambda Switching}): protocollo specifico che permette agli switch di accordarsi sulla lunghezza d'onda da usare (il problema discusso in precedenza: lo switch 1 chiede allo switch 2 quale lunghezza d'onda è disponibile, e così via);
+    \item \textbf{OSPF, IS-IS, BGP} per la \textbf{resource discovery}: i protocolli di routing già noti, che non serve inventare da capo;
+    \item \textbf{RSVP/LDP} per il \textbf{signaling}. RSVP è lo stesso protocollo già visto nella Quality of Service, nella modalità in cui l'utente chiedeva esplicitamente di riservare risorse; qui però viene usato dai \emph{router IP} e non più dall'utente umano.
+\end{itemize}
+MPLS sarà approfondito nel capitolo successivo.
+
+\section{Trasporto dei dati e stack protocollare}
+
+Resta da capire come è fatto ciò che viene trasmesso sul canale ottico, cioè quale stack protocollare si usa. Il titolo della slide originale, ``\emph{IP over glass, over photons? Not exactly}'', anticipa che non si trasmette IP direttamente sui fotoni.
+
+\begin{itemize}
+    \item A \textbf{livello 3} c'è sicuramente \textbf{IP}, perché i client della rete ottica sono router IP e ciò che si vuole trasportare sono pacchetti IP. È il requisito fondamentale per le applicazioni Internet.
+    \item A \textbf{livello 1} c'è il segnale ottico, con il WDM.
+\end{itemize}
+
+La domanda è se serva un \textbf{livello 2}, o se si possa imbustare IP direttamente nel segnale ottico. Per rispondere conviene ricordare quali funzionalità offre un protocollo di livello 2 come Ethernet:
+\begin{itemize}
+    \item la \textbf{gestione dell'accesso al canale}, per decidere chi trasmette (CSMA/CD);
+    \item gli \textbf{indirizzi MAC};
+    \item il \textbf{framing}, cioè la delimitazione delle trame: il livello 1 si limita a trasferire bit da una parte all'altra, mentre il livello 2 stabilisce dove un messaggio inizia e dove finisce.
+\end{itemize}
+Gli indirizzi MAC qui non servono, e nemmeno tutto il meccanismo CSMA/CD, nato per un canale condiviso: il canale ottico è sempre \textbf{punto-punto}, probabilmente bidirezionale. Il \textbf{framing}, però, resta necessario, affinché gli switch sappiano dove inizia e dove finisce il segnale relativo a una certa comunicazione. Serve quindi un livello 2, anche molto più semplice di Ethernet.
+
+Le opzioni ai vari livelli sono:
+\begin{itemize}
+    \item \textbf{livello fisico} (trasferimento dei bit, ``banda grezza''): SONET/SDH, Ethernet, Digital Wrapper;
+    \item \textbf{livello data link} (framing dei bit): SONET/SDH, PPP con framing HDLC, PPP con framing SDL, Ethernet, ATM;
+    \item eventualmente \textbf{MPLS};
+    \item \textbf{livello di rete}: IP.
+\end{itemize}
+dove PPP sta per \emph{Point-to-Point Protocol}, HDLC per \emph{High-level Data Link Control}, SDL per \emph{Simple Data Link} e ATM per \emph{Asynchronous Transfer Mode}.
+
+Alcune caratteristiche da sottolineare:
+\begin{itemize}
+    \item \textbf{SONET/SDH} è un protocollo a metà fra livello 1 e livello 2: nasce soprattutto per i canali ottici (anche se non solo), trasferisce bit ma fa anche framing, e fornisce in particolare i meccanismi di \textbf{provisioning} e \textbf{protezione} (\emph{fast fault protection}) che altrimenti sarebbero molto complicati da realizzare. Non viene approfondito perché troppo complesso;
+    \item \textbf{ATM} permette di creare \textbf{circuiti virtuali};
+    \item \textbf{Ethernet} può essere usato limitatamente alle funzioni utili (framing), senza CSMA/CD;
+    \item il \textbf{Digital Wrapper}, proposto dai costruttori di switch, è il più semplice protocollo di livello 2 immaginabile per fare framing sul canale ottico, ed è specifico per esso.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/08 - Optical Networks/images/encapsulation_options.png}
+    \caption{Alcune opzioni di incapsulamento: IP sempre a livello 3, WDM sempre a livello 1, e in mezzo diverse combinazioni di PPP/HDLC, PPP/SDL, MPLS, LLC/ATM, SONET, Digital Wrapper ed Ethernet.}
+    \label{fig:encapsulation}
+\end{figure}
+
+La figura~\ref{fig:encapsulation} riassume le combinazioni possibili: in cima c'è sempre IP, in fondo sempre WDM, e in mezzo c'è ``l'imbarazzo della scelta''. Molte combinazioni usano SONET; quella con solo Ethernet sopra WDM è la più semplice concepibile, anche se è quella usata più raramente, proprio perché rinuncia ai meccanismi di provisioning e protezione che SONET/SDH fornisce.
+
+

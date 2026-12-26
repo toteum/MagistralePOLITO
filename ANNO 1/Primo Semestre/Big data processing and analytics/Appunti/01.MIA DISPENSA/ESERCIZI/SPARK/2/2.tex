@@ -1,0 +1,665 @@
+% ==========================================
+% ESERCITAZIONI SPARK - PARTE 2: PAIR RDD
+% Esercizi 38, 39, 39bis, 41 (lezione del 13/11) e 43, 44 (lezione del 20/11)
+% ==========================================
+
+\chapter{Esercitazioni su Apache Spark: Pair RDD}
+\label{chap:spark_esercitazioni_pairrdd}
+\begingroup\sloppy
+
+Questo capitolo raccoglie gli esercizi svolti in aula sui pair RDD (capitolo~\ref{chap:pair_rdd}). I primi (esercizi 38--41) usano le trasformazioni di base per chiave (\texttt{reduceByKey}, \texttt{groupByKey}, \texttt{filter}, \texttt{map}, \texttt{top}); gli ultimi due (esercizi 43 e 44) sono più complessi e richiedono join, \texttt{groupByKey} combinata con logica applicata ai gruppi, \texttt{leftOuterJoin} e \texttt{cogroup}. Per gli esercizi 38--41 non è disponibile il codice ufficiale: le soluzioni riportate sono ricostruite dalla spiegazione in aula. Per gli esercizi 43 e 44 il codice proviene dalle soluzioni pubblicate dal docente, tranne dove indicato.
+
+\section{Struttura dell'esercizio Spark all'esame}
+L'esercizio Spark d'esame chiede di scrivere \textbf{un'unica applicazione} che risolve due sotto-compiti:
+\begin{itemize}
+    \item uno basato sui metodi di base, per dimostrare di saper contare qualcosa per ogni chiave, usare \texttt{filter}, \texttt{map}, \texttt{reduceByKey} e simili (indicativamente 8--9 punti);
+    \item uno più complesso, in cui possono servire \texttt{groupByKey}, \texttt{leftOuterJoin}, \texttt{subtractByKey} o altri metodi più avanzati (indicativamente 10--11 punti).
+\end{itemize}
+Complessivamente l'esercizio Spark vale 19 punti. Nel testo d'esame il punteggio dei due sotto-compiti non è indicato: sta allo studente capire quale dei due è il più complesso (di solito il secondo, ma non necessariamente). Non indicarlo lascia inoltre al docente la libertà di adattare la valutazione agli errori più comuni riscontrati nelle consegne. Per l'intera prova si hanno 90 minuti: circa 5 minuti per le domande a risposta multipla, circa 30 per l'esercizio MapReduce, e quindi tra 50 minuti e un'ora per l'esercizio Spark.
+
+\begin{remark}[Perché imparare a scrivere programmi Spark]
+Con i large language model si ottiene spesso una soluzione che, sugli esercizi del corso e degli esami passati, varrebbe tra 29 e 31: la logica è di solito corretta, ma alcuni aspetti di efficienza non sono gestiti bene. Saper scrivere programmi Spark serve proprio a capire se l'output di uno strumento di questo tipo è corretto ed efficiente: quando il problema è più complesso il sistema può produrre soluzioni che sembrano corrette ma non lo sono, o non sono efficienti come dovrebbero.
+\end{remark}
+
+\section{Sensori con almeno due letture critiche (Esercizio 38)}
+\label{sec:spark_ex38}
+
+\subsection{Definizione del problema}
+Il file di input contiene letture di PM10, una per riga, nel formato
+\begin{verbatim}
+sensorId,date,PM10 value
+\end{verbatim}
+Si memorizzino nella cartella di output i sensori con \textbf{almeno due letture} con valore di PM10 maggiore di una soglia critica, fissata a 50. Per ogni sensore selezionato l'output contiene l'identificativo del sensore e il numero di volte in cui il sensore ha registrato un valore di PM10 maggiore di 50. Ad esempio, se il sensore \texttt{s1} supera la soglia in due letture e il sensore \texttt{s2} in una sola, l'output contiene solo \texttt{(s1, 2)}.
+
+\subsection{Progettazione della soluzione}
+Come regola generale, se si può filtrare qualcosa conviene \textbf{filtrare il prima possibile}. Solo le righe con PM10 maggiore di 50 sono utili, quindi:
+\begin{enumerate}
+    \item una \texttt{filter} seleziona le righe con PM10 \(> 50\);
+    \item una \texttt{map} restituisce per ogni riga selezionata la coppia \texttt{(sensorId, 1)}: la chiave definisce i gruppi (uno per sensore), il valore 1 rappresenta una lettura critica in più;
+    \item una \texttt{reduceByKey} somma i valori: la somma è associativa e commutativa, quindi \texttt{reduceByKey} è la scelta corretta; si ottiene per ogni sensore il numero di letture critiche;
+    \item una seconda \texttt{filter}, applicata alla parte value, seleziona le coppie con valore \(\geq 2\);
+    \item \texttt{saveAsTextFile} memorizza il risultato.
+\end{enumerate}
+Ragionare sulla soluzione MapReduce equivalente aiuta spesso a individuare quella Spark.
+
+\begin{lstlisting}[language=Python, title={Soluzione Esercizio 38 (ricostruita dalla lezione)}]
+readingsRDD = sc.textFile(inputPath)
+
+# Selezione delle letture con PM10 > 50
+# split restituisce stringhe: il valore va convertito in float
+highRDD = readingsRDD.filter(lambda line: float(line.split(",")[2]) > 50)
+
+# Una coppia (sensorId, 1) per ogni lettura critica
+sensorOneRDD = highRDD.map(lambda line: (line.split(",")[0], 1))
+
+# Numero di letture critiche per sensore
+sensorCountRDD = sensorOneRDD.reduceByKey(lambda v1, v2: v1+v2)
+
+# Selezione dei sensori con almeno due letture critiche
+# (filtro applicato alla parte value)
+selectedRDD = sensorCountRDD.filter(lambda pair: pair[1] >= 2)
+
+selectedRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+Il campo PM10 restituito da \texttt{split} è una stringa, quindi va convertito in \texttt{float} prima del confronto con 50.
+
+\subsection{Variante: una sola \texttt{split} per riga}
+Nella soluzione precedente la \texttt{split} viene eseguita due volte per ogni riga selezionata: una volta nella \texttt{filter} e una nella \texttt{map}. Un approccio alternativo, che è anche lo schema tipicamente proposto dai large language model, consiste nell'applicare all'inizio una \texttt{map} che spezza ogni riga e restituisce un RDD di liste (una lista di \(N\) campi per riga), per poi accedere direttamente ai campi:
+\begin{lstlisting}[language=Python]
+readingsRDD = sc.textFile(inputPath)
+
+# RDD di liste: [sensorId, date, PM10]
+fieldsRDD = readingsRDD.map(lambda record: record.split(","))
+
+# Accesso diretto al campo PM10 (indice 2) e al sensorId (indice 0)
+sensorOneRDD = fieldsRDD.filter(lambda f: float(f[2]) > 50) \
+                        .map(lambda f: (f[0], 1))
+\end{lstlisting}
+In questo modo \texttt{split} è invocata una sola volta per riga. È un buon design pattern e lo si può usare anche all'esame. La \texttt{map} iniziale non invia dati in rete, quindi è ragionevole.
+
+\begin{remark}[Ricalcolo degli RDD intermedi]
+Il guadagno è in realtà meno netto di quanto sembri. Senza il meccanismo di \emph{cache} (che sarà introdotto più avanti), Spark non conserva il contenuto dei passi intermedi: quando si applica la \texttt{filter}, il sistema rilegge il file di input, riapplica la funzione della prima \texttt{map} e solo dopo applica il filtro. Teoricamente la seconda soluzione resta leggermente più efficiente, e lo è soprattutto se si usa \texttt{cache} per dire al sistema di conservare in memoria l'RDD intermedio senza ricalcolarlo.
+\end{remark}
+
+\section{Date critiche per sensore (Esercizio 39)}
+\label{sec:spark_ex39}
+
+\subsection{Definizione del problema}
+L'input è lo stesso (\texttt{sensorId,date,PM10 value}). Una data è critica per un sensore se il valore di PM10 è maggiore di 50. Si può assumere che la combinazione \texttt{(sensorId, date)} sia la chiave primaria, cioè che nel file non compaia mai due volte la stessa coppia sensore-data, e che non ci siano errori nei dati (anche all'esame il testo di solito indica la chiave primaria). Si memorizzi nella cartella di output una riga per ogni sensore, contenente l'identificativo del sensore e la lista delle sue date critiche. In questa prima versione si considerano \textbf{solo i sensori con almeno una data critica}: per un sensore mai associato a un PM10 maggiore di 50 non si scrive nulla.
+
+\subsection{Soluzione con \texttt{groupByKey}}
+Si filtra subito, poi da ogni riga selezionata si restituisce \texttt{(sensorId, date)}. Resta da scegliere l'operazione ``by key''. L'obiettivo è restituire, per ogni chiave, tutti i valori associati: è esattamente la definizione di \texttt{groupByKey}, che non richiede di scrivere alcuna funzione.
+\begin{lstlisting}[language=Python, title={Soluzione Esercizio 39 con groupByKey}]
+readingsRDD = sc.textFile(inputPath)
+
+# Letture critiche (PM10 > 50)
+highRDD = readingsRDD.filter(lambda line: float(line.split(",")[2]) > 50)
+
+# Coppie (sensorId, date)
+sensorDateRDD = highRDD.map(lambda line: (line.split(",")[0], \
+                                          line.split(",")[1]))
+
+# Un gruppo per sensore con le date critiche
+sensorDatesRDD = sensorDateRDD.groupByKey()
+
+# Trasformazione dell'iterabile in lista prima del salvataggio
+sensorDatesRDD.mapValues(lambda dates: list(dates)) \
+              .saveAsTextFile(outputPath)
+\end{lstlisting}
+Non bisogna dimenticare la \texttt{mapValues} che trasforma l'iterabile in una lista, altrimenti nell'output si troverebbero i puntatori agli oggetti iterabili.
+
+\subsection{Soluzione alternativa con \texttt{reduceByKey}}
+Si può usare anche \texttt{reduceByKey}, ma allora il valore restituito dalla \texttt{map} deve essere qualcosa su cui si possa definire una funzione associativa e commutativa: una \textbf{lista} contenente la data. La funzione della \texttt{reduceByKey} riceve due liste e le concatena con l'operatore \texttt{+}:
+\begin{lstlisting}[language=Python]
+# Coppie (sensorId, [date])
+sensorListRDD = highRDD.map(lambda line: (line.split(",")[0], \
+                                          [line.split(",")[1]]))
+
+# Concatenazione delle liste di date per sensore
+sensorDatesRDD = sensorListRDD.reduceByKey(lambda l1, l2: l1+l2)
+
+sensorDatesRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+In questo caso il valore è già una lista, quindi la trasformazione finale non serve. Anche questa soluzione è efficiente e paragonabile alla precedente: non c'è nulla da ridurre, perché tutte le date critiche devono comunque arrivare nel risultato. Richiede però un po' più di codice e, poiché \texttt{groupByKey} è progettata proprio per restituire tutti i valori di una chiave, in teoria la sua implementazione dovrebbe essere leggermente più efficiente.
+
+\section{Date critiche per sensore, inclusi i sensori senza date critiche (Esercizio 39bis)}
+\label{sec:spark_ex39bis}
+
+\subsection{Definizione del problema}
+Si memorizzi nella cartella di output una riga per \textbf{ogni} sensore distinto con la lista delle sue date critiche; se un sensore non ha mai un PM10 maggiore di 50, gli si associa la lista vuota. Ad esempio, se il sensore \texttt{s3} non supera mai la soglia, l'output deve contenere anche \texttt{s3} con la lista vuota.
+
+\subsection{Perché la soluzione dell'esercizio 39 non basta}
+Applicando la soluzione dell'esercizio 39 a un input che contiene anche \texttt{s3}, l'output contiene solo \texttt{s1} e \texttt{s2}. La \texttt{filter} iniziale elimina tutte le righe di \texttt{s3}: dopo il filtro il sistema non sa più che \texttt{s3} esiste, quindi né la \texttt{map} né la \texttt{groupByKey} possono produrre qualcosa per \texttt{s3}. Ci sono tre soluzioni corrette, con efficienza diversa.
+
+\subsection{Soluzione V3 (la più efficiente): \texttt{map} + \texttt{reduceByKey} su liste}
+Non si applica alcun filtro iniziale, perché tutte le righe servono a non perdere nessun sensore. Da ogni riga si restituisce:
+\begin{itemize}
+    \item \texttt{(sensorId, [date])} se il PM10 è maggiore di 50;
+    \item \texttt{(sensorId, [])}, cioè la lista vuota, altrimenti: il gruppo è comunque associato al sensore, ma la data non è rilevante.
+\end{itemize}
+Poi una \texttt{reduceByKey} concatena le liste.
+\begin{lstlisting}[language=Python, title={Soluzione Esercizio 39bis - V3}]
+def sensorDateList(line):
+    fields = line.split(",")
+    sensorId = fields[0]
+    date = fields[1]
+    pm10 = float(fields[2])
+    if pm10 > 50:
+        return (sensorId, [date])   # data critica
+    else:
+        return (sensorId, [])       # nessuna data critica
+
+readingsRDD = sc.textFile(inputPath)
+
+# Una coppia per riga: (sensorId, [date]) oppure (sensorId, [])
+sensorListRDD = readingsRDD.map(sensorDateList)
+
+# Concatenazione delle liste: un risultato per ogni sensore distinto
+sensorDatesRDD = sensorListRDD.reduceByKey(lambda l1, l2: l1+l2)
+
+sensorDatesRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+Dopo la \texttt{map} si ha ad esempio \texttt{(s1, [])}, \texttt{(s2, [])}, \texttt{(s1, [data])}, \ldots; dopo la \texttt{reduceByKey} si ha una coppia per ogni sensore distinto con la lista delle date critiche, eventualmente vuota. Le variabili intermedie nella funzione servono solo alla leggibilità: all'esame bastano dei commenti.
+
+\subsection{Soluzione V1: riuso dell'esercizio 39 + \texttt{subtract} + \texttt{union}}
+\begin{enumerate}
+    \item Con il codice dell'esercizio 39 (\texttt{filter}, \texttt{map} a \texttt{(sensorId, date)}, \texttt{groupByKey}, \texttt{mapValues} a lista) si ottiene il pair RDD dei sensori con almeno una data critica.
+    \item Dall'input si estrae l'elenco dei sensori distinti con \texttt{map} (identificativo del sensore) e \texttt{distinct}.
+    \item Si selezionano i sensori mai critici: sono quelli presenti nel secondo insieme ma non nel primo. Si usa \texttt{subtract}, ma i tipi devono coincidere: non si può sottrarre un pair RDD \texttt{(sensorId, lista)} da un RDD di identificativi. Si sottraggono quindi le \emph{chiavi} dei sensori critici.
+    \item Con una \texttt{map} ogni sensore così ottenuto diventa la coppia \texttt{(sensorId, [])}.
+    \item Con \texttt{union} si uniscono i sensori critici e quelli non critici.
+\end{enumerate}
+\begin{lstlisting}[language=Python, title={Soluzione Esercizio 39bis - V1 (meno efficiente)}]
+# 1. Sensori critici con le relative date (codice dell'esercizio 39)
+criticalSensorsRDD = readingsRDD \
+    .filter(lambda line: float(line.split(",")[2]) > 50) \
+    .map(lambda line: (line.split(",")[0], line.split(",")[1])) \
+    .groupByKey() \
+    .mapValues(lambda dates: list(dates))
+
+# 2. Tutti i sensori distinti
+allSensorsRDD = readingsRDD.map(lambda line: line.split(",")[0]).distinct()
+
+# 3. Sensori mai critici: sottrazione delle chiavi dei sensori critici
+nonCriticalRDD = allSensorsRDD.subtract(criticalSensorsRDD.keys())
+
+# 4. Coppie (sensorId, lista vuota)
+nonCriticalPairsRDD = nonCriticalRDD.map(lambda sid: (sid, []))
+
+# 5. Unione dei due pair RDD
+resRDD = criticalSensorsRDD.union(nonCriticalPairsRDD)
+
+resRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+Il risultato è corretto, ma la soluzione richiede più codice ed è meno efficiente. Il problema non è la \texttt{groupByKey}: in questo caso invia in rete la stessa quantità di dati della \texttt{reduceByKey} della V3, perché trasmette solo le date critiche. Il problema è che bisogna leggere di nuovo il file di input e applicare la \texttt{distinct}, che invia dati in rete, e anche la \texttt{subtract} invia dati in rete: ci sono quindi due trasformazioni in più con shuffle. La \texttt{union} invece non invia dati in rete: restituisce un nuovo RDD formato dalle partizioni del primo e del secondo RDD. All'esame questa soluzione costerebbe circa mezzo punto (su 10) per l'efficienza.
+
+\subsection{Soluzione V2: \texttt{groupByKey} su tutte le righe}
+Come nella V3 non si filtra, ma da ogni riga si restituisce \texttt{(sensorId, date)} se la riga è critica e \texttt{(sensorId, "")} (stringa vuota) altrimenti. Poi \texttt{groupByKey} raccoglie tutti i valori di ogni sensore e una \texttt{mapValues} rimuove le stringhe vuote dalla lista.
+\begin{lstlisting}[language=Python, title={Soluzione Esercizio 39bis - V2 (meno efficiente)}]
+def sensorDateOrEmpty(line):
+    fields = line.split(",")
+    if float(fields[2]) > 50:
+        return (fields[0], fields[1])   # data critica
+    else:
+        return (fields[0], "")          # stringa vuota
+
+sensorDatesRDD = readingsRDD.map(sensorDateOrEmpty) \
+    .groupByKey() \
+    .mapValues(lambda dates: [d for d in dates if d != ""])
+
+sensorDatesRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+Anche questa soluzione ha una sola operazione con shuffle (come la V3), ma è meno efficiente e all'esame costerebbe circa un punto. Si supponga che l'output della \texttt{map} sia distribuito su due partizioni in due server diversi. Con \texttt{groupByKey} il sistema deve inviare in rete \emph{tutte} le coppie: l'unica ottimizzazione locale possibile è non ripetere la chiave, inviando ad esempio \texttt{s1} con la lista locale \texttt{["", data]} e \texttt{s2} con \texttt{["", ""]}. Con la \texttt{reduceByKey} della V3, invece, il risultato locale di \texttt{s1} è già una lista con la sola data e quello di \texttt{s2} è una lista vuota: si inviano meno byte. Con due sensori la differenza è di pochi byte, ma con milioni o miliardi di sensori diventa significativa. Il motivo è sempre lo stesso: \texttt{reduceByKey} pre-aggrega localmente i risultati con una funzione che riduce la dimensione dei dati, mentre \texttt{groupByKey} si limita a raggruppare.
+
+\section{Esercizio 40}
+L'esercizio 40 non è stato svolto in aula perché ritenuto semplice; il docente lo lascia come esercizio da svolgere autonomamente.
+
+\section{Top-k sensori critici (Esercizio 41)}
+\label{sec:spark_ex41}
+
+\subsection{Definizione del problema}
+L'input è sempre \texttt{sensorId,date,PM10 value}, e un parametro \(k\) è fornito in input. Si memorizzino nella cartella di output i \(k\) sensori più critici, dove la criticità di un sensore è il numero di giorni con PM10 maggiore di 50. Ogni riga dell'output contiene il numero di giorni critici e l'identificativo del sensore. Si considerano solo i sensori con almeno un giorno critico. Ad esempio, con \(k=1\) si deve selezionare il sensore con il maggior numero di giorni critici.
+
+\subsection{Soluzione con \texttt{top}}
+La prima parte coincide con l'esercizio 38: \texttt{filter} (PM10 \(> 50\)), \texttt{map} a \texttt{(sensorId, 1)}, \texttt{reduceByKey} con la somma. Per selezionare i primi \(k\) si usa l'azione \texttt{top}, specificando che l'ordinamento deve considerare la parte value delle coppie.
+
+\begin{remark}[\texttt{top} è un'azione]
+\texttt{top} restituisce una \textbf{lista Python locale}, non un RDD; su una lista non si può invocare \texttt{saveAsTextFile}. All'esame si scrive in Python, e Visual Studio Code non segnala l'errore perché non controlla i tipi: bisogna accorgersene da soli. Per salvare il risultato con \texttt{saveAsTextFile} si crea un nuovo RDD dalla lista con \texttt{parallelize}.
+\end{remark}
+
+\begin{lstlisting}[language=Python, title={Soluzione Esercizio 41 (ricostruita dalla lezione)}]
+k = 1
+readingsRDD = sc.textFile(inputPath)
+
+# Numero di giorni critici per sensore (come nell'esercizio 38)
+sensorCountRDD = readingsRDD \
+    .filter(lambda line: float(line.split(",")[2]) > 50) \
+    .map(lambda line: (line.split(",")[0], 1)) \
+    .reduceByKey(lambda v1, v2: v1+v2)
+
+# top e' un'azione: restituisce una lista Python locale
+# L'ordinamento considera la parte value (numero di giorni critici)
+topKList = sensorCountRDD.top(k, lambda pair: pair[1])
+
+# Nuovo RDD dalla lista locale, per poterlo salvare
+sc.parallelize(topKList).saveAsTextFile(outputPath)
+\end{lstlisting}
+Questo è probabilmente l'unico caso in cui \texttt{parallelize} serve davvero in un'applicazione reale: si sa che il risultato è piccolo (è già in una lista locale), ma per scriverlo nel file system distribuito di Hadoop con \texttt{saveAsTextFile} conviene trasformarlo in un RDD. In alternativa si potrebbero usare i metodi Python tradizionali per scrivere su file, ma per scrivere nel file system distribuito di Hadoop servono API specifiche, diverse da quelle usate per i normali file; il trucco di \texttt{parallelize} è più semplice. Va ricordato che, in esecuzione locale sul proprio PC o sul cluster del corso, attualmente non si usa più il file system distribuito di Hadoop.
+
+\subsection{Soluzione alternativa con \texttt{sortBy} + \texttt{take}}
+Sul sito del corso è disponibile una seconda soluzione: dopo la \texttt{reduceByKey} si ordinano i dati con \texttt{sortBy} sul numero di giorni critici (in ordine decrescente), poi si selezionano i primi \(k\) elementi con l'azione \texttt{take} (che restituisce anch'essa una lista Python) e infine si usa \texttt{parallelize} per salvare.
+\begin{lstlisting}[language=Python]
+topKList = sensorCountRDD.sortBy(lambda pair: pair[1], ascending=False) \
+                         .take(k)
+sc.parallelize(topKList).saveAsTextFile(outputPath)
+\end{lstlisting}
+Il risultato è corretto, ma la soluzione è meno efficiente. \texttt{top} calcola localmente in ogni server i \(k\) elementi migliori e invia in rete solo questi. \texttt{sortBy} invece non riduce la quantità di dati: può ordinare localmente, ma per ottenere l'ordinamento globale tutti i dati devono passare in rete.
+
+La combinazione \texttt{sortBy} + \texttt{take} è preferibile solo quando si devono risolvere contemporaneamente due compiti: ad esempio memorizzare tutti i sensori ordinati per numero di giorni critici \emph{e} selezionare il primo. In quel caso l'ordinamento serve comunque per il primo output, e sui dati già ordinati basta una \texttt{take}.
+
+\section{Analisi delle stazioni critiche di bike sharing (Esercizio 43)}
+\label{sec:spark_ex43}
+
+\subsection{Definizione del problema}
+\paragraph{Input.} Un primo file CSV contiene l'occupazione delle stazioni di un sistema di bike sharing (del tipo ``tradizionale'', con stazioni fisse in cui prendere e lasciare la bici). La frequenza di campionamento è di 5 minuti e ogni riga, che corrisponde a una lettura, ha il formato
+\begin{verbatim}
+stationId,date,hour,minute,num_of_bikes,num_of_free_slots
+\end{verbatim}
+Alcune letture mancano a causa di malfunzionamenti temporanei delle stazioni, quindi il numero di campionamenti non è uguale per tutte le stazioni. Le stazioni distinte sono 100: abbastanza poche da poterne memorizzare alcune informazioni in una variabile locale, se necessario. Le letture, invece, possono essere moltissime e non possono stare in una variabile Python.
+
+Un secondo file di testo contiene i vicini di ogni stazione. Ogni riga ha il formato \texttt{stationIdx,lista dei vicini di stationIdx}; ad esempio \texttt{s1,s2 s3} indica che \texttt{s2} e \texttt{s3} sono vicine di \texttt{s1}.
+
+\paragraph{Output.} L'esercizio ha tre parti:
+\begin{enumerate}
+    \item \textbf{Parte I.} Calcolare la percentuale di situazioni critiche di ogni stazione. Una stazione è in situazione critica se il numero di posti liberi è inferiore a una soglia fornita dall'utente (ad esempio 3 posti): se si deve lasciare la bici e non ci sono posti, il servizio non è utilizzabile. La percentuale di situazioni critiche della stazione \(S_i\) è
+    \[
+    \text{perc}(S_i) = \frac{\text{numero di letture critiche di } S_i}{\text{numero totale di letture di } S_i}
+    \]
+    Si memorizzino in un file HDFS le stazioni con percentuale superiore all'80\% (stazioni quasi sempre critiche, da ampliare), una riga per stazione con la percentuale e lo \texttt{stationId}, ordinate per percentuale.
+    \item \textbf{Parte II.} Calcolare la percentuale di situazioni critiche per ogni coppia \texttt{(timeslot, stazione)}, dove il timeslot assume i 6 valori \texttt{[0-3]}, \texttt{[4-7]}, \texttt{[8-11]}, \texttt{[12-15]}, \texttt{[16-19]}, \texttt{[20-23]}. Si memorizzino le coppie con percentuale superiore all'80\% (stazioni che richiedono operazioni di ribilanciamento in specifiche fasce orarie), ordinate per percentuale.
+    \item \textbf{Parte III.} Selezionare una lettura (una riga del primo file) se e solo se: la stazione \(S_i\) della riga è piena (zero posti liberi) e tutte le stazioni vicine di \(S_i\) sono piene nello stesso timestamp. Si memorizzino le righe selezionate in un file HDFS e si stampi sullo standard output il numero totale di tali righe.
+\end{enumerate}
+In aula sono state risolte le parti I e III; per la parte II è riportato il codice della soluzione pubblicata.
+
+\subsection{Parte I: soluzione meno efficiente basata su join}
+Per calcolare la percentuale servono due numeri per ogni stazione. Il numero di letture non è lo stesso per tutte le stazioni, quindi vanno calcolati entrambi. Un primo approccio li calcola separatamente e poi li unisce con un join.
+\begin{lstlisting}[language=Python, title={Esercizio 43, parte I: soluzione con join (ricostruita dalla lezione)}]
+thresholdFreeSlots = 3
+thresholdCriticalPercentage = 0.8
+
+readingsRDD = sc.textFile(inputPathReadings)
+
+# Numero totale di letture per stazione
+totalPerStationRDD = readingsRDD \
+    .map(lambda line: (line.split(",")[0], 1)) \
+    .reduceByKey(lambda v1, v2: v1+v2)
+
+# Numero di letture critiche per stazione
+criticalPerStationRDD = readingsRDD \
+    .filter(lambda line: int(line.split(",")[5]) < thresholdFreeSlots) \
+    .map(lambda line: (line.split(",")[0], 1)) \
+    .reduceByKey(lambda v1, v2: v1+v2)
+
+# Join interno: (stationId, (numLetture, numLettureCritiche))
+# mapValues: percentuale = critiche / totali
+percRDD = totalPerStationRDD.join(criticalPerStationRDD) \
+    .mapValues(lambda v: v[1]/v[0])
+
+# Selezione delle stazioni con percentuale > 80%
+selectedRDD = percRDD.filter(lambda p: p[1] > thresholdCriticalPercentage)
+\end{lstlisting}
+Nei dati d'esempio alcune stazioni hanno cinque letture e altre meno, a conferma che i conteggi vanno calcolati per ogni stazione; solo la stazione \texttt{s4} supera l'80\%.
+
+Questa soluzione ha due problemi di efficienza: legge due volte l'intero input (due catene distinte di trasformazioni) e usa un join, che invia in rete più dati di una \texttt{reduceByKey}.
+
+\paragraph{Un possibile problema di correttezza.} Una stazione mai in situazione critica non compare in \texttt{criticalPerStationRDD}; nel join interno non ha corrispondenza e quindi scompare dal risultato. In \emph{questo} esercizio non è un problema, perché poi si selezionano le stazioni con percentuale \emph{maggiore} dell'80\%, che hanno sicuramente almeno una lettura critica: il risultato finale è corretto, anche se la soluzione è meno efficiente. Se invece si chiedessero le stazioni con percentuale \emph{minore} di una soglia, ad esempio del 50\%, incluse quelle allo 0\%, la soluzione basata sul join interno perderebbe le stazioni con zero situazioni critiche. In generale, calcolare i due numeri separatamente e poi unirli con un join interno dà il risultato corretto solo se il filtro finale è del tipo ``maggiore di''.
+
+\paragraph{Filtri prima e dopo la \texttt{reduceByKey}.} Il filtro sulle letture critiche è applicato prima della \texttt{reduceByKey}, a livello di singolo record, ed è corretto. Il filtro sulla percentuale è applicato a livello di gruppo, ma sull'output globale: il sistema esegue prima la \texttt{reduceByKey}, calcola il risultato finale e solo dopo applica il filtro. Non è applicato localmente in ogni server su risultati parziali, quindi non importa che le righe di una stessa stazione si trovino in partizioni diverse.
+
+Infine, per ordinare le stazioni per percentuale decrescente si usa \texttt{sortBy} sulla parte value con \texttt{ascending=False}.
+
+\subsection{Parte I: soluzione efficiente in un solo passaggio}
+Con MapReduce non si scriverebbe un job per contare le righe, un altro per contare le righe critiche e un terzo per il join: si risolverebbe tutto con un solo job. Lo stesso vale qui. Per ogni riga si restituisce come chiave lo \texttt{stationId} e come valore una tupla di due contatori:
+\begin{itemize}
+    \item \texttt{(1, 1)} se la riga è critica (una lettura in più, una lettura critica in più);
+    \item \texttt{(1, 0)} altrimenti.
+\end{itemize}
+Una \texttt{reduceByKey} somma separatamente le due componenti (funzione associativa e commutativa), una \texttt{mapValues} calcola il rapporto, poi si filtra e si ordina.
+\begin{lstlisting}[language=Python, title={Esercizio 43, parte I: soluzione efficiente (codice ufficiale)}]
+thresholdFreeSlots = 3
+thresholdCriticalPercentage = 0.8
+
+# Lettura del file delle letture (cache: sara' riusato nelle parti II e III)
+readingsRDD = sc.textFile(inputPathReadings).cache()
+
+def criticalSituation(line):
+    fields = line.split(",")
+    # fields[0] e' lo station id
+    # fields[5] e' il numero di posti liberi
+    stationId = fields[0]
+    numFreeSlots = int(fields[5])
+
+    if numFreeSlots < thresholdFreeSlots:
+        return (stationId, (1, 1))
+    else:
+        return (stationId, (1, 0))
+
+# Pair RDD con
+# chiave: stationId
+# valore: (numReadings, numCriticalReadings)
+# - numReadings: 1 per ogni riga
+# - numCriticalReadings: 1 se la situazione e' critica, 0 altrimenti
+stationCountPairRDD = readingsRDD.map(criticalSituation)
+
+# Numero totale di letture e di letture critiche per stazione
+stationTotalCountPairRDD = stationCountPairRDD \
+    .reduceByKey(lambda c1, c2: (c1[0]+c2[0], c1[1]+c2[1]))
+
+# Percentuale di situazioni critiche per stazione
+stationPercentagePairRDD = stationTotalCountPairRDD \
+    .mapValues(lambda counters: counters[1]/counters[0])
+
+# Selezione delle stazioni con percentuale > 80%
+selectedStationsPairRDD = stationPercentagePairRDD \
+    .filter(lambda sensorPerc: sensorPerc[1] > thresholdCriticalPercentage)
+
+# Ordinamento per percentuale decrescente
+selectedStationsSortedPairRDD = selectedStationsPairRDD \
+    .sortBy(lambda sensorPerc: sensorPerc[1], ascending=False)
+
+selectedStationsSortedPairRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+Dopo la \texttt{map} si ottengono ad esempio coppie \texttt{(s1, (1, 0))} per le righe non critiche e \texttt{(s4, (1, 1))} per una riga della stazione 4 con meno di 3 posti liberi. L'input viene letto una sola volta e la quantità di dati inviata in rete è minore.
+
+Questa soluzione, inoltre, non perde le stazioni mai critiche: per una stazione con cinque righe tutte non critiche la \texttt{reduceByKey} restituisce \texttt{(stationId, (5, 0))}. Se si volessero selezionare le stazioni con percentuale minore di una soglia, incluse quelle allo 0\%, basterebbe modificare solo la \texttt{filter} finale.
+
+\begin{remark}[Soluzione con \texttt{groupByKey}]
+Si potrebbe usare \texttt{groupByKey}, ottenendo per ogni stazione la lista dei numeri di posti liberi, e poi scorrere i valori per contare le letture totali e quelle critiche. Il risultato sarebbe corretto, ma la soluzione invierebbe in rete tutti i dati, perché \texttt{groupByKey} raggruppa senza ridurre. Quando si deve \emph{contare} qualcosa, l'approccio più efficiente è \texttt{reduceByKey}: usare \texttt{groupByKey} all'esame indica che questo pattern non è stato appreso e costa circa 1--1.5 punti per l'efficienza.
+\end{remark}
+
+\subsection{Parte II: percentuale di situazioni critiche per (timeslot, stazione)}
+Questa parte non è stata discussa in aula; il codice è quello della soluzione pubblicata. La logica è identica alla parte I, ma la chiave è la coppia \texttt{(timeslot, stationId)}. Il timeslot si ricava dall'ora: \(\text{minHour} = 4 \cdot \lfloor \text{hour}/4 \rfloor\) è l'estremo inferiore della fascia di quattro ore che contiene l'ora della lettura, e \(\text{maxHour} = \text{minHour} + 3\) quello superiore. Ad esempio un'ora pari a 9 cade nella fascia \texttt{[8-11]}.
+\begin{lstlisting}[language=Python, title={Esercizio 43, parte II (codice ufficiale)}]
+def criticalSituationTimeslots(line):
+    fields = line.split(",")
+    # fields[0] e' lo station id
+    # fields[2] e' l'ora
+    # fields[5] e' il numero di posti liberi
+    stationId = fields[0]
+    numFreeSlots = int(fields[5])
+
+    minTimeslotHour = 4 * (int(fields[2]) // int(4))
+    maxTimeslotHour = minTimeslotHour + 3
+
+    timestamp = "ts[" + str(minTimeslotHour) + "-" + str(maxTimeslotHour) + "]"
+
+    key = (timestamp, stationId)
+
+    if numFreeSlots < thresholdFreeSlots:
+        return (key, (1, 1))
+    else:
+        return (key, (1, 0))
+
+# I dati di input sono gia' in readingsRDD
+# chiave: (timeslot, stationId)
+# valore: (numReadings, numCriticalReadings)
+timestampStationCountPairRDD = readingsRDD.map(criticalSituationTimeslots)
+
+# Numero totale e numero di letture critiche per (timeslot, stazione)
+timestampStationTotalCountPairRDD = timestampStationCountPairRDD \
+    .reduceByKey(lambda c1, c2: (c1[0]+c2[0], c1[1]+c2[1]))
+
+# Percentuale di situazioni critiche per (timeslot, stazione)
+timestampStationPercentagePairRDD = timestampStationTotalCountPairRDD \
+    .mapValues(lambda counters: counters[1]/counters[0])
+
+# Selezione delle coppie con percentuale > 80%
+selectedTimestampStationsPairRDD = timestampStationPercentagePairRDD \
+    .filter(lambda sensorPerc: sensorPerc[1] > thresholdCriticalPercentage)
+
+# Ordinamento per percentuale decrescente
+percentageTimestampStationsSortedPairRDD = selectedTimestampStationsPairRDD \
+    .sortBy(lambda sensorPerc: sensorPerc[1], ascending=False)
+
+percentageTimestampStationsSortedPairRDD.saveAsTextFile(outputPath2)
+\end{lstlisting}
+
+\subsection{Parte III: letture con stazione e vicini tutti pieni}
+
+\paragraph{Simulazione sui dati.} Una riga con numero di posti liberi maggiore di zero è inutile, quindi il primo passo è una \texttt{filter} che conserva solo le righe con zero posti liberi. Per ciascuna di queste bisogna verificare se tutte le stazioni vicine sono piene \emph{nello stesso timestamp}. Ad esempio, se nello stesso timestamp \texttt{s1}, \texttt{s2} e \texttt{s3} sono piene:
+\begin{itemize}
+    \item la riga di \texttt{s1} va selezionata, perché i suoi vicini \texttt{s2} e \texttt{s3} sono pieni in quel timestamp;
+    \item la riga di \texttt{s2} non va selezionata, perché i suoi vicini sono \texttt{s1} e \texttt{s5}, e \texttt{s5} in quel timestamp non è piena (o non compare);
+    \item la riga di \texttt{s3} va selezionata, perché il suo unico vicino \texttt{s1} è pieno in quel timestamp.
+\end{itemize}
+
+\paragraph{Definizione dei gruppi.} Per decidere su una riga servono altre righe, e ogni riga partecipa alla decisione su più righe: non si crea un gruppo per ogni singola lettura. Le righe necessarie sono quelle dello \emph{stesso timestamp} (stessa data, ora e minuto): la chiave è quindi il timestamp. Con quattro righe piene di cui tre nello stesso timestamp e una in un altro si devono formare due gruppi. Usare come chiave la combinazione (stazione, timestamp) creerebbe invece un gruppo per riga, e \texttt{subtractByKey} non funziona perché considera una coppia alla volta, mentre qui bisogna considerare tutti i vicini di una stazione.
+
+Si potrebbe restituire \texttt{(timestamp, [stationId])} e concatenare le liste con \texttt{reduceByKey}, ma così si simula soltanto una \texttt{groupByKey}: conviene usarla direttamente. Poiché l'output richiesto è la \textbf{riga di input} e non solo la coppia stazione-timestamp, il valore deve contenere l'intera riga: dopo la \texttt{groupByKey} non c'è modo di recuperarla. In un'applicazione reale si potrebbero togliere dal valore il timestamp (già nella chiave) e il numero di posti liberi (sempre zero dopo il filtro); qui si conserva la riga intera per semplicità.
+
+Per ogni gruppo si possono restituire più righe (ad esempio \texttt{s1} e \texttt{s3}), quindi la logica va in una \texttt{flatMap}. Le informazioni sui vicini riguardano solo 100 stazioni e si possono memorizzare in un dizionario locale con \texttt{collectAsMap}.
+
+\begin{lstlisting}[language=Python, title={Esercizio 43, parte III (codice ufficiale)}]
+# Lettura del file dei vicini
+neighborsRDD = sc.textFile(inputPathNeighbors)
+
+# Coppie (stationId, lista delle stazioni vicine)
+nPairRDD = neighborsRDD.map(lambda line: (line.split(",")[0], \
+                                          line.split(",")[1].split(" ")))
+
+# Dizionario locale nel Driver: stationId -> lista dei vicini
+# Le stazioni sono solo 100: i dati stanno in memoria
+neighbors = nPairRDD.collectAsMap()
+
+# I dati di input sono gia' in readingsRDD
+# Selezione delle letture con stazione piena (0 posti liberi)
+fullStatusLines = readingsRDD.filter(lambda line: int(line.split(",")[5]) == 0)
+
+def extractTimestamp(reading):
+    fields = reading.split(",")
+    timestamp = fields[1] + fields[2] + fields[3]
+    return timestamp
+
+# Coppie (timestamp, lettura): la concatenazione di
+# fields[1], fields[2], fields[3] e' il timestamp della lettura
+fullLinesPRDD = fullStatusLines.map(lambda reading: \
+                                    (extractTimestamp(reading), reading))
+
+# Un gruppo per timestamp con tutte le letture "piene" di quel timestamp
+fullReadingsPerTimestamp = fullLinesPRDD.groupByKey()
+
+def selectReadingssFunc(pairTimeStampListReadings):
+    # Lista delle stazioni piene in questo timestamp
+    # (le letture sono nella parte value della coppia)
+    stations = []
+    for reading in pairTimeStampListReadings[1]:
+        fields = reading.split(",")
+        stationId = fields[0]
+        stations.append(stationId)
+
+    # Seconda iterazione: si selezionano le letture la cui stazione
+    # ha tutti i vicini pieni (cioe' presenti nella lista stations)
+    selectedReading = []
+    for reading in pairTimeStampListReadings[1]:
+        fields = reading.split(",")
+        stationId = fields[0]
+
+        # Vicini della stazione corrente
+        nCurrentStation = neighbors[stationId]
+
+        # Verifica che tutti i vicini siano pieni in questo timestamp
+        allNeighborsFull = True
+        for neighborStation in nCurrentStation:
+            if neighborStation not in stations:
+                # Almeno un vicino non e' pieno in questo timestamp
+                allNeighborsFull = False
+
+        if allNeighborsFull == True:
+            selectedReading.append(reading)
+
+    return selectedReading
+
+# Per ogni timestamp si restituisce una stringa per ogni lettura
+# associata a una situazione "completamente piena"
+selectedReadingsRDD = fullReadingsPerTimestamp.flatMap(selectReadingssFunc)
+
+selectedReadingsRDD.saveAsTextFile(outputPath3)
+\end{lstlisting}
+La funzione della \texttt{flatMap} riceve una coppia \texttt{(timestamp, letture piene di quel timestamp)}. Nella prima iterazione ricava la lista delle stazioni piene in quel timestamp: sono al massimo 100, quindi stanno in una lista locale. Nella seconda iterazione, per ogni lettura recupera dal dizionario \texttt{neighbors} i vicini della stazione e verifica che siano tutti nella lista; se sì, la lettura è restituita, altrimenti è scartata.
+
+Non esiste una soluzione più efficiente: si inviano in rete tutte le righe con zero posti liberi, ma è inevitabile, perché l'output richiede le righe intere. Esercizi di questo tipo non rientrano nella parte di base dell'esame, ma possono comparire nel secondo sotto-compito, quello più complesso.
+
+\begin{remark}
+Il testo chiede anche di stampare sullo standard output il numero totale di righe selezionate, ma il codice pubblicato non lo fa. Si può aggiungere, ad esempio, \texttt{print(selectedReadingsRDD.count())}. È un'integrazione non presente nella soluzione del docente. Si noti anche che il codice ufficiale applica \texttt{cache()} all'RDD delle letture, riusato in tutte e tre le parti: il meccanismo di cache non era ancora stato spiegato in aula e sarà trattato in seguito.
+\end{remark}
+
+\section{Selezione dei profili ingannevoli (Esercizio 44)}
+\label{sec:spark_ex44}
+
+\subsection{Definizione del problema}
+\paragraph{Input.} Tre file di testo:
+\begin{itemize}
+    \item i film visti dagli utenti di un servizio di video on demand, una visione per riga: \texttt{userid,movieid,start-timestamp,end-timestamp} (l'utente \texttt{userid} ha visto il film \texttt{movieid} nell'intervallo indicato);
+    \item le preferenze degli utenti, una per riga: \texttt{userid,movie-genre} (all'utente piacciono i film del genere indicato);
+    \item i film: \texttt{movieid,title,movie-genre}, una sola riga per film; ogni film ha un solo genere.
+\end{itemize}
+
+\paragraph{Output.} Si memorizzino in un file HDFS gli \texttt{userid} degli utenti con un \textbf{profilo ingannevole}: un utente ha un profilo ingannevole se più di \texttt{threshold}\% dei film che ha visto non appartengono a un genere che dichiara di apprezzare. \texttt{threshold} è un parametro dell'applicazione.
+
+L'idea è che al momento dell'iscrizione gli utenti indichino i generi preferiti in modo incompleto o non veritiero (per fretta o per non condividere informazioni private), mentre per dare buone raccomandazioni servono le preferenze reali. Si vuole individuare chi dichiara di apprezzare certi generi ma guarda spesso altro. Questo esercizio corrisponde al secondo sotto-compito, il più complesso, di un esame.
+
+\subsection{Primo passo: genere dei film visti}
+Prima di tutto bisogna recuperare il genere di ogni film visto, con un join interno tra i film visti e i film sulla chiave \texttt{movieid}. Si conservano poi solo \texttt{userid} e genere. Simulando sui dati d'esempio, l'utente 1 vede film di genere animation, comedy, comedy, comedy, e i suoi generi preferiti sono animation e comedy: il suo indice di inganno è \(0/4\). L'utente 2 vede action, comedy, comedy e apprezza solo action: il suo indice è \(2/3\). Bisogna quindi calcolare, per ogni utente, il numero di film visti e quanti di essi non appartengono ai generi preferiti.
+
+\subsection{Soluzione con \texttt{leftOuterJoin}}
+Questa soluzione è stata sviluppata in aula; il codice seguente la ricostruisce dalla spiegazione. Usare come chiave il solo genere non basta, perché si perde l'associazione con l'utente. La chiave giusta è la coppia \texttt{(userid, genere)}:
+\begin{itemize}
+    \item dai film visti (dopo il primo join) si costruiscono coppie \texttt{((userid, genereVisto), "watched")};
+    \item dalle preferenze si costruiscono coppie \texttt{((userid, generePreferito), "liked")}.
+\end{itemize}
+Se una chiave \texttt{(utente, genere)} dei film visti compare anche tra le preferenze, l'utente ha visto qualcosa che dichiara di apprezzare; altrimenti è una visione ``ingannevole''. Poiché vanno conservati tutti i record dei film visti, si usa \texttt{rddWatched.leftOuterJoin(rddPreferences)} (oppure, equivalentemente, \texttt{rddPreferences.rightOuterJoin(rddWatched)}). Nel risultato, ad esempio, \texttt{((u1, comedy), ("watched", "liked"))} indica una corrispondenza, mentre \texttt{((u2, comedy), ("watched", None))} indica che a u2 la commedia non piace.
+
+Prima della \texttt{reduceByKey} bisogna trasformare i record in numeri: per ogni coppia si restituisce \texttt{(userid, (1, 0))} se c'è la corrispondenza (un film visto in più, non ingannevole) e \texttt{(userid, (1, 1))} se la parte destra è \texttt{None}. È lo stesso schema della percentuale di situazioni critiche dell'esercizio 43.
+\begin{lstlisting}[language=Python, title={Esercizio 44: soluzione con leftOuterJoin (ricostruita dalla lezione)}]
+threshold = 0.5
+
+# (movieid, userid) dai film visti
+movieUserPairRDD = sc.textFile(inputPathWatched) \
+    .map(lambda line: (line.split(",")[1], line.split(",")[0]))
+
+# (movieid, genre) dai film
+movieGenrePairRDD = sc.textFile(inputPathMovies) \
+    .map(lambda line: (line.split(",")[0], line.split(",")[2]))
+
+# Join interno e selezione di (userid, genere visto)
+usersWatchedGenresRDD = movieUserPairRDD.join(movieGenrePairRDD).values()
+
+# Chiave (userid, genere visto), valore costante "watched"
+rddWatched = usersWatchedGenresRDD.map(lambda p: ((p[0], p[1]), "watched"))
+
+# Chiave (userid, genere preferito), valore costante "liked"
+rddPreferences = sc.textFile(inputPathPreferences) \
+    .map(lambda line: ((line.split(",")[0], line.split(",")[1]), "liked"))
+
+# Si conservano tutte le visioni: ("watched", "liked") oppure ("watched", None)
+joinedRDD = rddWatched.leftOuterJoin(rddPreferences)
+
+def misleadingCounters(pair):
+    userId = pair[0][0]
+    likedGenre = pair[1][1]
+    if likedGenre is None:
+        return (userId, (1, 1))   # visione di un genere non preferito
+    else:
+        return (userId, (1, 0))   # visione di un genere preferito
+
+# (userid, (numFilmVisti, numFilmNonPreferiti))
+countsRDD = joinedRDD.map(misleadingCounters) \
+    .reduceByKey(lambda c1, c2: (c1[0]+c2[0], c1[1]+c2[1]))
+
+# Indice di inganno, selezione degli utenti, estrazione degli userid
+misleadingUsersRDD = countsRDD.mapValues(lambda c: c[1]/c[0]) \
+    .filter(lambda p: p[1] > threshold) \
+    .keys()
+
+misleadingUsersRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+Il valore costante \texttt{"watched"} non serve al calcolo; conta solo se la parte destra è \texttt{"liked"} o \texttt{None}. Poiché si usa un outer join, vengono gestiti correttamente anche gli utenti con zero visioni ingannevoli. Il docente indica questa come la soluzione migliore.
+
+\subsection{Soluzione con \texttt{cogroup}}
+La seconda soluzione, quella pubblicata, crea un gruppo per ogni utente con \texttt{cogroup}. Per ogni \texttt{userid} si ottengono due iterabili: i generi dei film visti (con ripetizioni) e i generi preferiti. È un caso in cui \texttt{cogroup} è davvero utile: per ogni chiave si devono confrontare due insiemi di valori provenienti da due RDD diversi.
+\begin{lstlisting}[language=Python, title={Esercizio 44: soluzione con cogroup (codice ufficiale)}]
+threshold = 0.5
+
+# Lettura dei film visti
+watchedRDD = sc.textFile(inputPathWatched)
+
+# Solo userid e movieid: pair RDD con chiave movieid e valore userid
+movieUserPairRDD = watchedRDD.map(lambda line: (line.split(",")[1], \
+                                                line.split(",")[0]))
+
+# Lettura dei film
+moviesRDD = sc.textFile(inputPathMovies)
+
+# Solo movieid e genere: pair RDD con chiave movieid e valore genre
+movieGenrePairRDD = moviesRDD.map(lambda line: (line.split(",")[0], \
+                                                line.split(",")[2]))
+
+# Join tra film visti e film
+joinWatchedGenreRDD = movieUserPairRDD.join(movieGenrePairRDD)
+
+# Solo userid (chiave) e genere (valore)
+usersWatchedGenresRDD = joinWatchedGenreRDD.map(lambda pair: \
+                                                (pair[1][0], pair[1][1]))
+
+# Lettura delle preferenze
+preferencesRDD = sc.textFile(inputPathPreferences)
+
+# Pair RDD con chiave userid e valore genere preferito
+userLikedGenresRDD = preferencesRDD.map(lambda line: (line.split(",")[0], \
+                                                      line.split(",")[1]))
+
+# Cogroup delle liste dei generi visti e preferiti per ogni utente
+# Una coppia per ogni userid: il valore contiene la lista dei generi
+# dei film visti (con ripetizioni) e la lista dei generi preferiti
+userWatchedLikedGenres = usersWatchedGenresRDD.cogroup(userLikedGenresRDD)
+
+def misleadingProfileFunc(userWatchedLikedGenresLists):
+    # Lista locale dei generi preferiti (insieme "piccolo")
+    likedGenres = list(userWatchedLikedGenresLists[1][1])
+
+    # Si scorrono i generi dei film visti contando
+    # - il numero di film visti dall'utente
+    # - quanti di essi appartengono a un genere non preferito
+    numWatchedMovies = 0
+    notLiked = 0
+
+    for watchedGenre in userWatchedLikedGenresLists[1][0]:
+        numWatchedMovies = numWatchedMovies+1
+        if watchedGenre not in likedGenres:
+            notLiked = notLiked+1
+
+    # Il numero di film di generi non preferiti supera threshold%?
+    if float(notLiked) > threshold * float(numWatchedMovies):
+        return True
+    else:
+        return False
+
+# Selezione degli utenti con profilo ingannevole
+misleadingUsersListsRDD = userWatchedLikedGenres.filter(misleadingProfileFunc)
+
+# Solo gli userid
+misleadingUsersRDD = misleadingUsersListsRDD.keys()
+
+misleadingUsersRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+La logica è dentro la \texttt{filter}: per ogni utente la funzione conta i film visti e quelli di generi non preferiti e confronta il rapporto con la soglia (\(\text{notLiked} > \text{threshold}\cdot\text{numWatchedMovies}\) equivale a \(\text{notLiked}/\text{numWatchedMovies} > \text{threshold}\), senza divisione). Infine \texttt{keys()} estrae gli \texttt{userid}.
+
+In termini di efficienza le due soluzioni sono paragonabili. Quella basata sul left outer join è leggermente più efficiente, ma anche il left outer join si basa su un meccanismo simile a \texttt{cogroup}, quindi la differenza è piccola.
+
+\section*{Problemi da verificare}
+\begin{itemize}
+    \item \textbf{Esercizi 38--41.} Per questi esercizi non sono disponibili né le slide con il testo né il codice ufficiale: testo e soluzioni sono stati ricostruiti dalla trascrizione della lezione del 13/11. In particolare non sono riportati i file di input d'esempio, perché non sono leggibili dalla trascrizione, e il formato dell'output dell'esercizio 41 (``numero di giorni critici e identificativo del sensore'') va confrontato con il testo ufficiale. La soluzione con \texttt{top} restituisce coppie \texttt{(sensorId, numero)}.
+    \item \textbf{Esercizio 39bis, versione V2.} Il docente rimuove le stringhe vuote con ``una funzione Python'' non specificata; nel capitolo è stata usata una list comprehension.
+    \item \textbf{Esercizio 44, soluzione con leftOuterJoin.} Il codice è ricostruito dalla discussione in aula (il notebook pubblicato contiene solo la versione con \texttt{cogroup}).
+\end{itemize}
+\endgroup

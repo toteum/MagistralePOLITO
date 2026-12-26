@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "DriverBigData (test locale)",
+            "request": "launch",
+            "mainClass": "it.polito.bigdata.DriverBigData",
+            "args": ["data/input.txt", "output1", "output2"]
+        }
+    ]
+}

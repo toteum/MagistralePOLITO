@@ -1,0 +1,192 @@
+\chapter{Buffer Manager}
+
+\section{Il ruolo del buffer manager}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/15_DBMS_buffer manager/images/dbms_architecture.png}
+    \caption{Posizione del buffer manager nell'architettura del DBMS.}
+    \label{fig:bm_dbms_architecture}
+\end{figure}
+
+Nell'architettura interna del DBMS (Figura~\ref{fig:bm_dbms_architecture}) il \textbf{buffer manager} è il componente che carica e scarica le pagine di informazione da disco:
+\begin{itemize}
+    \item gestisce il \textbf{trasferimento delle pagine} dal disco alla memoria principale e viceversa;
+    \item è responsabile della gestione del \textbf{buffer} del DBMS.
+\end{itemize}
+
+L'\textbf{unità minima di trasferimento} è la \textbf{pagina}: che si debba leggere un singolo attributo, una tupla o dieci tuple, se queste informazioni si trovano in una pagina bisogna caricare in memoria principale l'intera pagina.
+
+Una gestione efficiente del buffer è un fattore chiave per le \textbf{prestazioni del DBMS}. Una delle operazioni più onerose è la scrittura: per scrivere un'informazione bisogna prendere la pagina dalla memoria secondaria, caricarla in memoria principale, effettuare la scrittura e poi riscaricare la pagina su disco. Lo spazio in memoria principale dedicato al DBMS è usato da un elevato numero di transazioni:
+\begin{itemize}
+    \item se il meccanismo di caricamento e scaricamento è \textbf{efficace}, ci si può aspettare di trovare in memoria principale le pagine che servono, riducendo in modo sostanziale le operazioni di I/O: se la pagina da scrivere è già nel buffer, la scrittura avviene senza doverla prima caricare;
+    \item se è \textbf{inefficace}, ogni volta che serve una pagina questa non è disponibile: bisogna caricarla dalla memoria secondaria e trovare uno spazio libero, e se lo spazio non c'è bisogna crearlo scaricando un'altra pagina, che magari non è ancora stata scritta su disco.
+\end{itemize}
+
+\section{Il buffer del DBMS}
+Il \textbf{buffer} è:
+\begin{itemize}
+    \item un grande blocco di memoria principale;
+    \item \textbf{pre-allocato} al DBMS;
+    \item \textbf{condiviso} tra le transazioni in esecuzione.
+\end{itemize}
+Il buffer manager è il software che decide quando caricare e quando scaricare le pagine all'interno di quest'area.
+
+\textbf{Organizzazione}: anche la memoria del buffer è organizzata in \textbf{pagine}. La dimensione di una pagina dipende dalla dimensione del blocco di I/O del sistema operativo, cioè da quanto si può trasferire in un'operazione dalla memoria secondaria alla principale. Il buffer contiene un numero di pagine che dipende dall'area allocata e dalla dimensione della singola pagina (tendenzialmente molte).
+
+\subsection{Strategie di gestione della memoria}
+\begin{itemize}
+    \item \textbf{Località dei dati} (\textit{data locality}): i dati referenziati di recente hanno un'alta probabilità di essere referenziati di nuovo. Le pagine appena caricate nel buffer serviranno, auspicabilmente, non a una sola transazione ma a molte.
+    \item \textbf{Legge empirica 20-80}: il 20\% dei dati è letto/scritto dall'80\% delle transazioni. La strategia di gestione deve fare in modo che quel 20\% sia il più possibile sempre disponibile nel buffer.
+\end{itemize}
+
+\subsection{Informazioni sullo stato del buffer}
+Il buffer manager mantiene informazioni aggiuntive (una ``fotografia'') sul contenuto corrente del buffer. Per ogni pagina del buffer:
+\begin{itemize}
+    \item la \textbf{posizione fisica} della pagina su disco, data da:
+    \begin{itemize}
+        \item \textbf{file identifier}: identifica il file;
+        \item \textbf{block number}: identifica il blocco all'interno del file;
+    \end{itemize}
+    \item le \textbf{variabili di stato}:
+    \begin{itemize}
+        \item \textbf{count}: numero di transazioni che stanno usando la pagina. Se vale 1 c'è una sola transazione, ma può valere ad esempio 10 se le transazioni attive sono dieci. Viene incrementato quando una transazione richiede la pagina e decrementato quando la rilascia;
+        \item \textbf{dirty bit}: impostato a 1 se la pagina è stata modificata. Significa che la pagina in memoria principale è stata modificata ma non è ancora stata scaricata su disco: una transazione ha effettuato una scrittura nel buffer, ma la copia su disco non è ancora aggiornata e prima o poi andrà allineata.
+    \end{itemize}
+\end{itemize}
+
+\begin{osservazione}
+Il file è memorizzato su disco e la pagina ne è una porzione; all'interno della pagina il DBMS usa anche un \textbf{offset}, cioè una posizione specifica. Negli esercizi sull'ottimizzatore ci si concentrerà sulla coppia pagina--offset.
+\end{osservazione}
+
+\section{Architettura e primitive}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/15_DBMS_buffer manager/images/buffer_manager_architecture.png}
+    \caption{Architettura del buffer manager: primitive, buffer, file system e controllo della concorrenza.}
+    \label{fig:buffer_manager_architecture}
+\end{figure}
+
+Il file system contiene le pagine di dati (Figura~\ref{fig:buffer_manager_architecture}), che vengono caricate nel buffer tramite primitive richieste dalle transazioni (attraverso i metodi di accesso). Le variabili di stato descrivono per ogni pagina il numero di transazioni attive e se la pagina è stata modificata e dovrà quindi essere scaricata su disco.
+
+Il buffer manager fornisce ai metodi di accesso le seguenti primitive per caricare le pagine da disco e viceversa:
+\begin{itemize}
+    \item \textbf{fix};
+    \item \textbf{unfix};
+    \item \textbf{force};
+    \item \textbf{set dirty};
+    \item \textbf{flush}.
+\end{itemize}
+Sono le transazioni a dire, tramite le primitive, ``carica una pagina perché devo fare un'operazione'', ``ho finito, la pagina può essere rilasciata'', ``ho modificato la pagina'', oppure a provocare lo scaricamento di una pagina quando serve spazio. Le primitive sono condivise da più transazioni, che possono leggere o scrivere la stessa pagina: per questo il buffer manager richiede il permesso di accesso condiviso al \textbf{gestore del controllo della concorrenza}, che gestisce le scritture richieste da transazioni diverse.
+
+\subsection{Primitiva fix}
+È usata dalle transazioni per richiedere l'accesso a una pagina di disco:
+\begin{itemize}
+    \item la pagina viene caricata nel buffer;
+    \item alla transazione richiedente viene restituito un \textbf{puntatore} alla pagina nel buffer.
+\end{itemize}
+Al termine della fix la pagina richiesta:
+\begin{itemize}
+    \item è nel buffer;
+    \item è valida (cioè allocata a una transazione attiva);
+    \item ha la variabile \textbf{count incrementata di 1}.
+\end{itemize}
+La fix richiede un'operazione di I/O \textbf{solo se} la pagina non è già nel buffer.
+
+\subsubsection{Comportamento della fix}
+La fix cerca prima la pagina richiesta tra quelle già presenti nel buffer.
+
+\textbf{Caso 1: la pagina è nel buffer.} Restituisce alla transazione l'indirizzo della pagina nel buffer (e incrementa count). Grazie alla località dei dati, questo caso è frequente.
+
+\textbf{Caso 2: la pagina non è nel buffer.} Serve un'operazione di I/O per cercare la pagina su disco e trasferirla nel buffer, la cui dimensione è fissa e che è usato contemporaneamente da molte transazioni. Si cerca una pagina del buffer in cui caricare la nuova:
+\begin{enumerate}
+    \item prima tra le \textbf{pagine libere}: se c'è uno slot libero si esegue l'I/O, si carica la pagina, si aggiorna count e si restituisce l'indirizzo;
+    \item poi tra le pagine non libere ma con \textbf{count = 0}, dette \textbf{pagine vittima} (\textit{victim pages}). Count = 0 significa che nessuna transazione attiva sta usando la pagina, verifica necessaria perché la pagina può essere condivisa. Le pagine vittima possono essere ancora bloccate (\textit{locked}).
+\end{enumerate}
+Se la pagina vittima selezionata ha \textbf{dirty = 1}, prima di essere sovrascritta deve essere \textbf{scritta su disco in modo sincrono}: contiene modifiche più recenti della copia su disco. Poi la nuova pagina viene caricata nel buffer e il suo indirizzo restituito alla transazione richiedente.
+
+In questo caso la richiesta di I/O originale si traduce in \textbf{due} operazioni di I/O: prima la scrittura sincrona della pagina vittima, poi il caricamento della nuova pagina. Il tempo di risposta è quindi decisamente superiore rispetto al caso in cui la pagina è già nel buffer. Se invece la pagina vittima ha \textbf{dirty = 0} (e count = 0), può essere sovrascritta direttamente, e la richiesta equivale a una sola lettura da disco.
+
+\begin{osservazione}[Sincrono rispetto a che cosa]
+Bisogna sempre fissare il punto di osservazione. Spesso, per efficienza, quando una transazione fa commit la scrittura avviene nel buffer e la pagina viene scaricata su disco solo più tardi (gestione \textit{asincrona} dell'I/O), magari perché la stessa pagina serve a molte transazioni. La scrittura della pagina vittima durante la fix è \textbf{sincrona rispetto alla fix}: finché non termina, la pagina nel buffer non può essere sovrascritta. Rispetto alla transazione che aveva impostato dirty a 1, invece, la stessa scrittura è \textbf{asincrona}, perché avviene anche molto tempo dopo che quella transazione è terminata.
+\end{osservazione}
+
+\begin{osservazione}[Errori durante la scrittura]
+Una pagina con dirty = 1 contiene modifiche di transazioni che hanno fatto commit, quindi deve essere scritta. Se durante la scrittura si verifica un guasto (ad esempio un'interruzione di corrente), il sistema avvia una procedura di \textbf{recovery}: si riparte dall'ultimo \textit{checkpoint} del file di log (momento in cui tutto era stato scaricato correttamente su disco) e si ripetono le operazioni delle transazioni completate; per un errore più grave si riparte dall'ultimo \textit{dump}. In ogni caso il sistema viene riportato in uno stato stabile rispetto a tutte le transazioni terminate correttamente. Dal punto di vista della transazione che aveva chiesto la fix, scaduto il timeout senza che il dato sia disponibile, la transazione fa abort. Queste procedure di affidabilità verranno studiate nelle lezioni successive.
+\end{osservazione}
+
+\subsection{Primitiva unfix}
+Comunica al buffer manager che la transazione \textbf{non sta più usando la pagina}: la variabile count della pagina viene \textbf{decrementata di 1}. La fix incrementa count e richiede l'accesso; la unfix lo decrementa e lo rilascia.
+
+\subsection{Primitiva set dirty}
+Comunica al buffer manager che la pagina \textbf{è stata modificata} dalla transazione in esecuzione: la variabile dirty viene posta a 1. La copia su disco è quindi diversa da quella in memoria principale, e la più aggiornata è quella nel buffer: la pagina non può essere eliminata senza essere prima scritta.
+
+Il motivo è l'efficienza: se più transazioni accedono alla stessa pagina, non ha senso scriverla su disco al termine di ognuna. Per il principio di località conviene tenerla in memoria principale finché serve, e allineare la copia su disco alla versione più recente solo quando non serve più.
+
+\subsection{Primitiva force}
+Richiede un trasferimento \textbf{sincrono} della pagina su disco:
+\begin{itemize}
+    \item la transazione richiedente viene sospesa finché la force non è stata eseguita;
+    \item comporta \textbf{sempre} una scrittura su disco.
+\end{itemize}
+Ad esempio, è la primitiva usata nella fix quando bisogna scrivere in modo sincrono una pagina vittima con dirty = 1.
+
+\subsection{Primitiva flush}
+Trasferisce pagine su disco \textbf{indipendentemente dalle richieste delle transazioni}:
+\begin{itemize}
+    \item è interna al buffer manager;
+    \item viene eseguita quando la CPU non è completamente carica (nei tempi morti della CPU, \textit{idle time});
+    \item scarica le pagine \textbf{non valide} (count = 0) e quelle \textbf{non accedute da più tempo}, che per il principio di località probabilmente non serviranno nelle prossime operazioni.
+\end{itemize}
+È di nuovo un principio di efficienza: invece di restare inattivo, il sistema aggiorna le copie su disco delle pagine modificate nel buffer.
+
+\section{Strategie di scrittura del buffer manager}
+
+\subsection{Steal e no steal}
+\begin{itemize}
+    \item \textbf{Steal}: il buffer manager può scegliere come vittima una pagina bloccata (\textit{locked}) con count = 0, cioè una pagina che appartiene a una \textbf{transazione attiva}.
+    \item \textbf{No steal}: il buffer manager non può scegliere come vittime pagine appartenenti a transazioni attive.
+\end{itemize}
+La politica \textbf{steal} scrive su disco pagine dirty appartenenti a transazioni \textbf{non ancora committate}, cioè in uno stato intermedio. Una transazione è un'unità atomica: lo stato intermedio non dovrebbe essere visibile. Scrivere queste pagine va bene, purché si sappia che sono in uno stato intermedio. Possono succedere più cose, e non è possibile prevedere quale:
+\begin{itemize}
+    \item le transazioni terminano senza modificare ulteriormente la pagina: lo stato intermedio coincide con quello finale e la scrittura anticipata ha reso il sistema più efficiente;
+    \item lo stato finale è diverso da quello intermedio: la pagina va riscritta in un secondo momento;
+    \item le transazioni fanno abort: in caso di guasto o di rollback queste modifiche devono essere \textbf{annullate} (\textit{undo}), con le stesse operazioni di un rollback di transazione, riportando il sistema allo stato precedente all'inizio della transazione.
+\end{itemize}
+
+\subsection{Force e no force}
+\begin{itemize}
+    \item \textbf{Force}: tutte le pagine attive di una transazione vengono scritte su disco in modo \textbf{sincrono} dal buffer manager durante l'operazione di commit.
+    \item \textbf{No force}: le pagine vengono scritte su disco in modo \textbf{asincrono} dal buffer manager, tramite la primitiva flush. Le pagine di una transazione committata possono quindi essere scritte su disco dopo il commit, e in caso di guasto queste modifiche devono essere \textbf{rifatte} (\textit{redo}).
+\end{itemize}
+
+\subsection{Scelta tipica: steal / no force}
+L'uso tipico è \textbf{steal / no force}, per la sua efficienza:
+\begin{itemize}
+    \item il \textbf{no force} garantisce prestazioni di I/O migliori;
+    \item lo \textbf{steal} può essere obbligatorio per query che accedono a un numero molto grande di pagine: se bisogna caricare molte pagine, occorre scaricare quelle presenti nel buffer, altrimenti non si possono caricare le altre.
+\end{itemize}
+Scrivere in anticipo uno stato intermedio è un rischio: può portare un beneficio (se quello stato coincide con il finale, la scrittura è stata fatta quando il sistema era libero) oppure richiedere di rifare il lavoro. Esistono applicazioni in cui conviene: ad esempio quando tutte le scritture avvengono all'inizio della transazione, oppure in DBMS che non caricano la singola pagina ma blocchi di pagine, così che con una sola chiamata di I/O si scaricano \(n\) pagine. Questi aspetti verranno ripresi con lo studio dell'ottimizzatore.
+
+\section{File system e buffer manager}
+Il buffer manager sfrutta servizi tipici del \textbf{file system}, perché anche nel DBMS i dati sono scritti fisicamente su file e le pagine sono porzioni di file:
+\begin{itemize}
+    \item creazione e cancellazione di un file;
+    \item apertura e chiusura di un file;
+    \item \textbf{read}: fornisce l'accesso diretto a un blocco di un file. Richiede:
+    \begin{itemize}
+        \item il file identifier;
+        \item il block number;
+        \item la pagina del buffer in cui caricare i dati in memoria;
+    \end{itemize}
+    \item \textbf{sequential read}: fornisce l'accesso sequenziale a un numero fisso di blocchi di un file (si possono leggere più pagine insieme). Richiede:
+    \begin{itemize}
+        \item il file identifier;
+        \item il blocco di partenza;
+        \item il numero di blocchi da leggere;
+        \item la pagina del buffer di partenza in cui caricare i dati in memoria;
+    \end{itemize}
+    \item \textbf{write} e \textbf{sequential write}: analoghe, per la scrittura dei dati;
+    \item funzioni di gestione delle directory.
+\end{itemize}

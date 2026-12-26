@@ -1,0 +1,695 @@
+\chapter{L'ottimizzatore di Oracle}
+
+Questo capitolo approfondisce il modulo di ottimizzazione disponibile in Oracle: i metodi di accesso ai dati, i metodi di join e i metodi di group by che compaiono nei piani di esecuzione scelti dall'ottimizzatore. Sono gli stessi termini che si usano negli esercizi sull'ottimizzatore, in modo da avere un linguaggio comune.
+
+Negli esercizi, come all'esame, non basta leggere un piano: bisogna saper ricostruire i ragionamenti dell'ottimizzatore per capirne le scelte e saper proporre come migliorare il tempo di esecuzione di una query, ad esempio creando un indice opportuno o suggerendo un metodo di lettura o di join. L'ottimizzatore, infatti, usa solo le strutture fisiche definite dall'utente: in base alla query e alla distribuzione dei dati si possono creare strutture accessorie, come gli indici, che l'ottimizzatore potrà poi sfruttare per migliorare il piano.
+
+\section{Obiettivo e componenti dell'ottimizzatore}
+Un'istruzione SQL può essere eseguita in molti modi diversi. L'ottimizzatore determina il modo più efficiente di eseguirla dopo aver considerato molti fattori, ad esempio gli oggetti referenziati e le condizioni specificate nella query. Il suo output è un \textbf{piano} che descrive un metodo di esecuzione ottimo, cioè di \textbf{costo minimo}. Il \textbf{costo} è un valore stimato, proporzionale all'uso previsto di risorse (I/O, CPU e memoria) necessario per eseguire l'istruzione con quel piano.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/optimizer_components.png}
+    \caption{Componenti dell'ottimizzatore di Oracle: query transformer, estimator (che usa le statistiche del dizionario) e plan generator.}
+    \label{fig:oo_components}
+\end{figure}
+
+L'ottimizzatore è composto da tre moduli (Figura~\ref{fig:oo_components}): la query già analizzata dal parser passa al \textbf{query transformer}, la query trasformata passa all'\textbf{estimator}, che usa le statistiche del dizionario, e la query con le stime passa al \textbf{plan generator}, che produce il piano. La freccia di ritorno tra plan generator ed estimator indica che i due moduli lavorano in ciclo: ogni piano generato viene valutato dall'estimator.
+
+\subsection{Query transformer}
+\begin{itemize}
+    \item L'input è la query analizzata, rappresentata da un insieme di \textbf{blocchi di query} (\textit{query blocks}).
+    \item I blocchi sono annidati o collegati tra loro (sottoquery): il blocco più interno viene ottimizzato per primo e per esso si genera un sotto-piano (approccio \textbf{bottom-up}).
+    \item L'obiettivo è stabilire se conviene \textbf{cambiare la forma della query} in modo da poter generare un piano migliore.
+\end{itemize}
+
+\subsection{Estimator}
+L'estimator stima il costo complessivo di un piano usando tre tipi di misure:
+\begin{itemize}
+    \item la \textbf{selettività}, cioè la frazione di righe selezionate da un insieme di righe;
+    \item la \textbf{cardinalità}, cioè il numero di righe di un insieme di righe;
+    \item il \textbf{costo}, cioè le unità di lavoro o di risorse usate: l'ottimizzatore usa come unità di lavoro l'I/O su disco (percorso di accesso), l'uso di CPU e l'uso di memoria.
+\end{itemize}
+Per calcolare queste misure in modo più accurato l'estimator usa le \textbf{statistiche del dizionario}, ad esempio l'istogramma dei valori di una colonna di una tabella.
+
+\subsection{Plan generator}
+Il plan generator prova diversi piani possibili per una query e sceglie quello di \textbf{costo minimo}. Ciò significa stimare il costo di ogni blocco del piano e poi il costo totale. I piani possibili sono molti perché si combinano:
+\begin{itemize}
+    \item diversi \textbf{percorsi di accesso} (le tabelle possono essere lette con metodi diversi);
+    \item diversi \textbf{metodi di join};
+    \item diversi \textbf{ordini di join}: con tre tabelle ci sono due join binari, e bisogna decidere quale eseguire per primo.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/join_orders.png}
+    \caption{Due ordini di join diversi per tre tabelle: a sinistra Join1 unisce tableB e tableC, a destra tableA e tableB; Join2 unisce il risultato con la tabella rimanente.}
+    \label{fig:oo_join_orders}
+\end{figure}
+
+Per ridurre il numero di piani esplorati usa una \textbf{soglia interna} (\textit{cutoff}), basata sul costo del miglior piano trovato finora: se la soglia è alta si esplorano più piani, se è bassa se ne esplorano meno. La Figura~\ref{fig:oo_join_orders} mostra due ordini di join alternativi per le stesse tre tabelle.
+
+\subsection{Operazioni dell'ottimizzatore}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{p{0.3\textwidth}p{0.62\textwidth}}
+        \toprule
+        Operazione & Descrizione \\
+        \midrule
+        Valutazione di espressioni e condizioni & L'ottimizzatore valuta per prima cosa, il più possibile, le espressioni e le condizioni che contengono costanti. \\
+        Trasformazione dell'istruzione & Per istruzioni complesse, ad esempio con sottoquery correlate o viste, l'ottimizzatore può trasformare l'istruzione originale in un'istruzione di join equivalente. \\
+        Scelta dell'obiettivo & L'ottimizzatore determina l'obiettivo dell'ottimizzazione. \\
+        Scelta dei percorsi di accesso & Per ogni tabella acceduta l'ottimizzatore sceglie uno o più dei percorsi di accesso disponibili per ottenere i dati. \\
+        Scelta dell'ordine dei join & In un join tra più di due tabelle, l'ottimizzatore sceglie quale coppia di tabelle unire per prima, poi quale tabella unire al risultato, e così via. \\
+        Scelta dei metodi di join & Per ogni join l'ottimizzatore sceglie il metodo con cui eseguirlo. \\
+        \bottomrule
+    \end{tabular}
+    \caption{Operazioni svolte dall'ottimizzatore.}
+    \label{tab:oo_operations}
+\end{table}
+
+\section{Il piano di esecuzione}
+
+\subsection{Esempio}
+Si consideri lo schema
+\begin{center}
+\texttt{STUDENT(\underline{SId}, SSurname, SName)}\\
+\texttt{COURSE(\underline{CCode}, PId, Year, Semester)}\\
+\texttt{EXAM(\underline{CCode}, \underline{SId}, \underline{Date}, Score)}
+\end{center}
+Prima di leggere una query conviene sempre analizzare lo schema: aiuta molto con le query più complesse. Ogni studente è identificato da \texttt{SId}, ogni corso da \texttt{CCode}. La chiave primaria di \texttt{EXAM} è la tripletta (\texttt{CCode}, \texttt{SId}, \texttt{Date}): per lo stesso corso e lo stesso studente possono esistere più record con date diverse. Poiché un esame superato non si può ripetere, ciò significa che la tabella registra tutti i tentativi dello studente, \textbf{comprese le bocciature}. Di conseguenza \texttt{Score} può assumere anche valori insufficienti, minori di 18.
+
+La query seguente visualizza nome e matricola degli studenti che hanno superato almeno un esame con voto maggiore o uguale a 27, ordinando il risultato per nome:
+\begin{lstlisting}[language=SQL]
+SELECT SName, S.SId
+FROM EXAM E, STUDENT S
+WHERE S.SId = E.SId AND Score >= 27
+ORDER BY SName;
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/example_plan_tree_table.png}
+    \caption{Espressione algebrica della query (in alto a sinistra), piano di esecuzione in forma ad albero (in alto a destra) e in forma tabellare (in basso).}
+    \label{fig:oo_plan_example}
+\end{figure}
+
+Il primo passo è scrivere l'\textbf{espressione algebrica} equivalente (Figura~\ref{fig:oo_plan_example}, in alto a sinistra), partendo dalla clausola \texttt{FROM}, perché la prima operazione è sempre la lettura: si leggono \texttt{EXAM} e \texttt{STUDENT}; il predicato \(\text{Score} \ge 27\) è una selezione su \texttt{EXAM}, perché \texttt{Score} appartiene a quella tabella; segue il join sull'identificativo dello studente, l'ordinamento richiesto dalla \texttt{ORDER BY} e infine la proiezione.
+
+Il \textbf{piano di esecuzione} sostituisce a ogni nodo dell'espressione algebrica il relativo metodo. In una rappresentazione ancora di alto livello si hanno la lettura di \texttt{EXAM} (con la selezione), la lettura di \texttt{STUDENT}, il join, l'ordinamento e il \textit{select statement}, che corrisponde alla proiezione finale. Il piano si può rappresentare:
+\begin{itemize}
+    \item ad \textbf{albero} (\textit{tree based}), letto dal basso verso l'alto;
+    \item in forma \textbf{tabellare}, come appare negli strumenti di Oracle: ogni riga ha l'identificativo del nodo (\texttt{Id}), l'identificativo del nodo padre (\texttt{Pid}), l'operazione e il costo. Il campo \texttt{Pid} permette di ricostruire l'albero: nell'esempio le letture di \texttt{STUDENT} (nodo 4) e di \texttt{EXAM} con selezione (nodo 5) sono figlie del join (nodo 3), il join è figlio del sort (nodo 2) e il sort del select statement (nodo 1).
+\end{itemize}
+A ogni operazione è sempre associato un costo; il costo di un nodo include quello dei suoi figli (100 per l'intero piano).
+
+\subsection{EXPLAIN PLAN}
+Il piano scelto dall'ottimizzatore per un'istruzione SQL si può esaminare con l'istruzione \textbf{\texttt{EXPLAIN PLAN}} (oppure, nell'interfaccia grafica, nell'apposita scheda). Quando l'istruzione viene eseguita, l'ottimizzatore sceglie un piano e inserisce i dati che lo descrivono in una tabella della base di dati; basta quindi eseguire \texttt{EXPLAIN PLAN} seguita dall'istruzione SQL e poi interrogare la tabella di output.
+\begin{lstlisting}[language=SQL]
+EXPLAIN PLAN FOR
+SELECT ...;
+\end{lstlisting}
+
+\texttt{EXPLAIN PLAN} mostra i piani scelti dall'ottimizzatore di Oracle per istruzioni \texttt{SELECT}, \texttt{UPDATE}, \texttt{INSERT} e \texttt{DELETE}. Il piano di un'istruzione è la sequenza di operazioni che Oracle esegue per eseguirla. L'albero mostra:
+\begin{itemize}
+    \item un \textbf{ordinamento delle tabelle} referenziate dall'istruzione;
+    \item un \textbf{metodo di accesso} per ogni tabella;
+    \item un \textbf{metodo di join} per le tabelle coinvolte in operazioni di join;
+    \item le \textbf{operazioni sui dati}, come filtro, ordinamento o aggregazione.
+\end{itemize}
+La tabella del piano contiene inoltre informazioni su:
+\begin{itemize}
+    \item l'ottimizzazione, come il costo e la cardinalità di ogni operazione;
+    \item il partizionamento, come l'insieme delle partizioni accedute;
+    \item l'esecuzione parallela, come il metodo di distribuzione degli input dei join.
+\end{itemize}
+
+L'ottimizzatore determina quale piano è più efficiente, cioè di costo minimo:
+\begin{itemize}
+    \item considerando i percorsi di accesso disponibili;
+    \item cambiando l'ordine di esecuzione dei join;
+    \item valutando diversi metodi di join;
+    \item analizzando le statistiche del dizionario sugli oggetti (tabelle e indici) acceduti dall'istruzione.
+\end{itemize}
+
+\section{Percorsi di accesso}
+I \textbf{percorsi di accesso} (\textit{access paths}) permettono di recuperare i dati dalla base di dati.
+\begin{itemize}
+    \item I percorsi tramite \textbf{indice} vanno usati per istruzioni che recuperano un \textbf{piccolo sottoinsieme} delle righe della tabella.
+    \item Le \textbf{scansioni complete} sono più efficienti quando si accede a una \textbf{grande porzione} della tabella.
+\end{itemize}
+In Oracle i dati di una tabella si possono recuperare con tre macro-categorie di percorsi di accesso:
+\begin{itemize}
+    \item \textbf{full table scan}: lettura sequenziale della tabella;
+    \item \textbf{index scan}: l'insieme dei metodi per leggere tramite indice;
+    \item \textbf{rowid scan}: lettura selettiva dalla tabella tramite il \textit{rowid}, che in Oracle è l'indirizzo fisico della tupla (pagina e offset al suo interno).
+\end{itemize}
+Il rowid scan si usa \textbf{solo insieme a un index scan}: per leggere un record tramite il rowid bisogna prima recuperare il rowid dall'indice. Nel piano di esecuzione si trova quindi un full table scan, un index scan da solo, oppure la coppia index scan + rowid scan.
+
+\subsection{Full table scan}
+Il \textbf{full table scan}:
+\begin{itemize}
+    \item legge \textbf{tutte le righe} della tabella e scarta quelle che non soddisfano i criteri di selezione: ogni riga viene esaminata per stabilire se soddisfa la clausola \texttt{WHERE}. I predicati di selezione vengono quindi applicati durante la lettura sequenziale;
+    \item legge in sequenza blocchi fisici adiacenti;
+    \item consente chiamate di I/O più grandi: con una sola chiamata si possono leggere \textbf{più blocchi} (\textit{multiblock read}), cioè caricare più pagine nel buffer. La lettura multiblocco velocizza la scansione, perché servono meno chiamate per leggere l'intera tabella, ed è particolarmente efficace con tabelle molto grandi;
+    \item il numero di blocchi letti con una chiamata è definito dal parametro \texttt{DB\_\allowbreak{}FILE\_\allowbreak{}MULTIBLOCK\_\allowbreak{}READ\_\allowbreak{}COUNT}.
+\end{itemize}
+
+\begin{esempio}[Full table scan]
+Sullo schema \texttt{STUDENT}, \texttt{COURSE}, \texttt{EXAM}:
+\begin{lstlisting}[language=SQL]
+SELECT SId, CCode, Score
+FROM EXAM
+WHERE Score >= 20;
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/full_table_scan_example.png}
+    \caption{Espressione algebrica e piano di esecuzione con full table scan.}
+    \label{fig:oo_full_table_scan}
+\end{figure}
+
+Poiché \texttt{EXAM} registra anche i voti insufficienti, il predicato \(\text{Score} \ge 20\) potrebbe essere poco selettivo. Se la tabella contiene molti record e il predicato non è selettivo, il piano può prevedere un \textbf{full table scan} (\texttt{Table Access Full}, Figura~\ref{fig:oo_full_table_scan}): si legge la tabella, si applica la condizione e si restituiscono i tre attributi richiesti. Anche un eventuale indice su \texttt{Score} avrebbe richiesto l'accesso alla tabella tramite rowid, perché la query chiede tre attributi presenti solo nella tabella.
+\end{esempio}
+
+\subsection{Il clustering factor}
+Oracle esegue l'I/O \textbf{per blocchi}. In genere ogni blocco contiene più righe: le righe di interesse possono essere concentrate in pochi blocchi oppure sparse su molti. L'organizzazione fisica dei dati sulle pagine (ad esempio quella risultante dagli inserimenti in coda di un heap file) influisce quindi sul costo delle query.
+
+La decisione dell'ottimizzatore di usare un full table scan dipende dalla \textbf{percentuale di blocchi} acceduti, non di righe. Questa misura si chiama \textbf{index clustering factor}. Sebbene sia una proprietà dell'indice, il clustering factor descrive in realtà come i valori simili della colonna indicizzata sono distribuiti nei blocchi della tabella:
+\begin{itemize}
+    \item \textbf{clustering factor basso}: le righe con lo stesso valore sono concentrate in pochi blocchi;
+    \item \textbf{clustering factor alto}: le righe sono sparse in modo più casuale tra i blocchi. Usare un range scan per recuperare le righe tramite rowid costa di più, perché bisogna visitare più blocchi della tabella.
+\end{itemize}
+
+\begin{esempio}[Effetto del clustering factor sul costo]
+Una tabella ha 9 righe e un indice non univoco sulla colonna 1, che contiene i valori A, B e C. Oracle memorizza la tabella in 3 blocchi. Due organizzazioni possibili sono:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        & Blocco 1 & Blocco 2 & Blocco 3 \\
+        \midrule
+        Caso 1 (clustering factor basso) & A A A & B B B & C C C \\
+        Caso 2 (clustering factor alto) & A B C & A B C & A B C \\
+        \bottomrule
+    \end{tabular}
+    \caption{Due organizzazioni delle stesse 9 righe in 3 blocchi.}
+    \label{tab:oo_clustering}
+\end{table}
+
+Si consideri la query
+\begin{lstlisting}[language=SQL]
+SELECT Col1 FROM Tabella WHERE Col1 = 'A';
+\end{lstlisting}
+\begin{itemize}
+    \item \textbf{Lettura sequenziale}: in entrambi i casi si leggono tutti e 3 i blocchi. Anche nel caso 1, dove tutti i valori A sono nel primo blocco, la scansione deve leggere anche gli altri blocchi per sapere se contengono altri valori A.
+    \item \textbf{Lettura tramite indice}: dall'indice si recuperano i rowid. Nel caso 1 si carica nel buffer un solo blocco; nel caso 2 bisogna caricare tutti e 3 i blocchi.
+\end{itemize}
+Nel caso 1 conviene quindi la lettura tramite indice, perché riduce il numero di pagine da caricare in memoria. Nel caso 2 l'indice non porta benefici: con o senza indice bisogna caricare nel buffer tutte le pagine, e conviene la lettura sequenziale.
+\end{esempio}
+
+La lettura tramite indice non è quindi sempre efficace. Porta benefici quando i pochi record da leggere sono raggruppati in poche pagine, perché riduce le chiamate di I/O; se invece i pochi record sono distribuiti su tutte le pagine, la lettura tramite indice non conviene, e con un clustering factor alto l'ottimizzatore tende a preferire la scansione completa.
+
+Il clustering factor è una statistica calcolata dal sistema, il cui valore si può leggere interrogando le viste che contengono le statistiche degli indici; conoscerlo aiuta a capire perché l'ottimizzatore propone un metodo di lettura piuttosto che un altro. Si calcola dalle informazioni presenti nelle foglie dell'indice: per ogni valore dell'attributo le foglie contengono i rowid, e dai rowid si vede se i record con lo stesso valore stanno nelle stesse pagine o in pagine diverse.
+
+\subsection{Quando l'ottimizzatore usa il full table scan}
+\begin{itemize}
+    \item \textbf{Mancanza di indici}: se non ci sono indici, non li può usare.
+    \item \textbf{Recupero di una grande quantità di dati} della tabella: se la query accede alla maggior parte dei blocchi, l'ottimizzatore usa un full table scan anche se ci sono indici disponibili (ad esempio quando il clustering factor è molto alto). Il full table scan può usare chiamate di I/O più grandi, e poche chiamate grandi costano meno di molte chiamate piccole.
+    \item \textbf{Tabella piccola}: se la tabella ha meno di \texttt{DB\_\allowbreak{}FILE\_\allowbreak{}MULTIBLOCK\_\allowbreak{}READ\_\allowbreak{}COUNT} blocchi, può essere letta con una sola chiamata di I/O, e un full table scan può costare meno di un index range scan. Su una tabella piccola la lettura tramite indice non si usa mai.
+\end{itemize}
+
+\begin{osservazione}
+Negli esercizi si parte dal presupposto che inizialmente non esistano strutture fisiche accessorie: nella prima versione del piano tutti i metodi di lettura sono full table scan. Si analizza poi la query, si propongono degli indici e si valuta come cambierebbe il piano. Le tabelle \textbf{piccole}, cioè con al più \(10^3\) record, si leggono con il full table scan; da \(10^4\) record in su si può valutare la lettura tramite indice.
+\end{osservazione}
+
+\subsection{Gli indici in Oracle}
+\begin{itemize}
+    \item \textbf{Indici di sistema}: Oracle crea automaticamente un indice secondario sugli attributi della chiave primaria di ogni tabella (anche se la chiave è formata da più attributi). Il nome di questi indici ha il prefisso \texttt{SYS\_} seguito da un numero.
+    \item \textbf{Indici primari}: B-Tree clustered (ordinamento fisico) e hash (bucket).
+    \item \textbf{Indici secondari}: B-Tree, bitmap e hash.
+\end{itemize}
+
+Un indice si crea e si elimina con
+\begin{lstlisting}[language=SQL]
+CREATE INDEX NomeIndice ON Tabella (Colonna, ...);
+DROP INDEX NomeIndice;
+\end{lstlisting}
+
+\paragraph{Indici su più attributi.} Nell'elenco delle colonne ci possono essere uno o più attributi. Con più attributi l'\textbf{ordine conta}: l'indice è ordinato prima rispetto alla prima colonna e, a parità di valore della prima, rispetto alla seconda; le foglie contengono i valori della colonna 1, a parità di questi quelli della colonna 2, e i rowid. Più attributi si usano, meno efficace diventa l'indice e più aumenta il suo costo di manutenzione: si possono valutare indici su due attributi, raramente su più.
+
+\paragraph{Costo di manutenzione.} L'indice è una struttura accessoria che va mantenuta aggiornata ogni volta che la tabella viene modificata. Bisogna evitare che il costo di gestione superi il beneficio: se un indice creato non viene usato nei piani di esecuzione, conviene eliminarlo con \texttt{DROP INDEX}.
+
+\paragraph{Quando creare un indice secondario.} Come indicazione generale, un indice ha senso se la tabella è grande (almeno \(10^4\) record) e c'è un predicato selettivo, con un fattore di riduzione di al più \(1/10\), sull'attributo da indicizzare: bisogna leggere una piccola porzione di una tabella grande. La lettura tramite indice può però portare anche il beneficio di dati \textbf{ordinati}, utili per il merge join, per la group by o per una order by: un indice si può quindi creare anche per facilitare altre operazioni, indipendentemente dalla necessità di leggere una piccola porzione della tabella.
+
+\subsection{Index scan}
+L'indice contiene il valore indicizzato e i rowid delle righe della tabella che hanno quel valore. Un \textbf{index scan} recupera i dati da un indice in base al valore di una o più colonne dell'indice:
+\begin{itemize}
+    \item Oracle cerca nell'indice i valori delle colonne indicizzate acceduti dall'istruzione;
+    \item se l'istruzione accede \textbf{solo a colonne dell'indice}, i valori vengono letti direttamente dall'indice; altrimenti si accede alle righe della tabella tramite rowid.
+\end{itemize}
+Un index scan può essere di uno dei seguenti tipi: index unique scan, index range scan, index full scan, fast full index scan, bitmap index.
+
+\subsubsection{Index unique scan}
+\begin{itemize}
+    \item Restituisce \textbf{al più un rowid} per ogni valore indicizzato (da qui ``unique'').
+    \item Oracle lo esegue se l'istruzione contiene un vincolo \texttt{UNIQUE} o \texttt{PRIMARY KEY} che garantisce l'accesso a una sola riga.
+    \item Si usa quando tutte le colonne di un indice univoco (ad esempio B-Tree), o di un indice creato per un vincolo di chiave primaria, sono specificate con condizioni di uguaglianza. È il metodo tipico per gli indici sulla chiave primaria.
+\end{itemize}
+
+\subsubsection{Index range scan}
+\begin{itemize}
+    \item È un'operazione comune per accedere a dati \textbf{selettivi}, con predicati di intervallo o di uguaglianza.
+    \item I dati sono restituiti in ordine crescente delle colonne dell'indice; righe con valori identici sono ordinate per rowid crescente.
+    \item L'ottimizzatore usa un range scan quando trova una o più colonne iniziali (\textit{leading columns}) dell'indice in condizioni come \texttt{col1 = :b1}, \texttt{col1 <= :b1}, \texttt{col1 >= :b1} o combinazioni di queste.
+    \item Può usare indici univoci o non univoci.
+    \item Evita l'ordinamento quando le colonne dell'indice costituiscono la clausola \texttt{ORDER BY} o \texttt{GROUP BY}.
+\end{itemize}
+
+\subsubsection{Index full scan}
+\begin{itemize}
+    \item È disponibile se un predicato fa riferimento a una delle colonne dell'indice; non è necessario che il predicato sia quello che guida l'accesso all'indice.
+    \item È disponibile anche senza predicati, se valgono entrambe le condizioni: tutte le colonne della tabella referenziate nella query sono incluse nell'indice, e almeno una colonna dell'indice è non nulla.
+    \item Legge \textbf{tutto l'indice}, cioè tutte le foglie, che contengono il valore indicizzato e il rowid. Poiché i dati sono ordinati per chiave dell'indice, permette di \textbf{eliminare un ordinamento} richiesto da \texttt{GROUP BY}, \texttt{ORDER BY} o merge join: dopo aver letto l'indice e recuperato i dati dalla tabella tramite rowid, si ha la tabella ordinata rispetto alla chiave indicizzata.
+    \item Legge i blocchi \textbf{uno alla volta}.
+\end{itemize}
+
+\subsubsection{Fast full index scan}
+\begin{itemize}
+    \item È un'alternativa al full table scan quando l'indice contiene \textbf{tutte le colonne} necessarie alla query e almeno una colonna della chiave dell'indice ha il vincolo \texttt{NOT NULL}.
+    \item Accede ai dati nell'indice stesso, \textbf{senza accedere alla tabella}.
+    \item Legge l'intero indice con \textbf{letture multiblocco}, quindi è più veloce di un normale index full scan perché fa meno chiamate di I/O.
+    \item \textbf{Non} può essere usato per eliminare un ordinamento, perché la lettura multiblocco non restituisce i dati nell'ordine della chiave dell'indice: si perde il vantaggio dei dati ordinati.
+\end{itemize}
+
+\subsection{Rowid scan}
+Il rowid di una riga specifica il file di dati e il blocco (cioè l'indirizzo fisico) che contengono la riga, e la posizione della riga nel blocco. Localizzare una riga tramite il suo rowid è il modo \textbf{più veloce per recuperare una singola riga}, perché indica direttamente blocco e offset; bisogna però ricordare che, anche per leggere un solo record, l'intera pagina va caricata nel buffer. Per accedere a una tabella tramite rowid in Oracle:
+\begin{enumerate}
+    \item i rowid delle righe selezionate si ottengono con un index scan su uno o più indici della tabella;
+    \item ogni riga selezionata viene acceduta nella tabella in base all'indirizzo fisico ottenuto dal rowid.
+\end{enumerate}
+
+\subsection{Esempi di percorsi di accesso}
+
+\begin{esempio}[Index unique scan e rowid scan]
+\label{es:oo_rowid}
+Si considerino le tabelle
+\begin{center}
+\texttt{EMPLOYEES(\underline{employee\_id}, department\_id, job\_id, name, birth\_date, salary)}\\
+\texttt{JOBS(\underline{job\_id}, grade, job\_title, name)}\\
+\texttt{DEPARTMENTS(\underline{department\_id}, department\_name, city)}
+\end{center}
+che descrivono impiegati che svolgono determinati lavori presso determinati dipartimenti, e la query:
+\begin{lstlisting}[language=SQL]
+EXPLAIN PLAN FOR
+SELECT e.employee_id, j.job_title, e.salary, d.department_name
+FROM employees e, jobs j, departments d
+WHERE e.employee_id < 103
+  AND e.job_id = j.job_id
+  AND e.department_id = d.department_id;
+\end{lstlisting}
+Nella \texttt{FROM} ci sono tre tabelle, quindi nel piano ci si aspettano due join, corrispondenti alle due condizioni di join (impiegati--lavori e impiegati--dipartimenti). C'è poi un predicato di selezione su \texttt{employee\_id}, la chiave primaria di \texttt{EMPLOYEES}: interessano solo gli impiegati con matricola minore di 103.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/rowid_scan_algebra_tree.png}
+    \caption{Espressione algebrica della query: selezione su \texttt{EMPLOYEES}, join con \texttt{JOBS} e poi con \texttt{DEPARTMENTS}.}
+    \label{fig:oo_rowid_tree}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/rowid_scan_explain_plan.png}
+    \caption{Output di \texttt{EXPLAIN PLAN} per la query: operazioni, oggetti, righe, byte, costo e informazioni sui predicati.}
+    \label{fig:oo_rowid_plan}
+\end{figure}
+
+L'espressione algebrica è in Figura~\ref{fig:oo_rowid_tree}; è uno dei possibili piani, perché si potrebbe anche eseguire prima il join tra impiegati e dipartimenti e poi quello con i lavori. L'output di \texttt{EXPLAIN PLAN} (Figura~\ref{fig:oo_rowid_plan}) riporta per ogni operazione l'identificativo, l'operazione, l'oggetto, il numero di righe, i byte e il costo con la percentuale di CPU; gli asterischi indicano le operazioni a cui si applica un predicato, elencato in fondo (\textit{Predicate Information}).
+\begin{itemize}
+    \item \texttt{EMPLOYEES} è letta con un \texttt{TABLE ACCESS FULL} (operazione 3), durante il quale si applica il filtro \texttt{"E"."EMPLOYEE\_ID"<103}.
+    \item \texttt{JOBS} è letta con un \texttt{INDEX UNIQUE SCAN} sull'indice di chiave primaria \texttt{JOB\_ID\_PK} (operazione 5, con condizione di accesso \texttt{"E"."JOB\_ID"="J"."JOB\_ID"}) seguito da un \texttt{TABLE ACCESS BY INDEX ROWID} (operazione 4).
+    \item \texttt{DEPARTMENTS} è letta allo stesso modo, con un \texttt{INDEX UNIQUE SCAN} su \texttt{DEPT\_ID\_PK} (operazione 7) e un \texttt{TABLE ACCESS BY INDEX ROWID} (operazione 6).
+    \item I join sono eseguiti con il \textbf{nested loop}: dall'indentazione si vede che il nested loop più interno (operazione 2) unisce \texttt{EMPLOYEES} e \texttt{JOBS}, e il secondo (operazione 1) unisce il risultato intermedio con \texttt{DEPARTMENTS}. Infine il \texttt{SELECT STATEMENT} (operazione 0) visualizza il risultato.
+\end{itemize}
+In assenza di strutture accessorie create dall'utente, l'ottimizzatore può scegliere tra la lettura completa e l'accesso agli indici secondari creati automaticamente sulle chiavi primarie; per questi usa l'index unique scan. L'accesso alla tabella tramite rowid è però necessario, perché la \texttt{SELECT} chiede attributi che non sono nell'indice: ad esempio, l'indice su \texttt{JOBS} contiene solo \texttt{job\_id}, mentre la query visualizza \texttt{job\_title}. Analizzare la query serve anche a capire se l'accesso tramite indice basta da solo o se bisogna accedere alla tabella tramite rowid per recuperare altri attributi.
+\end{esempio}
+
+\begin{esempio}[Index range scan]
+Rispetto all'esempio del full table scan cambia il predicato di selezione:
+\begin{lstlisting}[language=SQL]
+SELECT SId, CCode, Score
+FROM EXAM
+WHERE Score >= 27;
+
+CREATE INDEX MyIndex ON EXAM(Score);
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/index_range_scan_plan.png}
+    \caption{Piano con index range scan su \texttt{MyIndex} e accesso alla tabella tramite rowid.}
+    \label{fig:oo_index_range_scan}
+\end{figure}
+
+Il predicato \(\text{Score} \ge 27\) seleziona molti meno record di \(\text{Score} \ge 20\). Se è selettivo e \texttt{EXAM} è grande, può essere utile creare un indice su \texttt{Score}. Dopo aver creato l'indice, aggiornato le statistiche e rieseguito la query, il piano dovrebbe usare l'indice (Figura~\ref{fig:oo_index_range_scan}). Il predicato è di intervallo su un attributo numerico, quindi la struttura adatta è un B\(^+\)-Tree e il metodo è l'\textbf{index range scan} (costo 1). L'indice contiene solo \texttt{Score}, mentre la query visualizza anche \texttt{SId} e \texttt{CCode}: dall'indice si ricavano i rowid e si accede alla tabella (\textbf{access by rowids}, costo 4) per recuperare, per ogni voto letto, gli altri attributi. In cima c'è sempre il select statement (costo 5).
+\end{esempio}
+
+\begin{esempio}[Fast full index scan]
+Per ogni corso si vuole la media dei voti:
+\begin{lstlisting}[language=SQL]
+SELECT CCode, AVG(Score)
+FROM EXAM
+GROUP BY CCode;
+
+CREATE INDEX MyIndex3 ON EXAM(CCode, Score);
+\end{lstlisting}
+Non ci sono predicati di selezione: la tabella, o l'indice, va letta per intero. Se la tabella è grande e ha molti attributi, può però essere utile un indice \textbf{coprente}, che non richiede l'accesso alla tabella: alla query servono solo \texttt{CCode} e \texttt{Score}, quindi un indice su questi due attributi è coprente. Conta anche l'ordine: la query raggruppa per \texttt{CCode} e calcola la media di \texttt{Score}, quindi ha più senso creare l'indice con \texttt{CCode} come primo attributo e \texttt{Score} come secondo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/fast_full_index_scan_plan.png}
+    \caption{Piano con fast full index scan su \texttt{MyIndex3}, ordinamento e group by.}
+    \label{fig:oo_fast_full_index_scan}
+\end{figure}
+
+Con l'indice composto il piano usa solo i dati dell'indice, che va letto per intero con uno dei due metodi di full scan. In Figura~\ref{fig:oo_fast_full_index_scan} si usa il \textbf{fast full index scan} (costo 2): la lettura multiblocco fa perdere l'ordinamento, quindi per la group by i dati vanno ordinati (\textit{Sort}, costo 3) prima del raggruppamento (\textit{Group By}, costo 4). I due blocchi sono mostrati separati per evidenziare la necessità dell'ordinamento; nella realtà compaiono insieme come \textbf{group by sort}. Dopo un fast full index scan, un'alternativa al group by sort è il \textbf{group by hash}, che applica una funzione hash e poi forma i gruppi senza ordinare. Se invece si usasse l'\textbf{index full scan}, che mantiene l'ordinamento, la group by si potrebbe eseguire con il \textbf{group by no sort}.
+\end{esempio}
+
+\begin{esempio}[Index full scan]
+Per ogni studente si vuole la media dei voti:
+\begin{lstlisting}[language=SQL]
+SELECT SId, AVG(Score)
+FROM EXAM
+GROUP BY SId;
+
+CREATE INDEX MyIndex2 ON EXAM(SId);
+\end{lstlisting}
+Dato lo schema, la query calcola la media su \textbf{tutti} gli esami sostenuti, comprese le bocciature: per considerare solo gli esami superati servirebbe un predicato nella \texttt{WHERE}. È importante capire che cosa chiede l'interrogazione rispetto allo schema; qui la si analizza così com'è scritta.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/index_full_scan_plan.png}
+    \caption{Piano con index full scan su \texttt{MyIndex2}, accesso tramite rowid e group by no sort.}
+    \label{fig:oo_index_full_scan}
+\end{figure}
+
+Non ci sono predicati di selezione, quindi l'indice può servire ad aiutare la group by, che richiede un ordinamento: un indice sull'attributo della group by restituisce già i dati ordinati. \texttt{MyIndex2} è un indice secondario su \texttt{SId}, che è solo una parte della chiave primaria (la tripletta), quindi non coincide con l'indice di sistema. Con questo indice il piano (Figura~\ref{fig:oo_index_full_scan}) usa l'\textbf{index full scan} (costo 2), che fornisce i dati ordinati per \texttt{SId}. L'indice non è coprente, perché serve anche \texttt{Score}: si accede alla tabella tramite rowid (costo 4) per associare a ogni matricola i relativi voti (più record per la stessa matricola). Poi si esegue un \textbf{group by no sort} (costo 6), perché i dati sono già ordinati, e infine il select statement. Se invece l'indice venisse letto con un fast full index scan, servirebbe un group by sort oppure un group by hash.
+\end{esempio}
+
+\subsection{Indici bitmap}
+Gli indici bitmap:
+\begin{itemize}
+    \item sono più efficaci per query che contengono \textbf{più condizioni} nella clausola \texttt{WHERE};
+    \item di solito è più facile distruggerli e ricrearli che mantenerli;
+    \item in Oracle vengono costruiti al volo (\textit{on the fly}) durante l'esecuzione: un bitmap join usa una bitmap per i valori della chiave e una funzione di mappatura che converte ogni posizione di bit in un rowid. Le bitmap permettono di combinare in modo efficiente gli indici corrispondenti a più condizioni della \texttt{WHERE}, usando operazioni booleane per risolvere le condizioni AND e OR.
+\end{itemize}
+
+\begin{esempio}[Indici bitmap]
+Si considerino le tabelle
+\begin{center}
+\texttt{EMP(\underline{Empno}, Ename, Job, Mgr, Hiredate, Sal, Grade, Deptno)}\\
+\texttt{DEPT(\underline{Deptno}, Dname, Loc)}\\
+\texttt{SALGRADE(\underline{Grade}, Losal, Hisal)}
+\end{center}
+e la query con due indici separati sulla stessa tabella:
+\begin{lstlisting}[language=SQL]
+SELECT AVG(E.Sal)
+FROM EMP E
+WHERE E.Deptno < 10
+  AND E.Sal > 100 AND E.Sal < 200;
+
+CREATE INDEX Ind_Deptno ON EMP(Deptno);
+CREATE INDEX Ind_Sal ON EMP(Sal);
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/bitmap_index_plan.png}
+    \caption{Piano con conversione in bitmap dei due indici, AND tra bitmap e accesso alla tabella tramite rowid.}
+    \label{fig:oo_bitmap_plan}
+\end{figure}
+
+La query legge \texttt{EMP} e applica due predicati di selezione, uno su \texttt{Deptno} e uno su \texttt{Sal}, e restituisce un unico valore: la media dei salari degli impiegati di alcuni dipartimenti con salario compreso tra 100 e 200. Qui \texttt{Deptno} e \texttt{Sal} sono attributi numerici, mentre le bitmap si usano prevalentemente per attributi categorici; tuttavia, su questa base di dati, il piano scelto (Figura~\ref{fig:oo_bitmap_plan}) usa proprio una struttura bitmap. Gli indici bitmap sono efficaci quando ci sono più predicati, perché permettono l'AND bit a bit: si testa la condizione su \texttt{Deptno} ricavando i rowid che la soddisfano, si fa lo stesso per \texttt{Sal}, e con l'AND si ottengono i rowid che soddisfano entrambe.
+
+Il piano, letto dal basso verso l'alto:
+\begin{enumerate}
+    \item legge ciascuno dei due indici con un \texttt{INDEX RANGE SCAN} (\texttt{IND\_DEPTNO} e \texttt{IND\_SAL});
+    \item ordina i rowid ottenuti (\texttt{SORT ORDER BY}) e li converte in bitmap (\texttt{BITMAP CONVERSION FROM ROWIDS});
+    \item esegue l'AND tra le due bitmap (\texttt{BITMAP AND});
+    \item riconverte la bitmap risultante in rowid (\texttt{BITMAP CONVERSION TO ROWIDS});
+    \item accede alla tabella tramite rowid (\texttt{TABLE ACCESS BY INDEX ROWID}) per leggere il valore di \texttt{Sal};
+    \item calcola la media (\texttt{SORT AGGREGATE}) e restituisce il risultato (\texttt{SELECT STATEMENT}).
+\end{enumerate}
+Il piano è molto più articolato della query, ma con tabelle grandi queste operazioni sono spesso molto più veloci di una lettura completa. Senza i due indici il piano sarebbe stato una lettura sequenziale di \texttt{EMP}, con l'individuazione dei record che soddisfano entrambi i predicati e il calcolo del valore aggregato. L'utente (in questo caso l'amministratore della base di dati) ha solo creato due indici; come combinarli per ottenere un piano efficiente lo ha deciso automaticamente l'ottimizzatore.
+\end{esempio}
+
+\section{Join}
+\paragraph{Metodo di join.} Per unire ogni coppia di sorgenti di righe (\textit{row sources}), Oracle deve eseguire un'operazione di join. I metodi di join comprendono:
+\begin{itemize}
+    \item nested loop;
+    \item sort merge;
+    \item hash join.
+\end{itemize}
+
+\paragraph{Ordine dei join.} Per eseguire un'istruzione che unisce più di due tabelle, Oracle unisce due tabelle e poi unisce la sorgente di righe risultante alla tabella successiva. Il processo continua finché tutte le tabelle sono unite nel risultato.
+
+\subsection{Nested loop join}
+I nested loop join sono utili quando si uniscono \textbf{piccoli sottoinsiemi} di dati e se la condizione di join è un modo efficiente di accedere alla seconda tabella. Il nested loop join prevede i seguenti passi:
+\begin{itemize}
+    \item l'ottimizzatore determina la tabella guida (\textit{driving table}) e la designa come \textbf{tabella esterna} (\textit{outer});
+    \item l'altra tabella è designata come \textbf{tabella interna} (\textit{inner});
+    \item per ogni riga della tabella esterna, Oracle accede a tutte le righe della tabella interna;
+    \item il ciclo esterno scorre le righe della tabella esterna e il ciclo interno quelle della tabella interna; nel piano di esecuzione il ciclo esterno compare prima del ciclo interno.
+\end{itemize}
+
+\begin{esempio}[Nested loop join]
+Sullo schema \texttt{STUDENT}, \texttt{COURSE}, \texttt{EXAM}:
+\begin{lstlisting}[language=SQL]
+SELECT SSurname, CCode, Score
+FROM EXAM E, STUDENT S
+WHERE S.SId = E.SId AND Score >= 18;
+\end{lstlisting}
+L'espressione algebrica prevede una selezione su \texttt{EXAM}, il join con \texttt{STUDENT} e la proiezione finale.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/nested_loop_plan.png}
+    \caption{Piano con nested loop join: \texttt{EXAM} è la tabella esterna, \texttt{STUDENT} la tabella interna.}
+    \label{fig:oo_nested_loop_plan}
+\end{figure}
+
+Nel piano (Figura~\ref{fig:oo_nested_loop_plan}) entrambe le tabelle sono lette con un full table scan: \texttt{EXAM} (costo 5) è la tabella esterna, \texttt{STUDENT} (costo 1) la tabella interna. Il nested loop join ha costo 10, come l'intero piano.
+\end{esempio}
+
+L'ottimizzatore usa il nested loop join quando si unisce un \textbf{piccolo numero di righe}, con una buona condizione guida tra le due tabelle.
+\begin{itemize}
+    \item Il ciclo esterno è la sorgente guida: produce l'insieme di righe che guida la condizione di join. Può essere una tabella acceduta con un index scan o con un full table scan.
+    \item Il ciclo interno viene ripetuto per ogni riga restituita dal ciclo esterno, idealmente con un index scan.
+\end{itemize}
+
+\subsection{Hash join}
+Gli hash join si usano per unire \textbf{grandi insiemi di dati}. L'ottimizzatore usa la più piccola delle due tabelle o sorgenti per costruire in memoria una \textbf{tabella hash} sulla chiave di join; poi scandisce la tabella più grande, sondando la tabella hash per trovare le righe che fanno join.
+
+Il metodo funziona al meglio quando la tabella più piccola sta nella memoria disponibile: il costo si limita allora a un'unica passata di lettura sui dati delle due tabelle. L'ottimizzatore usa un hash join se le tabelle sono unite con un \textbf{equi-join} e se vale una delle condizioni:
+\begin{itemize}
+    \item bisogna unire una grande quantità di dati;
+    \item bisogna unire una grande frazione di una tabella piccola.
+\end{itemize}
+
+\begin{esempio}[Hash join]
+Si considerino le tabelle
+\begin{center}
+\texttt{EMP(\underline{Empno}, Ename, Job, Mgr, Hiredate, Sal, Comm, Deptno)}\\
+\texttt{DEPT(\underline{Deptno}, Dname, Loc)}\\
+\texttt{SALGRADE(\underline{Grade}, Losal, Hisal)}
+\end{center}
+e la query
+\begin{lstlisting}[language=SQL]
+SELECT *
+FROM EMP E, SALGRADE S
+WHERE E.Sal = S.Losal
+  AND E.Job = 'RESEARCHER';
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/hash_join_plan.png}
+    \caption{Piano con hash join tra \texttt{SALGRADE} ed \texttt{EMP}, entrambe lette con full table scan.}
+    \label{fig:oo_hash_join_plan}
+\end{figure}
+
+Il join è un equi-join (\(\texttt{E.Sal} = \texttt{S.Losal}\)). Nel piano (Figura~\ref{fig:oo_hash_join_plan}) entrambe le tabelle sono lette con \texttt{TABLE ACCESS FULL} e unite con un \texttt{HASH JOIN}.
+\end{esempio}
+
+\subsection{Sort merge join}
+I sort merge join si possono usare per unire righe provenienti da due sorgenti indipendenti. Possono avere prestazioni migliori degli hash join se valgono tutte le condizioni seguenti:
+\begin{itemize}
+    \item le sorgenti di righe sono già ordinate;
+    \item non è necessario eseguire un ordinamento (ad esempio dopo una \texttt{GROUP BY});
+    \item l'ordinamento può essere sfruttato dall'operazione successiva (ad esempio prima di una \texttt{GROUP BY}).
+\end{itemize}
+Sono utili quando la condizione di join tra le due tabelle è una \textbf{disuguaglianza} come \texttt{<}, \texttt{<=}, \texttt{>} o \texttt{>=} (ma non \texttt{<>}). Per grandi insiemi di dati hanno prestazioni migliori dei nested loop join.
+
+Il join si compone di due passi:
+\begin{enumerate}
+    \item \textbf{sort join}: entrambi gli input vengono ordinati sulla chiave di join;
+    \item \textbf{merge join}: le liste ordinate vengono fuse.
+\end{enumerate}
+
+\begin{esempio}[Sort merge join]
+Sulle tabelle dell'esempio precedente:
+\begin{lstlisting}[language=SQL]
+SELECT E.Sal, COUNT(*)
+FROM EMP E, SALGRADE S
+WHERE E.Sal < 200 AND E.Sal = S.Losal
+GROUP BY E.Sal
+HAVING COUNT(*) > 2;
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/sort_merge_join_plan.png}
+    \caption{Piano con sort merge join seguito da group by no sort e filtro.}
+    \label{fig:oo_sort_merge_plan}
+\end{figure}
+
+Nel piano (Figura~\ref{fig:oo_sort_merge_plan}) entrambe le tabelle sono lette con un full table scan e ordinate sulla chiave di join (\texttt{SORT JOIN}), poi unite (\texttt{MERGE JOIN}). Il risultato del merge join è già ordinato su \texttt{E.Sal}, che è anche l'attributo della group by: il raggruppamento avviene quindi con un \texttt{SORT, GROUP BY NO SORT}, senza un nuovo ordinamento. Il \texttt{FILTER} applica la condizione della clausola \texttt{HAVING} (\(\text{COUNT}(*) > 2\)) ai gruppi.
+\end{esempio}
+
+\section{Statistiche}
+Le \textbf{statistiche dell'ottimizzatore} sono un insieme di dati che descrivono in dettaglio la base di dati e i suoi oggetti. Sono memorizzate nel dizionario dei dati e comprendono:
+\begin{itemize}
+    \item \textbf{statistiche delle tabelle}: numero di righe, numero di blocchi, lunghezza media delle righe;
+    \item \textbf{statistiche delle colonne}: numero di valori distinti (NDV), numero di valori nulli, distribuzione dei dati (istogramma);
+    \item \textbf{statistiche degli indici}: numero di blocchi foglia, numero di livelli, clustering factor;
+    \item \textbf{statistiche di sistema}: prestazioni e utilizzo dell'I/O, prestazioni e utilizzo della CPU.
+\end{itemize}
+
+\subsection{Consultare le statistiche}
+Per vedere le statistiche nel dizionario dei dati si interroga la vista appropriata (\texttt{USER}, \texttt{ALL} o \texttt{DBA}). Le viste \texttt{DBA\_*} comprendono, tra le altre:
+\begin{center}
+\begin{tabular}{ll}
+\texttt{DBA\_TABLES} & \texttt{DBA\_TAB\_PARTITIONS} \\
+\texttt{DBA\_OBJECT\_TABLES} & \texttt{DBA\_TAB\_SUBPARTITIONS} \\
+\texttt{DBA\_TAB\_STATISTICS} & \texttt{DBA\_IND\_PARTITIONS} \\
+\texttt{DBA\_TAB\_COL\_STATISTICS} & \texttt{DBA\_IND\_SUBPARTITIONS} \\
+\texttt{DBA\_TAB\_HISTOGRAMS} & \texttt{DBA\_PART\_COL\_STATISTICS} \\
+\texttt{DBA\_INDEXES} & \texttt{DBA\_PART\_HISTOGRAMS} \\
+\texttt{DBA\_IND\_STATISTICS} & \texttt{DBA\_SUBPART\_COL\_STATISTICS} \\
+\texttt{DBA\_CLUSTERS} & \texttt{DBA\_SUBPART\_HISTOGRAMS} \\
+\end{tabular}
+\end{center}
+Il comando \texttt{describe nome\_tabella} permette di vedere lo schema di una tabella (e quindi anche di queste viste).
+
+\subsection{Raccolta automatica}
+Le statistiche vengono raccolte automaticamente dal job \texttt{GATHER\_\allowbreak{}STATS\_\allowbreak{}JOB}, creato automaticamente alla creazione della base di dati. Per impostazione predefinita il job viene eseguito ogni notte dalle 22 alle 6 e per tutto il giorno nei fine settimana. La raccolta automatica dovrebbe bastare nella maggior parte dei casi: è l'approccio migliore se gli oggetti della base di dati vengono modificati a velocità moderata, altrimenti può non essere adeguata.
+
+\subsection{Raccolta manuale}
+Se i dati cambiano regolarmente, bisogna raccogliere le statistiche manualmente con regolarità, in modo che le misure rappresentino accuratamente le caratteristiche degli oggetti.
+\begin{itemize}
+    \item Le statistiche su tabelle, indici, singole colonne e partizioni si raccolgono con il package PL/SQL \texttt{DBMS\_STATS}, usato anche per modificare, visualizzare, esportare, importare e cancellare le statistiche.
+    \item Quando si generano statistiche per una tabella, una colonna o un indice che ne ha già nel dizionario, Oracle aggiorna quelle esistenti.
+    \item Quando le statistiche di un oggetto vengono aggiornate, Oracle invalida tutte le istruzioni SQL già analizzate che accedono a quell'oggetto. Alla successiva esecuzione l'istruzione viene rianalizzata e l'ottimizzatore sceglie automaticamente un nuovo piano basato sulle nuove statistiche.
+\end{itemize}
+
+\subsection{Quando raccogliere le statistiche}
+\begin{itemize}
+    \item Per un'applicazione in cui le tabelle vengono modificate in modo incrementale, bisogna raccogliere nuove statistiche ogni settimana o ogni mese.
+    \item Per tabelle modificate in modo sostanziale con operazioni batch, come i caricamenti massivi (\textit{bulk load}), le statistiche vanno raccolte come parte dell'operazione batch.
+    \item La frequenza di raccolta deve bilanciare la necessità di fornire all'ottimizzatore statistiche accurate con il costo di elaborazione della raccolta stessa.
+\end{itemize}
+
+\subsection{Statistiche delle colonne e istogrammi}
+Quando raccoglie le statistiche di una tabella, \texttt{DBMS\_STATS} raccoglie informazioni sulla distribuzione dei dati nelle colonne (ad esempio il valore massimo e minimo). Per distribuzioni \textbf{asimmetriche} (\textit{skewed}) si possono creare anche degli \textbf{istogrammi}, come parte delle statistiche di colonna, per descrivere la distribuzione dei dati.
+
+Gli istogrammi forniscono stime accurate della distribuzione dei dati di una colonna e migliorano la stima della selettività in presenza di dati asimmetrici, portando a piani ottimali anche con distribuzioni non uniformi (dove la stima basata sull'ipotesi di distribuzione uniforme sarebbe sbagliata). Oracle usa due tipi di istogrammi per le statistiche di colonna:
+\begin{itemize}
+    \item istogrammi \textbf{height-balanced};
+    \item istogrammi di \textbf{frequenza}.
+\end{itemize}
+Il tipo di istogramma è memorizzato nella colonna \texttt{HISTOGRAM} delle viste \texttt{USER/\allowbreak{}DBA\_\allowbreak{}TAB\_\allowbreak{}COL\_\allowbreak{}STATISTICS}.
+
+\subsubsection{Istogrammi height-balanced}
+In un istogramma height-balanced i valori della colonna sono suddivisi in \textbf{bande} in modo che ogni banda contenga circa lo \textbf{stesso numero di righe}. L'informazione utile fornita dall'istogramma è dove cadono gli \textbf{estremi} (\textit{endpoints}) delle bande nell'intervallo dei valori.
+
+Si consideri una colonna \(C\) con valori tra 1 e 100 e un istogramma con 10 bucket. Se i dati sono distribuiti uniformemente, gli estremi sono equidistanti; se non lo sono, l'istogramma può avere estremi come quelli della seconda riga di Tabella~\ref{tab:oo_height_balanced}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lccccccccccc}
+        \toprule
+        Distribuzione uniforme & 1 & 10 & 20 & 30 & 40 & 50 & 60 & 70 & 80 & 90 & 100 \\
+        Distribuzione non uniforme & 1 & 5 & 5 & 5 & 5 & 10 & 10 & 20 & 35 & 60 & 100 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Estremi dei 10 bucket di un istogramma height-balanced per una colonna con valori tra 1 e 100.}
+    \label{tab:oo_height_balanced}
+\end{table}
+
+Nel caso non uniforme molti bucket hanno estremi vicini (ad esempio quattro bucket terminano al valore 5): poiché ogni bucket contiene lo stesso numero di righe, i valori bassi sono molto più frequenti, mentre l'ultimo bucket copre da solo l'intervallo da 60 a 100.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/height_balanced_histogram.png}
+    \caption{Interrogazione delle statistiche e dell'istogramma height-balanced della colonna \texttt{QUANTITY\_ON\_HAND} della tabella \texttt{INVENTORIES}.}
+    \label{fig:oo_height_balanced}
+\end{figure}
+
+La Figura~\ref{fig:oo_height_balanced} mostra un esempio reale. Interrogando \texttt{USER\_\allowbreak{}TAB\_\allowbreak{}COL\_\allowbreak{}STATISTICS} per la colonna \texttt{QUANTITY\_ON\_HAND} della tabella \texttt{INVENTORIES} si ottengono 237 valori distinti, 10 bucket e il tipo \texttt{HEIGHT BALANCED}. Interrogando \texttt{USER\_HISTOGRAMS} si ottengono gli estremi: per ogni numero di bucket (\texttt{ENDPOINT\_NUMBER} da 0 a 10) il valore dell'estremo (\texttt{ENDPOINT\_VALUE}: 0, 27, 42, 57, 74, 98, 123, 149, 175, 202, 353).
+
+\subsubsection{Istogrammi di frequenza}
+In un istogramma di frequenza \textbf{ogni valore} della colonna corrisponde a un \textbf{singolo bucket}, che contiene il numero di occorrenze di quel valore. Gli istogrammi di frequenza vengono creati automaticamente al posto di quelli height-balanced quando il numero di valori distinti è minore o uguale al numero di bucket specificato. Si possono visualizzare con le tabelle \texttt{*USER\_HISTOGRAMS}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/18_DBMS_ottimizzatore di Oracle/images/frequency_histogram.png}
+    \caption{Interrogazione delle statistiche e dell'istogramma di frequenza della colonna \texttt{WAREHOUSE\_ID} della tabella \texttt{INVENTORIES}.}
+    \label{fig:oo_frequency}
+\end{figure}
+
+Nell'esempio di Figura~\ref{fig:oo_frequency} la colonna \texttt{WAREHOUSE\_ID} ha 9 valori distinti e 9 bucket, quindi l'istogramma è di tipo \texttt{FREQUENCY}: in \texttt{USER\_HISTOGRAMS} c'è una riga per ciascun valore (\texttt{ENDPOINT\_VALUE} da 1 a 9). (Chiarimento non presente nelle fonti: in Oracle l'\texttt{ENDPOINT\_NUMBER} di un istogramma di frequenza è \textbf{cumulativo}, quindi il numero di occorrenze di un valore è la differenza con la riga precedente: il valore 1 compare 36 volte, il valore 2 compare \(213 - 36 = 177\) volte, e così via fino al totale di 1112 righe.)
+
+\section{Obiettivo dell'ottimizzatore}
+L'ottimizzatore può avere due obiettivi diversi.
+\begin{itemize}
+    \item \textbf{Miglior throughput}: l'ottimizzatore sceglie la quantità minima di risorse necessaria per elaborare \textbf{tutte le righe} accedute dall'istruzione. Il throughput è più importante nelle applicazioni batch (ad esempio le applicazioni Oracle Reports), perché all'utente interessa solo il tempo necessario perché l'applicazione termini.
+    \item \textbf{Miglior tempo di risposta}: l'ottimizzatore usa la quantità minima di risorse necessaria per elaborare la \textbf{prima riga} acceduta dall'istruzione. Il tempo di risposta è importante nelle applicazioni interattive (ad esempio le query in SQL*Plus).
+\end{itemize}
+
+L'obiettivo si imposta con il parametro \texttt{OPTIMIZER\_MODE}:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lp{0.7\textwidth}}
+        \toprule
+        Valore & Descrizione \\
+        \midrule
+        \texttt{ALL\_ROWS} & Approccio basato sui costi per tutte le istruzioni della sessione, con obiettivo di miglior throughput (uso minimo di risorse per completare l'intera istruzione). È il valore predefinito. \\
+        \texttt{FIRST\_ROWS\_n} & Approccio basato sui costi con obiettivo di miglior tempo di risposta per restituire le prime \(n\) righe; \(n\) può valere 1, 10, 100 o 1000. \\
+        \texttt{FIRST\_ROWS} & Combinazione di costi ed euristiche per trovare il piano migliore per restituire rapidamente le prime righe. \\
+        \bottomrule
+    \end{tabular}
+    \caption{Valori del parametro \texttt{OPTIMIZER\_MODE}.}
+    \label{tab:oo_optimizer_mode}
+\end{table}
+
+Ad esempio, l'istruzione seguente imposta per la sessione corrente l'obiettivo del miglior tempo di risposta:
+\begin{lstlisting}[language=SQL]
+ALTER SESSION SET OPTIMIZER_MODE = FIRST_ROWS_1;
+\end{lstlisting}
+
+\section{Oltre il piano di esecuzione}
+Il piano di esecuzione da solo non basta a distinguere le istruzioni ben ottimizzate da quelle con prestazioni scarse. Ad esempio, un output di \texttt{EXPLAIN PLAN} che mostra l'uso di un indice non significa necessariamente che l'istruzione venga eseguita in modo efficiente: in questo caso bisogna esaminare
+\begin{itemize}
+    \item le colonne dell'indice usato;
+    \item la loro selettività, cioè la frazione della tabella acceduta.
+\end{itemize}
+Conviene usare \texttt{EXPLAIN PLAN} per determinare un piano di accesso e poi dimostrare, con dei test, che è il piano ottimale.
+
+\section*{Problemi da verificare}
+\begin{itemize}
+    \item Le parti sui metodi di join in Oracle, sulle statistiche e sugli istogrammi, sull'obiettivo dell'ottimizzatore e sulla verifica del piano (slide 37--59) non sono state spiegate a lezione: il capitolo le riporta basandosi solo sul testo e sugli esempi delle slide.
+    \item Lo schema \texttt{COURSE} compare con l'attributo \texttt{PId} in alcune slide e \texttt{PCode} in altre; il suo significato non è chiarito. Nell'esempio del nested loop la query seleziona \texttt{Surname}, che nello schema si chiama \texttt{SSurname}; nell'esempio bitmap la query usa \texttt{E.Depno} al posto di \texttt{E.Deptno}. Nel capitolo si sono usati i nomi dello schema.
+    \item La lettura dell'\texttt{ENDPOINT\_NUMBER} cumulativo nell'istogramma di frequenza è un chiarimento esterno, da verificare.
+\end{itemize}

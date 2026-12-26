@@ -1,24 +1,3 @@
-package it.polito.bigdata.hadoop.exercise14;
-
-import java.io.IOException;
-
-import org.apache.hadoop.io.NullWritable;
-import org.apache.hadoop.io.Text;
-import org.apache.hadoop.mapreduce.Reducer;
-
-/**
- * Exercise 14 - Combiner
- */
-class CombinerBigData extends Reducer<Text, // Input key type
-		NullWritable, // Input value type
-		Text, // Output key type
-		NullWritable> { // Output value type
-
-	@Override
-	protected void reduce(Text key, // Input key type
-			Iterable<NullWritable> values, // Input value type
-			Context context) throws IOException, InterruptedException {
-
-		context.write(key, NullWritable.get());
-	}
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:70e45dcd7931afd3f8d762ab5283aad744209c55753c139ecccee8241e65da76
+size 622

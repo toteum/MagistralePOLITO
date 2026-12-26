@@ -215,6 +215,24 @@ INPUT capitoli\11_Data mining_classificazione\data_mining_classificazione.aux
 INPUT .\capitoli\12_Data mining_clustering\data_mining_clustering.aux
 INPUT .\capitoli\12_Data mining_clustering\data_mining_clustering.aux
 INPUT capitoli\12_Data mining_clustering\data_mining_clustering.aux
+INPUT .\capitoli\13_DBMS_introduzione\dbms_introduzione.aux
+INPUT .\capitoli\13_DBMS_introduzione\dbms_introduzione.aux
+INPUT capitoli\13_DBMS_introduzione\dbms_introduzione.aux
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.aux
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.aux
+INPUT capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.aux
+INPUT .\capitoli\15_DBMS_buffer manager\buffer_manager.aux
+INPUT .\capitoli\15_DBMS_buffer manager\buffer_manager.aux
+INPUT capitoli\15_DBMS_buffer manager\buffer_manager.aux
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.aux
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.aux
+INPUT capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.aux
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.aux
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.aux
+INPUT capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.aux
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.aux
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.aux
+INPUT capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.aux
 INPUT .\ESERCIZI\SQL Esteso\sql_esteso.aux
 INPUT .\ESERCIZI\SQL Esteso\sql_esteso.aux
 INPUT ESERCIZI\SQL Esteso\sql_esteso.aux
@@ -306,6 +324,8 @@ INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\lm\t1lmtt.fd
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex\latex\lm\t1lmtt.fd
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmtt10.tfm
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmri10.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\enc\dvips\lm\lm-mathit.enc
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\enc\dvips\lm\lm-rm.enc
 OUTPUT main.toc
 INPUT .\capitoli\introduzione\introduzione.tex
 INPUT .\capitoli\introduzione\introduzione.tex
@@ -356,7 +376,6 @@ INPUT .\capitoli\02_Data warehouse_introduzione\images\ipercubo_multidimensional
 INPUT .\capitoli\02_Data warehouse_introduzione\images\ipercubo_multidimensionale.png
 INPUT .\capitoli\02_Data warehouse_introduzione\images\ipercubo_multidimensionale.png
 INPUT .\capitoli\02_Data warehouse_introduzione\images\ipercubo_multidimensionale.png
-INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\enc\dvips\lm\lm-rm.enc
 INPUT .\capitoli\02_Data warehouse_introduzione\images\modello_a_stella.png
 INPUT .\capitoli\02_Data warehouse_introduzione\images\modello_a_stella.png
 INPUT .\capitoli\02_Data warehouse_introduzione\images\modello_a_stella.png
@@ -365,7 +384,6 @@ INPUT .\capitoli\02_Data warehouse_introduzione\images\modello_a_stella.png
 INPUT .\capitoli\02_Data warehouse_introduzione\images\modello_a_stella.png
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmr8.tfm
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmr6.tfm
-INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\enc\dvips\lm\lm-mathit.enc
 INPUT .\capitoli\02_Data warehouse_introduzione\images\architettura_elementi_costitutivi.png
 INPUT .\capitoli\02_Data warehouse_introduzione\images\architettura_elementi_costitutivi.png
 INPUT .\capitoli\02_Data warehouse_introduzione\images\architettura_elementi_costitutivi.png
@@ -913,6 +931,688 @@ OUTPUT capitoli\12_Data mining_clustering\data_mining_clustering.aux
 INPUT .\capitoli\12_Data mining_clustering\data_mining_clustering.tex
 INPUT .\capitoli\12_Data mining_clustering\data_mining_clustering.tex
 INPUT capitoli\12_Data mining_clustering\data_mining_clustering.tex
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_analysis.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_analysis.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_analysis.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_analysis.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_analysis.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_analysis.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_analysis.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_applications.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_applications.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_applications.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_applications.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_applications.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_applications.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_applications.png
+INPUT .\capitoli\12_Data mining_clustering\images\ambiguous_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\ambiguous_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\ambiguous_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\ambiguous_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\ambiguous_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\ambiguous_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\ambiguous_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\partitional_clustering.png
+INPUT .\capitoli\12_Data mining_clustering\images\partitional_clustering.png
+INPUT .\capitoli\12_Data mining_clustering\images\partitional_clustering.png
+INPUT .\capitoli\12_Data mining_clustering\images\partitional_clustering.png
+INPUT .\capitoli\12_Data mining_clustering\images\partitional_clustering.png
+INPUT .\capitoli\12_Data mining_clustering\images\partitional_clustering.png
+INPUT .\capitoli\12_Data mining_clustering\images\partitional_clustering.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_dendrograms.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_dendrograms.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_dendrograms.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_dendrograms.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_dendrograms.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_dendrograms.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_dendrograms.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\cluster_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_two_clusterings.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_two_clusterings.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_two_clusterings.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_two_clusterings.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_two_clusterings.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_two_clusterings.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_two_clusterings.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_1.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_1.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_1.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_1.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_1.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_1.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_1.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_2.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_2.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_2.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_2.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_2.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_2.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_initial_centroids_2.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_ok.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_ok.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_ok.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_ok.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_ok.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_ok.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_ok.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_bad.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_bad.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_bad.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_bad.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_bad.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_bad.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_10clusters_bad.png
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\rm-lmbx12.tfm
+INPUT .\capitoli\12_Data mining_clustering\images\elbow_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\elbow_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\elbow_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\elbow_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\elbow_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\elbow_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\elbow_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\bisecting_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\bisecting_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\bisecting_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\bisecting_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\bisecting_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\bisecting_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\bisecting_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_limit_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_sizes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_density.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\kmeans_overcome_shapes.png
+INPUT .\capitoli\12_Data mining_clustering\images\dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\agglomerative_intermediate.png
+INPUT .\capitoli\12_Data mining_clustering\images\agglomerative_intermediate.png
+INPUT .\capitoli\12_Data mining_clustering\images\agglomerative_intermediate.png
+INPUT .\capitoli\12_Data mining_clustering\images\agglomerative_intermediate.png
+INPUT .\capitoli\12_Data mining_clustering\images\agglomerative_intermediate.png
+INPUT .\capitoli\12_Data mining_clustering\images\agglomerative_intermediate.png
+INPUT .\capitoli\12_Data mining_clustering\images\agglomerative_intermediate.png
+INPUT .\capitoli\12_Data mining_clustering\images\intercluster_similarity.png
+INPUT .\capitoli\12_Data mining_clustering\images\intercluster_similarity.png
+INPUT .\capitoli\12_Data mining_clustering\images\intercluster_similarity.png
+INPUT .\capitoli\12_Data mining_clustering\images\intercluster_similarity.png
+INPUT .\capitoli\12_Data mining_clustering\images\intercluster_similarity.png
+INPUT .\capitoli\12_Data mining_clustering\images\intercluster_similarity.png
+INPUT .\capitoli\12_Data mining_clustering\images\intercluster_similarity.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_similarity_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_similarity_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_similarity_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_similarity_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_similarity_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_similarity_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_similarity_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_distance_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_distance_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_distance_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_distance_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_distance_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_distance_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_distance_matrix.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\min_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\max_strength_limits.png
+INPUT .\capitoli\12_Data mining_clustering\images\group_average_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\group_average_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\group_average_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\group_average_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\group_average_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\group_average_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\group_average_dendrogram.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_comparison.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_comparison.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_comparison.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_comparison.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_comparison.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_comparison.png
+INPUT .\capitoli\12_Data mining_clustering\images\hierarchical_comparison.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_point_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_point_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_point_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_point_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_point_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_point_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_point_types.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_example.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_points_eps10.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_points_eps10.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_points_eps10.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_points_eps10.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_points_eps10.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_points_eps10.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_points_eps10.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_works_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_works_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_works_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_works_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_works_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_works_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_works_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_not_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_not_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_not_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_not_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_not_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_not_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_not_well.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_kdist.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_kdist.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_kdist.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_kdist.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_kdist.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_kdist.png
+INPUT .\capitoli\12_Data mining_clustering\images\dbscan_kdist.png
+INPUT .\capitoli\12_Data mining_clustering\images\random_data_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\random_data_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\random_data_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\random_data_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\random_data_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\random_data_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\random_data_clusters.png
+INPUT .\capitoli\12_Data mining_clustering\images\cohesion_separation_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\cohesion_separation_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\cohesion_separation_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\cohesion_separation_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\cohesion_separation_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\cohesion_separation_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\cohesion_separation_graph.png
+INPUT .\capitoli\12_Data mining_clustering\images\entropy_purity_table.png
+INPUT .\capitoli\12_Data mining_clustering\images\entropy_purity_table.png
+INPUT .\capitoli\12_Data mining_clustering\images\entropy_purity_table.png
+INPUT .\capitoli\12_Data mining_clustering\images\entropy_purity_table.png
+INPUT .\capitoli\12_Data mining_clustering\images\entropy_purity_table.png
+INPUT .\capitoli\12_Data mining_clustering\images\entropy_purity_table.png
+INPUT .\capitoli\12_Data mining_clustering\images\entropy_purity_table.png
+INPUT .\capitoli\13_DBMS_introduzione\dbms_introduzione.tex
+INPUT .\capitoli\13_DBMS_introduzione\dbms_introduzione.tex
+OUTPUT capitoli\13_DBMS_introduzione\dbms_introduzione.aux
+INPUT .\capitoli\13_DBMS_introduzione\dbms_introduzione.tex
+INPUT .\capitoli\13_DBMS_introduzione\dbms_introduzione.tex
+INPUT capitoli\13_DBMS_introduzione\dbms_introduzione.tex
+INPUT .\capitoli\13_DBMS_introduzione\images\dbms_architecture.png
+INPUT .\capitoli\13_DBMS_introduzione\images\dbms_architecture.png
+INPUT .\capitoli\13_DBMS_introduzione\images\dbms_architecture.png
+INPUT .\capitoli\13_DBMS_introduzione\images\dbms_architecture.png
+INPUT .\capitoli\13_DBMS_introduzione\images\dbms_architecture.png
+INPUT .\capitoli\13_DBMS_introduzione\images\dbms_architecture.png
+INPUT .\capitoli\13_DBMS_introduzione\images\dbms_architecture.png
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmtti10.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmtti10.tfm
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.tex
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.tex
+OUTPUT capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.aux
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.tex
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.tex
+INPUT capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.tex
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lost_update.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lost_update.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lost_update.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lost_update.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lost_update.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lost_update.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lost_update.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\dirty_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\dirty_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\dirty_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\dirty_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\dirty_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\dirty_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\dirty_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\inconsistent_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\inconsistent_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\inconsistent_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\inconsistent_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\inconsistent_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\inconsistent_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\inconsistent_read.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_a.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_a.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_a.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_a.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_a.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_a.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_a.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\conflict_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\conflict_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\conflict_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\conflict_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\conflict_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\conflict_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\conflict_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\vsr_csr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\vsr_csr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\vsr_csr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\vsr_csr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\vsr_csr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\vsr_csr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\vsr_csr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_phase_locking.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_phase_locking.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_phase_locking.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_phase_locking.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_phase_locking.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_phase_locking.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_phase_locking.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_pl_csr_vsr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_pl_csr_vsr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_pl_csr_vsr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_pl_csr_vsr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_pl_csr_vsr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_pl_csr_vsr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\two_pl_csr_vsr.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\example_csr_not_2pl.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\example_csr_not_2pl.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\example_csr_not_2pl.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\example_csr_not_2pl.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\example_csr_not_2pl.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\example_csr_not_2pl.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\example_csr_not_2pl.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_1.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_1.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_1.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_1.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_1.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_1.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_1.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_2.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_2.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_2.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_2.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_2.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_2.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\ghost_update_2pl_2.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\hierarchical_locking_tree.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\hierarchical_locking_tree.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\hierarchical_locking_tree.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\hierarchical_locking_tree.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\hierarchical_locking_tree.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\hierarchical_locking_tree.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\hierarchical_locking_tree.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lock_precedence_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lock_precedence_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lock_precedence_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lock_precedence_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lock_precedence_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lock_precedence_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\lock_precedence_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\deadlock.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\deadlock.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\deadlock.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\deadlock.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\deadlock.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\deadlock.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\deadlock.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\wait_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\wait_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\wait_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\wait_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\wait_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\wait_graph.png
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\images\wait_graph.png
+INPUT .\capitoli\15_DBMS_buffer manager\buffer_manager.tex
+INPUT .\capitoli\15_DBMS_buffer manager\buffer_manager.tex
+OUTPUT capitoli\15_DBMS_buffer manager\buffer_manager.aux
+INPUT .\capitoli\15_DBMS_buffer manager\buffer_manager.tex
+INPUT .\capitoli\15_DBMS_buffer manager\buffer_manager.tex
+INPUT capitoli\15_DBMS_buffer manager\buffer_manager.tex
+INPUT .\capitoli\15_DBMS_buffer manager\images\dbms_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\dbms_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\dbms_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\dbms_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\dbms_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\dbms_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\dbms_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\buffer_manager_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\buffer_manager_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\buffer_manager_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\buffer_manager_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\buffer_manager_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\buffer_manager_architecture.png
+INPUT .\capitoli\15_DBMS_buffer manager\images\buffer_manager_architecture.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.tex
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.tex
+OUTPUT capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.aux
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.tex
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.tex
+INPUT capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.tex
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\dbms_architecture_access_methods.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\dbms_architecture_access_methods.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\dbms_architecture_access_methods.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\dbms_architecture_access_methods.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\dbms_architecture_access_methods.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\dbms_architecture_access_methods.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\dbms_architecture_access_methods.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\tree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\tree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\tree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\tree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\tree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\tree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\tree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\btree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\btree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\btree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\btree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\btree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\btree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\btree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bplustree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bplustree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bplustree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bplustree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bplustree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bplustree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bplustree_structure.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_unclustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_unclustered_bplustree.png
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmtt8.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmtt8.tfm
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\example_clustered_bplustree.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\hash_index_example.png
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmri8.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmtti10.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmri7.tfm
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\tfm\public\lm\ec-lmtti10.tfm
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\unclustered_hash_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bitmap_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bitmap_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bitmap_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bitmap_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bitmap_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bitmap_index_example.png
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\images\bitmap_index_example.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.tex
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.tex
+OUTPUT capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.aux
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.tex
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.tex
+INPUT capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.tex
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\dbms_architecture_optimizer.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\dbms_architecture_optimizer.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\dbms_architecture_optimizer.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\dbms_architecture_optimizer.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\dbms_architecture_optimizer.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\dbms_architecture_optimizer.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\dbms_architecture_optimizer.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\query_optimizer_flow.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\query_optimizer_flow.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\query_optimizer_flow.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\query_optimizer_flow.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\query_optimizer_flow.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\query_optimizer_flow.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\query_optimizer_flow.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\example_query_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\example_query_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\example_query_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\example_query_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\example_query_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\example_query_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\example_query_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\bplustree_vs_bitmap.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\bplustree_vs_bitmap.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\bplustree_vs_bitmap.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\bplustree_vs_bitmap.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\bplustree_vs_bitmap.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\bplustree_vs_bitmap.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\bplustree_vs_bitmap.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\nested_loop.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\nested_loop.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\nested_loop.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\nested_loop.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\nested_loop.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\nested_loop.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\nested_loop.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\merge_scan.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\merge_scan.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\merge_scan.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\merge_scan.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\merge_scan.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\merge_scan.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\merge_scan.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\hash_join.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\hash_join.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\hash_join.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\hash_join.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\hash_join.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\hash_join.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\hash_join.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\join_alternatives_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\join_alternatives_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\join_alternatives_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\join_alternatives_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\join_alternatives_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\join_alternatives_tree.png
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\images\join_alternatives_tree.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.tex
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.tex
+OUTPUT capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.aux
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.tex
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.tex
+INPUT capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.tex
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\optimizer_components.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\optimizer_components.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\optimizer_components.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\optimizer_components.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\optimizer_components.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\optimizer_components.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\optimizer_components.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\join_orders.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\join_orders.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\join_orders.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\join_orders.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\join_orders.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\join_orders.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\join_orders.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\example_plan_tree_table.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\example_plan_tree_table.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\example_plan_tree_table.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\example_plan_tree_table.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\example_plan_tree_table.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\example_plan_tree_table.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\example_plan_tree_table.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\full_table_scan_example.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\full_table_scan_example.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\full_table_scan_example.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\full_table_scan_example.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\full_table_scan_example.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\full_table_scan_example.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\full_table_scan_example.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_algebra_tree.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_algebra_tree.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_algebra_tree.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_algebra_tree.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_algebra_tree.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_algebra_tree.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_algebra_tree.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_explain_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_explain_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_explain_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_explain_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_explain_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_explain_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\rowid_scan_explain_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_range_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_range_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_range_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_range_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_range_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_range_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_range_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\fast_full_index_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\fast_full_index_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\fast_full_index_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\fast_full_index_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\fast_full_index_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\fast_full_index_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\fast_full_index_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_full_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_full_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_full_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_full_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_full_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_full_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\index_full_scan_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\bitmap_index_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\bitmap_index_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\bitmap_index_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\bitmap_index_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\bitmap_index_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\bitmap_index_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\bitmap_index_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\nested_loop_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\nested_loop_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\nested_loop_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\nested_loop_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\nested_loop_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\nested_loop_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\nested_loop_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\hash_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\hash_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\hash_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\hash_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\hash_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\hash_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\hash_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\sort_merge_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\sort_merge_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\sort_merge_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\sort_merge_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\sort_merge_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\sort_merge_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\sort_merge_join_plan.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\height_balanced_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\height_balanced_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\height_balanced_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\height_balanced_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\height_balanced_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\height_balanced_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\height_balanced_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\frequency_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\frequency_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\frequency_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\frequency_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\frequency_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\frequency_histogram.png
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\images\frequency_histogram.png
 INPUT .\ESERCIZI\SQL Esteso\sql_esteso.tex
 INPUT .\ESERCIZI\SQL Esteso\sql_esteso.tex
 OUTPUT ESERCIZI\SQL Esteso\sql_esteso.aux
@@ -971,6 +1671,24 @@ INPUT capitoli\11_Data mining_classificazione\data_mining_classificazione.aux
 INPUT .\capitoli\12_Data mining_clustering\data_mining_clustering.aux
 INPUT .\capitoli\12_Data mining_clustering\data_mining_clustering.aux
 INPUT capitoli\12_Data mining_clustering\data_mining_clustering.aux
+INPUT .\capitoli\13_DBMS_introduzione\dbms_introduzione.aux
+INPUT .\capitoli\13_DBMS_introduzione\dbms_introduzione.aux
+INPUT capitoli\13_DBMS_introduzione\dbms_introduzione.aux
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.aux
+INPUT .\capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.aux
+INPUT capitoli\14_DBMS_controllo della concorrenza\controllo_concorrenza.aux
+INPUT .\capitoli\15_DBMS_buffer manager\buffer_manager.aux
+INPUT .\capitoli\15_DBMS_buffer manager\buffer_manager.aux
+INPUT capitoli\15_DBMS_buffer manager\buffer_manager.aux
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.aux
+INPUT .\capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.aux
+INPUT capitoli\16_DBMS_accesso fisico ai dati\accesso_fisico_ai_dati.aux
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.aux
+INPUT .\capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.aux
+INPUT capitoli\17_DBMS_ottimizzazione delle query\ottimizzazione_query.aux
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.aux
+INPUT .\capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.aux
+INPUT capitoli\18_DBMS_ottimizzatore di Oracle\ottimizzatore_oracle.aux
 INPUT .\ESERCIZI\SQL Esteso\sql_esteso.aux
 INPUT .\ESERCIZI\SQL Esteso\sql_esteso.aux
 INPUT ESERCIZI\SQL Esteso\sql_esteso.aux
@@ -990,6 +1708,10 @@ INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmex10.
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmex10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi10.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi12.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi12.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi6.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi6.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi8.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmmi8.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmr10.pfb
@@ -1012,3 +1734,5 @@ INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmtk10.
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmtk10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmtt10.pfb
 INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmtt10.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmtti10.pfb
+INPUT C:\Users\toteu\AppData\Local\Programs\MiKTeX\fonts\type1\public\lm\lmtti10.pfb

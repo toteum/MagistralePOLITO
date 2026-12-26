@@ -892,13 +892,3 @@ Sono confronti \textbf{logici}. Il confronto per uguaglianza si può infatti far
 \end{lstlisting}
 Nel primo caso \texttt{r0}, che vale 1, viene fatto scorrere a sinistra di 4 posizioni dal barrel shifter, ottenendo una maschera con il solo bit 4 a 1: l'AND con \texttt{r1} è diverso da zero (\(Z=0\)) se e solo se quel bit di \texttt{r1} è a 1.
 
-% =====================================================================
-\section*{Problemi da verificare}
-\begin{itemize}
-    \item \textbf{Errori sulle slide della tabella delle condizioni.} Nella slide ``The Condition Field'' la condizione LT è annotata con ``(\(>\))'' e la GT con una descrizione incompleta; nella tabella di questo capitolo sono state riportate le definizioni corrette (\(LT: N\neq V\), ``minore''; \(GT: Z=0\) e \(N=V\)), che conviene verificare sul manuale.
-    \item \textbf{Penalità dei salti.} La slide parla di ``3 cicli per riempire la pipeline'', mentre il professore parla di 2 colpi di clock persi per un salto preso; la differenza dipende dal fatto che si contino o meno il ciclo del salto stesso.
-    \item \textbf{BASEPRI.} L'esempio del professore (``impostare 12 per mascherare da SVCall in giù'') ragiona sugli indici della vector table; nella tabella SVCall ha indice 11 e Debug monitor 12. Si veda anche l'osservazione inserita nel testo.
-    \item \textbf{Risposta alla domanda sull'ABI.} Alla domanda se l'uso dei registri sia legato allo standard ABI, il transcript riporta che PC, LR e SP sono fissi e che l'ABI ne gestisce anche altri; riporta inoltre che il PC ``non può essere modificato via software'', in apparente contraddizione con la slide (il PC può essere scritto direttamente). Il senso è probabilmente che il PC viene aggiornato automaticamente dall'hardware e non va usato come registro dati; la frase non è stata inserita nel testo.
-    \item \textbf{Unità di tempo nel simulatore.} I valori 50, 42 e 33 letti nel simulatore sono riportati senza unità certa (il professore ipotizza nanosecondi).
-    \item \textbf{Data della lezione.} Il file del transcript è intitolato ``Lezione del 11-10-2025'', ma per l'ordine delle lezioni dovrebbe trattarsi di novembre.
-\end{itemize}

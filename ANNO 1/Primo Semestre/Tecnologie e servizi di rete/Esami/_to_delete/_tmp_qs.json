@@ -1,0 +1,1896 @@
+[
+{
+"f": "ALL_MERG.txt",
+"line": 23,
+"stem": "",
+"opts": [
+"a. A good level of automation and integration between the public backbone and private networks",
+"b. Particularly high security thanks to the deployment of cryptographic techniques",
+"c. Layer 3 tunneling mechanisms, namely within IP packets",
+"d. A mix of Layer 2 and Layer 3 tunnelling mechanisms"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 68,
+"stem": "",
+"opts": [
+"a. 6to4",
+"b. 6over4",
+"c. Teredo",
+"d. 6mix4"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 233,
+"stem": "",
+"opts": [
+"a. OSPF",
+"b. BGP",
+"c. L2TP",
+"d. IS-IS"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 248,
+"stem": "",
+"opts": [
+"a. Consist in the shortest path towards a given destination",
+"b. Represent alternative paths for forwarding packets towards a given destination kept by a router in its routing table",
+"c. Are set up by network nodes that agree on the labels to be used for packets belonging to a specific forwarding equivalence class (FEC)",
+"d. Are exchanged by routers to create a map of the network"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 377,
+"stem": "",
+"opts": [
+"a. An address currently not available in IPv6",
+"b. An address that can be used on a host with MAC address 00:01:06:A5:3A:4C for communicating with another host on the same link",
+"c. An address that can be used on a server with MAC address 00:01:06:A5:3A:4C to offer a service on the public IPv6 Internet",
+"d. An address that can be used by more than one device on the same link RISPOSTE 01 C 02 A 03 A 04 C 05 D 06 C 07 C 08 D 09 B 10 D 11 C 12 C 13 C 14 A 15 A 16 B 17 C 18 B 19 B 20 C 21 A 22 A 23 B 24 B 25 B 1- Centralized routing A: Mandates that traffic traverses a specific network node B: is an obsolete solution that is never used in modern networks C: Mandates that network nodes do not exchange routing information D: Consists in one network node computing routes for other network nodes and providing the computed routes to them 4- Using a privacy-aware autoconfiguration method (RFC-4941: privacy extensions for autoconfiguration), an IPv6 host contains an address: A: With both prefix and interface ID that are untraceable B: With an untraceable prefix C: Only valid within a VPN which guarantees user privacy D: With an untraceable interface ID 5-Two hosts A and B belong to the same physical network and have IP addresses 130.192.1.1./25 and"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 496,
+"stem": "16. With reference to the network in the following figure that provides VPN services over MPLS, router A binds a label to a FEC that identifies packets",
+"opts": [
+"(a) Going to hosts in subnet 10.2.3.0/24",
+"(b) Coming from 10.5.4.2",
+"(c) Going to 10.5.3.2",
+"(d) Going to 10.5.2.2 16-In MPLS label binding consists in A: Including a label in BGP advertisements B: Associating a label to a routing path in the network C: Associating a label to a forwarding equivalence class (FEC) D: Sending to another MPLS node a label associated to a forwarding equivalence class (FEC) using a proper protocol 17- In the context of VPNs (Virtual Private Networks) traffic encryption is A: Not utilized in any VPN solution, even though it is an essential technology in modern networks to ensure data confidentiality encryption does not have anything to do with VPN solutions B: An essential component that is the basis of every VPN solution C: An important component of the VPN solution but it is not strictly necessary, and it is not available, at least as non-mandatory option in every VPN solution. D: An important component of the VPN solution but it is not strictly necessary, and it is not supported in a few VPN solutions 18-The smallest aggregation that can contain the IP networks 130.192.0.0/25 and 130.192.1.0/25 is: A: 130.192.0.0/24 B: 130.192.1.0/24 C: 130.192.1.0/23 D: 130.192.0.0/23 19-The Count to Infinity A: is a Link State-based algorithm to prevent the generation of loops B: is a transient period in the Distance Vector algorithm C: None of the other answers is correct D: Helps to understand if a node no longer reachable. 20-The Solicited Node Multicast Address is A: The multicast address used as source address in a Neighbor Solicitation packet B: The multicast address that is inserted in the payload (Target Address field of ARPv6) of a Neighbor Solicitation packet C: The multicast address used destination address in a Neighbor Solicitation packet D: The multicast address that is inserted in the payload (Target Address field of ICMPv6) of a Neighbor Solicitation packet 21-Indicate the true claim among the below statements about a VPN (Virtual Private Network) A: None of the other proposals B: An end-to-end solution is always better than a site-to-site solution C: A skewed channel is an IPSec tunnel that supports encryption only. D: Firewalls and IDSs cannot be placed inside a network protected by a VPN Gateway 22- In a GSM cellular network, a \"Regular Burst\" is used A: Only for sending call control information B: For sending voice sample or, in case of need, some control information C: During the connection phase to the GSM network, in order to obtain a dedicated communication channel D: Only for sending voice samples 23-Multicast groups in IPv4 A: Are identified by the list of IP addresses of the hosts belonging to the group. These addresses are then used as destination IP addresses on multicast packets directed to these hosts B: Are identified by means of special IP addresses that cannot be assigned to single hosts C: are identified by the list of MAC addresses of the hosts belonging to the group. These addresses are then used as destination MAC addresses on multicast directed these hosts D: Do not exist 24-Label distribution in MPLS (Multi-Protocol Label Switching) A: Can be performed implicitly through the routing protocol OSPF (Open Shortest Path First) B: Is not needed when network nodes deploy the BGP (Border Gateway Protocol) routing protocol C: Can be performed with the RSVP (Resource ReServation Protocol) D: Involves both network nodes and hosts 25-OSPF-TE and ISIS-TE include enhancements to tradition routing protocols OSPF and ISIS that have been standardized in the context of MPLS in order to A: Enable the distribution of additional information (named constrained data) in support of constraint- based routing B: Ensure faster convergence and enhance stability. C: Allow the independence of control plane and data plane in MPLS routers, which ultimately enables traffic engineering D: Include adequate fields in routing messages to support explicit routing 26-The IPv6 address 2001:4600::0201:06FF:FEA5:3A4C is A: An address that can be used on a server to offer a service over the public IPv6 Internet B: An address that can be used by a host only to perform communications with another host on the same link C: A private address D: An address currently not valid in IPv6 27-Multicast communications in an IPv4 network A: Are possible only within a single LAN, even if additional protocols are used B: Are always possible, IGMP only makes them more efficient C: Are not possible without the deployment of additional protocols in the network D: Are possible at global scale it is only required to enable the IGMP protocol in the network 28- The distance Vector routing algorithm A: Has shorter convergence time when compared to the link state algorithm B: Is deployed in specific routing scenarios C: Has better stability properties when compared to the link state algorithm D: Is outdated and is not any longer used 29-The basic ideal of MPLS (Multi-Protocol Label Switching) consists in A: Inserting a label in IP packets so that network nodes can use it to determine the path the packet must follow B: Inserting a label layer two frames so that network nodes can use it to identify the various higher- layer protocols (multi-protocol) encapsulated in the frame C: Association a label to each packet so that the destination can identify the data flow the packet belongs to. Independently of the protocol being used (multi-protocol) D: Associating a label to each packet so that network nodes can use it to determine how to process such packet 30- An optical switch is a device capable of switching A: Different optical channels on a given wavelength on different input fibers to a given wavelength on a given output fiber B: Packets arriving on a given optical channel from a given input fiber to different optical channels to different output fibers based on information in the header of each packet C: An optical channel on a given wavelength from a given input fiber to different wavelength on different output fibers D: An optical channel on a given wavelength from a given input fiber to a given output fiber. 31- In MPLS label binding consists in: A: Including a label in BGP advertisements B: Associating a label to a routing path in the network C: Sending to another MPLS node a label associated to a forwarding equivalence class (FEC) using a proper protocol D: Associating a label to a forwarding equivalence class (FEC) The GRE (Generic Routing Encapsulation) protocol is utilized for:",
+"(a) Identifying the protocol encapsulated into an IP packet",
+"(b) Identifying the protocol encapsulated into an Ethernet frame"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 619,
+"stem": "The GRE (Generic Routing Encapsulation) protocol is utilized for:",
+"opts": [
+"(a) Identifying the protocol encapsulated into an IP packet",
+"(b) Identifying the protocol encapsulated into an Ethernet frame",
+"(c) Exchanging routing information in various protocol architectures",
+"(d) Implementing encrypted tunneling in secure VPNs (Virtual Private Networks) In the context of routing, redistribution consists in:",
+"(a) Redistributing traffic across multiple alternative paths to fully deploy network resource and avoid congestion on specific paths",
+"(b) Learning how to reach destinations without needing to exchange routing information with other"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 682,
+"stem": "A 48-port Ethernet switch is used for interconnecting 47 hosts belonging to three different VLANs: 10 hosts belong to VLAN 2, 20 hosts belong to VLAN 1. All the 47 ports of the switch connected to the hosts are configured in Access mode. :",
+"opts": [
+"(a) The 47 hosts can communicate without any further change to the network configuration",
+"(b) It is not possible to enable the communication among all the hosts because, being them connected to three VLANs, at least three available ports would be needed",
+"(c) It is possible to enable the communication among all the hosts using the single port that is still available, in addition to proper network devices",
+"(d) It is not possible to enable the communication among all the hosts because at least two available ports would be needed The DS-Lite technique for the IPv4-IPv6 transition is based on the fact that",
+"(a) Private IPv4 addresses are never adopted on user devices",
+"(b) The NAT is placed on the Address Family Translation Router (AFTR)"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 691,
+"stem": "ports would be needed The DS-Lite technique for the IPv4-IPv6 transition is based on the fact that",
+"opts": [
+"(a) Private IPv4 addresses are never adopted on user devices",
+"(b) The NAT is placed on the Address Family Translation Router (AFTR)",
+"(c) IPv6-only hosts cannot be connected to the network",
+"(d) The NAT is placed on the Customer Premises Equipment (CPE) of the user Two hosts A and B belong to the same physical network and have IP addresses 130.192.0.1/26 and"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 748,
+"stem": "The OSPF (Open Shortest Path First) routing protocol :",
+"opts": [
+"(a) Is suitable to large size networks because routers do not need to exchange any message periodically",
+"(b) Is obsolete and was recently replaced by the Integrated IS-IS (Intermediate System to Intermediate System) protocol",
+"(c) Supports hierarchical routing which has the advantage of enabling the protocol to operate on large size networks",
+"(d) Is deployed only on small size networks because of its instability features In a provider provisioned access VPN (Virtual Private Network) solution, a remote host that activates a VPN session with its corporate network has :",
+"(a) A single address used to communicate with any other host (both on the corporate network and outside)",
+"(b) A single address used to communicate only with corporate hosts"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 762,
+"stem": "In a provider provisioned access VPN (Virtual Private Network) solution, a remote host that activates a VPN session with its corporate network has :",
+"opts": [
+"(a) A single address used to communicate with any other host (both on the corporate network and outside)",
+"(b) A single address used to communicate only with corporate hosts",
+"(c) Two addresses: one used to reach the VPN gateway, and the other one to communicate with any other host (both on the corporate network and outside)",
+"(d) Two addresses: one used to communicate with corporate hosts, the other one to reach the corporate VPN gateway and hosts outside the corporate network The DS-Lite technique for the IPv4-IPv6 transition is based on the fact that",
+"(a) Private IPv4 addresses are never adopted on user devices",
+"(b) The NAT is placed on the Address Family Translation Router (AFTR)"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 773,
+"stem": "The DS-Lite technique for the IPv4-IPv6 transition is based on the fact that",
+"opts": [
+"(a) Private IPv4 addresses are never adopted on user devices",
+"(b) The NAT is placed on the Address Family Translation Router (AFTR)",
+"(c) IPv6-only hosts cannot be connected to the network",
+"(d) The NAT is placed on the Customer Premises Equipment (CPE) of the user Nel meccanismo del secchiello a gettoni si riesce a controllare: (1879)"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2477,
+"stem": "9. Secondo 6PE (2694)",
+"opts": [
+"A) I router Provider Edge (PE) sono dual stack",
+"B) i router Provider P sono sono IPv4, i router Provider Edge PE sono solo Ipv6",
+"C) tutti i router MPLS sono IPv4",
+"D) tutti i router MPLS sono dual stack"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2539,
+"stem": "17. L'autoconfigurazione stateless in IPv6 richiede: (1892)",
+"opts": [
+"A) Un server DHCPv6 (Dinamic Host Configuration Protocol version 6).",
+"B) Un server presente sulla rete locale.",
+"C) Un server presente sulla rete aziendale (intranet).",
+"D) È possibile anche se non si è in presenza di server o router."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2568,
+"stem": "21. An IPSec-based VPN (Virtual Private Network) (2516)",
+"opts": [
+"A) Requires that the end points support the IPSec protocol",
+"B) Requires that the involved Gateway supports the IPsec protocol",
+"C) Deploys tunneling to allow encryption and/or authentication of IP packets exchanged by corporate hosts",
+"D) The encryption is mandatory, while the authentication is optional https://poliquiz.it/print/10/288/0/0                                                                                 4/54 23/01/25, 17:07                                                       poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2581,
+"stem": "22. Il protocollo GRE ha lo scopo di: (1891)",
+"opts": [
+"A) Proteggere i pacchetti contro le intercettazioni.",
+"B) Gestire l'incapsulamento di pacchetti da trasportare attraverso un tunnel.",
+"C) Autenticare il mittente dei pacchetti.",
+"D) Verificare l'integrità dei pacchetti in arrivo."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2604,
+"stem": "25. Le reti private virtuali (virtual private network, VPN) vengono utilizzate per (1901)",
+"opts": [
+"A) Trasportare traffico privato su una infrastruttura condivisa ricreando le stesse condizioni che si avrebbero tramite l'utilizzo di una infrastruttura privata",
+"B) Suddividere una rete locale aziendale in una serie di sottoreti separate per le diverse funzioni aziendali (vendite, acquisti, engineering, marketing)",
+"C) Partizionare una rete privata (per esempio quella di un'azienda madre con un certo numero di aziende sussidiare) in varie reti virtualmente separate"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2629,
+"stem": "28. Select the correct response (2529)",
+"opts": [
+"A) End to end VPN is always better than site to site VPN",
+"B) Firewall and IDS cannot be placed inside a network protected by a VPN gateway",
+"C) Skewed channel is a type of IPsec tunnel",
+"D) None of the options"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2635,
+"stem": "29. One of the protocols used in MPLS for label distribution is: (2538)",
+"opts": [
+"A) L2TP",
+"B) OSPF",
+"C) IS-IS",
+"D) BGP"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2696,
+"stem": "37. Which of these techniques is not a solution for the IPv4-IPv6 transition? (2483)",
+"opts": [
+"A) 6mix4",
+"B) Teredo",
+"C) 6to4",
+"D) 6over4"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2724,
+"stem": "41. Quale di queste tecniche non è una soluzione per la transizione IPV4-IPV6? (1959)",
+"opts": [
+"A) 6to4",
+"B) Teredo",
+"C) 6over4",
+"D) 6mix4"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2814,
+"stem": "52. Le soluzioni di VPN (virtual private network) basate su SSL (secure socket layer) consentono: (2047)",
+"opts": [
+"A) A) Di distribuire in modo sicuro su diversi server applicazioni basate sul web",
+"B) B) Di creare cluster di server privati",
+"C) C) Ad un’azienda di rendere disponibili in modo sicuro ai propri dipendenti fuori sede specifiche applicazioni aziendali.",
+"D) D) La realizzazione di un backbone sul quale un fornitore di servizi (service provider) può facilmente ed efficientemente fornire servizi di connettività ai suoi clienti"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2858,
+"stem": "57. What is the typical role of IPSec in VPNs? (1909)",
+"opts": [
+"A) To distribute in a secure way the key required by other protocols to open a tunnel",
+"B) To allow the transmission of authentication information (e.g. username and password) by users of access VPN",
+"C) To open a managed secure tunnel across the public internet",
+"D) To verify the user identity to allow other protocols to open tunnels only with authorized parties."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2865,
+"stem": "58. Virtual LANs (VLANs) are (2610)",
+"opts": [
+"A) Networks that are able to emulate on a given LAN the presence of a remote device, usually created by means of tunneling techniques",
+"B) Networks created only among Virtual Machines (VMs)",
+"C) Virtually distinct local area networks but created over a single physical infrastructure",
+"D) Very high performance wireless networks https://poliquiz.it/print/10/288/0/0                                                                            11/54 23/01/25, 17:07                                                      poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2886,
+"stem": "60. nella soluzione di livello 3 di vpn basate su MPLS e BGP i pachetti che transitano sulla dorsale MPLS hanno due etichette (2286)",
+"opts": [
+"A) i router interni (p) non modificano(swap) mai l'etichetta più esterna",
+"B) l'etichetta più esterna è usata dai router interni(p) per inoltrare verso un router PE",
+"C) l'etichetta più interna è usata dai router interni(p) per inoltrare verso un router PE",
+"D) entrambe le etichette sono usate dai router interni (P) per inoltrare pachetti verso router PE"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2905,
+"stem": "63. The Mapping Address and Port (MAP) technique for the IPv4-IPv6 transition is based on (2401)",
+"opts": [
+"A) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address derived from the IPv4 address and the Port Set ID assigned by the provider to the customer",
+"B) The utilization, on the Border Relay, of an IPv6 address derived from the IPv4 address and the Port Set ID assigned by the provider to the various customers",
+"C) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address selected among a fixed set of addresses defined by a standard",
+"D) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address which varies on the basis of the IPv4 destination address that the user would like to reach https://poliquiz.it/print/10/288/0/0                                                                              12/54 23/01/25, 17:07                                                    poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2951,
+"stem": "69. Le soluzioni di VPN (virtual private network) di livello 3 basate su MPLS sono caratterizzate da (2036)",
+"opts": [
+"A) Livelli particolarmente alti di sicurezza grazie all’utilizzo di tecniche crittografiche",
+"B) Buon livello di automatizzazione e integrazione tra la dorsale pubblica e le reti private",
+"C) Meccanismi di tunneling di livello 3, ovvero all’interno di pacchetti IP https://poliquiz.it/print/10/288/0/0                                                                                13/54 23/01/25, 17:07                                                      poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 2969,
+"stem": "71. In un pacchetto che viaggia su una rete MPLS, è possibile avere più label contemporaneamente? (1870)",
+"opts": [
+"A) No, non è previsto.",
+"B) Sì, ma non più di 2.",
+"C) Sì, ma non più di 20.",
+"D) Sì, ma solo nei tunnel MPLS usati per le VPN."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3054,
+"stem": "81. La caratteristica di una VPN di accesso centralizzata è che (1883)",
+"opts": [
+"A) Il traffico non diretto alla VPN viene fatto passare comunque attraverso il VPN gateway.",
+"B) L'autenticazione dell'utente per l'accesso alla VPN viene delegato all'ISP.",
+"C) Il traffico non diretto alla VPN non è costretto a passare attraverso il VPN gateway.",
+"D) L'autenticazione dell'utente non viene fatta dal VPN gateway."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3140,
+"stem": "93. L'autoconfigurazione stateless di IPv6 presenta problemi di riservatezza? (1872)",
+"opts": [
+"A) Non vi sono particolari problemi.",
+"B) Non permette la cifratura del carico.",
+"C) E' possibile individuare la stessa interfaccia, se si collega a internet da vari provider.",
+"D) Non permette l'uso delle intestazioni di sicurezza (tipo IPsec)."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3166,
+"stem": "97. Le così dette soluzioni VPN (virtual private network) di accesso o virtual dial-up VPN attualmente più diffuse sono basate su: (1867)",
+"opts": [
+"A) Connessioni dial-up.",
+"B) Tunnelling attraverso una rete IP.",
+"C) Utilizzo di un'infrastruttura di cablaggio esistente per fornire servizi di accesso a larga banda",
+"D) Nuovi protocolli di linea (livello data-link). https://poliquiz.it/print/10/288/0/0                                                                           18/54 23/01/25, 17:07                                                     poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3184,
+"stem": "99. il fatto che una VPN offra accesso ad internet centralizzato implica che (2155)",
+"opts": [
+"A) la rete aziendale utilizzi un singolo internet service provider",
+"B) non è necessario utilizzare dispositivi per la protezione della rete aziendale,quali firewall, da attacchi provenienti da internet",
+"C) i pacchetti inviati verso stazioni non appartenenti alla rete privata(cioè stazioni di internet) potrebbero seguire un percorso non ottimale sulla topologia fisica della rete",
+"D) l'impatto del traffico pubblico (diretto o proveniente da internet) sulle infrastrutture di rete aziendali viene ridotto"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3285,
+"stem": "112. IPsec: (1953)",
+"opts": [
+"A) Usato solo per VPN",
+"B) Gestisce Key encryption",
+"C) Ha problemi con soluzioni che usano il NAT"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3307,
+"stem": "115. Cosa contraddistingue una VPN realizzata secondo uno schema overlay? (1941)",
+"opts": [
+"A) Le apparecchiature dell'utente sono le stesse che si userebbero nel caso i vari tronconi di rete aziendale fossero collegati direttamente",
+"B) Non è possibile avere comunicazioni riservate",
+"C) Non possono essere realizzate senza l'assenso dell'ISP prescelto",
+"D) Il gestore della rete non è al corrente che si sta realizzando una VPN"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3329,
+"stem": "118. Nella soluzione DS-Lite per la transizione IPV4-IPV6 (1958)",
+"opts": [
+"A) non è prevista la funzionalità di NAT",
+"B) La funzionalità di NAT è realizzata sul CPE dell’utente",
+"C) La funzionalità di NAT è realizzata sia sul CPE che sui dispositivi dell’ISP",
+"D) La funzionalità del NAT è realizzata per tutti gli utenti su opportuni dispositivi dell’ISP"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3359,
+"stem": "121. A network interface with both an IPv4 and an IPv6 address can receive: (2589)",
+"opts": [
+"A) Both IPv4 and IPv6 packets",
+"B) Only IPv4 packets encapsulated in IPv6, according to the approach called \"tunneling\"",
+"C) Only IPv6 packets, since in such kind of configuration the operating system considers IPv4 as obsolete",
+"D) Only IPv6 packets encapsulated in IPv4, according to the approach called \"tunneling\""
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3373,
+"stem": "123. La modalità di funzionamento “Tunnel mode” di IPsec prevede che venga criptato (1961)",
+"opts": [
+"A) Esclusivamente l’intestazione TCP/UDP e il payload",
+"B) Solo il payload del pacchetto interno",
+"C) L’intestazione IP, l’intestazione TCP/UDP e il payload del pacchetto interno",
+"D) Tutto il pacchetto esterno, inclusa l’intestazione IP"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3528,
+"stem": "141. una extranet è (2158)",
+"opts": [
+"A) una rete che è utilizzata quando serve capacità trasmissiva extra per collegare due siti aziendali",
+"B) una parte di una rete privata che è accessibile pubblicamente da internet, a cui sono normalmente collegati server aziendali pubblici, come server web,server mail,server dns",
+"C) una rete privata che include reti di organizzazioni indipendenti,come per esempio diverse reti aziendali",
+"D) una rete privata utilizzata per collegare server aggiuntivi come server disco o server di database da utilizzare in caso di bisogno"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3537,
+"stem": "142. A device equipped with the NAT64 functionality is able to (2403)",
+"opts": [
+"A) Operate on 64-bit IP addresses",
+"B) Replace the IPv6 header of a packet with an IPv4 one, and vice versa 1,00",
+"C) Convert an IPv6 packet in an Ethernet frame",
+"D) Replace the IPv6 destination address in the IPv6 header of a packet with an IPv4 one, and vice versa"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3551,
+"stem": "144. A device equipped with the NAT64 functionality is able to (2404)",
+"opts": [
+"A) Operate on 64-bit ip address",
+"B) Replace the Ipv6 header of a packet with an ipv4 one, and vice versa",
+"C) convert an IPv6 packet in an ethernet frame",
+"D) replace the ipv6 destination address in the ipv6 header of a packet with an ipv4 one, and vice versa https://poliquiz.it/print/10/288/0/0                                                                              27/54 23/01/25, 17:07                                                   poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3571,
+"stem": "146. In che modo MPLS può essere utilizzato per realizzare una VPN? (1873)",
+"opts": [
+"A) Per realizzare una VPN di accesso.",
+"B) MPLS non può essere usato per realizzare VPN.",
+"C) Può fornire tutto il meccanismo di instradamento in reti overlay o dei collegamenti punto-a-punto in reti peer.",
+"D) Può fornire collegamenti punto-a-punto in reti overlay o tutto il meccanismo di instradamento in reti peer."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3588,
+"stem": "148. In MPLS, il protocollo per l'assegnazione delle label è: (2153)",
+"opts": [
+"A) OSPF",
+"B) RSVP-TE",
+"C) IS-IS",
+"D) L2TP https://poliquiz.it/print/10/288/0/0                                                                            28/54 23/01/25, 17:07                                                       poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3612,
+"stem": "150. VPNs (virtual private networks) are used to (2539)",
+"opts": [
+"A) Divide a corporate local area network in a set of separate subnets, each for a different corporate function (e.g., sales, procurement, engineering, marketing)",
+"B) Transport private traffic through a shared infrastructure while creating the same conditions the traffic would undergo through a private infrastructure",
+"C) Partition a private network (for example the one of a parent company with various subsidiaries) in multiple networks virtually separated"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3628,
+"stem": "152. indicate the false claim among the below statements about SSL (Secure Socket Layer)-based VPNs (Virtual Pnvate Networks) (2612)",
+"opts": [
+"A) They can use tunnels over TCP or UDP",
+"B) They operate in kernel space",
+"C) No Standard solutions are available",
+"D) They are weak against DOS attacks"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3736,
+"stem": "165. In una stazione utente collegata ad una VPN con accesso centralizzato, i messaggi diretti a stazioni esterne alla VPN passano attraverso: (1894)",
+"opts": [
+"A) Il sito della VPN a cui la macchina utente è collegata.",
+"B) Non è possibile raggiungere stazioni esterne alla VPN.",
+"C) Un router specializzato per questi pacchetti.",
+"D) Vengono inviati direttamente dalla stazione utente al destinatario esterno."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3826,
+"stem": "177. Le soluzioni di VPN (virtual private network) di livello 3 basate su MPLS sono caratterizzate da (1983)",
+"opts": [
+"A) Livelli particolarmente alti di sicurezza grazie all’utilizzo di tecniche crittografiche",
+"B) Buon livello di automatizzazione e integrazione tra la dorsale pubblica e le reti private",
+"C) Meccanismi di tunneling di livello 3, ovvero all’interno di pacchetti IP."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3831,
+"stem": "178. Per realizzare una VPN usando MPLS, al livello 3 secondo il modello peer, è possibile: (1888)",
+"opts": [
+"A) Utilizzare una versione opportunamente modificata del BGP.",
+"B) Utilizzare una versione opportunamente modificata del TCP.",
+"C) Utilizzare una versione opportunamente modificata del RIP.",
+"D) Utilizzare una versione opportunamente modificata del RTP."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3853,
+"stem": "181. Gli indirizzi link-local (1887)",
+"opts": [
+"A) Sono validi all'interno di una organizzazione che li può utilizzare per assegnare indirizzi alle macchine nelle varie sottoreti della propria intranet (sono gli omologhi degli indirizzi privati di IPv4).",
+"B) Non possono essere assegnati ai router.",
+"C) Sono normalmente costruiti automaticamente dalla stazione a partire dall'indirizzo MAC della propria scheda, a cui si pre-pende un prefisso predefinito.",
+"D) Vengono utilizzati per identificare macchine che svolgono un certo servizio (ad esempio server DNS)."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3911,
+"stem": "187. In un pacchetto che viaggia su un tunnel GRE quante intestazioni possono essere presenti? (1869)",
+"opts": [
+"A) Una sola, altrimenti l'indirizzamento è ambiguo.",
+"B) Due intestazioni, ma quella interna può solo contenere indirizzi privati.",
+"C) Due intestazioni, senza particolari limitazioni.",
+"D) Due intestazioni, ma quella esterna può solo contenere indirizzi privati."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3962,
+"stem": "194. Nel protocollo LTE, un canale fisico è (2696)",
+"opts": [
+"A) Insieme di risorse riservate per una data comunicazione",
+"B) connessione tra 2 core network di operatori diversi",
+"C) cavo che trasporta dati verso la torre mobile",
+"D) tunnel tra S-GW e P-GW"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 3969,
+"stem": "195. Le soluzioni di VPN (virtual private network) di livello 3 attraverso una dorsale MPLS sono caratterizzate da (1881)",
+"opts": [
+"A) Livelli particolarmente alti di sicurezza grazie all'utilizzo di tecniche crittografiche.",
+"B) Buon livello di automatizzazione e integrazione tra la dorsale pubblica e le reti private.",
+"C) Meccanismi di tunneling di livello 3, ovvero all'interno di pacchetti IP.",
+"D) Gestione diretta da parte dell'utente, senza intervento dell'operatore. https://poliquiz.it/print/10/288/0/0                                                                             37/54 23/01/25, 17:07                                                     poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4004,
+"stem": "199. La tecnica di transizione IPv4-IPv6 denominata Address plus Port (A+P) prevede che: (2526)",
+"opts": [
+"A) non siano mai utilizzati indirizzi IPb4 di tipo privato su dispositivi utente",
+"B) non sia possibile collegare alla rete delle stazioni IPv6",
+"C) il NAT sia posizionato sul CPE dell'utente",
+"D) il NAT sia posizionato sull'AFTR"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4045,
+"stem": "204. Nella soluzione DS-Lite per la transizione IPv4-IP6 (2029)",
+"opts": [
+"A) La funzionalità di NAT è realizzata per tutti gli utenti su opportuni dispositivi dell’ISP",
+"B) La funzionalità di NAT è realizzata sul CPE dell’utente",
+"C) La funzionalità di NAT è realizzata sia sul CPE che sui dispositivi dell’ISP",
+"D) Non è prevista la funzionalità di NAT"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4089,
+"stem": "210. Lo standard IPsec viene utilizzato nelle VPN (virtual private network) per (1897)",
+"opts": [
+"A) Verificare le informazioni di autenticazione fornite da utenti remoti tramite uno scambio di informazione con un server di autenticazione.",
+"B) Consentire l'invio di informazioni di autenticazione (per esempio username e password o tramite meccanismi di sfida) da parte degli utenti di una VPN di accesso.",
+"C) La realizzazione di tunnel attraverso una rete IP pubblica sul tramite i quali sia possibile trasportare pacchetti IP provenienti da o destinati ad una rete privata indipendentemente dal piano di indirizzamento utilizzato su tale rete privata (purchè i piani di indirizzamento delle due reti private non siano sovrapposti).",
+"D) La creazione automatica di collegamenti cifrati tra le sedi di un'azienda attraverso una rete pubblica, sulla quale la comunicazione è quindi intrinsecamente non sicura. https://poliquiz.it/print/10/288/0/0                                                                                40/54 23/01/25, 17:07                                                     poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4149,
+"stem": "216. Quale di queste tecniche non è una soluzione per la transizione IPv4-IPv6? (2028)",
+"opts": [
+"A) 6over4",
+"B) 6to4",
+"C) 6mixt4",
+"D) Teredo"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4196,
+"stem": "221. SSL-based VPN (Virtual Private Network) solutions are widely deployed because (2514)",
+"opts": [
+"A) They do not have any problems when packets go through a NAT (Network Address Translation) function on their path to their destination.",
+"B) They are the only VPN solutions providing a robust packet encryption and authentication functionality.",
+"C) Allow packets to be encrypted and authenticated without the need of negotiating cryptographic keys.",
+"D) Allow the layer 3 (network layer) header to be encrypted and authenticated."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4235,
+"stem": "226. Le soluzioni di VPN (virtual private network) basate su SSL (secure socket layer) consentono (1902)",
+"opts": [
+"A) Di distribuire in modo sicuro su diversi server applicazioni basate sul web",
+"B) Di creare cluster di server privati",
+"C) Ad un'azienda di rendere disponibili in modo sicuro ai propri dipendenti fuori sede specifiche applicazioni aziendali.",
+"D) La realizzazione di un backbone sul quale un fornitore di servizi (service provider) può facilmente ed efficientemente fornire servizi di connettività ai suoi clienti"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4243,
+"stem": "227. Il protocollo GRE serve per: (1882)",
+"opts": [
+"A) Incapsulare i pacchetti in altre intestazioni IP, in modo da poterle inviare su un tunnel.",
+"B) Garantire la riservatezza delle comunicazioni.",
+"C) Garantire l'autenticità dei pacchetti.",
+"D) Riservare della banda per la comunicazione."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4277,
+"stem": "231. A differenza della versione 4 dell'IP, la versione 6: (1878)",
+"opts": [
+"A) Non ha intestazione di lunghezza variabile.",
+"B) Non permette di scoprire l'indirizzo MAC di un'altra stazione, conoscendone l'indirizzo IP.",
+"C) Non ha un equivalente del TTL (time-to-live).",
+"D) Non permette l'uso di IPsec."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4291,
+"stem": "233. Il protocollo PPTP viene utilizzato di solito per: (1875)",
+"opts": [
+"A) Permettere di creare un tunnel in una VPN di accesso.",
+"B) Permettere di creare un tunnel in una VPN site-to-site di tipo overlay.",
+"C) Permettere di creare un tunnel in una VPN site-to-site di tipo peer.",
+"D) Permettere di creare un tunnel in una VPN di livello 4."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4320,
+"stem": "237. The Layer 3 VPN (virtual private network) solutions based on MPLS are characterized by (2540)",
+"opts": [
+"A) A good level of automation and integration between the public backbone and private networks",
+"B) Particularly high security thanks to the deployment of cryptographic techniques",
+"C) A mix of Layer 2 and Layer 3 tunnelling mechanisms",
+"D) Layer 3 tunneling mechanisms, namely within IP packets"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4372,
+"stem": "244. In quale situazione è possibile che un pacchetto abbia due intestazioni IP? (1893)",
+"opts": [
+"A) Il pacchetto ha attraversato un firewall in ingresso.",
+"B) Il pacchetto è nella rete pubblica, dopo aver attraversato in uscita un NAT.",
+"C) Il pacchetto è nella rete pubblica, dopo aver attraversato in uscita un firewall.",
+"D) Il pacchetto è nella rete pubblica in transito su un tunnel IP che collega due segmenti di una VPN basata su IP."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4393,
+"stem": "247. La modalità di funzionamento “Tunnel mode” di IPsec prevede che vanga criptato: (2035)",
+"opts": [
+"A) Solo il payload del pacchetto interno",
+"B) L’intestazione IP, l’intestazione TCP/UDP e il payload del pacchetto interno",
+"C) Esclusivamente l’intestazioneTCP/UDP e il payload",
+"D) Tutto il pacchetto esterno, inclusa l’intestazione IP. https://poliquiz.it/print/10/288/0/0                                                                             47/54 23/01/25, 17:07                                                      poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4477,
+"stem": "257. Le soluzioni per la realizzazione di VPN (virtual private network) di livello 3 attraverso una dorsale MPLS sono caratterizzate da (1868)",
+"opts": [
+"A) Livelli particolarmente alti di sicurezza.",
+"B) Elevata scalabilità",
+"C) A differenza di tutte le altre soluzioni proposte, non richiedono l'utilizzo di funzionalità di NAT (network address translator) quando si abbia a che fare con indirizzi privati.",
+"D) La fornitura di un servizio a qualità garantita al traffico che attraversa la VPN."
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4484,
+"stem": "258. In MPLS, il protocollo per l’assegnazione delle Label è: (1951)",
+"opts": [
+"A) OSPF",
+"B) RSVP-TE",
+"C) IS-IS",
+"D) L2TP https://poliquiz.it/print/10/288/0/0                                                                            49/54 23/01/25, 17:07                                                      poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4525,
+"stem": "264. La tecnica di transizione IPv4-IPv6 denominata DS-lite prevede che: (2201)",
+"opts": [
+"A) Non sia possibile collegare alla rete delle stazioni IPv6",
+"B) Il NAT sia posizionato sul Customer Premises Equipment (CPE) dell'utente",
+"C) Non siano mai utilizzati indirizzi IPv4 di tipo privato sui dispositivi utente",
+"D) Il NAT sia posizionato sull'Address Family Translation Router (AFTR) https://poliquiz.it/print/10/288/0/0                                                                            50/54 23/01/25, 17:07                                                       poliquiz"
+]
+},
+{
+"f": "ALL_MERG.txt",
+"line": 4555,
+"stem": "267. Relativamente a soluzioni di VPN basate su SSL (Secure Socket Layer), quale di queste affermazioni è falsa? (2208)",
+"opts": [
+"A) Non fanno autenticazione dell'header IP",
+"B) Hanno delle criticità rispetto ad attacchi DoS",
+"C) Utilizzano tunnel basati sul protocollo TCP o UDP",
+"D) Esistono soluzioni standard"
+]
+},
+{
+"f": "quizMood.txt",
+"line": 23,
+"stem": "",
+"opts": [
+"a. A good level of automation and integration between the public backbone and private networks",
+"b. Particularly high security thanks to the deployment of cryptographic techniques",
+"c. Layer 3 tunneling mechanisms, namely within IP packets",
+"d. A mix of Layer 2 and Layer 3 tunnelling mechanisms"
+]
+},
+{
+"f": "quizMood.txt",
+"line": 68,
+"stem": "",
+"opts": [
+"a. 6to4",
+"b. 6over4",
+"c. Teredo",
+"d. 6mix4"
+]
+},
+{
+"f": "quizMood.txt",
+"line": 233,
+"stem": "",
+"opts": [
+"a. OSPF",
+"b. BGP",
+"c. L2TP",
+"d. IS-IS"
+]
+},
+{
+"f": "quizMood.txt",
+"line": 248,
+"stem": "",
+"opts": [
+"a. Consist in the shortest path towards a given destination",
+"b. Represent alternative paths for forwarding packets towards a given destination kept by a router in its routing table",
+"c. Are set up by network nodes that agree on the labels to be used for packets belonging to a specific forwarding equivalence class (FEC)",
+"d. Are exchanged by routers to create a map of the network"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 25,
+"stem": "4. IPsec: (1953)",
+"opts": [
+"A) Usato solo per VPN",
+"B) Gestisce Key encryption",
+"C) Ha problemi con soluzioni che usano il NAT"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 54,
+"stem": "8. Il protocollo PPTP viene utilizzato di solito per: (1875)",
+"opts": [
+"A) Permettere di creare un tunnel in una VPN di accesso.",
+"B) Permettere di creare un tunnel in una VPN site-to-site di tipo overlay.",
+"C) Permettere di creare un tunnel in una VPN site-to-site di tipo peer.",
+"D) Permettere di creare un tunnel in una VPN di livello 4."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 98,
+"stem": "13. il fatto che una VPN offra accesso ad internet centralizzato implica che (2155)",
+"opts": [
+"A) la rete aziendale utilizzi un singolo internet service provider",
+"B) non è necessario utilizzare dispositivi per la protezione della rete aziendale,quali firewall, da attacchi provenienti da internet",
+"C) i pacchetti inviati verso stazioni non appartenenti alla rete privata(cioè stazioni di internet) potrebbero seguire un percorso non ottimale sulla topologia fisica della rete",
+"D) l'impatto del traffico pubblico (diretto o proveniente da internet) sulle infrastrutture di rete aziendali viene ridotto"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 230,
+"stem": "29. Il protocollo GRE ha lo scopo di: (1891)",
+"opts": [
+"A) Proteggere i pacchetti contro le intercettazioni.",
+"B) Gestire l'incapsulamento di pacchetti da trasportare attraverso un tunnel.",
+"C) Autenticare il mittente dei pacchetti.",
+"D) Verificare l'integrità dei pacchetti in arrivo."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 273,
+"stem": "34. In un pacchetto che viaggia su un tunnel GRE quante intestazioni possono essere presenti? (1869)",
+"opts": [
+"A) Una sola, altrimenti l'indirizzamento è ambiguo.",
+"B) Due intestazioni, ma quella interna può solo contenere indirizzi privati.",
+"C) Due intestazioni, senza particolari limitazioni.",
+"D) Due intestazioni, ma quella esterna può solo contenere indirizzi privati."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 307,
+"stem": "39. Le soluzioni di VPN (virtual private network) di livello 3 basate su MPLS sono caratterizzate da (1983)",
+"opts": [
+"A) Livelli particolarmente alti di sicurezza grazie all’utilizzo di tecniche crittografiche",
+"B) Buon livello di automatizzazione e integrazione tra la dorsale pubblica e le reti private",
+"C) Meccanismi di tunneling di livello 3, ovvero all’interno di pacchetti IP."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 320,
+"stem": "41. Le soluzioni di VPN (virtual private network) basate su SSL (secure socket layer) consentono: (2047)",
+"opts": [
+"A) A) Di distribuire in modo sicuro su diversi server applicazioni basate sul web",
+"B) B) Di creare cluster di server privati",
+"C) C) Ad un’azienda di rendere disponibili in modo sicuro ai propri dipendenti fuori sede specifiche applicazioni aziendali.",
+"D) D) La realizzazione di un backbone sul quale un fornitore di servizi (service provider) può facilmente ed efficientemente fornire servizi di connettività ai suoi clienti"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 434,
+"stem": "55. In un pacchetto che viaggia su una rete MPLS, è possibile avere più label contemporaneamente? (1870)",
+"opts": [
+"A) No, non è previsto.",
+"B) Sì, ma non più di 2.",
+"C) Sì, ma non più di 20.",
+"D) Sì, ma solo nei tunnel MPLS usati per le VPN."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 461,
+"stem": "59. Le soluzioni di VPN (virtual private network) basate su SSL (secure socket layer) consentono (1902)",
+"opts": [
+"A) Di distribuire in modo sicuro su diversi server applicazioni basate sul web",
+"B) Di creare cluster di server privati",
+"C) Ad un'azienda di rendere disponibili in modo sicuro ai propri dipendenti fuori sede specifiche applicazioni aziendali.",
+"D) La realizzazione di un backbone sul quale un fornitore di servizi (service provider) può facilmente ed efficientemente fornire servizi di connettività ai suoi clienti https://poliquiz.it/print/10/800/0/1                                                                         11/39 14/01/22, 23:19                                                   poliquiz"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 528,
+"stem": "67. Quale di queste tecniche non è una soluzione per la transizione IPV4-IPV6? (1959)",
+"opts": [
+"A) 6to4",
+"B) Teredo",
+"C) 6over4",
+"D) 6mix4"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 605,
+"stem": "76. Cosa contraddistingue una VPN realizzata secondo uno schema overlay? (1941)",
+"opts": [
+"A) Le apparecchiature dell'utente sono le stesse che si userebbero nel caso i vari tronconi di rete aziendale fossero collegati direttamente",
+"B) Non è possibile avere comunicazioni riservate",
+"C) Non possono essere realizzate senza l'assenso dell'ISP prescelto",
+"D) Il gestore della rete non è al corrente che si sta realizzando una VPN"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 612,
+"stem": "77. Lo standard IPsec viene utilizzato nelle VPN (virtual private network) per (1897)",
+"opts": [
+"A) Verificare le informazioni di autenticazione fornite da utenti remoti tramite uno scambio di informazione con un server di autenticazione.",
+"B) Consentire l'invio di informazioni di autenticazione (per esempio username e password o tramite meccanismi di sfida) da parte degli utenti di una VPN di accesso.",
+"C) La realizzazione di tunnel attraverso una rete IP pubblica sul tramite i quali sia possibile trasportare pacchetti IP provenienti da o destinati ad una rete privata indipendentemente dal piano di indirizzamento utilizzato su tale rete privata (purchè i piani di indirizzamento delle due reti private non siano sovrapposti).",
+"D) La creazione automatica di collegamenti cifrati tra le sedi di un'azienda attraverso una rete pubblica, sulla quale la comunicazione è quindi intrinsecamente non sicura."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 653,
+"stem": "81. Il protocollo GRE serve per: (1882)",
+"opts": [
+"A) Incapsulare i pacchetti in altre intestazioni IP, in modo da poterle inviare su un tunnel.",
+"B) Garantire la riservatezza delle comunicazioni.",
+"C) Garantire l'autenticità dei pacchetti.",
+"D) Riservare della banda per la comunicazione."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 678,
+"stem": "84. A device equipped with the NAT64 functionality is able to (2403)",
+"opts": [
+"A) Operate on 64-bit IP addresses",
+"B) Replace the IPv6 header of a packet with an IPv4 one, and vice versa 1,00",
+"C) Convert an IPv6 packet in an Ethernet frame",
+"D) Replace the IPv6 destination address in the IPv6 header of a packet with an IPv4 one, and vice versa"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 691,
+"stem": "86. Le così dette soluzioni VPN (virtual private network) di accesso o virtual dial-up VPN attualmente più diffuse sono basate su: (1867)",
+"opts": [
+"A) Connessioni dial-up.",
+"B) Tunnelling attraverso una rete IP.",
+"C) Utilizzo di un'infrastruttura di cablaggio esistente per fornire servizi di accesso a larga banda",
+"D) Nuovi protocolli di linea (livello data-link)."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 697,
+"stem": "87. L'autoconfigurazione stateless di IPv6 presenta problemi di riservatezza? (1872)",
+"opts": [
+"A) Non vi sono particolari problemi.",
+"B) Non permette la cifratura del carico.",
+"C) E' possibile individuare la stessa interfaccia, se si collega a internet da vari provider.",
+"D) Non permette l'uso delle intestazioni di sicurezza (tipo IPsec)."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 732,
+"stem": "91. A device equipped with the NAT64 functionality is able to (2404)",
+"opts": [
+"A) Operate on 64-bit ip address",
+"B) Replace the Ipv6 header of a packet with an ipv4 one, and vice versa",
+"C) convert an IPv6 packet in an ethernet frame",
+"D) replace the ipv6 destination address in the ipv6 header of a packet with an ipv4 one, and vice versa"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 745,
+"stem": "93. What is the typical role of IPSec in VPNs? (1909)",
+"opts": [
+"A) To distribute in a secure way the key required by other protocols to open a tunnel",
+"B) To allow the transmission of authentication information (e.g. username and password) by users of access VPN",
+"C) To open a managed secure tunnel across the public internet",
+"D) To verify the user identity to allow other protocols to open tunnels only with authorized parties."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 776,
+"stem": "96. La tecnica di transizione IPv4-IPv6 denominata DS-lite prevede che: (2201)",
+"opts": [
+"A) Non sia possibile collegare alla rete delle stazioni IPv6",
+"B) Il NAT sia posizionato sul Customer Premises Equipment (CPE) dell'utente",
+"C) Non siano mai utilizzati indirizzi IPv4 di tipo privato sui dispositivi utente",
+"D) Il NAT sia posizionato sull'Address Family Translation Router (AFTR)"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 849,
+"stem": "104. nella soluzione di livello 3 di vpn basate su MPLS e BGP i pachetti che transitano sulla dorsale MPLS hanno due etichette (2286)",
+"opts": [
+"A) i router interni (p) non modificano(swap) mai l'etichetta più esterna",
+"B) l'etichetta più esterna è usata dai router interni(p) per inoltrare verso un router PE",
+"C) l'etichetta più interna è usata dai router interni(p) per inoltrare verso un router PE",
+"D) entrambe le etichette sono usate dai router interni (P) per inoltrare pachetti verso router PE"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 855,
+"stem": "105. A differenza della versione 4 dell'IP, la versione 6: (1878)",
+"opts": [
+"A) Non ha intestazione di lunghezza variabile.",
+"B) Non permette di scoprire l'indirizzo MAC di un'altra stazione, conoscendone l'indirizzo IP.",
+"C) Non ha un equivalente del TTL (time-to-live).",
+"D) Non permette l'uso di IPsec."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 861,
+"stem": "106. The Mapping Address and Port (MAP) technique for the IPv4-IPv6 transition is based on (2401)",
+"opts": [
+"A) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address derived from the IPv4 address and the Port Set ID assigned by the provider to the customer",
+"B) The utilization, on the Border Relay, of an IPv6 address derived from the IPv4 address and the Port Set ID assigned by the provider to the various customers",
+"C) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address selected among a fixed set of addresses defined by a standard",
+"D) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address which varies on the basis of the IPv4 destination address that the user would like to reach"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 890,
+"stem": "109. una extranet è (2158)",
+"opts": [
+"A) una rete che è utilizzata quando serve capacità trasmissiva extra per collegare due siti aziendali",
+"B) una parte di una rete privata che è accessibile pubblicamente da internet, a cui sono normalmente collegati server aziendali pubblici, come server web,server mail,server dns",
+"C) una rete privata che include reti di organizzazioni indipendenti,come per esempio diverse reti aziendali",
+"D) una rete privata utilizzata per collegare server aggiuntivi come server disco o server di database da utilizzare in caso di bisogno"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 899,
+"stem": "110. Per realizzare una VPN usando MPLS, al livello 3 secondo il modello peer, è possibile: (1888)",
+"opts": [
+"A) Utilizzare una versione opportunamente modificata del BGP.",
+"B) Utilizzare una versione opportunamente modificata del TCP.",
+"C) Utilizzare una versione opportunamente modificata del RIP.",
+"D) Utilizzare una versione opportunamente modificata del RTP."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 924,
+"stem": "113. Relativamente a soluzioni di VPN basate su SSL (Secure Socket Layer), quale di queste affermazioni è falsa? (2208)",
+"opts": [
+"A) Non fanno autenticazione dell'header IP",
+"B) Hanno delle criticità rispetto ad attacchi DoS",
+"C) Utilizzano tunnel basati sul protocollo TCP o UDP",
+"D) Esistono soluzioni standard https://poliquiz.it/print/10/800/0/1                                                                                22/39 14/01/22, 23:19                                                       poliquiz"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 942,
+"stem": "115. Le soluzioni per la realizzazione di VPN (virtual private network) di livello 3 attraverso una dorsale MPLS sono caratterizzate da (1868)",
+"opts": [
+"A) Livelli particolarmente alti di sicurezza.",
+"B) Elevata scalabilità",
+"C) A differenza di tutte le altre soluzioni proposte, non richiedono l'utilizzo di funzionalità di NAT (network address translator) quando si abbia a che fare con indirizzi privati.",
+"D) La fornitura di un servizio a qualità garantita al traffico che attraversa la VPN."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 949,
+"stem": "116. Le soluzioni di VPN (virtual private network) di livello 3 basate su MPLS sono caratterizzate da (2036)",
+"opts": [
+"A) Livelli particolarmente alti di sicurezza grazie all’utilizzo di tecniche crittografiche",
+"B) Buon livello di automatizzazione e integrazione tra la dorsale pubblica e le reti private",
+"C) Meccanismi di tunneling di livello 3, ovvero all’interno di pacchetti IP"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 959,
+"stem": "118. Le reti private virtuali (virtual private network, VPN) vengono utilizzate per (1901)",
+"opts": [
+"A) Trasportare traffico privato su una infrastruttura condivisa ricreando le stesse condizioni che si avrebbero tramite l'utilizzo di una infrastruttura privata",
+"B) Suddividere una rete locale aziendale in una serie di sottoreti separate per le diverse funzioni aziendali (vendite, acquisti, engineering, marketing)",
+"C) Partizionare una rete privata (per esempio quella di un'azienda madre con un certo numero di aziende sussidiare) in varie reti virtualmente separate"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 983,
+"stem": "121. L'autoconfigurazione stateless in IPv6 richiede: (1892)",
+"opts": [
+"A) Un server DHCPv6 (Dinamic Host Configuration Protocol version 6).",
+"B) Un server presente sulla rete locale.",
+"C) Un server presente sulla rete aziendale (intranet).",
+"D) È possibile anche se non si è in presenza di server o router."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1038,
+"stem": "128. In una stazione utente collegata ad una VPN con accesso centralizzato, i messaggi diretti a stazioni esterne alla VPN passano attraverso: (1894)",
+"opts": [
+"A) Il sito della VPN a cui la macchina utente è collegata.",
+"B) Non è possibile raggiungere stazioni esterne alla VPN.",
+"C) Un router specializzato per questi pacchetti.",
+"D) Vengono inviati direttamente dalla stazione utente al destinatario esterno."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1044,
+"stem": "129. La caratteristica di una VPN di accesso centralizzata è che (1883)",
+"opts": [
+"A) Il traffico non diretto alla VPN viene fatto passare comunque attraverso il VPN gateway.",
+"B) L'autenticazione dell'utente per l'accesso alla VPN viene delegato all'ISP.",
+"C) Il traffico non diretto alla VPN non è costretto a passare attraverso il VPN gateway.",
+"D) L'autenticazione dell'utente non viene fatta dal VPN gateway."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1116,
+"stem": "139. In MPLS, il protocollo per l’assegnazione delle Label è: (1951)",
+"opts": [
+"A) OSPF",
+"B) RSVP-TE",
+"C) IS-IS",
+"D) L2TP"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1164,
+"stem": "145. La modalità di funzionamento “Tunnel mode” di IPsec prevede che venga criptato (1961)",
+"opts": [
+"A) Esclusivamente l’intestazione TCP/UDP e il payload",
+"B) Solo il payload del pacchetto interno",
+"C) L’intestazione IP, l’intestazione TCP/UDP e il payload del pacchetto interno",
+"D) Tutto il pacchetto esterno, inclusa l’intestazione IP"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1170,
+"stem": "146. Gli indirizzi link-local (1887)",
+"opts": [
+"A) Sono validi all'interno di una organizzazione che li può utilizzare per assegnare indirizzi alle macchine nelle varie sottoreti della propria intranet (sono gli omologhi degli indirizzi privati di IPv4).",
+"B) Non possono essere assegnati ai router.",
+"C) Sono normalmente costruiti automaticamente dalla stazione a partire dall'indirizzo MAC della propria scheda, a cui si pre-pende un prefisso predefinito.",
+"D) Vengono utilizzati per identificare macchine che svolgono un certo servizio (ad esempio server DNS)."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1193,
+"stem": "148. Le soluzioni di VPN (virtual private network) di livello 3 attraverso una dorsale MPLS sono caratterizzate da (1881)",
+"opts": [
+"A) Livelli particolarmente alti di sicurezza grazie all'utilizzo di tecniche crittografiche.",
+"B) Buon livello di automatizzazione e integrazione tra la dorsale pubblica e le reti private.",
+"C) Meccanismi di tunneling di livello 3, ovvero all'interno di pacchetti IP.",
+"D) Gestione diretta da parte dell'utente, senza intervento dell'operatore."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1240,
+"stem": "153. In che modo MPLS può essere utilizzato per realizzare una VPN? (1873)",
+"opts": [
+"A) Per realizzare una VPN di accesso.",
+"B) MPLS non può essere usato per realizzare VPN.",
+"C) Può fornire tutto il meccanismo di instradamento in reti overlay o dei collegamenti punto-a-punto in reti peer.",
+"D) Può fornire collegamenti punto-a-punto in reti overlay o tutto il meccanismo di instradamento in reti peer."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1285,
+"stem": "158. Nella soluzione DS-Lite per la transizione IPv4-IP6 (2029)",
+"opts": [
+"A) La funzionalità di NAT è realizzata per tutti gli utenti su opportuni dispositivi dell’ISP",
+"B) La funzionalità di NAT è realizzata sul CPE dell’utente",
+"C) La funzionalità di NAT è realizzata sia sul CPE che sui dispositivi dell’ISP",
+"D) Non è prevista la funzionalità di NAT"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1303,
+"stem": "161. Nella soluzione DS-Lite per la transizione IPV4-IPV6 (1958)",
+"opts": [
+"A) non è prevista la funzionalità di NAT",
+"B) La funzionalità di NAT è realizzata sul CPE dell’utente",
+"C) La funzionalità di NAT è realizzata sia sul CPE che sui dispositivi dell’ISP",
+"D) La funzionalità del NAT è realizzata per tutti gli utenti su opportuni dispositivi dell’ISP"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1309,
+"stem": "162. La modalità di funzionamento “Tunnel mode” di IPsec prevede che vanga criptato: (2035)",
+"opts": [
+"A) Solo il payload del pacchetto interno",
+"B) L’intestazione IP, l’intestazione TCP/UDP e il payload del pacchetto interno",
+"C) Esclusivamente l’intestazioneTCP/UDP e il payload",
+"D) Tutto il pacchetto esterno, inclusa l’intestazione IP. https://poliquiz.it/print/10/800/0/1                                                                           31/39 14/01/22, 23:19                                                      poliquiz"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1327,
+"stem": "164. In MPLS, il protocollo per l'assegnazione delle label è: (2153)",
+"opts": [
+"A) OSPF",
+"B) RSVP-TE",
+"C) IS-IS",
+"D) L2TP"
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1339,
+"stem": "166. In quale situazione è possibile che un pacchetto abbia due intestazioni IP? (1893)",
+"opts": [
+"A) Il pacchetto ha attraversato un firewall in ingresso.",
+"B) Il pacchetto è nella rete pubblica, dopo aver attraversato in uscita un NAT.",
+"C) Il pacchetto è nella rete pubblica, dopo aver attraversato in uscita un firewall.",
+"D) Il pacchetto è nella rete pubblica in transito su un tunnel IP che collega due segmenti di una VPN basata su IP."
+]
+},
+{
+"f": "poliquiz.txt",
+"line": 1520,
+"stem": "189. Quale di queste tecniche non è una soluzione per la transizione IPv4-IPv6? (2028)",
+"opts": [
+"A) 6over4",
+"B) 6to4",
+"C) 6mixt4",
+"D) Teredo"
+]
+},
+{
+"f": "EXAM_13_.txt",
+"line": 12,
+"stem": "2. A device equipped with the NAT64 functionality is able to",
+"opts": [
+"(a) Operate on 64-bit IP addresses",
+"(b) Replace the IPv6 header of a packet with an IPv4 one, and vice versa 1,00",
+"(c) Convert an IPv6 packet in an Ethernet frame",
+"(d) Replace the IPv6 destination address in the IPv6 header of a packet with an IPv4 one, and vice versa"
+]
+},
+{
+"f": "EXAM_13_.txt",
+"line": 19,
+"stem": "3. The IPsec \"Tunnel Mode\" encompasses the encryption of",
+"opts": [
+"(a) Only the TCP/UDP header and payload",
+"(b) Only the payload of the internal packet",
+"(c) The whole external packet, header included",
+"(d) The IP header, TCP/UDP header, and payload of the internal packet"
+]
+},
+{
+"f": "EXAM_13_.txt",
+"line": 58,
+"stem": "9. The Mapping Address and Port (MAP) technique for the IPv4-IPv6 transition is based on",
+"opts": [
+"(a) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address derived from the IPv4 address and the Port Set ID assigned by the provider to the customer",
+"(b) The utilization, on the Border Relay, of an IPv6 address derived from the IPv4 address and the Port Set ID assigned by the provider to the various customers",
+"(c) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address selected among a fixed set of addresses defined by a standard",
+"(d) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address which varies on the basis of the IPv4 destination address that the user would like to reach"
+]
+},
+{
+"f": "EXAM_13_.txt",
+"line": 121,
+"stem": "16. With reference to the network in the following figure that provides VPN services over MPLS, router A binds a label to a FEC that identifies packets",
+"opts": [
+"(a) Going to hosts in subnet 10.2.3.0/24",
+"(b) Coming from 10.5.4.2",
+"(c) Going to 10.5.3.2",
+"(d) Going to 10.5.2.2"
+]
+},
+{
+"f": "EXAM_13_.txt",
+"line": 174,
+"stem": "medium access 23. VPNs (virtual private networks) are used to",
+"opts": [
+"(a) Divide a corporate local area network in a set of separate subnets, each for a different corporate function (e.g., sales, procurement, engineering, marketing)",
+"(b) Transport private traffic through a shared infrastructure while creating the same conditions the traffic would undergo through a private infrastructure",
+"(c) Optimize a public network in multiple networks virtually separated",
+"(d) Partition a private network (for example the one of a parent company with various subsidiaries) in multiple networks virtually separated"
+]
+},
+{
+"f": "EXAM_13_.txt",
+"line": 200,
+"stem": "26. SSL-based VPN (Virtual Private Network) solutions are widely deployed because",
+"opts": [
+"(a) They do not have any problems when packets go through a NAT (Network Address Translation) function on their path to their destination.",
+"(b) They are the only VPN solutions providing a robust packet encryption and authentication functionality.",
+"(c) Allow packets to be encrypted and authenticated without the need of negotiating cryptographic keys.",
+"(d) Allow the layer 3 (network layer) header to be encrypted and authenticated."
+]
+},
+{
+"f": "EXAM_13_.txt",
+"line": 217,
+"stem": "28. An IPSec-based VPN (Virtual Private Network)",
+"opts": [
+"(a) Requires that the end points support the IPSec protocol",
+"(b) Requires that the involved Gateway supports the IPsec protocol",
+"(c) Deploys tunneling to allow encryption and/or authentication of IP packets exchanged by corporate hosts",
+"(d) The encryption is mandatory, while the authentication is optional"
+]
+},
+{
+"f": "Question.txt",
+"line": 18,
+"stem": "2)With respect to previous solutions, The Long Term Evolution (LTE) technology is characterized, among the other things, by:",
+"opts": [
+"a. The use of switching technique based on virtual circuits",
+"b. The separation between physical and logical channels",
+"c. The use of a circuit switching technique",
+"d. The use of IP tunnels connecting terminals with elements of the EPC"
+]
+},
+{
+"f": "Question.txt",
+"line": 45,
+"stem": "4)An IPSec-based VPN (Virtual Private Network)",
+"opts": [
+"a. The encryption is mandatory",
+"b. Is based on a specific cryptographic algorithm defined by the IPsec standard itself.",
+"c. Deploys tunneling to allow encryption and/or authentication of IP packets exchanged.",
+"d. Requires that all communicating hosts support the IPsec protocol."
+]
+},
+{
+"f": "Question.txt",
+"line": 196,
+"stem": "16)One of the functions of the IPv4 protocol suite that was replaced by ICMPv6 is:",
+"opts": [
+"a. IPsec",
+"b. PPP",
+"c. OSPF",
+"d. IGMP"
+]
+},
+{
+"f": "Question.txt",
+"line": 243,
+"stem": "20)The GRE (Generic Routing Encapsulation) protocol is utilized for:",
+"opts": [
+"a. Encapsulation of any protocol into an IP packet",
+"b. Exchanging routing information in various protocol architectures",
+"c. Multiple transmission operations",
+"d. Implementing encrypted tunneling in secure VPNs (Virtual Private Networks)"
+]
+},
+{
+"f": "Question.txt",
+"line": 272,
+"stem": "22)In LTE networks the use of tunnels facilitates:",
+"opts": [
+"a. the encryption of traffic between operators",
+"b. the connectivity between operators",
+"c. the compression of control packet headers",
+"d. the mobility of users between cells"
+]
+},
+{
+"f": "Question.txt",
+"line": 405,
+"stem": "32)A network interface with both an IPv4 and an IPv6 address can receive:",
+"opts": [
+"a. Only IPv6 packets encapsulated in IPv4, according to the approach called \"tunneling\"",
+"b. Only IPv4 packets encapsulated in IPv6, according to the approach called \"tunneling\"",
+"c. Both IPv4 and IPv6 packets",
+"d. Only IPv6 packets, since in such kind of configuration the operating system considers IPv4 as obsolete"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 860,
+"stem": "A network interface with both an IPv4 and an IPv6 address can receive: (poliquiz)",
+"opts": [
+"A) Both IPv4 and IPv6 packets",
+"B) Only IPv4 packets encapsulated in IPv6, according to the approach called \"tunneling\"",
+"C) Only IPv6 packets, since in such kind of configuration the operating system considers IPv4 as obsolete",
+"D) Only IPv6 packets encapsulated in IPv4, according to the approach called \"tunneling\" Dual stack"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 878,
+"stem": "Quale di queste tecniche non è una soluzione per la transizione IPV4-IPV6? (1959)",
+"opts": [
+"A) 6mix4",
+"B) Teredo",
+"C) 6over4",
+"D) 6to4"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 885,
+"stem": "Nella soluzione DS-Lite per la transizione IPv4-IP6 (2029)",
+"opts": [
+"A) La funzionalità di NAT è realizzata per tutti gli utenti su opportuni dispositivi dell’ISP",
+"B) La funzionalità di NAT è realizzata sia sul CPE che sui dispositivi dell’ISP",
+"C) Non è prevista la funzionalità di NAT",
+"D) La funzionalità di NAT è realizzata sul CPE dell’utente"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 892,
+"stem": "La tecnica di transizione IPv4-IPv6 denominata DS-lite prevede che:",
+"opts": [
+"A) Non siano mai utilizzati indirizzi IPv4 di tipo privato sui dispositivi utente",
+"B) Il NAT sia posizionato sul Customer Premises Equipment (CPE) dell'utente",
+"C) Il NAT sia posizionato sull'Address Family Translation Router (AFTR)",
+"D) Non sia possibile collegare alla rete delle stazioni IPv6"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 903,
+"stem": "Realizzato da: Samuele Maria Ferruggia, Elisabetta Anzaldi Col contributo del riassunto del corso di Guray00 Quiz: del bot Telegram, di Poliquiz, inventati (@John29Osagie), nuovi del 2025 (Mattia Benevento, @Amiam_m) A device equipped with the NAT64 functionality is able to (2404)",
+"opts": [
+"A) Convert an IPv6 packet in an ethernet frame",
+"B) Replace the IPv6 header of a packet with an IPv4 one, and vice versa",
+"C) Replace the IPv6 destination address in the IPv6 header of a packet with an IPv4 one, and vice versa",
+"D) Operate on 64-bit IP address"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 912,
+"stem": "The Mapping Address and Port (MAP) technique for the IPv4-IPv6 transition is based on (2401)",
+"opts": [
+"A) The utilization, on the Border Relay, of an IPv6 address derived from the IPv4 address and the Port Set ID assigned by the provider to the various customers",
+"B) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address selected among a fixed set of addresses defined by a standard",
+"C) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address which varies on the basis of the IPv4 destination address that the user would like to reach",
+"D) The utilization, on the Customer Premises Equipment (CPE), of an IPv6 address derived from the IPv4 address and the Port Set ID assigned by the provider to the customer"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 923,
+"stem": "In MAP-T (poliquiz)",
+"opts": [
+"A) The value of ipv4 Destination address from CPE to the Border Relay is the same for every packet",
+"B) The value of ipv4 Destination address from CPE to the Border Relay might be different for some packet",
+"C) The value of ipv6 Destination address from CPE to the Border Relay might be different for some packet",
+"D) The value of ipv6 Destination address from CPE to the Border Relay is the same for every packet In MAP-T, il CPE incapsula i pacchetti IPv4 all'interno di pacchetti IPv6 per inviarli al Border Relay: ●​ Indirizzo IPv4: l'indirizzo IPv4 di destinazione (originale del pacchetto) rimane invariato e viene processato dal Border Relay per la traduzione verso la rete IPv4 ●​ Indirizzo IPv6: l'indirizzo di destinazione IPv6 usato per l'incapsulamento può variare da pacchetto a pacchetto, a seconda delle regole di mappatura e del routing configurato"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 942,
+"stem": "La tecnica di transizione IPv4-IPv6 denominata Address plus Port (A+P) prevede che: (poliquiz)",
+"opts": [
+"A) Non siano mai utilizzati indirizzi IPv4 di tipo privato su dispositivi utente",
+"B) Non sia possibile collegare alla rete delle stazioni IPv6",
+"C) Il NAT sia posizionato sul CPE dell'utente",
+"D) Il NAT sia posizionato sull'AFTR"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3238,
+"stem": "Il fatto che una VPN offra accesso ad internet centralizzato implica che (2155)",
+"opts": [
+"A) I pacchetti inviati verso stazioni non appartenenti alla rete privata (cioè stazioni di internet) potrebbero seguire un percorso non ottimale sulla topologia fisica della rete",
+"B) L'impatto del traffico pubblico (diretto o proveniente da internet) sulle infrastrutture di rete aziendali viene ridotto",
+"C) Non è necessario utilizzare dispositivi per la protezione della rete aziendale, quali firewall, da attacchi provenienti da internet",
+"D) La rete aziendale utilizzi un singolo internet service provider"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3249,
+"stem": "In una stazione utente collegata ad una VPN con accesso centralizzato, i messaggi diretti a stazioni esterne alla VPN passano attraverso: (1894)",
+"opts": [
+"A) Il sito della VPN a cui la macchina utente è collegata",
+"B) Un router specializzato per questi pacchetti",
+"C) Non è possibile raggiungere stazioni esterne alla VPN",
+"D) Vengono inviati direttamente dalla stazione utente al destinatario esterno"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3256,
+"stem": "La caratteristica di una VPN di accesso centralizzata è che (1883)",
+"opts": [
+"A) L'autenticazione dell'utente per l'accesso alla VPN viene delegato all'ISP",
+"B) Il traffico non diretto alla VPN non è costretto a passare attraverso il VPN gateway",
+"C) L'autenticazione dell'utente non viene fatta dal VPN gateway",
+"D) Il traffico non diretto alla VPN viene fatto passare comunque attraverso il VPN gateway"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3264,
+"stem": "Le cosiddette soluzioni VPN (virtual private network) di accesso o virtual dial-up VPN attualmente più diffuse sono basate su",
+"opts": [
+"A) Tunneling attraverso una rete IP",
+"B) Nuovi protocolli di linea (livello data-link)",
+"C) Utilizzo di un'infrastruttura di cablaggio esistente per fornire servizi di accesso a larga banda",
+"D) Connessioni dial-up"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3272,
+"stem": "Il protocollo PPTP viene utilizzato di solito per:",
+"opts": [
+"A) Permettere di creare un tunnel in una VPN site-to-site di tipo overlay.",
+"B) Permettere di creare un tunnel in una VPN di livello 4.",
+"C) Permettere di creare un tunnel in una VPN site-to-site di tipo peer. Realizzato da: Samuele Maria Ferruggia, Elisabetta Anzaldi Col contributo del riassunto del corso di Guray00 Quiz: del bot Telegram, di Poliquiz, inventati (@John29Osagie), nuovi del 2025 (Mattia Benevento, @Amiam_m)",
+"D) Permettere di creare un tunnel in una VPN di accesso."
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3284,
+"stem": "Consider an L2TP-based VPN solution, which of the following statements is false? (poliquiz)",
+"opts": [
+"A) It uses tunnels based on UDP protocol",
+"B) It offers tunnel authentication",
+"C) It was initially designed as a provisioned solution",
+"D) It offers tunnel encryption L2TP non fornisce crittografia di per sé, essa viene solitamente aggiunta tramite IPsec."
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3292,
+"stem": "Cosa contraddistingue una VPN realizzata secondo uno schema overlay? (1941)",
+"opts": [
+"A) Le apparecchiature dell'utente sono le stesse che si userebbero nel caso i vari tronconi di rete aziendale fossero collegati direttamente",
+"B) Non è possibile avere comunicazioni riservate",
+"C) Non possono essere realizzate senza l'assenso dell'ISP prescelto",
+"D) Il gestore della rete non è al corrente che si sta realizzando una VPN"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3300,
+"stem": "Una extranet è",
+"opts": [
+"A) Una rete che è utilizzata quando serve capacità trasmissiva extra per collegare due siti aziendali",
+"B) Una parte di una rete privata che è accessibile pubblicamente da internet, a cui sono normalmente collegati server aziendali pubblici, come server web, server mail, server dns",
+"C) Una rete privata che include reti di organizzazioni indipendenti, come per esempio diverse reti aziendali",
+"D) Una rete privata utilizzata per collegare server aggiuntivi come server disco o server di database da utilizzare in caso di bisogno"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3312,
+"stem": "Relativamente a soluzioni di VPN (Virtual Private Network) quali di queste affermazioni è corretta?",
+"opts": [
+"A) Nelle soluzioni Overlay Mode il Routing è sempre ottimizzato",
+"B) Nelle soluzioni Provider provisioned l'autenticazione dei pacchetti risulta obbligatoria",
+"C) Nelle soluzioni Customer provisioned le VPN utilizzate sono di tipo SSL",
+"D) Nelle soluzioni Customer provisioned tutte le funzionalità delle VPN sono a carico del Customer"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3320,
+"stem": "La cifratura del traffico nelle VPN (Virtual Private Network) è:",
+"opts": [
+"A) Non utilizzata in alcuna soluzione; per quanto sia una tecnologia fondamentale nelle reti moderne per assicurare la confidenzialità dei dati, la cifratura non ha nulla a che vedere con soluzioni VPN",
+"B) Una componente importante, per quanto non indispensabile e non presente in alcune soluzioni VPN",
+"C) Una componente sostanziale che è alla base di qualsiasi soluzione di VPN Realizzato da: Samuele Maria Ferruggia, Elisabetta Anzaldi Col contributo del riassunto del corso di Guray00 Quiz: del bot Telegram, di Poliquiz, inventati (@John29Osagie), nuovi del 2025 (Mattia Benevento, @Amiam_m)",
+"D) Una componente importante, per quanto non essenziale, presente almeno in modo opzionale in qualsiasi soluzione di VPN"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3335,
+"stem": "Relativamente a soluzioni di VPN, quale di queste affermazioni è vera? (poliquiz)",
+"opts": [
+"A) Nessuna delle altre risposte",
+"B) Una soluzione end-to-end è sempre preferibile ad una soluzione site-to-site",
+"C) Uno Skewed Channel è un tunnel IPsec basato solo su cifratura",
+"D) Protezioni come firewall e IDS non possono essere posizionati all'interno di una rete protetta con un VPN Gateway"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3343,
+"stem": "​ 22. IP-sec based VPNs",
+"opts": [
+"a) require that all the hosts support IP-sec protocol WRONG because IP-sec is used only between gateways, hosts don't need to support it",
+"b) tunneling (non ho ben capito che diceva ma riguardava tunnelling e authentication) GRE Generic Routing Encapsulation (GRE) ●​ Protocollo di livello 3 che si basa sul concetto di incapsulamento o tunnelling di qualsiasi protocollo all'interno di pacchetti IP ●​ Consente la gestione del flusso dati (flow control) attraverso una sliding window, i pacchetti ricevuti fuori ordine vengono scartati Il protocollo GRE ha lo scopo di:",
+"A) Gestire l'incapsulamento di pacchetti da trasportare attraverso un tunnel",
+"B) Proteggere i pacchetti contro le intercettazioni",
+"C) Verificare l'integrità dei pacchetti in arrivo",
+"D) Autenticare il mittente dei pacchetti"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3357,
+"stem": "Il protocollo GRE ha lo scopo di:",
+"opts": [
+"A) Gestire l'incapsulamento di pacchetti da trasportare attraverso un tunnel",
+"B) Proteggere i pacchetti contro le intercettazioni",
+"C) Verificare l'integrità dei pacchetti in arrivo",
+"D) Autenticare il mittente dei pacchetti GRE (Generic Routing Encapsulation) è un protocollo di tunneling che permette di incapsulare pacchetti di qualsiasi protocollo all'interno di pacchetti IP"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3366,
+"stem": "Il protocollo GRE serve per: (1882)",
+"opts": [
+"A) Riservare della banda per la comunicazione",
+"B) Incapsulare i pacchetti in altre intestazioni IP, in modo da poterle inviare su un tunnel",
+"C) Garantire la riservatezza delle comunicazioni",
+"D) Garantire l'autenticità dei pacchetti"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3373,
+"stem": "The GRE (Generic Routing Encapsulation) protocol is utilized for: (nuove)",
+"opts": [
+"A) Encapsulation of any protocol into an IP packet",
+"B) Exchanging routing information in various protocol architectures",
+"C) Multiple transmission operations",
+"D) Implementing encrypted tunneling in secure VPNs (Virtual Private Networks) Realizzato da: Samuele Maria Ferruggia, Elisabetta Anzaldi Col contributo del riassunto del corso di Guray00 Quiz: del bot Telegram, di Poliquiz, inventati (@John29Osagie), nuovi del 2025 (Mattia Benevento, @Amiam_m)"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3385,
+"stem": "In un pacchetto che viaggia su un tunnel GRE quante intestazioni possono essere presenti? (1869)",
+"opts": [
+"A) Due intestazioni, ma quella esterna può solo contenere indirizzi privati",
+"B) Due intestazioni, senza particolari limitazioni",
+"C) Due intestazioni, ma quella interna può solo contenere indirizzi privati",
+"D) Una sola, altrimenti l'indirizzamento è ambiguo"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3392,
+"stem": "In quale situazione è possibile che un pacchetto abbia due intestazioni IP? (1893)",
+"opts": [
+"A) Il pacchetto è nella rete pubblica, dopo aver attraversato in uscita un NAT",
+"B) Il pacchetto ha attraversato un firewall in ingresso",
+"C) Il pacchetto è nella rete pubblica, dopo aver attraversato in uscita un firewall",
+"D) Il pacchetto è nella rete pubblica in transito su un tunnel IP che collega due segmenti di una VPN basata su IP"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3412,
+"stem": "IPsec:",
+"opts": [
+"A) Gestisce Key encryption",
+"B) Usato solo per VPN",
+"C) Ha problemi con soluzioni che usano il NAT IPsec, modificando l'header IP dei pacchetti, può avere problemi con NAT (che controlla l'integrità dell'intero pacchetto)."
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3420,
+"stem": "What is the typical role of IPSec in VPNs?",
+"opts": [
+"A) To distribute in a secure way the key required by other protocols to open a tunnel",
+"B) To verify the user identity to allow other protocols to open tunnels only with authorized parties.",
+"C) To allow the transmission of authentication information (e.g. username and password) by users of access VPN",
+"D) To open a managed secure tunnel across the public internet"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3434,
+"stem": "Realizzato da: Samuele Maria Ferruggia, Elisabetta Anzaldi Col contributo del riassunto del corso di Guray00 Quiz: del bot Telegram, di Poliquiz, inventati (@John29Osagie), nuovi del 2025 (Mattia Benevento, @Amiam_m) La modalità di funzionamento “Tunnel mode” di IPsec prevede che venga criptato (1961)",
+"opts": [
+"A) Tutto il pacchetto esterno, inclusa l’intestazione IP",
+"B) Esclusivamente l’intestazione TCP/UDP e il payload",
+"C) Solo il payload del pacchetto interno",
+"D) L’intestazione IP, l’intestazione TCP/UDP e il payload del pacchetto interno"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3441,
+"stem": "Lo standard IPsec viene utilizzato nelle VPN (virtual private network) per (1897)",
+"opts": [
+"A) Verificare le informazioni di autenticazione fornite da utenti remoti tramite uno scambio di informazione con un server di autenticazione",
+"B) Consentire l'invio di informazioni di autenticazione (per esempio username e password o tramite meccanismi di sfida) da parte degli utenti di una VPN di accesso",
+"C) La creazione automatica di collegamenti cifrati tra le sedi di un'azienda attraverso una rete pubblica, sulla quale la comunicazione è quindi intrinsecamente non sicura",
+"D) La realizzazione di tunnel attraverso una rete IP pubblica sul tramite i quali sia possibile trasportare pacchetti IP provenienti da o destinati ad una rete privata indipendentemente dal piano di indirizzamento utilizzato su tale rete privata (purché i piani di indirizzamento delle due reti private non siano sovrapposti)"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3454,
+"stem": "An IPSec-based VPN (Virtual Private Network) (poliquiz)",
+"opts": [
+"A) Requires that the end points support the IPSec protocol",
+"B) Requires that the involved Gateway supports the IPsec protocol",
+"C) Deploys tunneling to allow encryption and/or authentication of IP packets exchanged by corporate hosts",
+"D) The encryption is mandatory, while the authentication is optional"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3462,
+"stem": "An IPSec-based VPN (Virtual Private Network) (nuove)",
+"opts": [
+"A) The encryption is mandatory",
+"B) Is based on a specific cryptographic algorithm defined by the IPsec standard itself",
+"C) Deploys tunneling to allow encryption and/or authentication of IP packets exchanged",
+"D) Requires that all communicating hosts support the IPsec protocol"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3483,
+"stem": "Realizzato da: Samuele Maria Ferruggia, Elisabetta Anzaldi Col contributo del riassunto del corso di Guray00 Quiz: del bot Telegram, di Poliquiz, inventati (@John29Osagie), nuovi del 2025 (Mattia Benevento, @Amiam_m)",
+"opts": [
+"A) Non fanno autenticazione dell'header IP",
+"B) Utilizzano tunnel basati sul protocollo TCP o UDP",
+"C) Hanno delle criticità rispetto ad attacchi DoS",
+"D) Esistono soluzioni standard"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3491,
+"stem": "Indicate the false claim among the below statements about SSL (Secure Socket Layer)-based VPNs (Virtual Private Networks) (poliquiz)",
+"opts": [
+"A) They can use tunnels over TCP or UDP",
+"B) They operate in kernel space",
+"C) No standard solutions are available",
+"D) They are weak against DoS attacks"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3499,
+"stem": "Le soluzioni di VPN (virtual private network) basate su SSL (secure socket layer) consentono:",
+"opts": [
+"A) Ad un’azienda di rendere disponibili in modo sicuro ai propri dipendenti fuori sede specifiche applicazioni aziendali",
+"B) La realizzazione di un backbone sul quale un fornitore di servizi (service provider) può facilmente ed efficientemente fornire servizi di connettività ai suoi clienti",
+"C) Di distribuire in modo sicuro su diversi server applicazioni basate sul web",
+"D) Di creare cluster di server privati"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3509,
+"stem": "Le soluzioni di VPN (Virtual Private Network) basate su SSL(Secure Socket Layer) sono spesso utilizzate perché",
+"opts": [
+"A) Consentono di cifrare e di autenticare pacchetti senza la necessità di negoziare chiavi crittografiche",
+"B) Consentono di cifrare e autenticare anche l'intestazione a livello 3 (rete)",
+"C) Sono le uniche soluzioni VPN che forniscono funzionalità di cifratura e autenticazione robusta",
+"D) Non hanno problemi in caso i pacchetti attraversino funzionalità NAT (Network Address Translation)"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 2964,
+"stem": "In un pacchetto che viaggia su una rete MPLS, è possibile avere più label contemporaneamente? (1870)",
+"opts": [
+"A) Sì, ma non più di 20",
+"B) No, non è previsto",
+"C) Sì, ma non più di 2",
+"D) Sì, ma solo nei tunnel MPLS usati per le VPN"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3002,
+"stem": "In MPLS, il protocollo per l’assegnazione delle Label è: (1951)",
+"opts": [
+"A) OSPF",
+"B) IS-IS",
+"C) L2TP",
+"D) RSVP-TE"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3017,
+"stem": "One of the protocols used in MPLS for label distribution is: (poliquiz)",
+"opts": [
+"A) L2TP",
+"B) OSPF",
+"C) IS-IS",
+"D) BGP"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3037,
+"stem": "In topology-based control-driven label binding: (2203)",
+"opts": [
+"A) I router MPLS devono utilizzare il protocollo BGP",
+"B) Il traffico di applicazioni diverse in esecuzione sugli stessi host viene trasportato su LSP differenti",
+"C) Un LSP viene creato a seguito dell'identificazione di un percorso verso una destinazione (in altre parole, viene creato un LSP per ogni destinazione scoperta)",
+"D) Le tabelle di forwarding dei router MPLS vengono configurate manualmente I router MPLS possono utilizzare protocolli come LDP, RSVP-TE o Segment Routing per la gestione degli LSP. BGP può essere usato in scenari di MPLS VPN, ma non è obbligatorio per la gestione degli LSP in una rete basata su topology-based control-driven label binding. → A falsa Il LSP è generato per indirizzo di destinazione e non per applicazione → B falsa Il forwarding è configurato in automatico → D falsa"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3087,
+"stem": "In che modo MPLS può essere utilizzato per realizzare una VPN? (1873)",
+"opts": [
+"A) Per realizzare una VPN di accesso",
+"B) Può fornire collegamenti punto-a-punto in reti overlay o tutto il meccanismo di instradamento in reti peer",
+"C) Può fornire tutto il meccanismo di instradamento in reti overlay o dei collegamenti punto-a-punto in reti peer",
+"D) MPLS non può essere usato per realizzare VPN"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3111,
+"stem": "Le soluzioni di VPN (virtual private network) di livello 3 attraverso una dorsale MPLS sono caratterizzate da (1881)",
+"opts": [
+"A) Livelli particolarmente alti di sicurezza grazie all'utilizzo di tecniche crittografiche",
+"B) Meccanismi di tunneling di livello 3, ovvero all'interno di pacchetti IP",
+"C) Buon livello di automatizzazione e integrazione tra la dorsale pubblica e le reti private",
+"D) Gestione diretta da parte dell'utente, senza intervento dell'operatore"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3120,
+"stem": "The Layer 3 VPN (virtual private network) solutions based on MPLS are characterized by (poliquiz)",
+"opts": [
+"A) A good level of automation and integration between the public backbone and private networks",
+"B) Particularly high security thanks to the deployment of cryptographic techniques",
+"C) A mix of Layer 2 and Layer 3 tunnelling mechanisms",
+"D) Layer 3 tunneling mechanisms, namely within IP packets"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3129,
+"stem": "Le soluzioni per la realizzazione di VPN (virtual private network) di livello 3 attraverso una dorsale MPLS sono caratterizzate da (1868)",
+"opts": [
+"A) La fornitura di un servizio a qualità garantita al traffico che attraversa la VPN",
+"B) Livelli particolarmente alti di sicurezza",
+"C) Elevata scalabilità",
+"D) A differenza di tutte le altre soluzioni proposte, non richiedono l'utilizzo di funzionalità di NAT (network address translator) quando si abbia a che fare con indirizzi privati"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3138,
+"stem": "Nella soluzione di livello 3 di VPN basate su MPLS e BGP i pacchetti che transitano sulla dorsale MPLS hanno due etichette",
+"opts": [
+"A) Entrambe le etichette sono usate dai router interni (P) per inoltrare pacchetti verso router PE",
+"B) L'etichetta più esterna è usata dai router interni(p) per inoltrare verso un router PE",
+"C) L'etichetta più interna è usata dai router interni(p) per inoltrare verso un router PE",
+"D) I router interni (p) non modificano(swap) mai l'etichetta più esterna"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3146,
+"stem": "Per realizzare una VPN usando MPLS, al livello 3 secondo il modello peer, è possibile:",
+"opts": [
+"A) Utilizzare una versione opportunamente modificata del RTP",
+"B) Utilizzare una versione opportunamente modificata del TCP Realizzato da: Samuele Maria Ferruggia, Elisabetta Anzaldi Col contributo del riassunto del corso di Guray00 Quiz: del bot Telegram, di Poliquiz, inventati (@John29Osagie), nuovi del 2025 (Mattia Benevento, @Amiam_m)",
+"C) Utilizzare una versione opportunamente modificata del RIP",
+"D) Utilizzare una versione opportunamente modificata del BGP"
+]
+},
+{
+"f": "TSR_Doma.txt",
+"line": 3169,
+"stem": "Secondo 6PE (poliquiz)",
+"opts": [
+"A) I router Provider Edge (PE) sono dual stack",
+"B) I router Provider P sono sono IPv4, i router Provider Edge PE sono solo Ipv6",
+"C) Tutti i router MPLS sono IPv4",
+"D) Tutti i router MPLS sono dual stack"
+]
+}
+]

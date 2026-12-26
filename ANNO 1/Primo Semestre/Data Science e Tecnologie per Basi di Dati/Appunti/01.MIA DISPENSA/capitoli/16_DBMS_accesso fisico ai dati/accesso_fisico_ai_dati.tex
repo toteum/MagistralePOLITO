@@ -1,0 +1,516 @@
+\chapter{Accesso fisico ai dati}
+
+\section{Strutture fisiche e metodi di accesso}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/16_DBMS_accesso fisico ai dati/images/dbms_architecture_access_methods.png}
+    \caption{Architettura del DBMS: in evidenza il gestore dei metodi di accesso e i file di dati e di indice memorizzati nella base di dati.}
+    \label{fig:af_dbms_architecture}
+\end{figure}
+
+Nell'architettura del DBMS (Figura~\ref{fig:af_dbms_architecture}) il gestore dei \textbf{metodi di accesso} (\textit{management of access methods}) si trova tra l'ottimizzatore e il buffer manager. Sotto il buffer manager c'è la base di dati vera e propria, composta da \textbf{file di dati} (\textit{data files}), \textbf{file di indice} (\textit{index files}) e dal \textbf{catalogo di sistema} (\textit{system catalog}), che descrive sia gli uni sia gli altri. In questo capitolo si studiano i modi in cui i dati possono essere organizzati su disco e i metodi con cui vi si accede per eseguire le operazioni richieste al DBMS.
+
+\subsection{Strutture fisiche di accesso}
+I dati possono essere memorizzati su disco in \textbf{formati diversi}, con l'obiettivo di rendere efficiente l'esecuzione delle interrogazioni. Formati diversi sono adatti a esigenze diverse delle query: un'organizzazione che rende veloce un certo tipo di interrogazione può essere poco adatta per un altro.
+
+\begin{definizione}
+Le \textbf{strutture fisiche di accesso} (\textit{physical access structures}) descrivono il formato con cui i dati sono memorizzati su disco, cioè come sono organizzati all'interno delle diverse pagine.
+\end{definizione}
+
+Bisogna quindi distinguere due aspetti:
+\begin{itemize}
+    \item la \textbf{struttura fisica}, che dice come i dati sono organizzati;
+    \item il \textbf{metodo di accesso}, che, a seconda di come i dati sono organizzati, permette di effettuare su di essi le operazioni di lettura e scrittura.
+\end{itemize}
+
+\subsection{Il gestore dei metodi di accesso}
+Il \textbf{gestore dei metodi di accesso} (\textit{access method manager}) trasforma il \textbf{piano di accesso} generato dall'ottimizzatore in una \textbf{sequenza di richieste di accesso fisico} alle pagine (della base di dati) su disco. Per farlo sfrutta i metodi di accesso.
+
+\begin{definizione}
+Un \textbf{metodo di accesso} è un \textbf{modulo software} specializzato per una \textbf{singola struttura fisica} dei dati, che fornisce le primitive per leggere i dati e per scriverli.
+\end{definizione}
+
+Il metodo di accesso è un modulo software perché stabilisce \emph{come} deve essere effettuata la lettura delle informazioni scritte su disco: può leggere il file, e quindi i dati, in modo \textbf{sequenziale} oppure in modo \textbf{selettivo}. In particolare, il metodo di accesso:
+\begin{itemize}
+    \item \textbf{seleziona i blocchi} di un file che devono essere caricati in memoria;
+    \item li \textbf{richiede al buffer manager}, che si trova sotto di esso nell'architettura: il metodo di accesso fa la richiesta e il buffer manager individua le pagine da caricare e mette in atto i meccanismi di gestione del buffer (fix, unfix, politiche di sostituzione e così via);
+    \item \textbf{conosce l'organizzazione dei dati all'interno di una pagina}, e può quindi trovare specifiche tuple e specifici valori al suo interno.
+\end{itemize}
+
+La sequenza complessiva è quindi la seguente: i dati fisici sono organizzati in blocchi; il blocco è l'unità minima di trasferimento e, per essere letto o scritto, deve essere caricato in una pagina del buffer; la pagina caricata viene poi letta usando il metodo di accesso adatto a come i dati sono strutturati al suo interno. Per questo il metodo di accesso deve sapere se i dati sono organizzati, ad esempio, come un heap file oppure come un indice ad albero: a seconda dell'organizzazione esegue operazioni di lettura e scrittura specifiche.
+
+\subsection{Indipendenza dei dati}
+Una query SQL è lontanissima da tutti questi dettagli: quando si scrive un'interrogazione non ci si preoccupa di come i dati sono organizzati su disco né di come le pagine vengono caricate nel buffer. È il principio di \textbf{indipendenza dei dati} (\textit{data independence}): ciò che si vede a livello logico è indipendente da ciò che c'è a livello fisico. Si può modificare il livello logico senza cambiare nulla nel livello fisico, ma si può anche cambiare il livello fisico lasciando inalterate tutte le applicazioni che usano SQL per leggere i dati.
+
+Per questo motivo il linguaggio SQL si dice \textbf{dichiarativo}: specifica \emph{che cosa} serve, ma non \emph{come} eseguire le operazioni di I/O. Si possono scrivere query SQL senza sapere nulla di quello che succede sotto. Quando però si vuole sviluppare il livello fisico, oppure ottimizzare il sistema per ridurre i tempi di esecuzione delle query, bisogna preoccuparsi di ciò che c'è sotto, perché anche le decisioni prese a livello logico possono avere un impatto sull'efficienza.
+
+\subsection{Organizzazione di una pagina su disco}
+L'organizzazione di una pagina su disco è \textbf{diversa per i diversi metodi di accesso}. In generale la pagina è suddivisa in:
+\begin{itemize}
+    \item \textbf{spazio disponibile per i dati};
+    \item \textbf{spazio riservato alle informazioni di controllo del metodo di accesso}, che servono al metodo di accesso per recuperare correttamente le informazioni;
+    \item \textbf{spazio riservato alle informazioni di controllo del file system}, che servono al file system per gestire, leggere e scrivere le informazioni.
+\end{itemize}
+
+\subsection{Tuple di dimensione variabile}
+A livello logico una tabella ha una struttura regolare: ogni tupla ha \(n\) campi, gli stessi per tutte. Non bisogna però pensare che l'occupazione fisica su disco sia la stessa per tutte le tuple:
+\begin{itemize}
+    \item le tuple possono avere \textbf{dimensione variabile}, ad esempio per la presenza di tipi \texttt{varchar} (il tipo allocato può essere più ampio della dimensione effettiva del valore) o di \textbf{valori nulli};
+    \item una \textbf{singola tupla può estendersi su più pagine}, quando la sua dimensione supera quella di una pagina: è il caso dei tipi \texttt{BLOB} e \texttt{CLOB}, in cui si può memorizzare, ad esempio, la versione binaria di dati multimediali.
+\end{itemize}
+
+Poiché le tuple hanno occupazione variabile, all'interno della pagina bisogna poter indirizzare singolarmente l'inizio di ciascuna tupla. Questo è l'\textbf{indirizzo fisico} della tupla, che in Oracle si chiama \textbf{RID} o \textbf{row ID} (\textit{row identifier}): identifica il punto in cui inizia il contenuto della tupla, la cui occupazione non è necessariamente uguale a quella delle tuple che la precedono o la seguono. L'indirizzo fisico è dato dall'identificativo della pagina più l'\textbf{offset} all'interno della pagina.
+
+Normalmente una tupla occupa una porzione di una pagina; quando invece una tupla occupa più pagine, per leggerla completamente il buffer manager deve caricare tutte le pagine corrispondenti.
+
+\section{Classificazione delle strutture fisiche di accesso}
+Le strutture fisiche di accesso descrivono come i dati sono memorizzati su disco per rendere efficiente l'esecuzione delle istruzioni SQL (\texttt{select}, \texttt{update}, \dots). Nei sistemi relazionali si distinguono due grandi categorie.
+\begin{itemize}
+    \item \textbf{Strutture per la memorizzazione fisica dei dati} (\textit{physical data storage}), cioè i modi in cui le tabelle stesse vengono memorizzate:
+    \begin{itemize}
+        \item strutture sequenziali;
+        \item strutture hash.
+    \end{itemize}
+    \item \textbf{Indici}, cioè strutture fisiche \textbf{accessorie} usate per aumentare l'efficienza dell'accesso:
+    \begin{itemize}
+        \item strutture ad albero (B-Tree, B\(^+\)-Tree);
+        \item indice hash unclustered;
+        \item indice bitmap.
+    \end{itemize}
+\end{itemize}
+
+Gli indici si dicono accessori perché contengono informazioni utili a velocizzare le operazioni di lettura e scrittura, cioè le informazioni per accedere direttamente ai dati. Possono contenere anche dati parziali, cioè i valori degli attributi indicizzati, oppure i dati stessi.
+
+\subsection{Indici primari e secondari}
+Gli indici si classificano ulteriormente in:
+\begin{itemize}
+    \item \textbf{indice primario}, detto anche \textbf{clustered}: è una struttura che, oltre alle informazioni che facilitano il recupero dei dati, contiene \textbf{i dati stessi}, ordinati secondo la chiave dell'indice in modo da rendere più efficienti le operazioni di lettura e scrittura;
+    \item \textbf{indice secondario}, detto anche \textbf{unclustered}: contiene solo il valore della chiave e i \textbf{puntatori} alle tuple della tabella, che è memorizzata in una struttura separata. Non contiene quindi i dati della tabella, ma solo ciò che serve per puntare in modo efficace a porzioni di essa.
+\end{itemize}
+
+\subsection{Quale struttura per quale interrogazione}
+Le tre strutture di indice hanno caratteristiche diverse, che le rendono adatte a interrogazioni diverse:
+\begin{itemize}
+    \item l'indice \textbf{B\(^+\)-Tree}, il più usato, è il più efficace quando il predicato riguarda un \textbf{intervallo} di valori (\textit{range});
+    \item l'indice \textbf{hash} è più efficiente quando la query contiene un \textbf{predicato di uguaglianza};
+    \item l'indice \textbf{bitmap} si presta bene quando l'attributo è \textbf{categorico}, con pochi valori distinti.
+\end{itemize}
+
+\subsection{Creazione e uso degli indici}
+Anche per gli indici vale il principio di indipendenza dei dati. L'istruzione SQL per creare un indice ha la forma
+\begin{lstlisting}[language=SQL]
+CREATE INDEX nome_indice ON NomeTabella (Attributo1, ...);
+\end{lstlisting}
+e indica solo la tabella e l'attributo o gli attributi da indicizzare: \textbf{non specifica la struttura} dell'indice (B\(^+\)-Tree, hash o bitmap). È il sistema a decidere, in base ai dati, la struttura più efficace; l'istruzione è a livello logico e la sua implementazione è separata.
+
+Inoltre l'utente crea l'indice, ma è il sistema, cioè l'\textbf{ottimizzatore}, a decidere \textbf{se, come e quando usarlo}. Ovviamente se un indice non esiste l'ottimizzatore non lo può usare: lo scopo della \textbf{progettazione fisica} è proprio decidere quali indici creare; quando e come usarli lo sceglie poi l'ottimizzatore.
+
+\begin{esempio}[Indice sulla data di nascita]
+\label{es:af_data_nascita}
+Si consideri una tabella \texttt{Studenti(Matricola, Nome, Cognome, DataNascita)} e si supponga di creare un indice su \texttt{DataNascita}, perché molte query contengono un predicato su questo attributo. La tabella è memorizzata con una struttura sequenziale o hash; l'indice è una struttura accessoria, ad esempio ad albero, che organizza tutti i valori di data di nascita e consente di accedere in modo selettivo alla tabella. Si supponga che la tabella contenga 30 studenti e che 10 di loro siano nati tra il 2003 e il 2005.
+
+\textbf{Prima query}: si vogliono solo le date di nascita.
+\begin{lstlisting}[language=SQL]
+SELECT DataNascita
+FROM Studenti
+WHERE ANNO(DataNascita) BETWEEN 2003 AND 2005;
+\end{lstlisting}
+(\texttt{ANNO} indica una funzione che estrae l'anno dalla data.) Alla query serve solo l'informazione sulla data di nascita, che è già disponibile nell'indice: si può rispondere \textbf{leggendo solo l'indice}, senza accedere alla tabella.
+
+\textbf{Seconda query}: si vogliono anche nome e cognome.
+\begin{lstlisting}[language=SQL]
+SELECT Nome, Cognome, DataNascita
+FROM Studenti
+WHERE ANNO(DataNascita) BETWEEN 2003 AND 2005;
+\end{lstlisting}
+Nell'indice c'è solo la data di nascita. Usando l'indice bisogna quindi leggerlo (operazione veloce), estrarre i RID delle tuple che soddisfano il predicato e poi accedere alla tabella leggendo in modo selettivo le 10 tuple. Conviene davvero? Dipende da come i dati sono organizzati su disco:
+\begin{itemize}
+    \item se le 10 tuple si trovano tutte in \textbf{una sola pagina}, accedendo tramite l'indice si esegue la query con la lettura dell'indice più \textbf{una sola} operazione di I/O sulla tabella;
+    \item se le 10 tuple si trovano in \textbf{10 pagine diverse}, e 10 è anche il numero complessivo di pagine della tabella, leggendo direttamente la tabella si fanno 10 operazioni di I/O, mentre passando per l'indice si legge l'indice \emph{e} si fanno comunque 10 operazioni di I/O: conviene leggere direttamente la tabella.
+\end{itemize}
+\end{esempio}
+
+Per eseguire un'interrogazione bisogna quindi capire innanzitutto quale contenuto informativo richiede e poi come conviene accedervi. L'ottimizzatore fa esattamente questi ragionamenti: mantiene delle \textbf{statistiche} che indicano quale porzione dei dati serve per rispondere alla query e come i dati sono distribuiti su disco, e in base a queste sceglie un metodo di accesso piuttosto che un altro. Il suo obiettivo non è trovare l'ottimo assoluto, ma un \textbf{buon piano di esecuzione} che permetta di eseguire la query in meno tempo.
+
+\section{Strutture sequenziali}
+Nelle \textbf{strutture sequenziali} le tuple sono memorizzate secondo un dato \textbf{ordine sequenziale}; tipi diversi di struttura realizzano criteri di ordinamento diversi. Le strutture sequenziali disponibili sono:
+\begin{itemize}
+    \item l'\textbf{heap file} (\textit{entry sequenced}), in cui non c'è un criterio di ordinamento;
+    \item la \textbf{struttura sequenziale ordinata}, in cui i dati sono inseriti secondo un ordine determinato.
+\end{itemize}
+
+\subsection{Heap file}
+In un \textbf{heap file} le tuple sono disposte nell'\textbf{ordine di inserimento}: l'inserimento è tipicamente un'aggiunta in coda al file (\textit{append}), man mano che i dati diventano disponibili.
+\begin{itemize}
+    \item Tutto lo spazio di un blocco, che può contenere più tuple, viene \textbf{sfruttato completamente} prima di iniziare un nuovo blocco.
+    \item Cancellazioni e aggiornamenti possono causare \textbf{spazio sprecato}: la cancellazione di una tupla lascia uno spazio inutilizzato (se la pagina era piena, si crea un buco pari allo spazio della tupla cancellata), e una tupla aggiornata potrebbe non entrare più nello spazio originario se i nuovi valori hanno dimensione maggiore.
+    \item La \textbf{lettura e la scrittura sequenziali} sono molto efficienti: nell'heap file l'operazione di lettura più efficace è quella che legge tutto il file.
+    \item È molto usato nei DBMS relazionali, insieme a \textbf{indici unclustered (secondari)} per supportare le operazioni di ricerca e ordinamento.
+\end{itemize}
+L'indice secondario contiene infatti gli indirizzi fisici (RID, cioè pagina e offset) delle tuple: se in una pagina servono solo due tuple, dall'indice si ricava esattamente dove leggerle. Un heap file si può quindi leggere o con una lettura sequenziale, oppure con una lettura diretta, avendo a disposizione gli indirizzi fisici delle tuple di interesse.
+
+\subsection{Strutture sequenziali ordinate}
+In una \textbf{struttura sequenziale ordinata} l'ordine in cui le tuple sono scritte dipende dal valore di una chiave, detta \textbf{chiave di ordinamento} (\textit{sort key}). La sort key può contenere uno o più attributi e può coincidere con la chiave primaria.
+
+Avere i dati ordinati è utile per:
+\begin{itemize}
+    \item \textbf{ordinamento e raggruppamento} (\texttt{ORDER BY}, \texttt{GROUP BY}) sulla sort key;
+    \item \textbf{ricerche} sulla sort key;
+    \item \textbf{join} sulla sort key, quando il join è eseguito con un metodo basato sull'ordinamento.
+\end{itemize}
+
+\paragraph{Ordinamento.} Una clausola \texttt{ORDER BY X} richiede di ordinare il risultato. Se i dati letti sono già ordinati rispetto a \texttt{X}, l'ordinamento non ha costo; se invece si leggono dati non ordinati da un heap file, l'ordinamento va eseguito in memoria.
+
+\paragraph{Raggruppamento.} Una \texttt{GROUP BY} raggruppa un insieme di dati rispetto a una o più chiavi, ad esempio \texttt{GROUP BY Regione}. Per farla con il metodo basato sull'ordinamento servono i dati ordinati per regione: si forma un gruppo per ogni valore della chiave e su ciascun gruppo si calcolano le funzioni di aggregazione. Leggendo dati già ordinati si riduce il tempo di esecuzione della group by.
+
+\paragraph{Ricerca.} Se si cerca \texttt{Regione = 'Piemonte'} e i dati sono ordinati per regione, non serve leggerli tutti: la ricerca può essere ottimizzata e trova il valore in meno tempo.
+
+\paragraph{Join.} Il join può essere eseguito con tecniche diverse implementate nel DBMS; una di queste, il \textbf{merge join}, richiede che le due tabelle siano ordinate rispetto alla \textbf{chiave di join}. Ad esempio, una tabella degli studenti e una tabella dei corsi frequentati dagli studenti hanno in comune la matricola. Se entrambe sono ordinate per matricola, per ogni matricola della prima tabella basta leggere solo la porzione della seconda tabella che contiene le tuple con la stessa matricola, invece di scorrerla tutta. Il join si riduce così a due \textbf{letture sequenziali} delle tabelle: non si considerano tutte le possibili coppie di tuple, molte delle quali non soddisferebbero la condizione di join, ma si generano solo quelle che possono soddisfarla.
+
+\subsubsection{Il problema dell'inserimento}
+Avere i dati ordinati ha però un costo: il problema è \textbf{preservare l'ordinamento quando si inseriscono nuove tuple} (e può presentarsi anche con gli aggiornamenti).
+
+Bisogna chiedersi se il dato nasce \textbf{nativamente ordinato}. La matricola, ad esempio, viene assegnata a ogni nuovo iscritto come numero progressivo: una tabella ordinata per matricola non crea grossi problemi in inserimento, perché le nuove tuple vanno semplicemente in coda. Lo stesso può valere per le multe, identificate da una data e da un numero progressivo all'interno della data, ma dipende da come il processo è gestito: se tutti gli operatori usano un dispositivo collegato a un'unica applicazione centralizzata che genera i numeri, le multe nascono ordinate; se invece usano blocchetti cartacei diversi, digitalizzati in un secondo momento, l'ordinamento va ricostruito a posteriori.
+
+Se il dato non nasce ordinato, ad esempio se si vuole ordinare la tabella degli studenti per cognome, la situazione cambia: dopo aver inserito ``Zucchetti'', l'inserimento di ``Circuitelli'' non può avvenire in coda, ma richiede di spostare i dati su disco. Mantenere l'ordinamento può quindi richiedere una riorganizzazione del file, che è un'operazione onerosa, non solo per le chiamate di I/O.
+
+Le soluzioni possibili sono:
+\begin{itemize}
+    \item lasciare una \textbf{percentuale di spazio libero in ogni blocco} al momento della creazione della tabella; all'inserimento le tuple del blocco vengono riordinate dinamicamente in memoria principale. Se c'è spazio libero nel blocco corretto (ad esempio in corrispondenza della lettera C), la nuova tupla si inserisce lì. Il problema non è eliminato del tutto, perché servono comunque aggiustamenti locali che richiedono scritture sulla pagina;
+    \item in alternativa, un \textbf{file di overflow} che contiene le tuple che non entrano nel blocco corretto.
+\end{itemize}
+
+\subsubsection{Uso tipico}
+Le strutture sequenziali ordinate sono:
+\begin{itemize}
+    \item usate tipicamente con \textbf{indici B\(^+\)-Tree clustered (primari)}, in cui la chiave dell'indice è la sort key;
+    \item usate dal DBMS per memorizzare i \textbf{risultati intermedi} delle operazioni.
+\end{itemize}
+Nel caso dell'indice clustered il contesto cambia: non si usa più un file in cui mantenere i dati ordinati, ma una struttura ad albero, che ha già i meccanismi per facilitare il mantenimento dell'ordinamento. Per questo si parla di indice; è detto clustered perché, a differenza degli indici secondari, contiene anche i dati, ordinati. Un indice secondario memorizza invece un insieme di puntatori a un heap file in cui i dati non sono ordinati.
+
+\section{Strutture ad albero}
+Le \textbf{strutture ad albero}:
+\begin{itemize}
+    \item forniscono un accesso ``diretto'' ai dati in base al valore di un \textbf{campo chiave}, che può comprendere uno o più attributi;
+    \item \textbf{non vincolano la posizione fisica} delle tuple;
+    \item sono le più diffuse nei DBMS relazionali.
+\end{itemize}
+
+\subsection{Caratteristiche generali}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/16_DBMS_accesso fisico ai dati/images/tree_structure.png}
+    \caption{Struttura ad albero: radice, nodi intermedi e nodi foglia che danno accesso ai dati.}
+    \label{fig:af_tree_structure}
+\end{figure}
+
+Un albero (Figura~\ref{fig:af_tree_structure}) è caratterizzato da:
+\begin{itemize}
+    \item \textbf{un nodo radice};
+    \item \textbf{molti nodi intermedi};
+    \item nodi con un \textbf{fan-out elevato}, dove il fan-out è il numero di figli: ogni nodo ha molti figli, a seconda di quanti valori della chiave ci sono e di quanti dati bisogna memorizzare;
+    \item \textbf{nodi foglia} che danno accesso ai dati, in due modi possibili:
+    \begin{itemize}
+        \item \textbf{clustered}, se le foglie contengono le tuple della tabella;
+        \item \textbf{unclustered}, se le foglie contengono solo i puntatori alle tuple (ad esempio in un heap file).
+    \end{itemize}
+\end{itemize}
+
+All'interno di ogni nodo si alternano \textbf{valori della chiave} e \textbf{puntatori}. In Figura~\ref{fig:af_tree_structure}, \(U_1\) è un valore della chiave di ordinamento e ha un puntatore prima e un puntatore dopo; i puntatori portano ai nodi del livello successivo (intermedi o foglia, a seconda della profondità dell'albero). Questa organizzazione rende i dati ordinati e facilmente leggibili.
+
+\subsection{B-Tree e \texorpdfstring{B\(^+\)-Tree}{B+-Tree}}
+Esistono due diverse strutture ad albero per l'indicizzazione.
+\begin{itemize}
+    \item Nel \textbf{B-Tree} (Figura~\ref{fig:af_btree}) le pagine di dati si raggiungono \textbf{solo attraverso i valori della chiave}, visitando l'albero.
+    \item Il \textbf{B\(^+\)-Tree} (Figura~\ref{fig:af_bplustree}) fornisce in più una \textbf{struttura di collegamento} tra le foglie (le frecce rosse in figura), che permette l'\textbf{accesso sequenziale nell'ordine dei valori della chiave}: una volta raggiunta la prima foglia di interesse, si possono leggere tutte le foglie successive senza attraversare di nuovo l'albero.
+\end{itemize}
+Il B\(^+\)-Tree è quello usato maggiormente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/16_DBMS_accesso fisico ai dati/images/btree_structure.png}
+    \caption{Struttura di un B-Tree: i dati si raggiungono solo visitando l'albero.}
+    \label{fig:af_btree}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/16_DBMS_accesso fisico ai dati/images/bplustree_structure.png}
+    \caption{Struttura di un B\(^+\)-Tree: le foglie sono collegate tra loro da puntatori (in rosso).}
+    \label{fig:af_bplustree}
+\end{figure}
+
+\paragraph{Bilanciamento.} La ``B'' sta per \textbf{balanced} (bilanciato): tutte le foglie si trovano alla \textbf{stessa distanza dalla radice}. Di conseguenza il \textbf{tempo di accesso è costante}, indipendentemente dal valore cercato: la struttura non è sbilanciata in profondità.
+
+\paragraph{Come vengono definiti i valori nei nodi.} I valori della chiave nei nodi, e quindi gli intervalli che indirizzano verso i diversi figli, sono stabiliti dalla \textbf{procedura di creazione e aggiornamento dell'albero}, in base alla numerosità dei dati inseriti e alla loro distribuzione, in modo da mantenere l'albero bilanciato: i nodi vengono suddivisi (\textit{split}), o si aggiunge un livello, affinché ogni elemento nelle foglie abbia la stessa distanza dalla radice. Questa procedura è già implementata nel DBMS e non è l'ottimizzatore a stabilirla: l'ottimizzatore è l'\textbf{utilizzatore} della struttura, non il componente che la crea o la mantiene. Quando si esegue un'istruzione \texttt{CREATE INDEX}, si attiva la procedura di creazione dell'indice a partire dai dati già presenti nella tabella, che genera un albero bilanciato.
+
+\paragraph{Costo di manutenzione degli indici.} Ogni volta che i dati della tabella vengono modificati, l'indice va aggiornato di conseguenza: se si cancellano tuple dalla tabella, vanno cancellate anche dall'indice che vi punta. Esiste quindi una procedura di aggiornamento e mantenimento della struttura accessoria. Per questo \textbf{non è corretto creare un indice su tutti gli attributi}: appesantirebbe notevolmente la gestione del DBMS. Gli indici da creare si scelgono in base alle query frequenti e alla distribuzione dei dati: lo studio di \textbf{progettazione fisica} consiste proprio nel conoscere la base di dati, le sue statistiche e le query, e decidere di conseguenza gli indici da creare per ottimizzare il sistema.
+
+\subsection{Indice clustered}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/16_DBMS_accesso fisico ai dati/images/clustered_bplustree.png}
+    \caption{Indice B\(^+\)-Tree clustered: le foglie contengono i dati.}
+    \label{fig:af_clustered_bplustree}
+\end{figure}
+
+In un indice \textbf{clustered} (Figura~\ref{fig:af_clustered_bplustree}):
+\begin{itemize}
+    \item la \textbf{tupla è contenuta nel nodo foglia}: se la tabella ha dieci attributi e l'indice è sulla matricola, nelle foglie c'è, per ogni matricola, l'intero record, e i record sono ordinati per matricola;
+    \item la posizione fisica delle tuple è vincolata a una data foglia; la posizione può cambiare quando una foglia piena viene suddivisa (split);
+    \item è detto anche \textbf{key sequenced};
+    \item è tipicamente usato per l'indicizzazione sulla \textbf{chiave primaria}.
+\end{itemize}
+
+In questo caso non c'è una tabella separata dall'indice: la tabella stessa è implementata su disco attraverso la struttura ad albero clustered, che permette una buona gestione dello spazio con dati ordinati.
+
+Poiché contiene i dati, su ogni tabella può esserci \textbf{un solo indice clustered}, mentre gli indici unclustered possono essere molti, su attributi diversi. Creare indici unclustered è molto frequente; creare un indice clustered è poco comune, perché si è molto vincolati nella scelta della chiave e spesso non è chiaro quale sarebbe la più efficace.
+
+\subsection{Indice unclustered}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/16_DBMS_accesso fisico ai dati/images/unclustered_bplustree.png}
+    \caption{Indice B\(^+\)-Tree unclustered: le foglie contengono puntatori (in rosso) ai dati, memorizzati separatamente.}
+    \label{fig:af_unclustered_bplustree}
+\end{figure}
+
+In un indice \textbf{unclustered} (Figura~\ref{fig:af_unclustered_bplustree}):
+\begin{itemize}
+    \item la foglia contiene \textbf{puntatori fisici} ai dati veri e propri;
+    \item la posizione delle tuple nel file è \textbf{del tutto libera};
+    \item è detto anche \textbf{indiretto};
+    \item è usato per gli \textbf{indici secondari}.
+\end{itemize}
+
+\subsection{Esempio: indice \texorpdfstring{B\(^+\)-Tree}{B+-Tree} unclustered}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{capitoli/16_DBMS_accesso fisico ai dati/images/example_unclustered_bplustree.png}
+    \caption{Indice B\(^+\)-Tree unclustered sull'attributo \texttt{Grade} della tabella \texttt{STUDENT}; sotto la linea tratteggiata, il file di dati della tabella.}
+    \label{fig:af_example_unclustered}
+\end{figure}
+
+Si consideri la tabella \texttt{STUDENT(\underline{StudentId}, Name, Grade)} con un indice unclustered su \texttt{Grade} (Figura~\ref{fig:af_example_unclustered}).
+
+\paragraph{Navigazione.} Il nodo radice contiene i valori 12 e 78:
+\begin{itemize}
+    \item se \(\texttt{Grade} < 12\) si segue il puntatore di sinistra;
+    \item se \(12 \le \texttt{Grade} \le 78\) si segue il puntatore centrale;
+    \item se \(\texttt{Grade} > 78\) si segue il puntatore di destra.
+\end{itemize}
+Il nodo intermedio successivo, con i valori 19 e 56, suddivide l'intervallo \(12 \le \texttt{Grade} \le 78\) in \(12 \le \texttt{Grade} < 19\), \(19 \le \texttt{Grade} \le 56\) e \(56 < \texttt{Grade} \le 78\); il nodo con i valori 33 e 44 suddivide a sua volta \(19 \le \texttt{Grade} \le 56\) in \(19 \le \texttt{Grade} < 33\), \(33 \le \texttt{Grade} \le 44\) e \(44 < \texttt{Grade} \le 56\). Si arriva così alle foglie.
+
+\paragraph{Foglie.} Ogni foglia contiene i valori della chiave (\texttt{Grade}) e, per ciascuno, il puntatore alla tupla corrispondente: il valore 19 compare nella tupla T1, 22 in T2, 30 in T3 e in T4, e così via. T1, T2, T3, \dots{} sono \textbf{indirizzi fisici} che puntano alle pagine in cui è memorizzata la tabella. Le foglie sono collegate tra loro in entrambe le direzioni. Nel file di dati, invece, le tuple sono disposte senza alcun ordine rispetto a \texttt{Grade}: la prima pagina, ad esempio, contiene T1 (19), T6 (34) e T10 (34). Per questo i puntatori dalle foglie al file di dati si incrociano.
+
+\begin{esempio}[Selezione con predicato di range]
+\label{es:af_select_star}
+\begin{lstlisting}[language=SQL]
+SELECT *
+FROM STUDENT
+WHERE Grade < 30;
+\end{lstlisting}
+Per prima cosa l'ottimizzatore si chiede quanti record soddisfano il predicato. Non conosce il valore esatto: consulta le \textbf{statistiche} nel dizionario dei dati, che indicano ad esempio che i record sono pochi (meno di 10). Si supponga che la tabella occupi 100 pagine. Le opzioni sono:
+\begin{enumerate}
+    \item \textbf{lettura sequenziale} della tabella: poiché i dati non sono ordinati per \texttt{Grade}, per rispondere bisogna leggere tutte le 100 pagine;
+    \item \textbf{accesso tramite l'indice}: si attraversa l'albero fino alle foglie, si leggono gli indirizzi fisici delle (poche) tuple che soddisfano il predicato e si caricano nel buffer solo le pagine che le contengono. L'indirizzo fisico contiene l'identificativo della pagina e l'offset al suo interno: nel buffer si carica tutta la pagina, ma poi la lettura è selettiva.
+\end{enumerate}
+Se accedendo tramite l'indice si caricano poche pagine, conviene la seconda soluzione. Poiché la query chiede tutti gli attributi (\texttt{SELECT *}), l'accesso alla tabella è comunque necessario: tramite l'identificativo della tupla la si legge per intero.
+\end{esempio}
+
+\begin{esempio}[Indice coprente]
+\label{es:af_count}
+\begin{lstlisting}[language=SQL]
+SELECT COUNT(*)
+FROM STUDENT
+WHERE Grade < 30;
+\end{lstlisting}
+\begin{enumerate}
+    \item Prima soluzione: si leggono tutte le 100 pagine della tabella, si applica il predicato di selezione e si contano le tuple che lo soddisfano.
+    \item Seconda soluzione: si accede tramite l'indice, attraversandolo fino alle foglie, che contengono i valori di \texttt{Grade} e gli indirizzi fisici. Per contare le tuple che soddisfano il predicato \textbf{non serve accedere alla tabella}: basta contare le voci nelle foglie.
+\end{enumerate}
+La query può quindi essere eseguita leggendo solo l'indice.
+\end{esempio}
+
+\begin{definizione}
+Un indice si dice \textbf{coprente} per una query quando la sola lettura dell'indice permette di rispondere all'interrogazione, senza accedere alla tabella.
+\end{definizione}
+
+\paragraph{Scansione delle foglie.} Essendo un B\(^+\)-Tree, le foglie sono collegate tra loro. Con un predicato come \(\texttt{Grade} < 34\) si inizia a leggere dalla prima foglia e poi, seguendo il puntatore, si passa alla foglia successiva: l'albero viene attraversato \textbf{una volta sola} e poi si scandiscono direttamente le foglie.
+
+\subsection{Esempio: indice \texorpdfstring{B\(^+\)-Tree}{B+-Tree} clustered}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{capitoli/16_DBMS_accesso fisico ai dati/images/example_clustered_bplustree.png}
+    \caption{Indice B\(^+\)-Tree clustered sull'attributo \texttt{Grade} della tabella \texttt{STUDENT}: le foglie sono il file di dati della tabella.}
+    \label{fig:af_example_clustered}
+\end{figure}
+
+Sullo stesso esempio, con un indice \textbf{clustered} su \texttt{Grade} (Figura~\ref{fig:af_example_clustered}), la navigazione nei nodi intermedi è identica, ma nelle foglie non ci sono più solo il valore della chiave e il puntatore: c'è l'\textbf{intero record}. Le foglie contengono T1 con valore 19, T2 con 22, T3 con 30 e così via: tutte le tuple, ordinate rispetto alla chiave dell'indice. Le foglie costituiscono esse stesse il file di dati della tabella.
+
+Se dopo aver letto questa struttura bisogna eseguire una \texttt{GROUP BY} sulla chiave dell'indice, i dati letti sono già ordinati e il raggruppamento costa meno: si parla di \textbf{group by senza ordinamento} (\textit{no sort}), perché l'ordinamento è già garantito dall'organizzazione dei dati su disco.
+
+\subsection{Vantaggi e svantaggi}
+\textbf{Vantaggi}:
+\begin{itemize}
+    \item molto efficiente per le \textbf{query con predicati di range}: si accede alla prima foglia che soddisfa il predicato (ad esempio, per un range tra 19 e 45, alla foglia con il primo valore \(\ge 19\)) e si leggono di seguito tutte le foglie necessarie;
+    \item adatto alla \textbf{scansione sequenziale nell'ordine della chiave}: questo vale sempre per gli indici clustered, mentre non è garantito negli altri casi. In un indice unclustered le foglie sono ordinate, ma le tuple a cui puntano sono sparse nel file di dati (Figura~\ref{fig:af_example_unclustered}).
+\end{itemize}
+
+\textbf{Svantaggi}:
+\begin{itemize}
+    \item gli \textbf{inserimenti} possono richiedere lo \textbf{split di una foglia}, ed eventualmente anche di nodi intermedi, per ribilanciare la struttura: è un'operazione computazionalmente onerosa;
+    \item le \textbf{cancellazioni} possono lasciare spazio inoccupato nelle foglie e richiedere l'\textbf{unione di nodi poco popolati} e il \textbf{ribilanciamento}.
+\end{itemize}
+
+Un \textbf{aggiornamento} del valore della chiave equivale a una cancellazione seguita da un reinserimento: poiché i dati sono ordinati, il valore va tolto da una posizione e inserito in un'altra. Ad esempio, se per errore era stato inserito il valore 33 al posto di 52, nella foglia si cancella la voce con 33 (lasciando uno spazio vuoto) e si inserisce in un'altra foglia la voce con 52 e il relativo puntatore; se quella foglia è piena, si genera uno split. Un aggiornamento può quindi produrre entrambe le inefficienze. In generale il ribilanciamento \textbf{non si esegue per la singola tupla}: si aspetta che, dopo molte operazioni di scrittura, la struttura sia diventata sufficientemente poco efficiente prima di lanciarlo.
+
+\begin{esempio}[Group by con indice unclustered coprente]
+\label{es:af_group_by}
+Sulla tabella \texttt{STUDENT(StudentId, Name, Grade)} con l'indice unclustered su \texttt{Grade} di Figura~\ref{fig:af_example_unclustered}, si consideri
+\begin{lstlisting}[language=SQL]
+SELECT Grade, COUNT(*)
+FROM STUDENT
+GROUP BY Grade;
+\end{lstlisting}
+Per eseguirla con il metodo di group by basato sull'ordinamento (ne esiste anche uno che non lo richiede) bisogna leggere i dati, ordinarli per \texttt{Grade}, raggrupparli e, per ogni gruppo, contare le tuple.
+\begin{enumerate}
+    \item \textbf{Senza indice}: si legge tutta la tabella (100 pagine), si ordinano i dati per \texttt{Grade}, si forma un gruppo per ogni valore e si conta.
+    \item \textbf{Con l'indice}: non c'è un predicato su \texttt{Grade}, perché bisogna considerare tutte le tuple; basta però attraversare l'albero fino alla prima foglia (quella con 19) e poi leggere tutte le foglie seguendo i collegamenti. Alla query servono solo \texttt{Grade} e il conteggio, e le foglie contengono già i valori ordinati: mentre si leggono si genera il risultato (19: 1 tupla; 22: 1; 30: 2; 33: 1; 34: 3; 40: 1; 50: 1).
+\end{enumerate}
+Con la seconda soluzione non si legge la tabella e non si esegue l'ordinamento: l'indice è \textbf{coprente} per la query, e usarlo è molto più efficiente che leggere le 100 pagine che contengono i dati di tutti gli studenti. È esattamente il caso della lettura sequenziale nell'ordine della chiave: le foglie, già ordinate, permettono di leggere i dati in ordine senza ordinarli.
+\end{esempio}
+
+\section{Strutture hash}
+Una \textbf{struttura hash} garantisce un accesso \textbf{diretto ed efficiente} ai dati in base al valore di un campo chiave; la chiave hash può comprendere uno o più attributi.
+
+Si supponga che la struttura hash abbia \(B\) blocchi. La \textbf{funzione hash} \(H\) viene applicata al valore del campo chiave di un record e restituisce un valore
+\[
+H(\text{chiave}) \in \{0, 1, \dots, B-1\},
+\]
+che definisce la posizione del record, cioè il blocco in cui va inserito. In altre parole, dato un insieme di blocchi in cui memorizzare i dati, la funzione hash suddivide (clusterizza) i record tra i blocchi. I blocchi \textbf{non dovrebbero mai essere riempiti completamente}, in modo da lasciare spazio all'inserimento di nuovi dati.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/16_DBMS_accesso fisico ai dati/images/hash_index_example.png}
+    \caption{Struttura hash sulla chiave \texttt{StudentId}: le tuple T1 e T4 finiscono entrambe nel blocco 1.}
+    \label{fig:af_hash_example}
+\end{figure}
+
+\begin{esempio}[Struttura hash]
+Nella tabella \texttt{STUDENT(\underline{StudentId}, Name, Grade)} con struttura hash su \texttt{StudentId} (Figura~\ref{fig:af_hash_example}), alla tupla T1, con \(\texttt{StudentId} = 50\), si applica la funzione hash: \(H(50) = 1\), quindi T1 viene memorizzata nel blocco 1. Alla tupla T4, con \(\texttt{StudentId} = 75\), si applica la stessa funzione: \(H(75) = 1\), quindi anche T4 finisce nel blocco 1. I blocchi 0, 1 e 2 costituiscono il file di dati della tabella.
+\end{esempio}
+
+\textbf{Vantaggi}:
+\begin{itemize}
+    \item molto efficiente per le query con \textbf{predicato di uguaglianza} sulla chiave: basta applicare la funzione hash al valore cercato per sapere in quale blocco si trova;
+    \item non è richiesto alcun \textbf{ordinamento dei blocchi} su disco, perché è la funzione hash a determinare la suddivisione.
+\end{itemize}
+
+\textbf{Svantaggi}:
+\begin{itemize}
+    \item inefficiente per le \textbf{query di range};
+    \item possono verificarsi \textbf{collisioni}: più tuple vengono assegnate allo stesso blocco (come T1 e T4 nell'esempio), che a un certo punto potrebbe dover essere suddiviso.
+\end{itemize}
+
+\subsection{Indice hash unclustered}
+L'\textbf{indice hash unclustered} garantisce anch'esso un accesso diretto ed efficiente ai dati in base al valore di un campo chiave, in modo simile alla struttura hash. La differenza è che:
+\begin{itemize}
+    \item i blocchi contengono \textbf{puntatori ai dati}, cioè il valore della chiave più il puntatore;
+    \item i dati veri e propri sono memorizzati in una \textbf{struttura separata};
+    \item la posizione delle tuple \textbf{non è vincolata a un blocco}, a differenza della struttura hash.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/16_DBMS_accesso fisico ai dati/images/unclustered_hash_index_example.png}
+    \caption{Indice hash unclustered su \texttt{Grade}: il blocco 1 dell'indice contiene le coppie valore--puntatore, che puntano al file di dati della tabella.}
+    \label{fig:af_unclustered_hash}
+\end{figure}
+
+\begin{esempio}[Indice hash unclustered]
+Sulla tabella \texttt{STUDENT(\underline{StudentId}, Name, Grade)} si costruisce un indice hash unclustered su \texttt{Grade} (Figura~\ref{fig:af_unclustered_hash}). Per la tupla T1, con \(\texttt{Grade} = 30\), si ha \(H(30) = 1\); per la tupla T2, con \(\texttt{Grade} = 40\), si ha \(H(40) = 1\). Nel blocco 1 dell'indice vengono quindi memorizzate le voci \(30 \rightarrow \text{T1}\) e \(40 \rightarrow \text{T2}\), mentre le tuple T1 e T2 si trovano nel file di dati della tabella, in pagine separate dai blocchi dell'indice.
+\end{esempio}
+
+\section{Indice bitmap}
+L'\textbf{indice bitmap} garantisce un accesso diretto ed efficiente ai dati in base al valore di un campo chiave ed è basato su una \textbf{matrice di bit}.
+\begin{itemize}
+    \item La matrice fa riferimento alle righe dei dati tramite i \textbf{RID} (\textit{Row IDentifiers}).
+    \item I dati veri e propri sono memorizzati in una struttura separata.
+    \item La posizione delle tuple non è vincolata.
+\end{itemize}
+
+La matrice di bit ha:
+\begin{itemize}
+    \item \textbf{una colonna per ogni valore distinto} dell'attributo indicizzato;
+    \item \textbf{una riga per ogni tupla}.
+\end{itemize}
+La posizione \((i, j)\) della matrice vale
+\[
+M_{ij} =
+\begin{cases}
+1 & \text{se la tupla } i \text{ assume il valore } j,\\
+0 & \text{altrimenti.}
+\end{cases}
+\]
+Un esempio generico è riportato in Tabella~\ref{tab:af_bitmap_generica}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ccccc}
+        \toprule
+        RID & Val\(_1\) & Val\(_2\) & \dots & Val\(_n\) \\
+        \midrule
+        1 & 0 & 0 & \dots & 1 \\
+        2 & 0 & 0 & \dots & 0 \\
+        3 & 0 & 0 & \dots & 1 \\
+        4 & 1 & 0 & \dots & 0 \\
+        5 & 0 & 1 & \dots & 0 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Struttura generica della matrice di un indice bitmap.}
+    \label{tab:af_bitmap_generica}
+\end{table}
+
+Ad esempio, se nella base di dati gli studenti provengono da sole quattro regioni, l'attributo regione è categorico con quattro valori e l'indice bitmap è una matrice con quattro colonne (Regione 1, \dots, Regione 4). Lo studente del record 1, che proviene dalla regione 1, ha la riga \(1\,0\,0\,0\); lo studente del record 2, che proviene dalla regione 4, ha la riga \(0\,0\,0\,1\).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/16_DBMS_accesso fisico ai dati/images/bitmap_index_example.png}
+    \caption{Indice bitmap sull'attributo \texttt{Job} della tabella \texttt{EMPLOYEE}: dalla colonna \texttt{Prog.} si ricavano le tuple T2 e T4 del file di dati.}
+    \label{fig:af_bitmap_example}
+\end{figure}
+
+\begin{esempio}[Indice bitmap]
+Si consideri la tabella \texttt{EMPLOYEE(\underline{EmployeeId}, Name, Job)}, in cui il dominio dell'attributo \texttt{Job} è \{Engineer, Consultant, Manager, Programmer, Secretary, Accountant\} (Figura~\ref{fig:af_bitmap_example}). L'indice bitmap su \texttt{Job} ha sei colonne, una per valore, e una riga per ogni tupla: la tupla 1 è un Manager, la 2 un Programmer, la 3 una Secretary, la 4 un Programmer, la 5 un Engineer.
+
+Per trovare i programmatori si prende la colonna \texttt{Prog.}, cioè il vettore \(0\,1\,0\,1\,0\): i bit a 1 indicano subito i RID delle tuple che soddisfano il predicato, cioè le tuple 2 e 4. I RID sono i puntatori ai blocchi fisici in cui è memorizzata la tabella: da essi si accede alle tuple T2 e T4 del file di dati.
+\end{esempio}
+
+\paragraph{Perché è efficace.} Con un predicato come \(\texttt{Regione} = \text{Regione 4}\) si prende il vettore della colonna corrispondente e si considerano solo i bit a 1: si ottengono immediatamente i RID delle tuple che soddisfano il predicato. Il caso più vantaggioso è però quello di una \textbf{congiunzione di predicati semplici}, ad esempio \(\texttt{Genere} = \text{maschile} \wedge \texttt{Regione} = \text{Regione 4}\): se esistono due indici bitmap, dal primo si prende il vettore di ``maschile'', dal secondo quello di ``Regione 4'', e con un \textbf{AND bit a bit} si ottengono subito i RID delle tuple che soddisfano entrambi i predicati. Analogamente, l'OR si risolve con un OR bit a bit.
+
+\paragraph{Uso nei data warehouse.} Questa situazione è tipica dei sistemi di data warehousing: i dati sono tanti, molti attributi delle dimensioni di analisi sono categorici e i predicati sono spesso congiunzioni di predicati semplici (ad esempio regione uguale a una certa regione, anno uguale al 2005 e categoria uguale a un certo valore). Avendo un indice bitmap per ciascuno degli attributi di interesse, da ogni indice si estrae un vettore e si combinano immediatamente i vettori.
+
+Questo vale se gli attributi si trovano nella stessa tabella. Se invece si trovano in tabelle diverse, esiste un'evoluzione dell'indice bitmap che serve a \textbf{precalcolare il join}: una matrice che precalcola il join tra la tabella dei fatti e una tabella dimensionale, da cui si estraggono i RID che si combinano facilmente con il vettore che applica il predicato. L'approccio più usato è il \textbf{bitmap join index}, che unisce l'indice di join e gli indici bitmap: le operazioni complesse che richiedono join su grandi volumi di dati vengono precalcolate con una struttura efficiente e le query diventano molto più veloci.
+
+\paragraph{Vantaggi.}
+\begin{itemize}
+    \item Molto efficiente per le \textbf{espressioni booleane di predicati}, che si riducono a operazioni sui bit delle bitmap (AND e OR, i due operatori principali usati nella clausola \texttt{WHERE}).
+    \item Adatto ad attributi con \textbf{cardinalità del dominio limitata}.
+\end{itemize}
+
+\paragraph{Svantaggi.}
+\begin{itemize}
+    \item Non si usa per gli \textbf{attributi continui}, perché c'è una colonna per ogni valore.
+    \item Lo \textbf{spazio richiesto cresce in modo significativo} con la cardinalità del dominio: un attributo con mille valori distinti genererebbe una matrice con mille colonne, e in quel caso l'indice bitmap non è la soluzione migliore.
+\end{itemize}
+
+\section*{Problemi da verificare}
+\begin{itemize}
+    \item \textbf{Struttura hash (slide 34).} Nella spiegazione orale l'esempio della struttura hash su \texttt{StudentId} viene descritto come unclustered, con blocchi che contengono il valore della chiave e il puntatore alla tabella. La figura però mostra le tuple T1 e T4 memorizzate direttamente nel blocco 1, indicato come file di dati della tabella, e la slide 36 presenta l'indice hash unclustered come \emph{diverso} dalla struttura hash proprio perché i blocchi contengono puntatori. Nel capitolo si è seguita la versione delle slide (struttura hash = tuple nei blocchi; indice hash unclustered = puntatori nei blocchi).
+\end{itemize}

@@ -1,1 +1,869 @@
 \chapter{Data Mining: Clustering}
+
+\section{Introduzione alla Cluster Analysis}
+
+La \textbf{cluster analysis} raccoglie una famiglia di algoritmi di tipo \textit{unsupervised} (non supervisionati). Questo significa che l'analisi può essere eseguita direttamente sui dati, senza disporre di alcuna informazione a priori come l'etichetta di classe che era invece indispensabile negli algoritmi di classificazione. Per questo motivo il clustering è anche una \textbf{tecnica esplorativa}: può essere usato per comprendere il contenuto di un dataset che non si conosce ancora. Da questo punto di vista appartiene alla stessa famiglia del \textit{pattern mining} (estrazione delle regole di associazione), che anch'esso si applica direttamente ai dati.
+
+\begin{definizione}[Cluster analysis]
+La cluster analysis ha l'obiettivo di trovare gruppi di oggetti tali che gli oggetti appartenenti allo stesso gruppo siano simili (o correlati) tra loro e diversi (o non correlati) dagli oggetti appartenenti agli altri gruppi.
+\end{definizione}
+
+Si parla di \textbf{partizionamento} perché partizionare significa suddividere un dataset in sottogruppi. I sottogruppi vengono definiti a partire dalle caratteristiche dei dati stessi. Ad esempio, avendo un dataset che descrive gli studenti di un corso (voto di laurea triennale, regione di provenienza, corso di laurea triennale, numero di crediti a cui si è iscritti), si potrebbero raggruppare gli studenti sulla base di queste caratteristiche.
+
+\begin{osservazione}
+Il clustering \textbf{non è una segmentazione}. La segmentazione prevede criteri definiti a priori da una persona (ad esempio: ``divido gli studenti in base al voto di laurea triennale''). Nella cluster analysis, invece, il partizionamento è guidato esclusivamente dalle caratteristiche dei dati che descrivono il fenomeno.
+\end{osservazione}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/12_Data mining_clustering/images/cluster_analysis.png}
+    \caption{Obiettivo del clustering: minimizzare le distanze intra-cluster e massimizzare le distanze inter-cluster.}
+    \label{fig:cluster_analysis}
+\end{figure}
+
+Come mostra la Figura~\ref{fig:cluster_analysis}, l'obiettivo si esprime in termini di distanze:
+\begin{itemize}
+    \item la \textbf{distanza intra-cluster} (tra oggetti dello stesso gruppo) deve essere \textbf{minimizzata}: più è piccola, maggiore è la similarità tra gli oggetti, e quindi i gruppi generati sono omogenei;
+    \item la \textbf{distanza inter-cluster} (tra oggetti di gruppi diversi) deve essere \textbf{massimizzata}: più è grande, maggiore è la separazione tra i gruppi e più robusto è il partizionamento.
+\end{itemize}
+
+\subsection{Pre-processing necessario}
+Poiché il partizionamento si basa sul concetto di similarità/distanza, prima di eseguire qualunque algoritmo di clustering sono sempre necessari due passi, validi per \textbf{tutti} gli algoritmi:
+\begin{enumerate}
+    \item \textbf{Normalizzare i dati.} Se si vogliono raggruppare persone in base a età e altezza, le due variabili hanno domini diversi: calcolando la distanza sui valori originali, la variabile con il dominio più ampio impatterebbe molto di più sulla metrica. Normalizzando (ad esempio in \([0,1]\) o \([-1,1]\), a seconda della tecnica di normalizzazione scelta) si riportano tutte le variabili su una scala comune, così che il contributo di ciascuna alla distanza non dipenda dal suo dominio. La discretizzazione, che trasforma una variabile continua in valori discreti (ad esempio fasce d'età), non risolve questo problema: per il calcolo delle distanze il passo necessario è la normalizzazione.
+    \item \textbf{Scegliere la metrica di distanza o similarità} da calcolare sui dati. Si possono usare le metriche di base, ma per dataset articolati si può anche definire una nuova metrica che combina più metriche, eventualmente con pesi diversi.
+\end{enumerate}
+
+\subsection{Applicazioni}
+\begin{itemize}
+    \item \textbf{Understanding (analisi esplorativa).} È l'analisi che si fa all'inizio per conoscere meglio i dati. Ad esempio, dovendo capire il contenuto di una collezione di 2000 documenti, leggerli tutti richiederebbe moltissimo tempo. Si può invece raggrupparli per contenuto ed estrarre un paio di documenti da ogni gruppo: se i gruppi sono omogenei, quei documenti sono rappresentativi del proprio gruppo. Altri esempi: raggruppare documenti correlati per la navigazione, geni e proteine con funzionalità simili, titoli azionari con fluttuazioni di prezzo simili.
+    \item \textbf{Summarization (sintesi).} Serve a ridurre la dimensione di grandi dataset. Riprendendo l'esempio: si raggruppano i 2000 documenti in 8 gruppi e da ognuno se ne estraggono 3; se il clustering è robusto (gruppi coesi e ben separati), i 24 documenti ottenuti sono una sintesi del dataset originale. Un esempio è il clustering delle precipitazioni in Australia, in cui le zone con precipitazioni simili vengono raggruppate in pochi gruppi (Figura~\ref{fig:cluster_applications}).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/12_Data mining_clustering/images/cluster_applications.png}
+    \caption{Applicazioni del clustering. Understanding: titoli azionari raggruppati in base all'andamento dei prezzi; i cluster trovati corrispondono a gruppi industriali (Technology1-DOWN, Technology2-DOWN, Financial-DOWN, Oil-UP). Summarization: clustering delle precipitazioni in Australia.}
+    \label{fig:cluster_applications}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Stratificazione.} Nella \textit{stratified k-fold cross-validation} il dataset va diviso in \(k\) sottogruppi mantenendo in ognuno la distribuzione dell'etichetta di classe. In un dataset molto variegato si potrebbe usare una tecnica di clustering per definire sottogruppi omogenei, anche se è più difficile perché bisogna garantire il bilanciamento sia rispetto alle classi sia in termini numerici.
+\end{itemize}
+
+\subsection{L'ambiguità della nozione di cluster}
+Il problema principale di questa famiglia di tecniche è la \textbf{validazione}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/12_Data mining_clustering/images/ambiguous_clusters.png}
+    \caption{Lo stesso insieme di punti può essere raggruppato in due, quattro o sei cluster.}
+    \label{fig:ambiguous_clusters}
+\end{figure}
+
+Lo stesso dataset di 20 punti (Figura~\ref{fig:ambiguous_clusters}) può essere raggruppato in due, quattro o sei gruppi. Qual è il partizionamento migliore? \textbf{Dipende}: dall'obiettivo dell'analisi e dalle caratteristiche dei dati. Nella classificazione la validazione è relativamente semplice (matrice di confusione, recall, precisione, ecc.); nel clustering, invece, esistono metriche oggettive, ma la loro oggettività è meno robusta, perché i gruppi non servono in quanto tali, ma per un determinato obiettivo. I gruppi devono quindi avere anche una \textbf{coerenza semantica} ed essere utili per l'applicazione: le metriche oggettive vanno sempre arricchite con un'analisi \textbf{qualitativa}.
+
+\section{Tipi di clustering}
+Con il termine \textbf{clustering} si intende un \textbf{insieme di cluster}. La distinzione fondamentale è tra clustering partizionale e gerarchico.
+
+\begin{definizione}[Clustering partizionale]
+Suddivide gli oggetti in sottoinsiemi (cluster) non sovrapposti, in modo che ogni oggetto appartenga a \textbf{esattamente un} sottoinsieme.
+\end{definizione}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{capitoli/12_Data mining_clustering/images/partitional_clustering.png}
+    \caption{Punti originali e un loro clustering partizionale.}
+    \label{fig:partitional_clustering}
+\end{figure}
+
+\begin{definizione}[Clustering gerarchico]
+Produce un insieme di cluster \textbf{nidificati}, organizzati come un albero gerarchico.
+\end{definizione}
+
+Nel clustering gerarchico lo stesso oggetto fa parte di più gruppi nidificati, perché la soluzione restituita dall'algoritmo non è un unico partizionamento ma un \textbf{insieme di partizionamenti}. Ad esempio, con quattro punti (Figura~\ref{fig:hierarchical_dendrograms}) si raggruppano prima \(p2\) e \(p3\), poi si aggiunge \(p4\) e infine \(p1\). Questa rappresentazione nidificata contiene quattro partizionamenti diversi: quello in cui ogni punto forma un cluster a sé (\textit{singleton cluster}, alla base del dendrogramma), quello in cui tutti i punti stanno in un unico gruppo (la radice) e le soluzioni intermedie con due o tre gruppi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/12_Data mining_clustering/images/hierarchical_dendrograms.png}
+    \caption{Clustering gerarchico tradizionale (in alto) e non tradizionale (in basso), con i rispettivi dendrogrammi.}
+    \label{fig:hierarchical_dendrograms}
+\end{figure}
+
+Il \textbf{dendrogramma} rappresenta quindi un insieme di partizionamenti, e l'utente sceglie \textbf{dove tagliarlo} per ottenerne uno. Tagliando a diverse altezze si ottengono quattro, tre, due o un solo gruppo. Il taglio si decide sulla base della \textbf{distanza massima} che si vuole imporre tra punti appartenenti allo stesso gruppo: tagliare più in basso significa chiedere cluster più coesi, tagliare più in alto rilassa il vincolo e produce cluster meno coesi. C'è un trade-off: più in basso si taglia, maggiore è il numero di cluster (potenzialmente poco significativi); più in alto si taglia, minore è il numero di cluster ma meno robusto sarà il risultato.
+
+Confronto operativo tra i due approcci:
+\begin{itemize}
+    \item \textbf{gerarchico}: con un unico run si ottengono \(n\) soluzioni, ma poi bisogna decidere dove effettuare il taglio;
+    \item \textbf{partizionale}: ogni run restituisce un solo partizionamento; per avere alternative si eseguono run diversi cambiando i parametri di input, alla ricerca del setting migliore.
+\end{itemize}
+
+Il dendrogramma \textbf{tradizionale} aggrega un solo gruppo per volta (le aggregazioni avvengono a due a due, ciascuna a un'altezza diversa). In quello \textbf{non tradizionale} si possono formare due gruppi alla stessa altezza; in questo caso alcune soluzioni non sono ottenibili (nell'esempio, tagliando si ottengono quattro o due gruppi, ma non tre). Il tipo di dendrogramma non è pilotabile dall'utente: dipende da come sono organizzati i dati e lo si osserva dopo aver eseguito l'algoritmo.
+
+\subsection{Altre distinzioni tra insiemi di cluster}
+\begin{itemize}
+    \item \textbf{Esclusivo vs non esclusivo}: nel clustering esclusivo un punto appartiene a un solo gruppo; in quello non esclusivo un punto può appartenere a più cluster.
+    \item \textbf{Fuzzy vs non fuzzy}: nel clustering fuzzy ogni punto appartiene a \textit{tutti} i cluster con un peso compreso tra 0 e 1, e la somma dei pesi deve essere 1. Il clustering probabilistico ha caratteristiche simili.
+    \item \textbf{Parziale vs completo}: il clustering è \textbf{completo} quando a ogni punto viene assegnata l'etichetta di un gruppo. Un algoritmo \textbf{parziale} è invece in grado di identificare alcuni punti come rumorosi e di non considerarli nel clustering (li mette in un ``cluster'' a sé che equivale al rumore). Essere parziale non è un difetto, anzi: significa che l'algoritmo identifica in modo nativo gli oggetti che deviano dalla distribuzione.
+    \item \textbf{Eterogeneo vs omogeneo}: il partizionamento può essere caratterizzato rispetto a
+    \begin{itemize}
+        \item \textit{cardinalità}: omogeneo se i gruppi hanno mediamente lo stesso numero di oggetti, eterogeneo se ci sono gruppi grandi e gruppi piccoli;
+        \item \textit{forma}: omogeneo se i cluster hanno mediamente la stessa forma (molti algoritmi prediligono forme globulari), eterogeneo se si trovano forme diverse (ad esempio cluster contigui o basati sulla densità);
+        \item \textit{densità} (numero di punti in un'area data): omogeneo se in tutti i gruppi si ha una distribuzione simile (es.\ 10 punti in un raggio unitario), disomogeneo se in un cluster ci sono 10 punti per unità e in un altro 5.
+    \end{itemize}
+\end{itemize}
+
+\begin{osservazione}
+Parlare di \textit{forma} di un cluster presuppone di poterlo rappresentare in uno spazio. Con due o tre dimensioni non c'è problema, ma con un dataset a 15 dimensioni si ricorre a una tecnica di pre-processing di riduzione della dimensionalità, ad esempio la SVD: si estraggono le prime tre dimensioni principali e si plotta il dataset in uno spazio tridimensionale. Si rappresenta solo una porzione dell'informazione, ma tendenzialmente la più rappresentativa. Nulla vieta di applicare la SVD come trasformazione e di effettuare il clustering direttamente sulle dimensioni selezionate.
+\end{osservazione}
+
+\subsection{Tipi di cluster}
+\begin{itemize}
+    \item \textbf{Well-separated (ben separati)}: un cluster è un insieme di punti tali che ogni punto del cluster è più vicino (o più simile) a \textit{ogni} altro punto del cluster che a qualunque punto esterno. Si trovano cluster coesi al loro interno e ben separati tra loro.
+    \item \textbf{Center-based (basati sul centro)}: un oggetto è più vicino al ``centro'' del proprio cluster che al centro di qualunque altro cluster. Il centro è spesso un \textbf{centroide}, cioè la media dei punti del cluster calcolata per ogni dimensione (che può non coincidere con alcun oggetto della base dati), oppure un \textbf{medoide}, cioè l'oggetto più rappresentativo del cluster, ossia l'oggetto della base dati più vicino al centroide.
+    \item \textbf{Contiguity-based (contigui, \textit{nearest neighbor} o transitivi)}: un punto del cluster è più vicino a uno o più altri punti del cluster che a qualunque punto esterno. Sono insiemi di punti che seguono una certa traiettoria, collegati da un concetto di prossimità, e possono avere forme e dimensioni diverse.
+    \item \textbf{Density-based (basati sulla densità)}: un cluster è una regione densa di punti, separata da regioni a bassa densità da altre regioni ad alta densità. La densità è definita come numero minimo di punti presenti in un determinato spazio. Si usano quando i cluster sono irregolari o intrecciati e in presenza di rumore e outlier; possono essere contigui e avere forme diverse.
+    \item \textbf{Conceptual (concettuali o a proprietà condivisa)}: cluster che condividono una proprietà comune o rappresentano un concetto, descritto da una funzione (ad esempio due cerchi sovrapposti).
+    \item \textbf{Descritti da una funzione obiettivo.}
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/12_Data mining_clustering/images/cluster_types.png}
+    \caption{Tipi di cluster: ben separati, center-based, contigui, density-based e concettuali (due cerchi sovrapposti).}
+    \label{fig:cluster_types}
+\end{figure}
+
+Nel corso si studiano tre famiglie di algoritmi:
+\begin{enumerate}
+    \item il \textbf{K-means} e le sue varianti;
+    \item il \textbf{clustering gerarchico};
+    \item il \textbf{clustering basato sulla densità} (DBSCAN).
+\end{enumerate}
+
+\section{K-means}
+Il K-means è l'algoritmo di clustering più utilizzato: nonostante la sua semplicità è impiegato in tantissimi contesti. Spesso la sua soluzione non è quella ottimale, ma il data scientist deve risolvere problemi, e spesso non serve la soluzione perfetta bensì una soluzione efficace.
+
+Caratteristiche:
+\begin{itemize}
+    \item è un approccio \textbf{partizionale}: ogni oggetto appartiene a un solo cluster;
+    \item ogni cluster è associato a un \textbf{centroide} (punto medio). Esiste anche la variante \textbf{K-medoids}, che usa il medoide al posto del centroide; ingenuamente si potrebbe pensare che le soluzioni non cambino molto, ma cercare l'oggetto rappresentativo all'interno della base dati può portare a gruppi con diverse differenze;
+    \item ogni punto viene assegnato al cluster il cui centroide è il più vicino;
+    \item il numero di cluster \(K\) è un parametro di input che va specificato dall'utente, e non sempre la sua scelta è immediata;
+    \item l'algoritmo di base è molto semplice.
+\end{itemize}
+
+\begin{lstlisting}[language={}, numbers=left, caption={Algoritmo K-means di base.}]
+Seleziona K punti come centroidi iniziali
+repeat
+    Forma K cluster assegnando ogni punto al centroide piu' vicino
+    Ricalcola il centroide di ciascun cluster
+until i centroidi non cambiano
+\end{lstlisting}
+
+Funzionamento passo per passo: supponiamo una base dati di 20 punti e \(K=3\).
+\begin{enumerate}
+    \item Si scelgono 3 centroidi iniziali in modo \textbf{random}.
+    \item Per ogni punto si calcolano le 3 distanze dai centroidi e lo si assegna al cluster con il centroide più vicino.
+    \item Dopo la prima assegnazione il centroide scelto a caso non è più rappresentativo del gruppo, perché ad esso si sono aggregati altri punti: va quindi \textbf{ricalcolato}.
+    \item Si ripetono i passi di assegnazione e ricalcolo finché i centroidi non cambiano più, cioè finché si è raggiunta una convergenza (locale).
+\end{enumerate}
+Se un punto ha la stessa distanza da due centroidi (può capitare, ad esempio con dati dalle caratteristiche affini), lo si assegna con una regola predefinita, tendenzialmente a caso.
+
+\subsection{Dettagli}
+\begin{itemize}
+    \item I centroidi iniziali sono spesso scelti in modo casuale, quindi \textbf{i cluster prodotti variano da un'esecuzione all'altra}.
+    \item Il centroide è (tipicamente) la media dei punti del cluster.
+    \item La ``vicinanza'' si misura con la distanza euclidea, la cosine similarity, la correlazione, ecc.
+    \item Con le misure di similarità comuni il K-means converge, e la maggior parte della convergenza avviene nelle prime iterazioni. Per questo la condizione di arresto viene spesso rilassata in ``finché relativamente pochi punti cambiano cluster'' (ad esempio finché i centroidi cambiano per meno dell'\(x\%\)).
+    \item La complessità è \(O(n \cdot K \cdot I \cdot d)\), dove \(n\) è il numero di punti, \(K\) il numero di cluster, \(I\) il numero di iterazioni e \(d\) il numero di attributi.
+\end{itemize}
+
+\subsection{Importanza dei centroidi iniziali}
+Eseguendo il K-means con lo stesso valore di \(K\) si possono ottenere soluzioni diverse, perché la soluzione dipende dall'insieme dei centroidi iniziali.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/12_Data mining_clustering/images/kmeans_two_clusterings.png}
+    \caption{Dagli stessi punti originali il K-means può produrre un clustering ottimale o uno sub-ottimale.}
+    \label{fig:kmeans_two_clusterings}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/12_Data mining_clustering/images/kmeans_initial_centroids_1.png}
+    \caption{Iterazioni del K-means (\(K=3\)) con una scelta di centroidi iniziali che porta alla soluzione ottimale.}
+    \label{fig:kmeans_init1}
+\end{figure}
+
+Nella Figura~\ref{fig:kmeans_init1} si parte da dati bidimensionali \((x,y)\): i tre centroidi sono le crocette; alla prima iterazione ogni punto viene colorato in base al centroide più vicino, poi i centroidi vengono aggiornati e il procedimento si ripete (qui per 6 iterazioni) fino a trovare tre gruppi. Con un'inizializzazione diversa (Figura~\ref{fig:kmeans_init2}) si ottengono tre gruppi differenti.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/12_Data mining_clustering/images/kmeans_initial_centroids_2.png}
+    \caption{Iterazioni del K-means con una diversa inizializzazione: la soluzione finale è sub-ottimale.}
+    \label{fig:kmeans_init2}
+\end{figure}
+
+Di conseguenza, il K-means con un dato valore di \(K\) \textbf{non può essere eseguito una sola volta}. Gli algoritmi di K-means hanno un secondo parametro che indica il \textbf{numero di iterazioni} (cioè di riesecuzioni con centroidi iniziali diversi): si ottengono \(n\) soluzioni e si sceglie quella ottimale tra esse. Nelle librerie di machine learning il K-means ha quindi almeno tre parametri: \(K\), il numero di esecuzioni per lo stesso \(K\) e la misura di distanza. La soluzione restituita è quella con l'SSE più basso tra le \(n\) calcolate.
+
+\subsection{Valutazione: Sum of Squared Error (SSE)}
+La misura più comune per scegliere automaticamente la soluzione migliore è la \textbf{somma degli errori quadratici} (SSE): per ogni punto l'errore è la distanza dal centroide del proprio cluster; si elevano al quadrato questi errori e li si somma.
+\begin{equation}
+SSE = \sum_{i=1}^{K} \sum_{x \in C_i} dist^2(m_i, x)
+\end{equation}
+dove \(x\) è un punto del cluster \(C_i\) e \(m_i\) è il punto rappresentativo del cluster \(C_i\) (si può dimostrare che \(m_i\) corrisponde al centro, cioè alla media, del cluster). La sommatoria interna somma le distanze al quadrato tra i punti di un cluster e il suo centroide; quella esterna ripete il calcolo per tutti i cluster.
+
+\begin{itemize}
+    \item Più il partizionamento è coeso e ben separato, più basso è l'SSE. Date due soluzioni, si sceglie quella con l'errore minore: nell'esempio delle Figure~\ref{fig:kmeans_init1} e~\ref{fig:kmeans_init2}, la prima soluzione ha un SSE più piccolo della seconda e va quindi preferita.
+    \item Un modo facile per ridurre l'SSE è aumentare \(K\); tuttavia un buon clustering con \(K\) più piccolo può avere un SSE più basso di un cattivo clustering con \(K\) più alto.
+\end{itemize}
+
+\begin{osservazione}
+L'SSE di un singolo cluster dipende dal numero di punti che contiene: un cluster con 20 punti tende ad avere un SSE complessivo maggiore di uno con 5 punti, anche se i 20 punti fossero tutti vicini al centroide. Per confrontare l'SSE di cluster diversi conviene quindi usare un \textbf{SSE medio per punto}.
+\end{osservazione}
+
+\subsubsection{Esempio con 10 cluster}
+Si consideri un dataset bidimensionale con \textbf{10 cluster naturali}, disposti in 5 coppie (in ogni coppia un cluster sta in alto e uno in basso). Il risultato del K-means con \(K=10\) dipende da come i centroidi iniziali si distribuiscono tra le coppie.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/12_Data mining_clustering/images/kmeans_10clusters_ok.png}
+    \caption{K-means con \(K=10\), iterazioni 1--4, partendo con due centroidi iniziali in uno dei cluster di ogni coppia.}
+    \label{fig:kmeans_10clusters_ok}
+\end{figure}
+
+Nel primo caso (Figura~\ref{fig:kmeans_10clusters_ok}) si parte con \textbf{due centroidi iniziali per ogni coppia}, entrambi collocati in uno solo dei due cluster della coppia. Nelle iterazioni successive uno dei due centroidi viene attratto dal cluster vicino rimasto scoperto: poiché ogni coppia ha esattamente due centroidi, alla quarta iterazione ogni cluster naturale ha il proprio centroide e i 10 cluster vengono trovati correttamente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/12_Data mining_clustering/images/kmeans_10clusters_bad.png}
+    \caption{K-means con \(K=10\), iterazioni 1--4, partendo con alcune coppie di cluster che hanno tre centroidi iniziali e altre che ne hanno uno solo.}
+    \label{fig:kmeans_10clusters_bad}
+\end{figure}
+
+Nel secondo caso (Figura~\ref{fig:kmeans_10clusters_bad}) i centroidi iniziali sono distribuiti male: \textbf{alcune coppie ricevono tre centroidi, altre uno solo}. Il K-means sposta i centroidi solo localmente, quindi un centroide non può migrare da una coppia all'altra. Dove ci sono tre centroidi, uno dei due cluster della coppia viene spezzato in due; dove c'è un solo centroide, i due cluster della coppia vengono fusi in un unico gruppo. La soluzione finale è \textbf{sub-ottimale} anche se il numero totale di centroidi è quello giusto: è un'altra dimostrazione della dipendenza del K-means dalla scelta dei centroidi iniziali.
+
+\subsubsection{Soluzioni al problema dei centroidi iniziali}
+\begin{itemize}
+    \item \textbf{Esecuzioni multiple}: aiutano, ma la probabilità non gioca a favore.
+    \item Campionare i dati e usare il \textbf{clustering gerarchico} per determinare i centroidi iniziali.
+    \item Selezionare \textbf{più di \(k\) centroidi iniziali} e poi scegliere tra questi, ad esempio quelli più separati.
+    \item \textbf{Post-processing}.
+    \item \textbf{Bisecting K-means}, che non è altrettanto suscettibile ai problemi di inizializzazione.
+\end{itemize}
+
+\subsection{Scelta di \(K\): il metodo del gomito (Elbow / Knee)}
+Non sempre il contesto applicativo indica se i cluster devono essere 3, 5, 7 o 10. Si può allora analizzare il \textbf{trend dell'SSE al variare di \(K\)}: si plotta il valore della misura di qualità (es.\ l'SSE) in funzione di \(K\).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/12_Data mining_clustering/images/elbow_graph.png}
+    \caption{Andamento dell'SSE in funzione di \(K\) per due dataset molto diversi (traffico di rete e cartelle cliniche).}
+    \label{fig:elbow}
+\end{figure}
+
+La curva è generalmente \textbf{decrescente}: scegliendo un \(K\) più grande i gruppi sono più piccoli e quindi la distanza tra ogni punto e il suo centroide diminuisce. D'altra parte, avere troppi gruppi non è mai la scelta migliore da un punto di vista applicativo, perché significa una maggiore frammentazione. Il metodo del gomito suggerisce di scegliere \(K\) dove il guadagno ottenuto aggiungendo un centroide diventa trascurabile, cioè dove la riduzione della misura di qualità non è più interessante.
+
+Nella Figura~\ref{fig:elbow} i due dataset sono completamente diversi ma il trend è lo stesso. Il punto di massima decrescita avviene generalmente sui primi valori (qui intorno a 3). In modo pragmatico si sceglie un \textbf{intervallo} di valori nell'intorno del gomito (ad esempio 3, 4, 5; il 2 si può anche escludere perché due gruppi sono troppo poveri) e lo si approfondisce, valutando anche dove l'SSE tende a stabilizzarsi ed evitando valori di \(K\) troppo alti. Il metodo non individua quindi un unico valore, ma un range di valori potenzialmente buoni, su cui fare poi un'analisi sia quantitativa sia qualitativa.
+
+\begin{osservazione}
+In una delle curve si osserva un punto in cui l'SSE, invece di decrescere, risale. È il sintomo della presenza di \textbf{cluster vuoti}: poiché i centroidi iniziali sono scelti a caso, se un centroide cade lontano dalla distribuzione dei dati nessun punto gli viene mai assegnato, e il centroide non viene mai aggiornato. Una soluzione con 16 cluster di cui uno vuoto è peggiore di una con 15, perché in realtà ha al più 15 cluster (o anche meno). Il fenomeno diventa più frequente all'aumentare di \(K\).
+\end{osservazione}
+
+\subsection{Gestione dei cluster vuoti}
+Il K-means di base può generare cluster vuoti, che non portano alcun contenuto informativo e peggiorano le prestazioni della soluzione. Ci si può accorgere del problema dall'analisi del trend dell'SSE verso \(K\). Strategie di mitigazione, che agiscono sulla scelta del centroide sostitutivo:
+\begin{itemize}
+    \item scegliere come centroide il \textbf{punto che contribuisce di più all'SSE}: è il punto meno rappresentato dal proprio gruppo, perché ha la distanza maggiore dal suo centroide; è come ottimizzare localmente una porzione della soluzione;
+    \item scegliere un punto \textbf{dal cluster con l'SSE più alto} (eventualmente mediato sul numero di punti), cioè il gruppo modellato peggio;
+    \item se ci sono più cluster vuoti, i passi precedenti si ripetono più volte: con due cluster vuoti si prendono come centroidi i due punti che concorrono maggiormente all'SSE, e così via.
+\end{itemize}
+L'idea comune è che, se un centroide è finito in una posizione inutile, bisogna riposizionarlo dove modelli meglio un gruppo che non è ben rappresentato.
+
+\subsection{Pre-processing e post-processing}
+\textbf{Pre-processing:}
+\begin{itemize}
+    \item normalizzare i dati;
+    \item eliminare gli outlier: il K-means genera una soluzione \textit{completa}, cioè assegna un'etichetta a tutti i dati, quindi un'attività di outlier detection preliminare migliora il risultato.
+\end{itemize}
+\textbf{Post-processing} (il risultato di un algoritmo semplice può essere reso più robusto analizzando a posteriori i gruppi trovati):
+\begin{itemize}
+    \item eliminare i cluster piccoli che possono rappresentare outlier: con due o tre oggetti conviene verificare se sono oggetti di interesse o se il cluster può essere rimosso;
+    \item dividere i cluster ``larghi'', cioè con SSE relativamente alto: si calcola l'SSE medio per decidere se il gruppo va mantenuto o diviso, ad esempio con un K-means con \(K=2\) sul gruppo;
+    \item fondere i cluster ``vicini'' (distanza tra centroidi limitata) e con SSE relativamente basso.
+\end{itemize}
+Questi passi possono essere usati anche durante il processo di clustering.
+
+\subsection{Bisecting K-means}
+Il \textbf{bisecting K-means} è una variante del K-means che può produrre un clustering partizionale o gerarchico e che risolve il problema dei cluster vuoti. Procede per \textbf{bisezioni successive} con \(K=2\): divide il dataset in due, sceglie il gruppo di qualità peggiore e lo divide a sua volta in due (passando da 2 a 3 gruppi), poi ne sceglie di nuovo uno e lo divide (da 3 a 4), e così via fino a ottenere i \(K\) cluster desiderati.
+
+\begin{lstlisting}[language={}, numbers=left, caption={Algoritmo bisecting K-means.}]
+Inizializza la lista dei cluster con il cluster che contiene tutti i punti
+repeat
+    Seleziona un cluster dalla lista
+    for i = 1 to number_of_iterations do
+        Bisezione del cluster selezionato con il K-means di base
+    end for
+    Aggiungi alla lista i due cluster della bisezione con SSE minore
+until la lista contiene K cluster
+\end{lstlisting}
+
+Per automatizzare la scelta del cluster da dividere si può usare l'SSE di ogni gruppo, eventualmente mediato sul numero di punti (i gruppi possono avere cardinalità diverse): si divide il gruppo con il valore massimo, cioè il meno coeso. Poiché il K-means non è deterministico, la bisezione viene ripetuta \textit{number\_of\_iterations} volte e si tiene la soluzione con SSE minore; il gruppo diviso viene tolto dalla lista e vi si aggiungono i due nuovi.
+
+La \textbf{strategia} di generazione è di tipo \textbf{gerarchico} (si parte dal gruppo grande e lo si divide, come scendendo in un dendrogramma), ma il risultato è \textbf{partizionale}, perché alla base c'è il K-means e si ottiene un'unica soluzione.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/12_Data mining_clustering/images/bisecting_example.png}
+    \caption{Risultato del bisecting K-means sul dataset con 10 cluster.}
+    \label{fig:bisecting_example}
+\end{figure}
+
+Nell'esempio (Figura~\ref{fig:bisecting_example}) si vogliono 10 cluster: si parte da un unico gruppo, lo si divide in due, si sceglie quello di qualità peggiore e lo si divide, e si itera finché si ottengono i 10 gruppi desiderati.
+
+\subsection{Limitazioni del K-means}
+Il K-means ha problemi quando i cluster differiscono per:
+\begin{itemize}
+    \item \textbf{dimensione} (cardinalità);
+    \item \textbf{densità};
+    \item \textbf{forma non globulare}.
+\end{itemize}
+Inoltre ha problemi quando i dati contengono \textbf{outlier}: essendo partizionale e completo, assegna un'etichetta a ogni dato e non è in grado di riconoscere autonomamente gli outlier. La soluzione è un'attività di outlier detection in pre-processing.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/12_Data mining_clustering/images/kmeans_limit_sizes.png}
+    \caption{Limiti del K-means: cluster di dimensione diversa.}
+    \label{fig:kmeans_limit_sizes}
+\end{figure}
+
+\textbf{Dimensioni diverse} (Figura~\ref{fig:kmeans_limit_sizes}): i punti formano tre cluster nativi (quadratini blu, cerchietti rossi, triangoli verdi). Il risultato ideale sarebbe identificarli tutti e tre, ma con \(K=3\) il K-means trova tre cluster che tendono ad avere forme globulari, perché rappresentati dai rispettivi centroidi: i cluster verde e blu mettono insieme punti che in origine apparterrebbero a gruppi diversi, mentre il rosso contiene solo una porzione dei punti originali.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/12_Data mining_clustering/images/kmeans_limit_density.png}
+    \caption{Limiti del K-means: cluster a densità diversa.}
+    \label{fig:kmeans_limit_density}
+\end{figure}
+
+\textbf{Densità diverse} (Figura~\ref{fig:kmeans_limit_density}): il cluster rosso è più sparso, il blu e il verde più densi. Con \(K=3\) accade un fenomeno analogo: il cluster grande tende a essere diviso in due e i due più piccoli vengono messi insieme.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/12_Data mining_clustering/images/kmeans_limit_shapes.png}
+    \caption{Limiti del K-means: cluster di forma non globulare.}
+    \label{fig:kmeans_limit_shapes}
+\end{figure}
+
+\textbf{Forme non globulari} (Figura~\ref{fig:kmeans_limit_shapes}): con \(K=2\) il dataset viene sì diviso in due gruppi, ma la ripartizione non corrisponde a quella originale.
+
+\subsubsection{Superare le limitazioni}
+Come per tutti gli algoritmi, bisogna conoscerne le limitazioni per trovare una strategia che ne mitighi gli effetti. Una soluzione è usare \textbf{molti cluster}, cioè un \(K\) maggiore di quello desiderato: si trovano parti di cluster, più piccole e più coese (ricordando che all'aumentare di \(K\) l'SSE diminuisce), che poi vanno rimesse insieme con un'analisi di post-processing, ad esempio studiando le distribuzioni e le distanze tra i centroidi e decidendo quali gruppi aggregare in macrogruppi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/12_Data mining_clustering/images/kmeans_overcome_sizes.png}
+    \caption{Cluster di dimensioni diverse affrontati con un \(K\) più grande (\(K=10\)).}
+    \label{fig:kmeans_overcome_sizes}
+\end{figure}
+
+Nella Figura~\ref{fig:kmeans_overcome_sizes}, con \(K=10\) si trovano il gruppo piccolo dei quadratini rossi (che corrisponde ai quadratini blu originali), il gruppo piccolo dei triangoli blu (i triangoli verdi originali) e 8 cluster nella zona centrale, che in post-processing potrebbero essere aggregati in un unico gruppo. La stessa strategia vale per le densità diverse (Figura~\ref{fig:kmeans_overcome_density}) e per le forme non globulari (Figura~\ref{fig:kmeans_overcome_shapes}). Il valore 10 non è un ``numero magico'': il messaggio è scegliere un \(K\) maggiore di quello desiderato.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/12_Data mining_clustering/images/kmeans_overcome_density.png}
+    \caption{Cluster a densità diversa affrontati con un \(K\) più grande.}
+    \label{fig:kmeans_overcome_density}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/12_Data mining_clustering/images/kmeans_overcome_shapes.png}
+    \caption{Cluster non globulari affrontati con un \(K\) più grande.}
+    \label{fig:kmeans_overcome_shapes}
+\end{figure}
+
+\begin{osservazione}
+Riepilogo sul K-means: è semplice ed efficace; \(K\) è definito dall'utente; per lo stesso \(K\) può generare soluzioni diverse, quindi l'esecuzione va ripetuta più volte scegliendo la soluzione con SSE minore; l'analisi del trend dell'SSE verso \(K\) (metodo del gomito) aiuta a scegliere un intervallo di valori di \(K\) da approfondire. Il bisecting K-means mitiga il problema dei cluster vuoti e tendenzialmente trova buone soluzioni. Nonostante la semplicità, entrambi sono molto usati nella realtà perché permettono di partizionare dataset con diverse tipologie di dati usando solo le loro caratteristiche.
+\end{osservazione}
+
+\section{Clustering gerarchico}
+Il clustering gerarchico produce un insieme di cluster nidificati organizzati come un albero gerarchico, visualizzabile come \textbf{dendrogramma}: un diagramma ad albero che registra la sequenza di fusioni (\textit{merge}) o divisioni (\textit{split}). Si parte da una situazione in cui ogni cluster contiene un solo punto e si decide via via quali punti o cluster aggregare, fino ad arrivare a un unico macrogruppo. Il punto in cui si taglia il dendrogramma indica la massima distanza tra oggetti dello stesso gruppo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/12_Data mining_clustering/images/dendrogram.png}
+    \caption{Dendrogramma e corrispondente rappresentazione a cluster nidificati.}
+    \label{fig:dendrogram}
+\end{figure}
+
+\subsection{Punti di forza}
+\begin{itemize}
+    \item \textbf{Non è necessario fissare a priori il numero di cluster}: qualunque numero si ottiene ``tagliando'' il dendrogramma al livello opportuno. Ogni esecuzione presenta \(n\) soluzioni distinte, con \(n\) pari al numero di punti.
+    \item I cluster \textbf{possono corrispondere a tassonomie significative}: sui nodi foglia si hanno gli oggetti della collezione e i nodi intermedi possono rappresentare categorie o gruppi di interesse (esempi nelle scienze biologiche: regno animale, ricostruzione filogenetica).
+\end{itemize}
+
+\subsection{Approccio agglomerativo e divisivo}
+\begin{itemize}
+    \item \textbf{Agglomerativo}: si parte dai punti come cluster singoli e a ogni passo si fondono i due cluster più vicini, finché resta un solo cluster (o \(k\) cluster). Il dendrogramma è costruito dal basso verso l'alto.
+    \item \textbf{Divisivo}: si parte da un unico cluster che contiene tutto e a ogni passo se ne divide uno, finché ogni cluster contiene un solo punto (o ci sono \(k\) cluster). Il dendrogramma è costruito dall'alto verso il basso.
+\end{itemize}
+Dal punto di vista operativo il risultato è lo stesso; cambia la modalità con cui si generano i cluster. Gli algoritmi gerarchici tradizionali usano una matrice di similarità o di distanza e fondono o dividono un cluster alla volta.
+
+\begin{osservazione}
+La strategia divisiva ricorda il \textbf{bisecting K-means}: anch'esso genera i gruppi con una strategia gerarchica. Le differenze sono che il bisecting usa il K-means con \(K=2\) per dividere e produce un'unica soluzione (partizionale), mentre il clustering gerarchico usa una strategia diversa e produce \(n\) soluzioni.
+\end{osservazione}
+
+\subsection{Algoritmo agglomerativo}
+È la tecnica gerarchica più diffusa e l'algoritmo di base è semplice:
+\begin{lstlisting}[language={}, numbers=left, caption={Algoritmo di clustering agglomerativo.}]
+Calcola la matrice di prossimita'
+Ogni punto e' un cluster
+repeat
+    Fondi i due cluster piu' vicini
+    Aggiorna la matrice di prossimita'
+until rimane un solo cluster
+\end{lstlisting}
+
+Si parla di matrice di \textbf{prossimità} perché il termine comprende sia la matrice di distanza sia quella di similarità. Con \(N\) oggetti si calcola la matrice \(N \times N\) tra tutte le coppie di punti. Per le proprietà di distanza e similarità (\(d(A,B) = d(B,A)\)) la matrice è \textbf{simmetrica}; sulla diagonale ci sono \textbf{0} nel caso della distanza (distanza di un oggetto da se stesso) e \textbf{1} nel caso della similarità.
+
+\begin{itemize}
+    \item \textbf{Situazione iniziale}: cluster formati da singoli punti e matrice di prossimità tra punti (i punti sono le foglie del dendrogramma). Si sceglie la coppia di punti più vicina (o più simile) e la si raggruppa.
+    \item \textbf{Situazione intermedia}: dopo alcuni passi di fusione si hanno dei cluster (o un misto di punti e cluster) e si scelgono i due più vicini da aggregare.
+    \item \textbf{Aggiornamento}: a ogni fusione si rimuovono dalla matrice le righe e le colonne degli oggetti aggregati e si inserisce una nuova riga e una nuova colonna per l'oggetto aggregato. Nell'esempio di Figura~\ref{fig:agglomerative_intermediate} si fondono \(C2\) e \(C5\): le loro righe e colonne vengono cancellate e sostituite da quelle di \(C2 \cup C5\), i cui valori vanno ricalcolati.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{capitoli/12_Data mining_clustering/images/agglomerative_intermediate.png}
+    \caption{Fusione dei due cluster più vicini (\(C2\) e \(C5\)) e aggiornamento della matrice di prossimità.}
+    \label{fig:agglomerative_intermediate}
+\end{figure}
+
+La domanda chiave è: \textbf{come si aggiorna la matrice di prossimità?} L'operazione fondamentale è il calcolo della prossimità tra due cluster, e i diversi modi di definirla distinguono i diversi algoritmi. Nel K-means si confronta sempre un punto con un centroide, quindi basta la misura di base (ad esempio la distanza euclidea) per tutto l'algoritmo. Nel gerarchico, invece, nelle situazioni intermedie si devono confrontare cluster, quindi servono nuove metriche, basate su quelle di base, che definiscano una \textbf{strategia di aggregazione} (un punto singolo è semplicemente un caso speciale di cluster, il singleton). Queste strategie valgono qualunque sia la misura di base (distanza euclidea, cosine similarity, Jaccard, metrica mista): definiscono come combinare le misure, non la misura stessa.
+
+\begin{osservazione}
+Per lanciare un clustering gerarchico non si sceglie \(K\), ma si sceglie la \textbf{funzione di distanza inter-cluster} e la \textbf{misura di base} con cui calcolare similarità o distanza.
+\end{osservazione}
+
+\subsection{Similarità inter-cluster}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{capitoli/12_Data mining_clustering/images/intercluster_similarity.png}
+    \caption{Definizioni di similarità tra cluster: MIN, MAX, Group Average, distanza tra centroidi.}
+    \label{fig:intercluster_similarity}
+\end{figure}
+
+Le strategie proposte in letteratura sono:
+\begin{itemize}
+    \item \textbf{MIN} (single link);
+    \item \textbf{MAX} (complete linkage);
+    \item \textbf{Group Average};
+    \item \textbf{distanza tra centroidi}: si calcola il centroide di ciascuno dei due cluster e nella matrice si scrive la distanza tra i centroidi;
+    \item altri metodi guidati da una funzione obiettivo, come il \textbf{metodo di Ward}, che usa l'errore quadratico.
+\end{itemize}
+All'esame si usano soprattutto le prime tre, perché il calcolo del centroide richiede calcoli aggiuntivi e l'obiettivo è verificare la comprensione del meccanismo, non fare tanti calcoli.
+
+\begin{osservazione}
+I nomi MIN e MAX sono stati pensati per la distanza e possono essere fuorvianti quando si usa la similarità. Con 3 punti in un cluster e 2 nell'altro si hanno \(3 \times 2 = 6\) coppie, e quindi 6 distanze (o 6 similarità):
+\begin{itemize}
+    \item \textbf{MIN / single link}: distanza \textbf{minima} tra le coppie, ovvero similarità \textbf{massima} (i due punti più vicini);
+    \item \textbf{MAX / complete linkage}: distanza \textbf{massima} tra le coppie, ovvero similarità \textbf{minima} (i due punti più lontani, cioè più dissimili).
+\end{itemize}
+\end{osservazione}
+
+\begin{osservazione}[Non confondere le due operazioni]
+La metrica inter-cluster (MIN, MAX, Group Average, distanza tra centroidi) serve solo a \textbf{popolare la matrice} dopo ogni fusione. La \textbf{strategia di aggregazione} è invece sempre la stessa: con le distanze si fondono sempre i due cluster \textbf{più vicini} (valore minimo), con le similarità i due \textbf{più simili} (valore massimo), indipendentemente dalla metrica usata per popolare la matrice. Per questo MIN, MAX e Group Average producono quasi sempre gli stessi primi passi: il primo è sempre identico (si parte dalla stessa matrice tra punti e con un solo valore minimo, massimo e media coincidono); le differenze compaiono quando nella matrice iniziano a esserci cluster.
+\end{osservazione}
+
+All'esame possono comparire piccoli esercizi in cui, data la matrice di similarità o distanza tra i punti, si chiede quali gruppi si formano al passo 2 o 3. Si consiglia di svolgere passo passo gli esempi seguenti.
+
+\subsubsection{MIN o Single Link}
+La similarità di due cluster è basata sui due punti \textbf{più simili (più vicini)} appartenenti ai due cluster: è determinata da una sola coppia di punti, cioè da un solo collegamento (\textit{link}) nel grafo di prossimità.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{c|ccccc}
+\toprule
+ & I1 & I2 & I3 & I4 & I5 \\
+\midrule
+I1 & 1.00 & 0.90 & 0.10 & 0.65 & 0.20 \\
+I2 & 0.90 & 1.00 & 0.70 & 0.60 & 0.50 \\
+I3 & 0.10 & 0.70 & 1.00 & 0.40 & 0.30 \\
+I4 & 0.65 & 0.60 & 0.40 & 1.00 & 0.80 \\
+I5 & 0.20 & 0.50 & 0.30 & 0.80 & 1.00 \\
+\bottomrule
+\end{tabular}
+\caption{Matrice di similarità tra 5 punti usata negli esempi (diagonale a 1).}
+\label{tab:sim_matrix}
+\end{table}
+
+\begin{esempio}[Single link su matrice di similarità]
+La matrice di Tabella~\ref{tab:sim_matrix} è di similarità (diagonale a 1) ed è simmetrica. Al primo passo si aggregano i punti più simili, cioè con il valore più prossimo a 1: \(I1\) e \(I2\) (0.90). Si aggiorna la matrice con la similarità massima: \(s(\{I1,I2\}, I3) = \max(0.10, 0.70) = 0.70\), \(s(\{I1,I2\}, I4) = \max(0.65, 0.60) = 0.65\), \(s(\{I1,I2\}, I5) = \max(0.20, 0.50) = 0.50\). Il secondo cluster è \(\{I4, I5\}\) (0.80). Proseguendo, \(I3\) si unisce a \(\{I1,I2\}\) (0.70) e infine i due gruppi si fondono a 0.65, ottenendo il dendrogramma di Figura~\ref{fig:min_similarity_matrix}.
+\end{esempio}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/12_Data mining_clustering/images/min_similarity_matrix.png}
+    \caption{Matrice di similarità e dendrogramma ottenuto con il single link.}
+    \label{fig:min_similarity_matrix}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{c|cccccc}
+\toprule
+ & p1 & p2 & p3 & p4 & p5 & p6 \\
+\midrule
+p1 & 0.00 & 0.24 & 0.22 & 0.37 & 0.34 & 0.23 \\
+p2 & 0.24 & 0.00 & 0.15 & 0.20 & 0.14 & 0.25 \\
+p3 & 0.22 & 0.15 & 0.00 & 0.15 & 0.28 & 0.11 \\
+p4 & 0.37 & 0.20 & 0.15 & 0.00 & 0.29 & 0.22 \\
+p5 & 0.34 & 0.14 & 0.28 & 0.29 & 0.00 & 0.39 \\
+p6 & 0.23 & 0.25 & 0.11 & 0.22 & 0.39 & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{Matrice di distanza tra 6 punti usata negli esempi (diagonale a 0).}
+\label{tab:dist_matrix}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/12_Data mining_clustering/images/min_distance_matrix.png}
+    \caption{I 6 punti nel piano e la loro matrice di distanza.}
+    \label{fig:min_distance_matrix}
+\end{figure}
+
+\begin{esempio}[Single link su matrice di distanza]
+Con la matrice di distanza di Tabella~\ref{tab:dist_matrix} (diagonale a 0) si cerca il valore più basso: il primo cluster è \(\{p3, p6\}\) (0.11). Aggiornando con la distanza minima: \(d(\{p3,p6\},p1)=0.22\), \(d(\{p3,p6\},p2)=0.15\), \(d(\{p3,p6\},p4)=0.15\), \(d(\{p3,p6\},p5)=0.28\). Il secondo cluster è \(\{p2,p5\}\) (0.14). Poi \(d(\{p2,p5\},\{p3,p6\}) = \min(0.15, 0.25, 0.28, 0.39) = 0.15\): i due gruppi vengono messi insieme e a essi si associa \(p4\) (anch'esso a 0.15); infine si aggiunge \(p1\) (0.22).
+\end{esempio}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{capitoli/12_Data mining_clustering/images/min_dendrogram.png}
+    \caption{Cluster nidificati e dendrogramma ottenuti con MIN.}
+    \label{fig:min_dendrogram}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{capitoli/12_Data mining_clustering/images/min_strength_limits.png}
+    \caption{MIN: gestisce forme non ellittiche (sinistra) ma è sensibile a rumore e outlier (destra).}
+    \label{fig:min_strength_limits}
+\end{figure}
+
+\textbf{Punto di forza}: può gestire cluster di forma non ellittica (non necessariamente sferica). \textbf{Limite}: è sensibile a rumore e outlier, perché tende a raggruppare i punti più vicini indipendentemente dalla distribuzione: se tra due gruppi naturali ci sono punti intermedi rumorosi, il single link li aggrega al cluster più vicino.
+
+\subsubsection{MAX o Complete Linkage}
+La similarità di due cluster è basata sui due punti \textbf{meno simili (più distanti)} appartenenti ai due cluster: è determinata da tutte le coppie di punti dei due cluster. La strategia di costruzione è la stessa, cambia solo il modo di popolare la matrice.
+
+\begin{esempio}[Complete linkage su matrice di distanza]
+Con la matrice di Tabella~\ref{tab:dist_matrix} il primo cluster è ancora \(\{p3,p6\}\) e il secondo \(\{p2,p5\}\), come per il MIN. Aggiornando però con la distanza massima si ha \(d(\{p3,p6\},p4) = \max(0.15, 0.22) = 0.22\), \(d(\{p3,p6\},p1)=0.23\), \(d(\{p2,p5\},p1)=0.34\), \(d(\{p2,p5\},p4)=0.29\), \(d(\{p2,p5\},\{p3,p6\})=0.39\). Al terzo passo \(p4\) viene aggiunto a \(\{p3,p6\}\) (0.22), poi \(p1\) si unisce a \(\{p2,p5\}\) (0.34) e infine i due gruppi si fondono (0.39). Dalla terza iterazione la soluzione è quindi diversa da quella del MIN, in cui \(\{p3,p6\}\) veniva aggregato a \(\{p2,p5\}\).
+\end{esempio}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{capitoli/12_Data mining_clustering/images/max_dendrogram.png}
+    \caption{Cluster nidificati e dendrogramma ottenuti con MAX.}
+    \label{fig:max_dendrogram}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{capitoli/12_Data mining_clustering/images/max_strength_limits.png}
+    \caption{MAX: meno sensibile a rumore e outlier (sinistra), ma tende a spezzare i cluster grandi (destra).}
+    \label{fig:max_strength_limits}
+\end{figure}
+
+\textbf{Punto di forza}: è meno sensibile a rumore e outlier, perché tende a separare i punti intermedi, potenzialmente outlier, assegnandoli ai due gruppi a seconda della loro posizione, invece di aggregarli tutti a uno solo. \textbf{Limiti}: tende a spezzare i cluster grandi ed è sbilanciato verso le forme globulari, ereditando in un certo senso il meccanismo del K-means.
+
+\subsubsection{Group Average}
+La prossimità di due cluster è la \textbf{media delle prossimità tra tutte le coppie} di punti dei due cluster:
+\begin{equation}
+proximity(Cluster_i, Cluster_j) = \frac{\displaystyle\sum_{p_i \in Cluster_i,\ p_j \in Cluster_j} proximity(p_i, p_j)}{|Cluster_i| \cdot |Cluster_j|}
+\end{equation}
+Si usa la connettività \textit{media} (divisa per il prodotto delle cardinalità) per scalabilità, perché la prossimità totale favorirebbe i cluster grandi.
+
+\begin{esempio}[Group average su matrice di distanza]
+Con la matrice di Tabella~\ref{tab:dist_matrix} i primi passi sono ancora \(\{p3,p6\}\) e \(\{p2,p5\}\). Poi \(d(\{p3,p6\},p4) = (0.15+0.22)/2 = 0.185\) è il valore minimo, quindi \(p4\) si aggrega a \(\{p3,p6\}\). Si ha poi \(d(\{p3,p4,p6\},\{p2,p5\}) = (0.15+0.25+0.20+0.28+0.39+0.29)/6 = 0.26\), minore di \(d(\{p3,p4,p6\},p1) = (0.22+0.23+0.37)/3 \approx 0.27\): i due gruppi si fondono, e infine si aggiunge \(p1\).
+\end{esempio}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{capitoli/12_Data mining_clustering/images/group_average_dendrogram.png}
+    \caption{Cluster nidificati e dendrogramma ottenuti con il Group Average.}
+    \label{fig:group_average_dendrogram}
+\end{figure}
+
+Il Group Average è un \textbf{compromesso tra single e complete link}: ottiene risultati mediamente intermedi, ereditando le caratteristiche positive dell'uno e dell'altro. \textbf{Punto di forza}: meno sensibile a rumore e outlier. \textbf{Limite}: sbilanciato verso i cluster globulari.
+
+\subsubsection{Metodo di Ward}
+La similarità di due cluster è basata sull'\textbf{aumento dell'errore quadratico} (SSE) che si ha quando i due cluster vengono fusi. È simile al group average se la distanza tra i punti è la distanza al quadrato. È meno sensibile a rumore e outlier, è sbilanciato verso i cluster globulari ed è l'\textbf{analogo gerarchico del K-means}: può essere usato per inizializzare il K-means. È meno utilizzato e trova impiego in contesti più complessi.
+
+\subsubsection{Confronto}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/12_Data mining_clustering/images/hierarchical_comparison.png}
+    \caption{Confronto dei cluster nidificati ottenuti con MIN, MAX, Group Average e metodo di Ward sugli stessi punti.}
+    \label{fig:hierarchical_comparison}
+\end{figure}
+
+Sulla distribuzione di Figura~\ref{fig:hierarchical_comparison} i primi due passi sono uguali indipendentemente dal metodo usato per popolare la matrice; i passi successivi sono più differenziati, perché la metrica influenza i calcoli e quindi le scelte.
+
+\subsection{Requisiti di tempo e spazio}
+\begin{itemize}
+    \item \textbf{Spazio} \(O(N^2)\), perché occorre memorizzare la matrice di prossimità \(N \times N\) (\(N\) è il numero di punti).
+    \item \textbf{Tempo} \(O(N^3)\) in molti casi: ci sono \(N\) passi (dai singleton cluster fino al cluster unico) e a ogni passo la matrice di dimensione \(N^2\) va aggiornata e scandita. Per alcuni approcci la complessità si può ridurre a \(O(N^2 \log N)\).
+\end{itemize}
+
+\section{Clustering basato sulla densità: DBSCAN}
+Nel clustering density-based i cluster sono \textbf{regioni ad alta densità} separate tra loro da regioni a bassa densità. Pensando a un dataset con una distribuzione principale e alcuni punti che deviano, lo si può leggere come zone dense e zone sparse: un algoritmo che sa separarle è anche capace di riconoscere i dati rumorosi, ed è questa una delle sue caratteristiche principali.
+
+\subsection{Definizioni}
+DBSCAN riceve due parametri di input, \(Eps\) e \(MinPts\), che esprimono il concetto di densità:
+\begin{itemize}
+    \item \textbf{densità} = numero di punti all'interno di un raggio specificato (\(Eps\)). In due dimensioni: si traccia una circonferenza di raggio \(Eps\) centrata nel punto e si contano gli oggetti al suo interno (compresi quelli sulla circonferenza);
+    \item un punto è \textbf{core point} se ha più di un numero specificato di punti (\(MinPts\)) entro \(Eps\) (nell'applicazione dell'algoritmo si usa la condizione \(n \ge MinPts\), contando anche i punti che cadono esattamente sulla circonferenza). Sono i punti all'interno di un cluster;
+    \item un \textbf{border point} ha meno di \(MinPts\) punti entro \(Eps\), ma si trova nel vicinato di un core point;
+    \item un \textbf{noise point} è qualunque punto che non è né core né border: nel suo vicinato non ci sono abbastanza punti né alcun core point.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{capitoli/12_Data mining_clustering/images/dbscan_point_types.png}
+    \caption{Core point, border point e noise point (\(Eps = 1\), \(MinPts = 4\)).}
+    \label{fig:dbscan_point_types}
+\end{figure}
+
+Nella Figura~\ref{fig:dbscan_point_types}, all'interno della circonferenza tratteggiata del core point ci sono 6 punti, più di \(MinPts = 4\), quindi il punto è core.
+
+La prima difficoltà è la scelta dei parametri. Nel K-means scegliere \(K\) è difficile, ma \(K\) ha almeno un significato applicativo (quanti gruppi mi interessano: pochi, una via di mezzo, tanti). Dare un valore a \(Eps\) e \(MinPts\) è molto più difficile, perché non hanno una corrispondenza diretta con l'applicazione: definiscono un concetto di densità.
+
+\subsection{Etichettatura efficiente tramite la matrice di distanza}
+Per etichettare i punti in modo efficiente si parte dalla \textbf{matrice di distanza} opportunamente elaborata. Leggendo la matrice per righe, ogni riga contiene il vettore delle distanze di un punto da tutti gli altri; ordinando ciascun vettore in ordine crescente si vede subito quanti punti si trovano entro il raggio \(Eps\).
+
+\begin{esempio}[Conteggio dei vicini]
+Con la matrice di Tabella~\ref{tab:dist_matrix} e \(Eps = 0.4\), tutti i punti \(p2,\dots,p6\) distano da \(p1\) meno di 0.4: \(p1\) ha 5 vicini, e lo stesso vale per gli altri punti, quindi in questo contesto 0.4 è troppo alto. Con \(Eps = 0.3\) i vicini sono: 3 per \(p1\), 5 per \(p2\), 5 per \(p3\), 4 per \(p4\), 3 per \(p5\), 4 per \(p6\). Su questi conteggi si applicano le condizioni: prima si assegnano i core point, poi si scandiscono i punti entro il raggio di un core point non ancora etichettati (border), e i rimanenti sono noise.
+\end{esempio}
+
+\subsection{Algoritmo}
+L'idea è formare i cluster usando i core point e assegnare ogni border point a uno dei cluster vicini.
+\begin{lstlisting}[language={}, numbers=left, caption={Algoritmo DBSCAN.}]
+Etichetta tutti i punti come core, border o noise
+Elimina i noise point
+Crea un arco tra tutti i core point a distanza minore di Eps l'uno dall'altro
+Ogni gruppo di core point connessi diventa un cluster separato
+Assegna ogni border point a uno dei cluster dei suoi core point associati
+\end{lstlisting}
+
+I noise point vengono tolti subito e restituiti: l'algoritmo può quindi essere usato anche per identificare i punti rumorosi. Partendo da un core point gli si assegna un'etichetta di cluster e si esplora il suo vicinato \(Eps\), assegnando la stessa etichetta ai punti collegati; ci si sposta così nello spazio con un insieme di circonferenze di raggio \(Eps\) che formano i diversi gruppi, i quali possono avere \textbf{forme non globulari}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{capitoli/12_Data mining_clustering/images/dbscan_example.png}
+    \caption{Esempio di DBSCAN (\(MinPts = 3\)): etichettatura, eliminazione del rumore, archi tra core point, formazione dei cluster e assegnazione dei border point.}
+    \label{fig:dbscan_example}
+\end{figure}
+
+Nell'esempio di Figura~\ref{fig:dbscan_example} (\(MinPts=3\)) i punti rosa sono core, i verdi border, i bianchi noise. Rimossi i noise point e collegati i core point vicini, si ottengono due cluster (ciascuno formato da punti core e border) e un insieme di outlier.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/12_Data mining_clustering/images/dbscan_points_eps10.png}
+    \caption{Punti originali e tipi di punto (core in verde, border in blu, noise in rosso) con \(Eps = 10\), \(MinPts = 4\).}
+    \label{fig:dbscan_eps10}
+\end{figure}
+
+Su un esempio più articolato (Figura~\ref{fig:dbscan_eps10}, \(Eps=10\), \(MinPts=4\)) la prima scansione individua i noise (rossi), i border (blu) e i core (verdi); poi si creano gli archi tra core point nello stesso vicinato e si ottiene un clustering con gruppi di forme non globulari (Figura~\ref{fig:dbscan_works_well}), in cui i punti di rumore sono stati tolti e ogni gruppo ha la propria etichetta.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/12_Data mining_clustering/images/dbscan_works_well.png}
+    \caption{Quando DBSCAN funziona bene: resistente al rumore, gestisce cluster di forme e dimensioni diverse.}
+    \label{fig:dbscan_works_well}
+\end{figure}
+
+\subsection{Punti di forza e limiti}
+\begin{itemize}
+    \item \textbf{Punti di forza}: è resistente al rumore (lo identifica) e gestisce cluster di forme e dimensioni diverse.
+    \item \textbf{Punto debole}: la scelta dei due parametri \(Eps\) e \(MinPts\).
+    \item \textbf{Limiti}: i cluster devono avere \textbf{la stessa densità}, perché i parametri definiscono un unico criterio di densità; inoltre ha difficoltà con i \textbf{dati ad alta dimensionalità}, perché all'aumentare del numero di attributi le distribuzioni diventano più sparse e per trovare i cluster bisogna rilassare il vincolo di densità.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{capitoli/12_Data mining_clustering/images/dbscan_not_well.png}
+    \caption{Quando DBSCAN non funziona bene: densità variabili (\(MinPts=4\), \(Eps=9.75\) in alto; \(Eps=9.62\) in basso).}
+    \label{fig:dbscan_not_well}
+\end{figure}
+
+Nel dataset di Figura~\ref{fig:dbscan_not_well} i tre cluster piccoli sono molto densi e i tre grandi molto sparsi. Con \(MinPts=4\) fisso, basta una leggera variazione di \(Eps\):
+\begin{itemize}
+    \item con \(Eps = 9.75\) si trovano tre gruppi, ma i tre cluster piccoli vengono fusi in uno solo: questo valore descrive la densità del gruppo più sparso;
+    \item con \(Eps = 9.62\) (a parità di numero di punti in uno spazio più piccolo, cioè definendo un'area più densa) si trovano solo i tre cluster piccoli e densi, e tutto il resto viene etichettato come rumore.
+\end{itemize}
+L'algoritmo non è sbagliato: è in grado di identificare cluster con una stessa densità. In presenza di densità variabile si usa una \textbf{strategia a livelli}: prima si esegue DBSCAN con le condizioni più stringenti (\(Eps=9.62\)) trovando i cluster densi; poi sui punti etichettati come rumore si esegue una nuova esecuzione con parametri diversi (\(Eps=9.75\)) per trovare i cluster grandi.
+
+\subsection{Scelta di \(Eps\) e \(MinPts\): il k-dist plot}
+Per aiutare il data scientist nella scelta dei parametri è stato proposto il \textbf{k-dist plot}. L'idea è che per i punti di un cluster il \(k\)-esimo vicino più prossimo si trova a una distanza circa uguale, mentre i noise point hanno il \(k\)-esimo vicino più lontano. Si plotta quindi, in ordine crescente, la distanza di ogni punto dal suo \(k\)-esimo vicino.
+
+Operativamente, \(k\) è il valore ipotetico di \(MinPts\) (ad esempio \(k=4\)): si fa una simulazione del risultato di DBSCAN. Dalla matrice di distanza si estraggono i vettori dei singoli punti, li si ordina in ordine crescente e si prende da ciascuno la \(k\)-esima posizione, cioè la distanza tra il punto e il suo \(k\)-esimo vicino. La colonna ottenuta viene ordinata in ordine crescente e plottata, con l'identificativo del punto sulle ascisse e la distanza sulle ordinate.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{capitoli/12_Data mining_clustering/images/dbscan_kdist.png}
+    \caption{k-dist plot: punti ordinati per distanza dal 4° vicino più prossimo.}
+    \label{fig:dbscan_kdist}
+\end{figure}
+
+Fissare un valore \(y\) sulle ordinate equivale a scegliere \(Eps\): con \(MinPts = 4\) ed \(Eps = 10\) nell'esempio si avrebbe circa 200 punti rumorosi su 3000, mentre con \(Eps = 5\) circa metà dei punti sarebbe rumore. Il grafico quindi:
+\begin{itemize}
+    \item indica la percentuale di punti che verrebbero esclusi come rumore per una data scelta di \(Eps\) e \(MinPts\);
+    \item dice se il dataset ha una distribuzione di densità \textbf{uniforme} (la curva presenta un solo gomito) o \textbf{variegata}: a ogni gomito corrisponde un cambio di distribuzione.
+\end{itemize}
+Il k-dist plot si fa per valori diversi di \(k\). Fornisce una prima indicazione (non esatta) di come settare \(Eps\) dato \(MinPts\), e di quante distribuzioni di densità contiene il dataset. Se c'è una densità prevalente basta una sola esecuzione di DBSCAN; se la curva ha più gomiti, DBSCAN va eseguito per livelli, uno per ciascun gomito.
+
+\section{Validazione del clustering}
+Ricapitolando: gli algoritmi di clustering partizionano un dataset sulla base delle sole caratteristiche intrinseche dei dati, senza informazioni supervisionate, e si possono quindi applicare a qualunque collezione. Tutte e tre le famiglie viste hanno parametri di input, ed è sempre necessaria un'\textbf{analisi di sensitività}, cioè valutare come cambia il partizionamento al variare dei parametri; inoltre algoritmi diversi producono partizionamenti diversi. Il problema è quindi come validare l'efficacia di un partizionamento.
+
+Per la classificazione supervisionata esistono molte misure (accuratezza, precisione, recall). Per il clustering la domanda analoga è come valutare la ``bontà'' dei cluster ottenuti, ma \textit{i cluster sono negli occhi di chi guarda}. Perché allora valutarli?
+\begin{itemize}
+    \item per evitare di trovare pattern nel rumore;
+    \item per confrontare algoritmi di clustering;
+    \item per confrontare due insiemi di cluster;
+    \item per confrontare due cluster.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{capitoli/12_Data mining_clustering/images/random_data_clusters.png}
+    \caption{Cluster trovati in dati casuali da DBSCAN, K-means e complete link.}
+    \label{fig:random_data_clusters}
+\end{figure}
+
+La Figura~\ref{fig:random_data_clusters} mostra che anche su punti distribuiti in modo casuale DBSCAN, K-means e complete link trovano comunque dei cluster: ogni algoritmo restituisce un partizionamento anche quando nei dati non c'è alcuna struttura.
+
+\begin{osservazione}
+Le metriche quantitative vanno sempre accompagnate da un'\textbf{analisi qualitativa}: che cosa rappresentano dal punto di vista applicativo i gruppi generati? Come si può usare questa conoscenza per migliorare una certa funzione obiettivo? È la parte che generalmente non viene descritta ma che richiede più tempo, perché bisogna imparare a sintetizzare e leggere i dati e a trovare metodi (spesso statistici) che ne descrivano il contenuto; è soprattutto l'esperienza a guidarla.
+\end{osservazione}
+
+\subsection{Aspetti della validazione}
+\begin{enumerate}
+    \item Determinare la \textbf{tendenza al clustering} di un insieme di dati, cioè distinguere se nei dati esiste davvero una struttura non casuale.
+    \item Confrontare i risultati della cluster analysis con risultati noti esternamente, ad esempio etichette di classe date.
+    \item Valutare quanto i risultati si adattano ai dati \textit{senza} riferimento a informazioni esterne (usando solo i dati).
+    \item Confrontare i risultati di due diverse analisi di clustering per stabilire quale sia migliore.
+    \item Determinare il numero ``corretto'' di cluster.
+\end{enumerate}
+Per i punti 2, 3 e 4 si può distinguere se si vuole valutare l'intero clustering o solo singoli cluster.
+
+\subsection{Misure di validità}
+Le misure numeriche si classificano in tre famiglie:
+\begin{itemize}
+    \item \textbf{Indici esterni}: misurano quanto le etichette dei cluster corrispondono a etichette di classe fornite dall'esterno, cioè a un partizionamento noto a priori (es.\ entropia, purezza). Mostrano subito la bontà del partizionamento, ma in molte applicazioni questa conoscenza a priori non esiste (spesso è proprio il motivo per cui si usa il clustering), quindi nella pratica si usano pochissimo.
+    \item \textbf{Indici interni}: misurano la bontà della struttura di clustering \textit{senza} informazioni esterne, in termini di coesione e separazione (es.\ SSE, coesione, separazione, Rand index, adjusted Rand index, Silhouette).
+    \item \textbf{Indici relativi}: servono a confrontare due clustering o due cluster diversi, ottenuti con lo stesso algoritmo e parametri diversi o con algoritmi diversi; non dicono solo quanto un risultato è efficace, ma quanto due partizionamenti sono simili. Spesso si usa a questo scopo un indice esterno o interno (es.\ SSE o entropia).
+\end{itemize}
+Nella realtà si usano prevalentemente gli indici interni e quelli relativi.
+
+\subsection{Misure interne: coesione e separazione}
+\begin{definizione}[Coesione]
+La \textbf{coesione} di un cluster misura quanto sono strettamente correlati (vicini, simili) gli oggetti al suo interno. Si misura con la somma dei quadrati \textit{within cluster} (SSE):
+\[
+WSS = \sum_{i} \sum_{x \in C_i} (x - m_i)^2
+\]
+\end{definizione}
+
+\begin{definizione}[Separazione]
+La \textbf{separazione} misura quanto un cluster è distinto o ben separato dagli altri, cioè quanto sono distanti o dissimili oggetti di gruppi diversi. Si misura con la somma dei quadrati \textit{between cluster}:
+\[
+BSS = \sum_{i} |C_i| \, (m - m_i)^2
+\]
+dove \(|C_i|\) è la dimensione del cluster \(i\), \(m_i\) il suo centroide e \(m\) la media complessiva dei dati.
+\end{definizione}
+
+Queste metriche estendono il concetto di SSE, che confronta lo scarto al quadrato tra due punti. Si può usare anche un approccio basato sul \textbf{grafo di prossimità}: la coesione è la somma dei pesi di tutti i collegamenti interni a un cluster; la separazione è la somma dei pesi tra i nodi del cluster e i nodi esterni (Figura~\ref{fig:cohesion_separation}). In altre parole, la coesione somma le differenze tra tutte le coppie di punti dello stesso cluster, la separazione quelle tra tutte le coppie con un punto in un cluster e l'altro in un cluster diverso.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/12_Data mining_clustering/images/cohesion_separation_graph.png}
+    \caption{Coesione e separazione basate sul grafo di prossimità.}
+    \label{fig:cohesion_separation}
+\end{figure}
+
+\subsection{Silhouette}
+Ottimizzare contemporaneamente più funzioni obiettivo è sempre complicato; conviene avere un'unica metrica. La \textbf{Silhouette} combina coesione e separazione in una misura sintetica che valuta quanto bene ogni oggetto si colloca nel proprio cluster. È definita per i singoli punti e può essere calcolata per singoli punti, singoli cluster e per l'intero risultato di clustering.
+
+\begin{definizione}[Silhouette]
+Per ogni oggetto \(i\):
+\begin{itemize}
+    \item \(a(i)\): dissimilarità media di \(i\) da tutti gli altri oggetti dello stesso cluster (più è piccola, migliore è l'assegnazione);
+    \item \(b(i)\): minimo, sui cluster di cui \(i\) non fa parte, della dissimilarità media di \(i\) dagli oggetti di quel cluster.
+\end{itemize}
+\[
+s(i) = \frac{b(i) - a(i)}{\max\{a(i),\, b(i)\}}
+\]
+\end{definizione}
+
+\begin{itemize}
+    \item Varia tra \(-1\) e \(+1\), tipicamente tra 0 e 1; più è vicina a 1, migliore è l'assegnazione. Valori maggiori di 0 indicano già un'assegnazione discreta. Il denominatore \(\max\{a(i), b(i)\}\) serve sia a tenere conto di quale tra coesione e separazione impatta di più, sia a normalizzare il valore.
+    \item La media di \(s(i)\) su tutti i dati di un \textit{cluster} misura quanto i dati del cluster sono strettamente raggruppati.
+    \item La media di \(s(i)\) su tutti i dati del \textit{dataset} misura quanto appropriatamente i dati sono stati clusterizzati.
+\end{itemize}
+
+\textbf{Uso pratico.} Si calcola la silhouette di ogni punto e si plottano i valori in ordine crescente: nella curva compaiono prima gli eventuali valori negativi e poi quelli positivi. Al primo colpo d'occhio si vede la percentuale di punti clusterizzati bene: pochi valori negativi e molti positivi indicano un partizionamento di qualità. Un secondo vantaggio è che la silhouette \textbf{non dipende dalle caratteristiche dell'algoritmo} usato: con un partizionamento ottenuto con K-means (basato sul centroide) e uno ottenuto con DBSCAN (basato sulla densità) si ottengono due curve facilmente confrontabili. L'SSE, invece, nasce come calcolo rispetto al centroide, una rappresentazione tipica del K-means che non necessariamente descrive correttamente i cluster di DBSCAN o di altre tecniche. In letteratura la silhouette è una delle metriche più efficaci per valutare una soluzione di clustering.
+
+\textbf{Punto negativo}: la complessità computazionale. Per ogni punto bisogna calcolare la distanza da tutti gli altri (sia dal proprio gruppo sia dagli altri gruppi). Sono state proposte varianti che la approssimano per ridurre il costo.
+
+\subsection{Misure esterne: entropia e purezza}
+Si usano quando si dispone di un partizionamento noto a priori (le classi). Per il cluster \(j\) si calcola la distribuzione delle classi: \(p_{ij} = m_{ij}/m_j\) è la ``probabilità'' che un membro del cluster \(j\) appartenga alla classe \(i\), dove \(m_j\) è il numero di elementi del cluster \(j\) e \(m_{ij}\) il numero di elementi della classe \(i\) nel cluster \(j\).
+\begin{itemize}
+    \item \textbf{Entropia} del cluster \(j\): \(e_j = -\sum_{i=1}^{L} p_{ij} \log_2 p_{ij}\), con \(L\) numero di classi. L'entropia totale è la somma delle entropie pesate sulla dimensione dei cluster: \(e = \sum_{j=1}^{K} \frac{m_j}{m} e_j\), con \(K\) numero di cluster e \(m\) numero totale di punti. Più è bassa, migliore è il clustering.
+    \item \textbf{Purezza} del cluster \(j\): \(purity_j = \max_i p_{ij}\); purezza complessiva: \(purity = \sum_{j=1}^{K} \frac{m_j}{m} purity_j\). Più è alta, migliore è il clustering.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{capitoli/12_Data mining_clustering/images/entropy_purity_table.png}
+    \caption{Risultati del K-means su un dataset di documenti (LA Times) con entropia e purezza per cluster.}
+    \label{fig:entropy_purity_table}
+\end{figure}
+
+Nella Figura~\ref{fig:entropy_purity_table}, ad esempio, il cluster 3 contiene quasi solo documenti della classe \textit{Sports} (671 su 685) e ha infatti entropia bassa (0.18) e purezza alta (0.98), mentre il cluster 4 mescola documenti \textit{Financial} e \textit{Metro} e ha entropia alta (1.75) e purezza bassa (0.44).
+
+\subsection{Rand Index}
+Il \textbf{Rand Index} nasce come indice per confrontare un partizionamento generato da un algoritmo con uno di riferimento, ma nella pratica è usato soprattutto come \textbf{indice relativo} per confrontare partizionamenti diversi. L'idea: due oggetti che stanno nello stesso cluster dovrebbero stare nella stessa classe e viceversa. Nella definizione si parla di \textit{cluster} per lo scenario 1 (il clustering ottenuto) e di \textit{classe} per lo scenario 2 (il riferimento), solo per distinguerli.
+
+Considerando \textbf{tutte le possibili coppie di oggetti}:
+\begin{itemize}
+    \item \(f_{00}\) = numero di coppie con classe diversa e cluster diverso;
+    \item \(f_{01}\) = numero di coppie con classe diversa e stesso cluster;
+    \item \(f_{10}\) = numero di coppie con stessa classe e cluster diverso;
+    \item \(f_{11}\) = numero di coppie con stessa classe e stesso cluster.
+\end{itemize}
+\[
+Rand\ Index = \frac{f_{00} + f_{11}}{f_{00} + f_{01} + f_{10} + f_{11}}
+\]
+\(f_{00}\) e \(f_{11}\) contano le coppie che hanno ricevuto lo \textbf{stesso trattamento} nei due scenari (separate in entrambi o insieme in entrambi); \(f_{01}\) e \(f_{10}\) le altre. Non interessa quale sia l'identificativo del cluster (1, 5 o 15), ma solo se due oggetti sono stati messi insieme o separati. Per questo l'indice è slegato dalla cardinalità e dal numero dei gruppi: si può confrontare una soluzione K-means con 4 cluster con una DBSCAN con 2 gruppi. Il valore 0 indica due partizionamenti opposti; più il valore tende a 1, più le due soluzioni sono simili.
+
+\begin{esempio}[Uso del Rand Index]
+Il K-means converge facilmente: si analizza il trend dell'SSE verso \(K\) e si scelgono i valori più interessanti. DBSCAN è invece complesso da configurare e computazionalmente più oneroso. Se la soluzione del K-means ha un Rand Index di 0.9 rispetto a quella di DBSCAN, conviene usare il K-means. Sapere quanto differiscono due partizionamenti serve a giustificare (o meno) la complessità computazionale, il processing richiesto e l'analisi manuale di post-processing di una soluzione più precisa rispetto a una più \textit{coarse-grained} che converge in tempi ragionevoli e non è lontana dall'ottimo. Al data scientist spesso non interessa la soluzione ottimale in assoluto: bisogna sempre valutare quanto costa, anche perché cercando un'accuratezza eccessiva si rischia l'overfitting sui dati.
+\end{esempio}
+
+Rispetto alla silhouette il Rand Index costa meno: si considerano tutte le coppie, ma non bisogna calcolare distanze, perché servono solo le assegnazioni nei due scenari.
+
+\subsection{Strategia pratica di validazione}
+\begin{enumerate}
+    \item Usare \textbf{sempre il Rand Index} per confrontare algoritmi e configurazioni diverse, e individuare le 2--3 soluzioni migliori.
+    \item Calcolare la \textbf{silhouette} solo su queste poche soluzioni (non su tutti gli esperimenti, ad esempio 30, perché sarebbe troppo oneroso), per mostrare che la soluzione scelta è efficace. Su dataset molto grandi si può usare un campione rappresentativo: in un lavoro per la Fondazione Enel con un milione di serie temporali, la silhouette è stata calcolata su un campione di 10.000 serie.
+    \item Associare ai gruppi una \textbf{semantica}: sintetizzarli, estrarre dei rappresentanti, capire nel contesto applicativo che tipo di pattern rappresenta ciascun gruppo. Va fatto sempre, perché un partizionamento con buoni indici deve poter essere spiegato, ad esempio a una figura dirigenziale. Nel caso Enel (consumi energetici giornalieri di un anno di monitoraggio) i gruppi erano stati interpretati come: consumi delle seconde abitazioni, consumi di persone mediamente fuori casa dieci ore al giorno, consumi di chi usa l'appartamento solo dal lunedì al giovedì perché nel weekend si trasferisce nella seconda casa.
+\end{enumerate}
+
+\begin{osservazione}[Esercizi d'esame]
+Su questa parte all'esame non si chiede la descrizione del funzionamento degli algoritmi, ma due o tre passaggi numerici: ad esempio, data una matrice di distanza, quali cluster si formano a un certo passo del clustering gerarchico; quali gruppi si formano con il K-means con \(K=2\) partendo da centroidi dati; oppure, date delle misure di distanza, il calcolo della silhouette. Sono esercizi che si risolvono in pochi minuti.
+\end{osservazione}
+
+\subsection{Commento finale}
+Come scrivono Jain e Dubes (\textit{Algorithms for Clustering Data}), la validazione delle strutture di clustering è la parte più difficile e frustrante della cluster analysis: senza un forte impegno in questa direzione, la cluster analysis resterà un'arte oscura accessibile solo ai ``veri credenti'' che hanno esperienza e grande coraggio.
+
+

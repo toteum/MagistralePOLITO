@@ -1,281 +1,538 @@
 \babel@toc {italian}{}\relax 
 \babel@toc {italian}{}\relax 
-\contentsline {chapter}{\numberline {1}Introduzione alla Data Science e ai Big Data}{9}{chapter.1}%
-\contentsline {section}{\numberline {1.1}L'Evoluzione dei Sistemi di Gestione dei Dati}{9}{section.1.1}%
-\contentsline {subsection}{\numberline {1.1.1}Sistemi Transazionali vs Sistemi Decisionali}{9}{subsection.1.1.1}%
-\contentsline {subsection}{\numberline {1.1.2}Il Linguaggio SQL e i Sistemi Interni}{9}{subsection.1.1.2}%
-\contentsline {section}{\numberline {1.2}Il Contesto dei Big Data}{10}{section.1.2}%
-\contentsline {subsection}{\numberline {1.2.1}Chi genera i Big Data?}{10}{subsection.1.2.1}%
-\contentsline {subsection}{\numberline {1.2.2}Le 5 V dei Big Data}{10}{subsection.1.2.2}%
-\contentsline {section}{\numberline {1.3}Il Processo di Knowledge Discovery from Data (KDD) e Data Science}{11}{section.1.3}%
-\contentsline {subsection}{\numberline {1.3.1}Generazione e Acquisizione}{12}{subsection.1.3.1}%
-\contentsline {subsection}{\numberline {1.3.2}Memorizzazione (Storage)}{12}{subsection.1.3.2}%
-\contentsline {subsection}{\numberline {1.3.3}Pre-processing e Preparazione del Dato}{12}{subsection.1.3.3}%
-\contentsline {subsection}{\numberline {1.3.4}L'Analisi e le Tipologie di Algoritmi}{12}{subsection.1.3.4}%
-\contentsline {section}{\numberline {1.4}Tecniche di Machine Learning e Data Mining}{13}{section.1.4}%
-\contentsline {subsection}{\numberline {1.4.1}Regole di Associazione (Association Rules)}{13}{subsection.1.4.1}%
-\contentsline {subsection}{\numberline {1.4.2}Classificazione (Algoritmi Supervised)}{13}{subsection.1.4.2}%
-\contentsline {subsection}{\numberline {1.4.3}Clustering (Algoritmi Unsupervised)}{13}{subsection.1.4.3}%
-\contentsline {subsection}{\numberline {1.4.4}Altre Tecniche}{14}{subsection.1.4.4}%
-\contentsline {section}{\numberline {1.5}Sfide Aperte, Rappresentatività e Impatto Sociale}{14}{section.1.5}%
-\contentsline {subsection}{\numberline {1.5.1}Bias nei Dati e Modelli Parziali}{14}{subsection.1.5.1}%
-\contentsline {subsection}{\numberline {1.5.2}Monitoraggio e Concept Drift}{14}{subsection.1.5.2}%
-\contentsline {subsection}{\numberline {1.5.3}Explainable AI (XAI) e Interpretabilità}{14}{subsection.1.5.3}%
-\contentsline {chapter}{\numberline {2}Introduzione ai Sistemi Decisionali e Data Warehouse}{16}{chapter.2}%
-\contentsline {section}{\numberline {2.1}Il Supporto alle Decisioni Aziendali}{16}{section.2.1}%
-\contentsline {subsection}{\numberline {2.1.1}La Business Intelligence}{16}{subsection.2.1.1}%
-\contentsline {section}{\numberline {2.2}Il Data Warehouse: Definizione e Motivazioni}{17}{section.2.2}%
-\contentsline {subsection}{\numberline {2.2.1}Perché mantenere i dati separati?}{17}{subsection.2.2.1}%
-\contentsline {section}{\numberline {2.3}Struttura e Analisi dei Dati: Il Modello Multidimensionale}{18}{section.2.3}%
-\contentsline {subsection}{\numberline {2.3.1}Esempio applicativo: Catena di Supermercati}{18}{subsection.2.3.1}%
-\contentsline {subsection}{\numberline {2.3.2}Rappresentazione Relazionale: Il Modello a Stella}{19}{subsection.2.3.2}%
-\contentsline {subsection}{\numberline {2.3.3}Dimensionamento del Data Warehouse: Calcolo della Tabella dei Fatti}{19}{subsection.2.3.3}%
-\contentsline {section}{\numberline {2.4}Strumenti di Analisi e Presentazione}{20}{section.2.4}%
-\contentsline {section}{\numberline {2.5}Architetture per Data Warehouse}{20}{section.2.5}%
-\contentsline {subsection}{\numberline {2.5.1}Data Warehouse e Data Mart}{21}{subsection.2.5.1}%
-\contentsline {subsection}{\numberline {2.5.2}Server per Data Warehouse}{21}{subsection.2.5.2}%
-\contentsline {subsection}{\numberline {2.5.3}Il Processo ETL (Extraction, Transformation, Loading) e i Metadati}{22}{subsection.2.5.3}%
-\contentsline {subsection}{\numberline {2.5.4}Tipologie di Architetture: 2 Livelli e 3 Livelli}{22}{subsection.2.5.4}%
-\contentsline {chapter}{\numberline {3}Progettazione di un Data Warehouse}{24}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Fattori di Rischio e Approcci alla Progettazione}{24}{section.3.1}%
-\contentsline {subsection}{\numberline {3.1.1}Fattori di rischio}{24}{subsection.3.1.1}%
-\contentsline {subsection}{\numberline {3.1.2}Approcci: Top-Down vs Bottom-Up}{25}{subsection.3.1.2}%
-\contentsline {subsubsection}{Approccio Top-Down}{25}{section*.8}%
-\contentsline {subsubsection}{Approccio Bottom-Up}{25}{section*.9}%
-\contentsline {section}{\numberline {3.2}Analisi dei Requisiti}{25}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}Requisiti Applicativi}{26}{subsection.3.2.1}%
-\contentsline {subsection}{\numberline {3.2.2}Requisiti Strutturali}{26}{subsection.3.2.2}%
-\contentsline {section}{\numberline {3.3}Progettazione Concettuale: Dimensional Fact Model (DFM)}{26}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}Elementi Base del DFM}{27}{subsection.3.3.1}%
-\contentsline {subsubsection}{Le Gerarchie e le Dipendenze Funzionali}{27}{section*.10}%
-\contentsline {subsection}{\numberline {3.3.2}Confronto: DFM vs Modello ER}{28}{subsection.3.3.2}%
-\contentsline {section}{\numberline {3.4}Misure e Operatori di Aggregazione}{28}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Classificazione delle Misure}{28}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Operatori di Aggregazione}{29}{subsection.3.4.2}%
-\contentsline {section}{\numberline {3.5}Costrutti Avanzati nel DFM}{29}{section.3.5}%
-\contentsline {subsection}{\numberline {3.5.1}Attributi Descrittivi e Gerarchie Condivise}{29}{subsection.3.5.1}%
-\contentsline {subsection}{\numberline {3.5.2}L'Arco Multiplo}{30}{subsection.3.5.2}%
-\contentsline {subsection}{\numberline {3.5.3}L'Attributo Configurazione}{30}{subsection.3.5.3}%
-\contentsline {subsection}{\numberline {3.5.4}Schemi di Fatto Vuoti}{30}{subsection.3.5.4}%
-\contentsline {section}{\numberline {3.6}La Rappresentazione del Tempo (Slowly Changing Dimensions)}{31}{section.3.6}%
-\contentsline {subsection}{\numberline {3.6.1}Rappresentazione di Tipo 1 (Sovrascrittura)}{31}{subsection.3.6.1}%
-\contentsline {subsection}{\numberline {3.6.2}Rappresentazione di Tipo 2 (Nuova Istanza)}{31}{subsection.3.6.2}%
-\contentsline {subsection}{\numberline {3.6.3}Rappresentazione di Tipo 3 (Campionamento Temporale)}{31}{subsection.3.6.3}%
-\contentsline {section}{\numberline {3.7}Dimensionamento del Data Warehouse: Carico di Lavoro e Volume dei Dati}{32}{section.3.7}%
-\contentsline {subsection}{\numberline {3.7.1}La Sparsità dei Dati}{32}{subsection.3.7.1}%
-\contentsline {section}{\numberline {3.8}Progettazione Logica: Il Modello Relazionale per il Data Warehouse}{32}{section.3.8}%
-\contentsline {subsection}{\numberline {3.8.1}Lo Schema a Stella (Star Schema)}{32}{subsection.3.8.1}%
-\contentsline {subsection}{\numberline {3.8.2}Lo Schema a Fiocco di Neve (Snowflake Schema)}{33}{subsection.3.8.2}%
-\contentsline {subsection}{\numberline {3.8.3}Traduzione Logica degli Archi Multipli}{34}{subsection.3.8.3}%
-\contentsline {subsection}{\numberline {3.8.4}Dimensioni Degeneri e Junk Dimension}{35}{subsection.3.8.4}%
-\contentsline {chapter}{\numberline {4}Analisi dei Dati in Ambienti OLAP ed Estensioni SQL}{37}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Operazioni di analisi dei dati nel Data Warehouse}{37}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Strumenti di interfaccia per l'interrogazione}{37}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Ambiente controllato di query}{37}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}Ambiente di query ad hoc}{38}{subsection.4.2.2}%
-\contentsline {section}{\numberline {4.3}Analisi OLAP e Navigazione Multidimensionale}{38}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Roll up}{38}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}Drill down}{40}{subsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.3.3}Slice and dice}{41}{subsection.4.3.3}%
-\contentsline {subsection}{\numberline {4.3.4}Pivot}{43}{subsection.4.3.4}%
-\contentsline {section}{\numberline {4.4}Estensioni del linguaggio SQL}{44}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Le Finestre di Calcolo (Window Functions)}{44}{section.4.5}%
-\contentsline {subsection}{\numberline {4.5.1}Elementi della clausola OVER}{44}{subsection.4.5.1}%
-\contentsline {subsection}{\numberline {4.5.2}Definizione dell'intervallo: Fisico vs Logico}{45}{subsection.4.5.2}%
-\contentsline {subsection}{\numberline {4.5.3}Applicazioni Pratiche ed Esempi}{45}{subsection.4.5.3}%
-\contentsline {section}{\numberline {4.6}Integrazione delle Finestre di Calcolo con la clausola GROUP BY}{47}{section.4.6}%
-\contentsline {section}{\numberline {4.7}Funzioni di Ranking (Classifiche)}{48}{section.4.7}%
-\contentsline {section}{\numberline {4.8}Estensioni della clausola GROUP BY}{49}{section.4.8}%
-\contentsline {subsection}{\numberline {4.8.1}L'operatore ROLLUP}{49}{subsection.4.8.1}%
-\contentsline {subsection}{\numberline {4.8.2}L'operatore CUBE}{50}{subsection.4.8.2}%
-\contentsline {subsection}{\numberline {4.8.3}L'operatore GROUPING SETS}{50}{subsection.4.8.3}%
-\contentsline {chapter}{\numberline {5}Progettazione Fisica e Alimentazione del Data Warehouse}{51}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Progettazione Fisica}{51}{section.5.1}%
-\contentsline {subsection}{\numberline {5.1.1}Caratteristiche del carico di lavoro nel Data Warehouse}{51}{subsection.5.1.1}%
-\contentsline {subsection}{\numberline {5.1.2}Viste Materializzate}{51}{subsection.5.1.2}%
-\contentsline {subsubsection}{Definizione e Differenza con le Viste Logiche}{51}{section*.11}%
-\contentsline {subsubsection}{Creazione di una Vista Materializzata}{52}{section*.12}%
-\contentsline {subsubsection}{Il Reticolo Multidimensionale}{52}{section*.13}%
-\contentsline {subsubsection}{Il Problema della Scelta delle Viste}{53}{section*.14}%
-\contentsline {subsection}{\numberline {5.1.3}Altre Strutture Fisiche: Indici e Parallelismo}{54}{subsection.5.1.3}%
-\contentsline {section}{\numberline {5.2}Alimentazione del Data Warehouse (Processo ETL)}{55}{section.5.2}%
-\contentsline {subsection}{\numberline {5.2.1}Estrazione (Extraction)}{55}{subsection.5.2.1}%
-\contentsline {subsubsection}{Le sfide dell'Estrazione Incrementale}{55}{section*.15}%
-\contentsline {subsubsection}{Tecniche per l'estrazione incrementale}{56}{section*.16}%
-\contentsline {subsection}{\numberline {5.2.2}Pulitura (Data Cleansing)}{57}{subsection.5.2.2}%
-\contentsline {subsection}{\numberline {5.2.3}Trasformazione}{57}{subsection.5.2.3}%
-\contentsline {subsection}{\numberline {5.2.4}Caricamento (Loading)}{58}{subsection.5.2.4}%
-\contentsline {chapter}{\numberline {6}Estensioni al Linguaggio SQL in Oracle per l'Analisi dei Dati}{59}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Le Finestre di Calcolo}{59}{section.6.1}%
-\contentsline {subsection}{\numberline {6.1.1}Raggruppamento a livello fisico (\texttt {ROWS})}{59}{subsection.6.1.1}%
-\contentsline {paragraph}{Esempio di raggruppamento fisico}{59}{section*.17}%
-\contentsline {subsection}{\numberline {6.1.2}Raggruppamento a livello logico (\texttt {RANGE})}{60}{subsection.6.1.2}%
-\contentsline {paragraph}{Esempio di raggruppamento logico}{60}{section*.18}%
-\contentsline {section}{\numberline {6.2}Funzioni di Ranking}{61}{section.6.2}%
-\contentsline {subsection}{\numberline {6.2.1}\texttt {RANK} e \texttt {DENSE\_RANK}}{61}{subsection.6.2.1}%
-\contentsline {paragraph}{Esempio: Classifica di vendita degli articoli}{61}{section*.19}%
-\contentsline {subsection}{\numberline {6.2.2}Doppio Ranking}{62}{subsection.6.2.2}%
-\contentsline {paragraph}{Esempio di doppio ranking}{62}{section*.20}%
-\contentsline {subsection}{\numberline {6.2.3}Selezione Top-N nel Ranking (Utilizzo di Table Function)}{62}{subsection.6.2.3}%
-\contentsline {section}{\numberline {6.3}Ulteriori Funzioni per Finestre di Calcolo}{63}{section.6.3}%
-\contentsline {subsection}{\numberline {6.3.1}\texttt {ROW\_NUMBER}}{63}{subsection.6.3.1}%
-\contentsline {paragraph}{Esempio}{63}{section*.21}%
-\contentsline {subsection}{\numberline {6.3.2}\texttt {CUME\_DIST}}{63}{subsection.6.3.2}%
-\contentsline {paragraph}{Esempio esplicativo}{64}{section*.22}%
-\contentsline {subsection}{\numberline {6.3.3}\texttt {NTILE(n)}}{64}{subsection.6.3.3}%
-\contentsline {paragraph}{Esempio}{64}{section*.23}%
-\contentsline {chapter}{\numberline {7}Sistemi Avanzati per la Gestione dei Dati: Il Data Lake}{65}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Introduzione ai Data Lake}{65}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Motivazioni alla base del Data Lake}{66}{section.7.2}%
-\contentsline {section}{\numberline {7.3}Caratteristiche Principali del Data Lake}{66}{section.7.3}%
-\contentsline {section}{\numberline {7.4}Confronto: Data Warehouse vs Data Lake}{67}{section.7.4}%
-\contentsline {subsection}{\numberline {7.4.1}Il Data Warehouse: il paradigma \textit {Schema-on-write}}{67}{subsection.7.4.1}%
-\contentsline {subsection}{\numberline {7.4.2}Il Data Lake: il paradigma \textit {Schema-on-read}}{67}{subsection.7.4.2}%
-\contentsline {subsection}{\numberline {7.4.3}Tabella Riassuntiva del Confronto}{68}{subsection.7.4.3}%
-\contentsline {section}{\numberline {7.5}Vantaggi e Svantaggi dei Data Lake}{68}{section.7.5}%
-\contentsline {subsection}{\numberline {7.5.1}Vantaggi (Pros)}{68}{subsection.7.5.1}%
-\contentsline {subsection}{\numberline {7.5.2}Svantaggi e Rischi (Cons)}{68}{subsection.7.5.2}%
-\contentsline {section}{\numberline {7.6}Dal Data Lake al Data Swamp (La Palude dei Dati)}{69}{section.7.6}%
-\contentsline {chapter}{\numberline {8}Il Processo di Data Mining e la Preparazione dei Dati}{70}{chapter.8}%
-\contentsline {section}{\numberline {8.1}Introduzione al Data Mining e al Processo KDD}{70}{section.8.1}%
-\contentsline {subsection}{\numberline {8.1.1}Il Processo di Knowledge Discovery from Data (KDD)}{70}{subsection.8.1.1}%
-\contentsline {subsection}{\numberline {8.1.2}Modelli Descrittivi, Predittivi e Interpretabilità}{71}{subsection.8.1.2}%
-\contentsline {chapter}{\numberline {9}Data Preparation}{72}{chapter.9}%
-\contentsline {section}{\numberline {9.1}Tipi di Dato e Proprietà}{72}{section.9.1}%
-\contentsline {subsection}{\numberline {9.1.1}Oggetti di Dato e Attributi}{72}{subsection.9.1.1}%
-\contentsline {subsection}{\numberline {9.1.2}Classificazione degli Attributi}{72}{subsection.9.1.2}%
-\contentsline {subsection}{\numberline {9.1.3}Tipologie di Dataset}{73}{subsection.9.1.3}%
-\contentsline {section}{\numberline {9.2}Qualità del Dato (Data Quality)}{75}{section.9.2}%
-\contentsline {subsection}{\numberline {9.2.1}Rumore (Noise) e Outlier}{75}{subsection.9.2.1}%
-\contentsline {subsection}{\numberline {9.2.2}Valori Mancanti (Missing Values)}{75}{subsection.9.2.2}%
-\contentsline {subsection}{\numberline {9.2.3}Dati Duplicati e Errati}{76}{subsection.9.2.3}%
-\contentsline {section}{\numberline {9.3}Tecniche di Data Preparation (Pre-processing)}{76}{section.9.3}%
-\contentsline {subsection}{\numberline {9.3.1}Aggregazione}{76}{subsection.9.3.1}%
-\contentsline {subsection}{\numberline {9.3.2}Campionamento (Sampling)}{76}{subsection.9.3.2}%
-\contentsline {subsection}{\numberline {9.3.3}Riduzione dimensionale e Curse of Dimensionality}{77}{subsection.9.3.3}%
-\contentsline {subsection}{\numberline {9.3.4}Selezione e Creazione di Feature}{78}{subsection.9.3.4}%
-\contentsline {subsection}{\numberline {9.3.5}Discretizzazione e Binarizzazione}{78}{subsection.9.3.5}%
-\contentsline {subsection}{\numberline {9.3.6}Trasformazione e Normalizzazione}{78}{subsection.9.3.6}%
-\contentsline {section}{\numberline {9.4}Misure di Similarità, Dissimilarità e Distanza}{79}{section.9.4}%
-\contentsline {subsection}{\numberline {9.4.1}Proprietà delle Metriche}{79}{subsection.9.4.1}%
-\contentsline {subsection}{\numberline {9.4.2}Distanze per Dati Numerici}{79}{subsection.9.4.2}%
-\contentsline {subsubsection}{Distanza di Minkowski}{79}{section*.24}%
-\contentsline {subsubsection}{Distanza di Mahalanobis}{80}{section*.25}%
-\contentsline {subsection}{\numberline {9.4.3}Similarità per Vettori Binari e Testuali}{80}{subsection.9.4.3}%
-\contentsline {subsubsection}{Simple Matching e Coefficiente di Jaccard}{80}{section*.26}%
-\contentsline {subsubsection}{Cosine Similarity}{81}{section*.27}%
-\contentsline {subsection}{\numberline {9.4.4}Combinazione Ponderata di Metriche di Similarità}{82}{subsection.9.4.4}%
-\contentsline {section}{\numberline {9.5}Analisi di Correlazione}{82}{section.9.5}%
-\contentsline {chapter}{\numberline {10}Estrazione delle Regole di Associazione}{84}{chapter.10}%
-\contentsline {section}{\numberline {10.1}Introduzione e Formato dei Dati}{84}{section.10.1}%
-\contentsline {subsection}{\numberline {10.1.1}Il Database Transazionale}{84}{subsection.10.1.1}%
-\contentsline {subsection}{\numberline {10.1.2}Mappatura di dati non transazionali}{85}{subsection.10.1.2}%
-\contentsline {section}{\numberline {10.2}Definizioni Fondamentali e Metriche di Qualità}{85}{section.10.2}%
-\contentsline {subsection}{\numberline {10.2.1}Itemset e Frequenza}{85}{subsection.10.2.1}%
-\contentsline {subsection}{\numberline {10.2.2}Metriche della Regola: Supporto e Confidenza}{86}{subsection.10.2.2}%
-\contentsline {section}{\numberline {10.3}Il Processo di Estrazione e le Sfide Computazionali}{86}{section.10.3}%
-\contentsline {section}{\numberline {10.4}L'Algoritmo Apriori}{87}{section.10.4}%
-\contentsline {subsection}{\numberline {10.4.1}Il Principio di Apriori}{87}{subsection.10.4.1}%
-\contentsline {subsection}{\numberline {10.4.2}Funzionamento dell'algoritmo (Approccio Level-wise)}{87}{subsection.10.4.2}%
-\contentsline {subsection}{\numberline {10.4.3}Esempio dettagliato di esecuzione}{88}{subsection.10.4.3}%
-\contentsline {subsection}{\numberline {10.4.4}Limiti di Performance e Ottimizzazioni di Apriori}{89}{subsection.10.4.4}%
-\contentsline {section}{\numberline {10.5}Algoritmo FP-Growth}{90}{section.10.5}%
-\contentsline {subsection}{\numberline {10.5.1}L'Innovazione Architetturale: L'FP-Tree in Memoria}{90}{subsection.10.5.1}%
-\contentsline {subsection}{\numberline {10.5.2}Costruzione dell'FP-Tree: Esempio Passo-Passo}{91}{subsection.10.5.2}%
-\contentsline {subsection}{\numberline {10.5.3}Estrazione degli Itemset Frequenti (Algoritmo Recursivo)}{93}{subsection.10.5.3}%
-\contentsline {subsection}{\numberline {10.5.4}Confronto di impiego: Apriori vs FP-Growth}{94}{subsection.10.5.4}%
-\contentsline {section}{\numberline {10.6}Rappresentazioni Compatte della Conoscenza}{94}{section.10.6}%
-\contentsline {subsection}{\numberline {10.6.1}Approcci Verticali}{94}{subsection.10.6.1}%
-\contentsline {subsection}{\numberline {10.6.2}Itemset Massimali e Chiusi}{95}{subsection.10.6.2}%
-\contentsline {section}{\numberline {10.7}Valutazione delle Regole: Misure di Interesse Oggettive}{95}{section.10.7}%
-\contentsline {subsection}{\numberline {10.7.1}I Limiti della Confidenza e il Rischio di Distorsione}{95}{subsection.10.7.1}%
-\contentsline {subsection}{\numberline {10.7.2}La Metrica Correlazione o Lift}{96}{subsection.10.7.2}%
-\contentsline {section}{\numberline {10.8}Estensioni delle Regole di Associazione}{96}{section.10.8}%
-\contentsline {subsection}{\numberline {10.8.1}Regole di Associazione Pesate (Weighted Association Rules)}{96}{subsection.10.8.1}%
-\contentsline {subsection}{\numberline {10.8.2}Regole di Associazione Generalizzate e Tassonomie}{97}{subsection.10.8.2}%
-\contentsline {chapter}{\numberline {11}Algoritmi di Classificazione}{98}{chapter.11}%
-\contentsline {section}{\numberline {11.1}Introduzione alla Classificazione}{98}{section.11.1}%
-\contentsline {subsection}{\numberline {11.1.1}Dimensioni di valutazione dei modelli}{99}{subsection.11.1.1}%
-\contentsline {section}{\numberline {11.2}Alberi Decisionali (Decision Trees)}{100}{section.11.2}%
-\contentsline {subsection}{\numberline {11.2.1}Algoritmo di induzione (Algoritmo di Hunt)}{101}{subsection.11.2.1}%
-\contentsline {subsubsection}{Struttura della condizione di split}{101}{section*.28}%
-\contentsline {subsection}{\numberline {11.2.2}Selezione del miglior attributo e Indici di Impurità}{101}{subsection.11.2.2}%
-\contentsline {subsubsection}{Gini Index}{101}{section*.29}%
-\contentsline {subsubsection}{Entropia e Information Gain}{102}{section*.30}%
-\contentsline {subsection}{\numberline {11.2.3}Overfitting e Pruning}{103}{subsection.11.2.3}%
-\contentsline {subsection}{\numberline {11.2.4}Problemi con i Missing Values e Sintesi del Modello}{103}{subsection.11.2.4}%
-\contentsline {section}{\numberline {11.3}Metodi Ensemble e Random Forest}{104}{section.11.3}%
-\contentsline {section}{\numberline {11.4}Classificatori Basati su Regole (Rule-based)}{105}{section.11.4}%
-\contentsline {section}{\numberline {11.5}Classificazione Associativa}{105}{section.11.5}%
-\contentsline {section}{\numberline {11.6}k-Nearest Neighbors (k-NN)}{106}{section.11.6}%
-\contentsline {subsection}{\numberline {11.6.1}Distanza, Normalizzazione e Curse of Dimensionality}{106}{subsection.11.6.1}%
-\contentsline {section}{\numberline {11.7}Classificazione Bayesiana (Naïve Bayes)}{107}{section.11.7}%
-\contentsline {section}{\numberline {11.8}Support Vector Machines (SVM)}{108}{section.11.8}%
-\contentsline {section}{\numberline {11.9}Reti Neurali Artificiali}{108}{section.11.9}%
-\contentsline {subsection}{\numberline {11.9.1}Feed Forward Neural Network (FFNN)}{109}{subsection.11.9.1}%
-\contentsline {subsection}{\numberline {11.9.2}Convolutional Neural Networks (CNN)}{110}{subsection.11.9.2}%
-\contentsline {subsection}{\numberline {11.9.3}Recurrent Neural Networks (RNN) e Dati Sequenziali}{112}{subsection.11.9.3}%
-\contentsline {section}{\numberline {11.10}Valutazione dei Modelli di Classificazione}{112}{section.11.10}%
-\contentsline {subsection}{\numberline {11.10.1}Tecniche di Partizionamento}{112}{subsection.11.10.1}%
-\contentsline {subsection}{\numberline {11.10.2}Matrice di Confusione e Metriche}{113}{subsection.11.10.2}%
-\contentsline {subsection}{\numberline {11.10.3}Curva ROC (Receiver Operating Characteristic)}{114}{subsection.11.10.3}%
-\contentsline {chapter}{\numberline {12}Data Mining: Clustering}{115}{chapter.12}%
-\contentsline {chapter}{\numberline {13}ESERCIZI}{116}{chapter.13}%
-\contentsline {chapter}{\numberline {14}Interrogazioni Analitiche in SQL Esteso: Esercitazione Pratica}{117}{chapter.14}%
-\contentsline {section}{\numberline {14.1}Osservazione preliminare: Ordinamento e selezione degli ultimi elementi}{117}{section.14.1}%
-\contentsline {section}{\numberline {14.2}Analisi dello Schema del Data Warehouse}{117}{section.14.2}%
-\contentsline {subsection}{\numberline {14.2.1}Gerarchie e particolarità delle Dimensioni}{118}{subsection.14.2.1}%
-\contentsline {section}{\numberline {14.3}Esercizio 1: Calcolo di aggregati e Ranking Globale}{118}{section.14.3}%
-\contentsline {subsection}{\numberline {14.3.1}Testo della richiesta}{118}{subsection.14.3.1}%
-\contentsline {subsection}{\numberline {14.3.2}Ragionamento e Passaggi Logici}{118}{subsection.14.3.2}%
-\contentsline {subsection}{\numberline {14.3.3}Codice SQL}{119}{subsection.14.3.3}%
-\contentsline {section}{\numberline {14.4}Esercizio 2: Ranking con Partizionamento}{119}{section.14.4}%
-\contentsline {subsection}{\numberline {14.4.1}Testo della richiesta}{119}{subsection.14.4.1}%
-\contentsline {subsection}{\numberline {14.4.2}Ragionamento e Passaggi Logici}{119}{subsection.14.4.2}%
-\contentsline {paragraph}{Il concetto semantico del Rank rispetto al raggruppamento:}{120}{section*.31}%
-\contentsline {subsection}{\numberline {14.4.3}Codice SQL}{120}{subsection.14.4.3}%
-\contentsline {section}{\numberline {14.5}Esercizio 3: Ranking Multi-Dimensionale}{120}{section.14.5}%
-\contentsline {subsection}{\numberline {14.5.1}Testo della richiesta}{120}{subsection.14.5.1}%
-\contentsline {subsection}{\numberline {14.5.2}Ragionamento e Passaggi Logici}{121}{subsection.14.5.2}%
-\contentsline {subsection}{\numberline {14.5.3}Codice SQL}{121}{subsection.14.5.3}%
-\contentsline {section}{\numberline {14.6}Esercizio 4: Calcolo dell'Incasso Cumulativo (Running Total)}{121}{section.14.6}%
-\contentsline {subsection}{\numberline {14.6.1}Testo della richiesta}{121}{subsection.14.6.1}%
-\contentsline {subsection}{\numberline {14.6.2}Ragionamento e Passaggi Logici}{122}{subsection.14.6.2}%
-\contentsline {paragraph}{Interpretazione fisica e temporale (Approfondimento in Lezione):}{122}{section*.32}%
-\contentsline {subsection}{\numberline {14.6.3}Codice SQL}{122}{subsection.14.6.3}%
-\contentsline {chapter}{\numberline {15}Progettazione di un Data Warehouse: Caso Studio Magazzini}{124}{chapter.15}%
-\contentsline {section}{\numberline {15.1}Metodologia di Progettazione}{124}{section.15.1}%
-\contentsline {section}{\numberline {15.2}Analisi delle Specifiche e Identificazione dei Fatti}{125}{section.15.2}%
-\contentsline {section}{\numberline {15.3}Progettazione Concettuale: Schema a Stella}{125}{section.15.3}%
-\contentsline {subsection}{\numberline {15.3.1}Fatto 1: Uso dei Magazzini}{125}{subsection.15.3.1}%
-\contentsline {subsubsection}{Identificazione delle Metriche}{125}{section*.33}%
-\contentsline {subsubsection}{Identificazione delle Dimensioni e Gerarchie}{126}{section*.34}%
-\contentsline {subsection}{\numberline {15.3.2}Fatto 2: Stima dei Costi delle Polizze}{127}{subsection.15.3.2}%
-\contentsline {subsubsection}{Identificazione delle Metriche}{127}{section*.35}%
-\contentsline {subsubsection}{Identificazione delle Dimensioni e Modellazione delle Proprietà}{127}{section*.36}%
-\contentsline {section}{\numberline {15.4}Rappresentazione Testuale dello Schema (Mermaid/Estesa)}{128}{section.15.4}%
-\contentsline {section}{\numberline {15.5}Progettazione Logica: Dallo Schema Concettuale alle Tabelle}{128}{section.15.5}%
-\contentsline {section}{\numberline {15.6}Interrogazioni in SQL Esteso}{129}{section.15.6}%
-\contentsline {subsection}{\numberline {15.6.1}Query A: Finestre Temporali (Media Mobile)}{129}{subsection.15.6.1}%
-\contentsline {subsection}{\numberline {15.6.2}Query B e C: Ranking Globale vs Partizionato}{130}{subsection.15.6.2}%
-\contentsline {subsection}{\numberline {15.6.3}Query D: Doppia Aggregazione Temporale}{130}{subsection.15.6.3}%
-\contentsline {section}{\numberline {15.7}Ottimizzazione: Le Viste Materializzate (Materialized Views)}{131}{section.15.7}%
-\contentsline {subsection}{\numberline {15.7.1}Stima delle Cardinalità e Giustificazione}{131}{subsection.15.7.1}%
-\contentsline {subsection}{\numberline {15.7.2}Definizione Logica della Vista Materializzata}{132}{subsection.15.7.2}%
-\contentsline {subsection}{\numberline {15.7.3}Sintassi Oracle per la Creazione della Vista e Log}{132}{subsection.15.7.3}%
-\contentsline {chapter}{\numberline {16}Esercitazione: Viste Materializzate e Trigger}{134}{chapter.16}%
-\contentsline {section}{\numberline {16.1}Introduzione all'Esercizio e Schema Logico}{134}{section.16.1}%
-\contentsline {section}{\numberline {16.2}Punto 1: Creazione della Vista Materializzata (Blocco A)}{134}{section.16.2}%
-\contentsline {subsection}{\numberline {16.2.1}Analisi delle query di interesse}{135}{subsection.16.2.1}%
-\contentsline {subsubsection}{Estrazione delle variabili e logica di aggregazione}{135}{section*.37}%
-\contentsline {paragraph}{Tabelle necessarie:}{135}{section*.38}%
-\contentsline {paragraph}{Aggregazioni e Medie:}{135}{section*.39}%
-\contentsline {paragraph}{Gestione dei filtri:}{136}{section*.40}%
-\contentsline {subsubsection}{Tabella riassuntiva dei requisiti}{136}{section*.41}%
-\contentsline {subsection}{\numberline {16.2.2}Soluzione Punto 1: Il Codice del Blocco A}{136}{subsection.16.2.2}%
-\contentsline {section}{\numberline {16.3}Punto 2: Identificatore della Vista Materializzata}{136}{section.16.3}%
-\contentsline {section}{\numberline {16.4}Punto 3: Popolamento Iniziale tramite INSERT}{137}{section.16.4}%
-\contentsline {section}{\numberline {16.5}Punto 4: Aggiornamento della Vista tramite Trigger (INSERT)}{138}{section.16.5}%
-\contentsline {subsection}{\numberline {16.5.1}Costruzione del Trigger e Logica del Codice}{138}{subsection.16.5.1}%
-\contentsline {section}{\numberline {16.6}Punto 5: Aggiornamento della Vista tramite Trigger (UPDATE Tipo 1)}{140}{section.16.6}%
-\contentsline {section}{\numberline {16.7}Punto 6: Log per il Refresh Automatico}{140}{section.16.7}%
+\contentsline {chapter}{\numberline {1}Introduzione alla Data Science e ai Big Data}{13}{chapter.1}%
+\contentsline {section}{\numberline {1.1}L'Evoluzione dei Sistemi di Gestione dei Dati}{13}{section.1.1}%
+\contentsline {subsection}{\numberline {1.1.1}Sistemi Transazionali vs Sistemi Decisionali}{13}{subsection.1.1.1}%
+\contentsline {subsection}{\numberline {1.1.2}Il Linguaggio SQL e i Sistemi Interni}{13}{subsection.1.1.2}%
+\contentsline {section}{\numberline {1.2}Il Contesto dei Big Data}{14}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Chi genera i Big Data?}{14}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Le 5 V dei Big Data}{14}{subsection.1.2.2}%
+\contentsline {section}{\numberline {1.3}Il Processo di Knowledge Discovery from Data (KDD) e Data Science}{15}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Generazione e Acquisizione}{16}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Memorizzazione (Storage)}{16}{subsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}Pre-processing e Preparazione del Dato}{16}{subsection.1.3.3}%
+\contentsline {subsection}{\numberline {1.3.4}L'Analisi e le Tipologie di Algoritmi}{16}{subsection.1.3.4}%
+\contentsline {section}{\numberline {1.4}Tecniche di Machine Learning e Data Mining}{17}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Regole di Associazione (Association Rules)}{17}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Classificazione (Algoritmi Supervised)}{17}{subsection.1.4.2}%
+\contentsline {subsection}{\numberline {1.4.3}Clustering (Algoritmi Unsupervised)}{17}{subsection.1.4.3}%
+\contentsline {subsection}{\numberline {1.4.4}Altre Tecniche}{18}{subsection.1.4.4}%
+\contentsline {section}{\numberline {1.5}Sfide Aperte, Rappresentatività e Impatto Sociale}{18}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Bias nei Dati e Modelli Parziali}{18}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Monitoraggio e Concept Drift}{18}{subsection.1.5.2}%
+\contentsline {subsection}{\numberline {1.5.3}Explainable AI (XAI) e Interpretabilità}{18}{subsection.1.5.3}%
+\contentsline {chapter}{\numberline {2}Introduzione ai Sistemi Decisionali e Data Warehouse}{20}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Il Supporto alle Decisioni Aziendali}{20}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}La Business Intelligence}{20}{subsection.2.1.1}%
+\contentsline {section}{\numberline {2.2}Il Data Warehouse: Definizione e Motivazioni}{21}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Perché mantenere i dati separati?}{21}{subsection.2.2.1}%
+\contentsline {section}{\numberline {2.3}Struttura e Analisi dei Dati: Il Modello Multidimensionale}{22}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Esempio applicativo: Catena di Supermercati}{22}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Rappresentazione Relazionale: Il Modello a Stella}{23}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Dimensionamento del Data Warehouse: Calcolo della Tabella dei Fatti}{23}{subsection.2.3.3}%
+\contentsline {section}{\numberline {2.4}Strumenti di Analisi e Presentazione}{24}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Architetture per Data Warehouse}{24}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Data Warehouse e Data Mart}{25}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Server per Data Warehouse}{25}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Il Processo ETL (Extraction, Transformation, Loading) e i Metadati}{26}{subsection.2.5.3}%
+\contentsline {subsection}{\numberline {2.5.4}Tipologie di Architetture: 2 Livelli e 3 Livelli}{26}{subsection.2.5.4}%
+\contentsline {chapter}{\numberline {3}Progettazione di un Data Warehouse}{28}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Fattori di Rischio e Approcci alla Progettazione}{28}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Fattori di rischio}{28}{subsection.3.1.1}%
+\contentsline {subsection}{\numberline {3.1.2}Approcci: Top-Down vs Bottom-Up}{29}{subsection.3.1.2}%
+\contentsline {subsubsection}{Approccio Top-Down}{29}{section*.8}%
+\contentsline {subsubsection}{Approccio Bottom-Up}{29}{section*.9}%
+\contentsline {section}{\numberline {3.2}Analisi dei Requisiti}{29}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Requisiti Applicativi}{30}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Requisiti Strutturali}{30}{subsection.3.2.2}%
+\contentsline {section}{\numberline {3.3}Progettazione Concettuale: Dimensional Fact Model (DFM)}{30}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Elementi Base del DFM}{31}{subsection.3.3.1}%
+\contentsline {subsubsection}{Le Gerarchie e le Dipendenze Funzionali}{31}{section*.10}%
+\contentsline {subsection}{\numberline {3.3.2}Confronto: DFM vs Modello ER}{32}{subsection.3.3.2}%
+\contentsline {section}{\numberline {3.4}Misure e Operatori di Aggregazione}{32}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Classificazione delle Misure}{32}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Operatori di Aggregazione}{33}{subsection.3.4.2}%
+\contentsline {section}{\numberline {3.5}Costrutti Avanzati nel DFM}{33}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Attributi Descrittivi e Gerarchie Condivise}{33}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}L'Arco Multiplo}{34}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}L'Attributo Configurazione}{34}{subsection.3.5.3}%
+\contentsline {subsection}{\numberline {3.5.4}Schemi di Fatto Vuoti}{34}{subsection.3.5.4}%
+\contentsline {section}{\numberline {3.6}La Rappresentazione del Tempo (Slowly Changing Dimensions)}{35}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Rappresentazione di Tipo 1 (Sovrascrittura)}{35}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Rappresentazione di Tipo 2 (Nuova Istanza)}{35}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}Rappresentazione di Tipo 3 (Campionamento Temporale)}{35}{subsection.3.6.3}%
+\contentsline {section}{\numberline {3.7}Dimensionamento del Data Warehouse: Carico di Lavoro e Volume dei Dati}{36}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}La Sparsità dei Dati}{36}{subsection.3.7.1}%
+\contentsline {section}{\numberline {3.8}Progettazione Logica: Il Modello Relazionale per il Data Warehouse}{36}{section.3.8}%
+\contentsline {subsection}{\numberline {3.8.1}Lo Schema a Stella (Star Schema)}{36}{subsection.3.8.1}%
+\contentsline {subsection}{\numberline {3.8.2}Lo Schema a Fiocco di Neve (Snowflake Schema)}{37}{subsection.3.8.2}%
+\contentsline {subsection}{\numberline {3.8.3}Traduzione Logica degli Archi Multipli}{38}{subsection.3.8.3}%
+\contentsline {subsection}{\numberline {3.8.4}Dimensioni Degeneri e Junk Dimension}{39}{subsection.3.8.4}%
+\contentsline {chapter}{\numberline {4}Analisi dei Dati in Ambienti OLAP ed Estensioni SQL}{41}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Operazioni di analisi dei dati nel Data Warehouse}{41}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Strumenti di interfaccia per l'interrogazione}{41}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Ambiente controllato di query}{41}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Ambiente di query ad hoc}{42}{subsection.4.2.2}%
+\contentsline {section}{\numberline {4.3}Analisi OLAP e Navigazione Multidimensionale}{42}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Roll up}{42}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Drill down}{44}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Slice and dice}{45}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}Pivot}{47}{subsection.4.3.4}%
+\contentsline {section}{\numberline {4.4}Estensioni del linguaggio SQL}{48}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Le Finestre di Calcolo (Window Functions)}{48}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Elementi della clausola OVER}{48}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Definizione dell'intervallo: Fisico vs Logico}{49}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Applicazioni Pratiche ed Esempi}{49}{subsection.4.5.3}%
+\contentsline {section}{\numberline {4.6}Integrazione delle Finestre di Calcolo con la clausola GROUP BY}{51}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Funzioni di Ranking (Classifiche)}{52}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Estensioni della clausola GROUP BY}{53}{section.4.8}%
+\contentsline {subsection}{\numberline {4.8.1}L'operatore ROLLUP}{53}{subsection.4.8.1}%
+\contentsline {subsection}{\numberline {4.8.2}L'operatore CUBE}{54}{subsection.4.8.2}%
+\contentsline {subsection}{\numberline {4.8.3}L'operatore GROUPING SETS}{54}{subsection.4.8.3}%
+\contentsline {chapter}{\numberline {5}Progettazione Fisica e Alimentazione del Data Warehouse}{55}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Progettazione Fisica}{55}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}Caratteristiche del carico di lavoro nel Data Warehouse}{55}{subsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.1.2}Viste Materializzate}{55}{subsection.5.1.2}%
+\contentsline {subsubsection}{Definizione e Differenza con le Viste Logiche}{55}{section*.11}%
+\contentsline {subsubsection}{Creazione di una Vista Materializzata}{56}{section*.12}%
+\contentsline {subsubsection}{Il Reticolo Multidimensionale}{56}{section*.13}%
+\contentsline {subsubsection}{Il Problema della Scelta delle Viste}{57}{section*.14}%
+\contentsline {subsection}{\numberline {5.1.3}Altre Strutture Fisiche: Indici e Parallelismo}{58}{subsection.5.1.3}%
+\contentsline {section}{\numberline {5.2}Alimentazione del Data Warehouse (Processo ETL)}{59}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Estrazione (Extraction)}{59}{subsection.5.2.1}%
+\contentsline {subsubsection}{Le sfide dell'Estrazione Incrementale}{59}{section*.15}%
+\contentsline {subsubsection}{Tecniche per l'estrazione incrementale}{60}{section*.16}%
+\contentsline {subsection}{\numberline {5.2.2}Pulitura (Data Cleansing)}{61}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Trasformazione}{61}{subsection.5.2.3}%
+\contentsline {subsection}{\numberline {5.2.4}Caricamento (Loading)}{62}{subsection.5.2.4}%
+\contentsline {chapter}{\numberline {6}Estensioni al Linguaggio SQL in Oracle per l'Analisi dei Dati}{63}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Le Finestre di Calcolo}{63}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Raggruppamento a livello fisico (\texttt {ROWS})}{63}{subsection.6.1.1}%
+\contentsline {paragraph}{Esempio di raggruppamento fisico}{63}{section*.17}%
+\contentsline {subsection}{\numberline {6.1.2}Raggruppamento a livello logico (\texttt {RANGE})}{64}{subsection.6.1.2}%
+\contentsline {paragraph}{Esempio di raggruppamento logico}{64}{section*.18}%
+\contentsline {section}{\numberline {6.2}Funzioni di Ranking}{65}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}\texttt {RANK} e \texttt {DENSE\_RANK}}{65}{subsection.6.2.1}%
+\contentsline {paragraph}{Esempio: Classifica di vendita degli articoli}{65}{section*.19}%
+\contentsline {subsection}{\numberline {6.2.2}Doppio Ranking}{66}{subsection.6.2.2}%
+\contentsline {paragraph}{Esempio di doppio ranking}{66}{section*.20}%
+\contentsline {subsection}{\numberline {6.2.3}Selezione Top-N nel Ranking (Utilizzo di Table Function)}{66}{subsection.6.2.3}%
+\contentsline {section}{\numberline {6.3}Ulteriori Funzioni per Finestre di Calcolo}{67}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}\texttt {ROW\_NUMBER}}{67}{subsection.6.3.1}%
+\contentsline {paragraph}{Esempio}{67}{section*.21}%
+\contentsline {subsection}{\numberline {6.3.2}\texttt {CUME\_DIST}}{67}{subsection.6.3.2}%
+\contentsline {paragraph}{Esempio esplicativo}{68}{section*.22}%
+\contentsline {subsection}{\numberline {6.3.3}\texttt {NTILE(n)}}{68}{subsection.6.3.3}%
+\contentsline {paragraph}{Esempio}{68}{section*.23}%
+\contentsline {chapter}{\numberline {7}Sistemi Avanzati per la Gestione dei Dati: Il Data Lake}{69}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Introduzione ai Data Lake}{69}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Motivazioni alla base del Data Lake}{70}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Caratteristiche Principali del Data Lake}{70}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Confronto: Data Warehouse vs Data Lake}{71}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}Il Data Warehouse: il paradigma \textit {Schema-on-write}}{71}{subsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.4.2}Il Data Lake: il paradigma \textit {Schema-on-read}}{71}{subsection.7.4.2}%
+\contentsline {subsection}{\numberline {7.4.3}Tabella Riassuntiva del Confronto}{72}{subsection.7.4.3}%
+\contentsline {section}{\numberline {7.5}Vantaggi e Svantaggi dei Data Lake}{72}{section.7.5}%
+\contentsline {subsection}{\numberline {7.5.1}Vantaggi (Pros)}{72}{subsection.7.5.1}%
+\contentsline {subsection}{\numberline {7.5.2}Svantaggi e Rischi (Cons)}{72}{subsection.7.5.2}%
+\contentsline {section}{\numberline {7.6}Dal Data Lake al Data Swamp (La Palude dei Dati)}{73}{section.7.6}%
+\contentsline {chapter}{\numberline {8}Il Processo di Data Mining e la Preparazione dei Dati}{74}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Introduzione al Data Mining e al Processo KDD}{74}{section.8.1}%
+\contentsline {subsection}{\numberline {8.1.1}Il Processo di Knowledge Discovery from Data (KDD)}{74}{subsection.8.1.1}%
+\contentsline {subsection}{\numberline {8.1.2}Modelli Descrittivi, Predittivi e Interpretabilità}{75}{subsection.8.1.2}%
+\contentsline {chapter}{\numberline {9}Data Preparation}{76}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Tipi di Dato e Proprietà}{76}{section.9.1}%
+\contentsline {subsection}{\numberline {9.1.1}Oggetti di Dato e Attributi}{76}{subsection.9.1.1}%
+\contentsline {subsection}{\numberline {9.1.2}Classificazione degli Attributi}{76}{subsection.9.1.2}%
+\contentsline {subsection}{\numberline {9.1.3}Tipologie di Dataset}{77}{subsection.9.1.3}%
+\contentsline {section}{\numberline {9.2}Qualità del Dato (Data Quality)}{79}{section.9.2}%
+\contentsline {subsection}{\numberline {9.2.1}Rumore (Noise) e Outlier}{79}{subsection.9.2.1}%
+\contentsline {subsection}{\numberline {9.2.2}Valori Mancanti (Missing Values)}{79}{subsection.9.2.2}%
+\contentsline {subsection}{\numberline {9.2.3}Dati Duplicati e Errati}{80}{subsection.9.2.3}%
+\contentsline {section}{\numberline {9.3}Tecniche di Data Preparation (Pre-processing)}{80}{section.9.3}%
+\contentsline {subsection}{\numberline {9.3.1}Aggregazione}{80}{subsection.9.3.1}%
+\contentsline {subsection}{\numberline {9.3.2}Campionamento (Sampling)}{80}{subsection.9.3.2}%
+\contentsline {subsection}{\numberline {9.3.3}Riduzione dimensionale e Curse of Dimensionality}{81}{subsection.9.3.3}%
+\contentsline {subsection}{\numberline {9.3.4}Selezione e Creazione di Feature}{82}{subsection.9.3.4}%
+\contentsline {subsection}{\numberline {9.3.5}Discretizzazione e Binarizzazione}{82}{subsection.9.3.5}%
+\contentsline {subsection}{\numberline {9.3.6}Trasformazione e Normalizzazione}{82}{subsection.9.3.6}%
+\contentsline {section}{\numberline {9.4}Misure di Similarità, Dissimilarità e Distanza}{83}{section.9.4}%
+\contentsline {subsection}{\numberline {9.4.1}Proprietà delle Metriche}{83}{subsection.9.4.1}%
+\contentsline {subsection}{\numberline {9.4.2}Distanze per Dati Numerici}{83}{subsection.9.4.2}%
+\contentsline {subsubsection}{Distanza di Minkowski}{83}{section*.24}%
+\contentsline {subsubsection}{Distanza di Mahalanobis}{84}{section*.25}%
+\contentsline {subsection}{\numberline {9.4.3}Similarità per Vettori Binari e Testuali}{84}{subsection.9.4.3}%
+\contentsline {subsubsection}{Simple Matching e Coefficiente di Jaccard}{84}{section*.26}%
+\contentsline {subsubsection}{Cosine Similarity}{85}{section*.27}%
+\contentsline {subsection}{\numberline {9.4.4}Combinazione Ponderata di Metriche di Similarità}{86}{subsection.9.4.4}%
+\contentsline {section}{\numberline {9.5}Analisi di Correlazione}{86}{section.9.5}%
+\contentsline {chapter}{\numberline {10}Estrazione delle Regole di Associazione}{88}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Introduzione e Formato dei Dati}{88}{section.10.1}%
+\contentsline {subsection}{\numberline {10.1.1}Il Database Transazionale}{88}{subsection.10.1.1}%
+\contentsline {subsection}{\numberline {10.1.2}Mappatura di dati non transazionali}{89}{subsection.10.1.2}%
+\contentsline {section}{\numberline {10.2}Definizioni Fondamentali e Metriche di Qualità}{89}{section.10.2}%
+\contentsline {subsection}{\numberline {10.2.1}Itemset e Frequenza}{89}{subsection.10.2.1}%
+\contentsline {subsection}{\numberline {10.2.2}Metriche della Regola: Supporto e Confidenza}{90}{subsection.10.2.2}%
+\contentsline {section}{\numberline {10.3}Il Processo di Estrazione e le Sfide Computazionali}{90}{section.10.3}%
+\contentsline {section}{\numberline {10.4}L'Algoritmo Apriori}{91}{section.10.4}%
+\contentsline {subsection}{\numberline {10.4.1}Il Principio di Apriori}{91}{subsection.10.4.1}%
+\contentsline {subsection}{\numberline {10.4.2}Funzionamento dell'algoritmo (Approccio Level-wise)}{91}{subsection.10.4.2}%
+\contentsline {subsection}{\numberline {10.4.3}Esempio dettagliato di esecuzione}{92}{subsection.10.4.3}%
+\contentsline {subsection}{\numberline {10.4.4}Limiti di Performance e Ottimizzazioni di Apriori}{93}{subsection.10.4.4}%
+\contentsline {section}{\numberline {10.5}Algoritmo FP-Growth}{94}{section.10.5}%
+\contentsline {subsection}{\numberline {10.5.1}L'Innovazione Architetturale: L'FP-Tree in Memoria}{94}{subsection.10.5.1}%
+\contentsline {subsection}{\numberline {10.5.2}Costruzione dell'FP-Tree: Esempio Passo-Passo}{95}{subsection.10.5.2}%
+\contentsline {subsection}{\numberline {10.5.3}Estrazione degli Itemset Frequenti (Algoritmo Recursivo)}{97}{subsection.10.5.3}%
+\contentsline {subsection}{\numberline {10.5.4}Confronto di impiego: Apriori vs FP-Growth}{98}{subsection.10.5.4}%
+\contentsline {section}{\numberline {10.6}Rappresentazioni Compatte della Conoscenza}{98}{section.10.6}%
+\contentsline {subsection}{\numberline {10.6.1}Approcci Verticali}{98}{subsection.10.6.1}%
+\contentsline {subsection}{\numberline {10.6.2}Itemset Massimali e Chiusi}{99}{subsection.10.6.2}%
+\contentsline {section}{\numberline {10.7}Valutazione delle Regole: Misure di Interesse Oggettive}{99}{section.10.7}%
+\contentsline {subsection}{\numberline {10.7.1}I Limiti della Confidenza e il Rischio di Distorsione}{99}{subsection.10.7.1}%
+\contentsline {subsection}{\numberline {10.7.2}La Metrica Correlazione o Lift}{100}{subsection.10.7.2}%
+\contentsline {section}{\numberline {10.8}Estensioni delle Regole di Associazione}{100}{section.10.8}%
+\contentsline {subsection}{\numberline {10.8.1}Regole di Associazione Pesate (Weighted Association Rules)}{100}{subsection.10.8.1}%
+\contentsline {subsection}{\numberline {10.8.2}Regole di Associazione Generalizzate e Tassonomie}{101}{subsection.10.8.2}%
+\contentsline {chapter}{\numberline {11}Algoritmi di Classificazione}{102}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Introduzione alla Classificazione}{102}{section.11.1}%
+\contentsline {subsection}{\numberline {11.1.1}Dimensioni di valutazione dei modelli}{103}{subsection.11.1.1}%
+\contentsline {section}{\numberline {11.2}Alberi Decisionali (Decision Trees)}{104}{section.11.2}%
+\contentsline {subsection}{\numberline {11.2.1}Algoritmo di induzione (Algoritmo di Hunt)}{105}{subsection.11.2.1}%
+\contentsline {subsubsection}{Struttura della condizione di split}{105}{section*.28}%
+\contentsline {subsection}{\numberline {11.2.2}Selezione del miglior attributo e Indici di Impurità}{105}{subsection.11.2.2}%
+\contentsline {subsubsection}{Gini Index}{105}{section*.29}%
+\contentsline {subsubsection}{Entropia e Information Gain}{106}{section*.30}%
+\contentsline {subsection}{\numberline {11.2.3}Overfitting e Pruning}{107}{subsection.11.2.3}%
+\contentsline {subsection}{\numberline {11.2.4}Problemi con i Missing Values e Sintesi del Modello}{107}{subsection.11.2.4}%
+\contentsline {section}{\numberline {11.3}Metodi Ensemble e Random Forest}{108}{section.11.3}%
+\contentsline {section}{\numberline {11.4}Classificatori Basati su Regole (Rule-based)}{109}{section.11.4}%
+\contentsline {section}{\numberline {11.5}Classificazione Associativa}{109}{section.11.5}%
+\contentsline {section}{\numberline {11.6}k-Nearest Neighbors (k-NN)}{110}{section.11.6}%
+\contentsline {subsection}{\numberline {11.6.1}Distanza, Normalizzazione e Curse of Dimensionality}{110}{subsection.11.6.1}%
+\contentsline {section}{\numberline {11.7}Classificazione Bayesiana (Naïve Bayes)}{111}{section.11.7}%
+\contentsline {section}{\numberline {11.8}Support Vector Machines (SVM)}{112}{section.11.8}%
+\contentsline {section}{\numberline {11.9}Reti Neurali Artificiali}{112}{section.11.9}%
+\contentsline {subsection}{\numberline {11.9.1}Feed Forward Neural Network (FFNN)}{113}{subsection.11.9.1}%
+\contentsline {subsection}{\numberline {11.9.2}Convolutional Neural Networks (CNN)}{114}{subsection.11.9.2}%
+\contentsline {subsection}{\numberline {11.9.3}Recurrent Neural Networks (RNN) e Dati Sequenziali}{116}{subsection.11.9.3}%
+\contentsline {section}{\numberline {11.10}Valutazione dei Modelli di Classificazione}{116}{section.11.10}%
+\contentsline {subsection}{\numberline {11.10.1}Tecniche di Partizionamento}{116}{subsection.11.10.1}%
+\contentsline {subsection}{\numberline {11.10.2}Matrice di Confusione e Metriche}{117}{subsection.11.10.2}%
+\contentsline {subsection}{\numberline {11.10.3}Curva ROC (Receiver Operating Characteristic)}{118}{subsection.11.10.3}%
+\contentsline {chapter}{\numberline {12}Data Mining: Clustering}{119}{chapter.12}%
+\contentsline {section}{\numberline {12.1}Introduzione alla Cluster Analysis}{119}{section.12.1}%
+\contentsline {subsection}{\numberline {12.1.1}Pre-processing necessario}{120}{subsection.12.1.1}%
+\contentsline {subsection}{\numberline {12.1.2}Applicazioni}{120}{subsection.12.1.2}%
+\contentsline {subsection}{\numberline {12.1.3}L'ambiguità della nozione di cluster}{121}{subsection.12.1.3}%
+\contentsline {section}{\numberline {12.2}Tipi di clustering}{122}{section.12.2}%
+\contentsline {subsection}{\numberline {12.2.1}Altre distinzioni tra insiemi di cluster}{123}{subsection.12.2.1}%
+\contentsline {subsection}{\numberline {12.2.2}Tipi di cluster}{124}{subsection.12.2.2}%
+\contentsline {section}{\numberline {12.3}K-means}{125}{section.12.3}%
+\contentsline {subsection}{\numberline {12.3.1}Dettagli}{126}{subsection.12.3.1}%
+\contentsline {subsection}{\numberline {12.3.2}Importanza dei centroidi iniziali}{126}{subsection.12.3.2}%
+\contentsline {subsection}{\numberline {12.3.3}Valutazione: Sum of Squared Error (SSE)}{128}{subsection.12.3.3}%
+\contentsline {subsubsection}{Esempio con 10 cluster}{128}{section*.31}%
+\contentsline {subsubsection}{Soluzioni al problema dei centroidi iniziali}{129}{section*.32}%
+\contentsline {subsection}{\numberline {12.3.4}Scelta di \(K\): il metodo del gomito (Elbow / Knee)}{129}{subsection.12.3.4}%
+\contentsline {subsection}{\numberline {12.3.5}Gestione dei cluster vuoti}{130}{subsection.12.3.5}%
+\contentsline {subsection}{\numberline {12.3.6}Pre-processing e post-processing}{131}{subsection.12.3.6}%
+\contentsline {subsection}{\numberline {12.3.7}Bisecting K-means}{131}{subsection.12.3.7}%
+\contentsline {subsection}{\numberline {12.3.8}Limitazioni del K-means}{132}{subsection.12.3.8}%
+\contentsline {subsubsection}{Superare le limitazioni}{133}{section*.33}%
+\contentsline {section}{\numberline {12.4}Clustering gerarchico}{135}{section.12.4}%
+\contentsline {subsection}{\numberline {12.4.1}Punti di forza}{135}{subsection.12.4.1}%
+\contentsline {subsection}{\numberline {12.4.2}Approccio agglomerativo e divisivo}{136}{subsection.12.4.2}%
+\contentsline {subsection}{\numberline {12.4.3}Algoritmo agglomerativo}{136}{subsection.12.4.3}%
+\contentsline {subsection}{\numberline {12.4.4}Similarità inter-cluster}{137}{subsection.12.4.4}%
+\contentsline {subsubsection}{MIN o Single Link}{138}{section*.34}%
+\contentsline {subsubsection}{MAX o Complete Linkage}{140}{section*.35}%
+\contentsline {subsubsection}{Group Average}{141}{section*.36}%
+\contentsline {subsubsection}{Metodo di Ward}{142}{section*.37}%
+\contentsline {subsubsection}{Confronto}{142}{section*.38}%
+\contentsline {subsection}{\numberline {12.4.5}Requisiti di tempo e spazio}{143}{subsection.12.4.5}%
+\contentsline {section}{\numberline {12.5}Clustering basato sulla densità: DBSCAN}{143}{section.12.5}%
+\contentsline {subsection}{\numberline {12.5.1}Definizioni}{143}{subsection.12.5.1}%
+\contentsline {subsection}{\numberline {12.5.2}Etichettatura efficiente tramite la matrice di distanza}{144}{subsection.12.5.2}%
+\contentsline {subsection}{\numberline {12.5.3}Algoritmo}{144}{subsection.12.5.3}%
+\contentsline {subsection}{\numberline {12.5.4}Punti di forza e limiti}{145}{subsection.12.5.4}%
+\contentsline {subsection}{\numberline {12.5.5}Scelta di \(Eps\) e \(MinPts\): il k-dist plot}{146}{subsection.12.5.5}%
+\contentsline {section}{\numberline {12.6}Validazione del clustering}{147}{section.12.6}%
+\contentsline {subsection}{\numberline {12.6.1}Aspetti della validazione}{148}{subsection.12.6.1}%
+\contentsline {subsection}{\numberline {12.6.2}Misure di validità}{148}{subsection.12.6.2}%
+\contentsline {subsection}{\numberline {12.6.3}Misure interne: coesione e separazione}{149}{subsection.12.6.3}%
+\contentsline {subsection}{\numberline {12.6.4}Silhouette}{149}{subsection.12.6.4}%
+\contentsline {subsection}{\numberline {12.6.5}Misure esterne: entropia e purezza}{150}{subsection.12.6.5}%
+\contentsline {subsection}{\numberline {12.6.6}Rand Index}{151}{subsection.12.6.6}%
+\contentsline {subsection}{\numberline {12.6.7}Strategia pratica di validazione}{152}{subsection.12.6.7}%
+\contentsline {subsection}{\numberline {12.6.8}Commento finale}{152}{subsection.12.6.8}%
+\contentsline {chapter}{\numberline {13}Introduzione ai DBMS}{153}{chapter.13}%
+\contentsline {section}{\numberline {13.1}Obiettivo: i meccanismi interni del DBMS}{153}{section.13.1}%
+\contentsline {section}{\numberline {13.2}Architettura di un DBMS}{154}{section.13.2}%
+\contentsline {section}{\numberline {13.3}Componenti del DBMS}{154}{section.13.3}%
+\contentsline {subsection}{\numberline {13.3.1}Ottimizzatore}{154}{subsection.13.3.1}%
+\contentsline {subsubsection}{Dal linguaggio dichiarativo al piano di esecuzione}{155}{section*.39}%
+\contentsline {subsubsection}{Il ruolo delle statistiche}{155}{section*.40}%
+\contentsline {subsubsection}{Indipendenza dei dati}{156}{section*.41}%
+\contentsline {subsection}{\numberline {13.3.2}Gestore dei metodi di accesso}{156}{subsection.13.3.2}%
+\contentsline {subsection}{\numberline {13.3.3}Buffer manager}{156}{subsection.13.3.3}%
+\contentsline {subsection}{\numberline {13.3.4}Controllo della concorrenza}{156}{subsection.13.3.4}%
+\contentsline {subsection}{\numberline {13.3.5}Gestore dell'affidabilità}{157}{subsection.13.3.5}%
+\contentsline {section}{\numberline {13.4}Transazioni}{157}{section.13.4}%
+\contentsline {subsection}{\numberline {13.4.1}Delimitatori di transazione}{158}{subsection.13.4.1}%
+\contentsline {subsection}{\numberline {13.4.2}Fine della transazione}{158}{subsection.13.4.2}%
+\contentsline {section}{\numberline {13.5}Proprietà ACID}{158}{section.13.5}%
+\contentsline {subsection}{\numberline {13.5.1}Atomicità}{158}{subsection.13.5.1}%
+\contentsline {subsection}{\numberline {13.5.2}Consistenza}{159}{subsection.13.5.2}%
+\contentsline {subsection}{\numberline {13.5.3}Isolamento}{159}{subsection.13.5.3}%
+\contentsline {subsection}{\numberline {13.5.4}Durabilità}{159}{subsection.13.5.4}%
+\contentsline {chapter}{\numberline {14}Controllo della concorrenza}{160}{chapter.14}%
+\contentsline {section}{\numberline {14.1}Introduzione}{160}{section.14.1}%
+\contentsline {subsection}{\numberline {14.1.1}Operazioni elementari}{160}{subsection.14.1.1}%
+\contentsline {subsection}{\numberline {14.1.2}Lo scheduler}{160}{subsection.14.1.2}%
+\contentsline {section}{\numberline {14.2}Anomalie}{161}{section.14.2}%
+\contentsline {subsection}{\numberline {14.2.1}Lost update (aggiornamento perso)}{161}{subsection.14.2.1}%
+\contentsline {subsection}{\numberline {14.2.2}Dirty read (lettura sporca)}{161}{subsection.14.2.2}%
+\contentsline {subsection}{\numberline {14.2.3}Inconsistent read (lettura inconsistente)}{162}{subsection.14.2.3}%
+\contentsline {subsection}{\numberline {14.2.4}Ghost update (aggiornamento fantasma)}{162}{subsection.14.2.4}%
+\contentsline {subsubsection}{Tipo (a)}{162}{section*.42}%
+\contentsline {subsubsection}{Tipo (b)}{163}{section*.43}%
+\contentsline {section}{\numberline {14.3}Teoria del controllo della concorrenza}{163}{section.14.3}%
+\contentsline {subsection}{\numberline {14.3.1}Transazioni e schedule}{163}{subsection.14.3.1}%
+\contentsline {subsection}{\numberline {14.3.2}Commit projection}{163}{subsection.14.3.2}%
+\contentsline {subsection}{\numberline {14.3.3}Schedule seriali e serializzabili}{163}{subsection.14.3.3}%
+\contentsline {subsection}{\numberline {14.3.4}Classi di equivalenza}{164}{subsection.14.3.4}%
+\contentsline {subsection}{\numberline {14.3.5}View equivalence}{164}{subsection.14.3.5}%
+\contentsline {subsubsection}{Le anomalie viste come schedule}{165}{section*.44}%
+\contentsline {subsubsection}{Complessità}{165}{section*.45}%
+\contentsline {subsection}{\numberline {14.3.6}Conflict equivalence}{165}{subsection.14.3.6}%
+\contentsline {subsubsection}{Il grafo dei conflitti}{166}{section*.46}%
+\contentsline {subsubsection}{Il problema nei sistemi reali}{167}{section*.47}%
+\contentsline {subsection}{\numberline {14.3.7}VSR e CSR}{167}{subsection.14.3.7}%
+\contentsline {section}{\numberline {14.4}Two Phase Locking (2PL)}{168}{section.14.4}%
+\contentsline {subsection}{\numberline {14.4.1}Locking}{168}{subsection.14.4.1}%
+\contentsline {subsection}{\numberline {14.4.2}Lock manager}{168}{subsection.14.4.2}%
+\contentsline {subsection}{\numberline {14.4.3}Tabella dei conflitti}{168}{subsection.14.4.3}%
+\contentsline {subsubsection}{Read lock e lock table}{169}{section*.48}%
+\contentsline {subsection}{\numberline {14.4.4}Il protocollo 2PL}{170}{subsection.14.4.4}%
+\contentsline {subsection}{\numberline {14.4.5}Ghost update (a) con il 2PL}{171}{subsection.14.4.5}%
+\contentsline {subsection}{\numberline {14.4.6}Strict 2PL}{172}{subsection.14.4.6}%
+\contentsline {subsection}{\numberline {14.4.7}Interfaccia del lock manager}{172}{subsection.14.4.7}%
+\contentsline {subsection}{\numberline {14.4.8}Tecniche di gestione dei lock}{173}{subsection.14.4.8}%
+\contentsline {section}{\numberline {14.5}Locking gerarchico}{173}{section.14.5}%
+\contentsline {subsection}{\numberline {14.5.1}Primitive di lock}{174}{subsection.14.5.1}%
+\contentsline {subsection}{\numberline {14.5.2}Protocollo di richiesta}{174}{subsection.14.5.2}%
+\contentsline {subsection}{\numberline {14.5.3}Matrice di compatibilità}{174}{subsection.14.5.3}%
+\contentsline {subsection}{\numberline {14.5.4}Grafo di precedenza dei lock}{175}{subsection.14.5.4}%
+\contentsline {subsection}{\numberline {14.5.5}Scelta della granularità}{175}{subsection.14.5.5}%
+\contentsline {subsection}{\numberline {14.5.6}Predicate locking}{175}{subsection.14.5.6}%
+\contentsline {section}{\numberline {14.6}Locking nello standard SQL2}{175}{section.14.6}%
+\contentsline {subsection}{\numberline {14.6.1}Livelli di isolamento}{176}{subsection.14.6.1}%
+\contentsline {subsection}{\numberline {14.6.2}Impostazione del livello di isolamento}{176}{subsection.14.6.2}%
+\contentsline {section}{\numberline {14.7}Deadlock}{176}{section.14.7}%
+\contentsline {subsection}{\numberline {14.7.1}Risoluzione tramite timeout}{176}{subsection.14.7.1}%
+\contentsline {subsection}{\numberline {14.7.2}Prevenzione del deadlock}{177}{subsection.14.7.2}%
+\contentsline {subsection}{\numberline {14.7.3}Rilevamento del deadlock}{177}{subsection.14.7.3}%
+\contentsline {chapter}{\numberline {15}Buffer Manager}{178}{chapter.15}%
+\contentsline {section}{\numberline {15.1}Il ruolo del buffer manager}{178}{section.15.1}%
+\contentsline {section}{\numberline {15.2}Il buffer del DBMS}{179}{section.15.2}%
+\contentsline {subsection}{\numberline {15.2.1}Strategie di gestione della memoria}{179}{subsection.15.2.1}%
+\contentsline {subsection}{\numberline {15.2.2}Informazioni sullo stato del buffer}{179}{subsection.15.2.2}%
+\contentsline {section}{\numberline {15.3}Architettura e primitive}{180}{section.15.3}%
+\contentsline {subsection}{\numberline {15.3.1}Primitiva fix}{180}{subsection.15.3.1}%
+\contentsline {subsubsection}{Comportamento della fix}{181}{section*.49}%
+\contentsline {subsection}{\numberline {15.3.2}Primitiva unfix}{182}{subsection.15.3.2}%
+\contentsline {subsection}{\numberline {15.3.3}Primitiva set dirty}{182}{subsection.15.3.3}%
+\contentsline {subsection}{\numberline {15.3.4}Primitiva force}{182}{subsection.15.3.4}%
+\contentsline {subsection}{\numberline {15.3.5}Primitiva flush}{182}{subsection.15.3.5}%
+\contentsline {section}{\numberline {15.4}Strategie di scrittura del buffer manager}{182}{section.15.4}%
+\contentsline {subsection}{\numberline {15.4.1}Steal e no steal}{182}{subsection.15.4.1}%
+\contentsline {subsection}{\numberline {15.4.2}Force e no force}{183}{subsection.15.4.2}%
+\contentsline {subsection}{\numberline {15.4.3}Scelta tipica: steal / no force}{183}{subsection.15.4.3}%
+\contentsline {section}{\numberline {15.5}File system e buffer manager}{183}{section.15.5}%
+\contentsline {chapter}{\numberline {16}Accesso fisico ai dati}{185}{chapter.16}%
+\contentsline {section}{\numberline {16.1}Strutture fisiche e metodi di accesso}{185}{section.16.1}%
+\contentsline {subsection}{\numberline {16.1.1}Strutture fisiche di accesso}{185}{subsection.16.1.1}%
+\contentsline {subsection}{\numberline {16.1.2}Il gestore dei metodi di accesso}{186}{subsection.16.1.2}%
+\contentsline {subsection}{\numberline {16.1.3}Indipendenza dei dati}{186}{subsection.16.1.3}%
+\contentsline {subsection}{\numberline {16.1.4}Organizzazione di una pagina su disco}{187}{subsection.16.1.4}%
+\contentsline {subsection}{\numberline {16.1.5}Tuple di dimensione variabile}{187}{subsection.16.1.5}%
+\contentsline {section}{\numberline {16.2}Classificazione delle strutture fisiche di accesso}{187}{section.16.2}%
+\contentsline {subsection}{\numberline {16.2.1}Indici primari e secondari}{188}{subsection.16.2.1}%
+\contentsline {subsection}{\numberline {16.2.2}Quale struttura per quale interrogazione}{188}{subsection.16.2.2}%
+\contentsline {subsection}{\numberline {16.2.3}Creazione e uso degli indici}{188}{subsection.16.2.3}%
+\contentsline {section}{\numberline {16.3}Strutture sequenziali}{189}{section.16.3}%
+\contentsline {subsection}{\numberline {16.3.1}Heap file}{189}{subsection.16.3.1}%
+\contentsline {subsection}{\numberline {16.3.2}Strutture sequenziali ordinate}{190}{subsection.16.3.2}%
+\contentsline {paragraph}{Ordinamento.}{190}{section*.50}%
+\contentsline {paragraph}{Raggruppamento.}{190}{section*.51}%
+\contentsline {paragraph}{Ricerca.}{190}{section*.52}%
+\contentsline {paragraph}{Join.}{190}{section*.53}%
+\contentsline {subsubsection}{Il problema dell'inserimento}{190}{section*.54}%
+\contentsline {subsubsection}{Uso tipico}{191}{section*.55}%
+\contentsline {section}{\numberline {16.4}Strutture ad albero}{191}{section.16.4}%
+\contentsline {subsection}{\numberline {16.4.1}Caratteristiche generali}{192}{subsection.16.4.1}%
+\contentsline {subsection}{\numberline {16.4.2}B-Tree e B\(^+\)-Tree}{192}{subsection.16.4.2}%
+\contentsline {paragraph}{Bilanciamento.}{193}{section*.56}%
+\contentsline {paragraph}{Come vengono definiti i valori nei nodi.}{193}{section*.57}%
+\contentsline {paragraph}{Costo di manutenzione degli indici.}{193}{section*.58}%
+\contentsline {subsection}{\numberline {16.4.3}Indice clustered}{194}{subsection.16.4.3}%
+\contentsline {subsection}{\numberline {16.4.4}Indice unclustered}{195}{subsection.16.4.4}%
+\contentsline {subsection}{\numberline {16.4.5}Esempio: indice B\(^+\)-Tree unclustered}{196}{subsection.16.4.5}%
+\contentsline {paragraph}{Navigazione.}{196}{section*.59}%
+\contentsline {paragraph}{Foglie.}{196}{section*.60}%
+\contentsline {paragraph}{Scansione delle foglie.}{197}{section*.61}%
+\contentsline {subsection}{\numberline {16.4.6}Esempio: indice B\(^+\)-Tree clustered}{198}{subsection.16.4.6}%
+\contentsline {subsection}{\numberline {16.4.7}Vantaggi e svantaggi}{198}{subsection.16.4.7}%
+\contentsline {section}{\numberline {16.5}Strutture hash}{199}{section.16.5}%
+\contentsline {subsection}{\numberline {16.5.1}Indice hash unclustered}{200}{subsection.16.5.1}%
+\contentsline {section}{\numberline {16.6}Indice bitmap}{201}{section.16.6}%
+\contentsline {paragraph}{Perché è efficace.}{202}{section*.62}%
+\contentsline {paragraph}{Uso nei data warehouse.}{203}{section*.63}%
+\contentsline {paragraph}{Vantaggi.}{203}{section*.64}%
+\contentsline {paragraph}{Svantaggi.}{203}{section*.65}%
+\contentsline {chapter}{\numberline {17}Ottimizzazione delle query}{204}{chapter.17}%
+\contentsline {section}{\numberline {17.1}L'ottimizzatore}{204}{section.17.1}%
+\contentsline {subsection}{\numberline {17.1.1}Caratteristiche dell'ottimizzatore}{205}{subsection.17.1.1}%
+\contentsline {subsection}{\numberline {17.1.2}Le fasi dell'ottimizzazione}{206}{subsection.17.1.2}%
+\contentsline {subsubsection}{Analisi lessicale, sintattica e semantica}{206}{section*.67}%
+\contentsline {subsubsection}{Ottimizzazione algebrica}{207}{section*.68}%
+\contentsline {subsubsection}{Ottimizzazione basata sui costi}{207}{section*.69}%
+\contentsline {subsection}{\numberline {17.1.3}Modalità di esecuzione}{207}{subsection.17.1.3}%
+\contentsline {section}{\numberline {17.2}Ottimizzazione algebrica}{208}{section.17.2}%
+\contentsline {paragraph}{Notazione.}{208}{section*.70}%
+\contentsline {subsection}{\numberline {17.2.1}Le trasformazioni}{208}{subsection.17.2.1}%
+\contentsline {paragraph}{1. Atomizzazione della selezione.}{208}{section*.71}%
+\contentsline {paragraph}{2. Proiezioni in cascata.}{208}{section*.72}%
+\contentsline {paragraph}{3. Anticipo della selezione rispetto al join (\textit {pushing selection down}).}{208}{section*.73}%
+\contentsline {paragraph}{4. Anticipo della proiezione rispetto al join.}{208}{section*.74}%
+\contentsline {paragraph}{5. Derivazione del join dal prodotto cartesiano.}{209}{section*.75}%
+\contentsline {paragraph}{6. Distribuzione della selezione rispetto all'unione.}{209}{section*.76}%
+\contentsline {paragraph}{7. Distribuzione della selezione rispetto alla differenza.}{209}{section*.77}%
+\contentsline {paragraph}{8. Distribuzione della proiezione rispetto all'unione.}{209}{section*.78}%
+\contentsline {paragraph}{9. Altre proprietà.}{209}{section*.79}%
+\contentsline {paragraph}{10. Distribuzione del join rispetto all'unione.}{209}{section*.80}%
+\contentsline {subsection}{\numberline {17.2.2}Esempio di ottimizzazione algebrica}{209}{subsection.17.2.2}%
+\contentsline {section}{\numberline {17.3}Ottimizzazione basata sui costi}{211}{section.17.3}%
+\contentsline {subsection}{\numberline {17.3.1}Profili delle tabelle}{211}{subsection.17.3.1}%
+\contentsline {subsection}{\numberline {17.3.2}Stima della cardinalità della selezione}{212}{subsection.17.3.2}%
+\contentsline {section}{\numberline {17.4}Operatori di accesso}{212}{section.17.4}%
+\contentsline {subsection}{\numberline {17.4.1}L'albero della query}{212}{subsection.17.4.1}%
+\contentsline {paragraph}{Più istanze della stessa tabella.}{212}{section*.81}%
+\contentsline {subsection}{\numberline {17.4.2}Scansione sequenziale}{213}{subsection.17.4.2}%
+\contentsline {subsection}{\numberline {17.4.3}Ordinamento}{213}{subsection.17.4.3}%
+\contentsline {subsection}{\numberline {17.4.4}Valutazione dei predicati}{213}{subsection.17.4.4}%
+\contentsline {subsubsection}{B\(^+\)-Tree e bitmap a confronto}{214}{section*.82}%
+\contentsline {subsubsection}{Congiunzione di predicati}{214}{section*.83}%
+\contentsline {subsubsection}{Disgiunzione di predicati}{215}{section*.84}%
+\contentsline {section}{\numberline {17.5}Il join}{215}{section.17.5}%
+\contentsline {subsection}{\numberline {17.5.1}Nested loop}{216}{subsection.17.5.1}%
+\contentsline {subsection}{\numberline {17.5.2}Merge scan}{217}{subsection.17.5.2}%
+\contentsline {subsection}{\numberline {17.5.3}Hash join}{219}{subsection.17.5.3}%
+\contentsline {subsection}{\numberline {17.5.4}Bitmapped join}{219}{subsection.17.5.4}%
+\contentsline {subsubsection}{Indice bitmapped join}{219}{section*.85}%
+\contentsline {subsubsection}{Uso nelle query OLAP}{220}{section*.86}%
+\contentsline {subsection}{\numberline {17.5.5}Criteri di scelta del metodo di join}{222}{subsection.17.5.5}%
+\contentsline {section}{\numberline {17.6}Group by}{222}{section.17.6}%
+\contentsline {section}{\numberline {17.7}Selezione del piano di esecuzione}{223}{section.17.7}%
+\contentsline {subsection}{\numberline {17.7.1}Approccio generale}{223}{subsection.17.7.1}%
+\contentsline {subsection}{\numberline {17.7.2}Scelta del piano migliore}{224}{subsection.17.7.2}%
+\contentsline {chapter}{\numberline {18}L'ottimizzatore di Oracle}{225}{chapter.18}%
+\contentsline {section}{\numberline {18.1}Obiettivo e componenti dell'ottimizzatore}{225}{section.18.1}%
+\contentsline {subsection}{\numberline {18.1.1}Query transformer}{226}{subsection.18.1.1}%
+\contentsline {subsection}{\numberline {18.1.2}Estimator}{226}{subsection.18.1.2}%
+\contentsline {subsection}{\numberline {18.1.3}Plan generator}{226}{subsection.18.1.3}%
+\contentsline {subsection}{\numberline {18.1.4}Operazioni dell'ottimizzatore}{227}{subsection.18.1.4}%
+\contentsline {section}{\numberline {18.2}Il piano di esecuzione}{227}{section.18.2}%
+\contentsline {subsection}{\numberline {18.2.1}Esempio}{227}{subsection.18.2.1}%
+\contentsline {subsection}{\numberline {18.2.2}EXPLAIN PLAN}{229}{subsection.18.2.2}%
+\contentsline {section}{\numberline {18.3}Percorsi di accesso}{229}{section.18.3}%
+\contentsline {subsection}{\numberline {18.3.1}Full table scan}{230}{subsection.18.3.1}%
+\contentsline {subsection}{\numberline {18.3.2}Il clustering factor}{231}{subsection.18.3.2}%
+\contentsline {subsection}{\numberline {18.3.3}Quando l'ottimizzatore usa il full table scan}{232}{subsection.18.3.3}%
+\contentsline {subsection}{\numberline {18.3.4}Gli indici in Oracle}{232}{subsection.18.3.4}%
+\contentsline {paragraph}{Indici su più attributi.}{232}{section*.87}%
+\contentsline {paragraph}{Costo di manutenzione.}{232}{section*.88}%
+\contentsline {paragraph}{Quando creare un indice secondario.}{232}{section*.89}%
+\contentsline {subsection}{\numberline {18.3.5}Index scan}{233}{subsection.18.3.5}%
+\contentsline {subsubsection}{Index unique scan}{233}{section*.90}%
+\contentsline {subsubsection}{Index range scan}{233}{section*.91}%
+\contentsline {subsubsection}{Index full scan}{233}{section*.92}%
+\contentsline {subsubsection}{Fast full index scan}{234}{section*.93}%
+\contentsline {subsection}{\numberline {18.3.6}Rowid scan}{234}{subsection.18.3.6}%
+\contentsline {subsection}{\numberline {18.3.7}Esempi di percorsi di accesso}{234}{subsection.18.3.7}%
+\contentsline {subsection}{\numberline {18.3.8}Indici bitmap}{238}{subsection.18.3.8}%
+\contentsline {section}{\numberline {18.4}Join}{240}{section.18.4}%
+\contentsline {paragraph}{Metodo di join.}{240}{section*.94}%
+\contentsline {paragraph}{Ordine dei join.}{240}{section*.95}%
+\contentsline {subsection}{\numberline {18.4.1}Nested loop join}{240}{subsection.18.4.1}%
+\contentsline {subsection}{\numberline {18.4.2}Hash join}{241}{subsection.18.4.2}%
+\contentsline {subsection}{\numberline {18.4.3}Sort merge join}{242}{subsection.18.4.3}%
+\contentsline {section}{\numberline {18.5}Statistiche}{243}{section.18.5}%
+\contentsline {subsection}{\numberline {18.5.1}Consultare le statistiche}{243}{subsection.18.5.1}%
+\contentsline {subsection}{\numberline {18.5.2}Raccolta automatica}{243}{subsection.18.5.2}%
+\contentsline {subsection}{\numberline {18.5.3}Raccolta manuale}{243}{subsection.18.5.3}%
+\contentsline {subsection}{\numberline {18.5.4}Quando raccogliere le statistiche}{244}{subsection.18.5.4}%
+\contentsline {subsection}{\numberline {18.5.5}Statistiche delle colonne e istogrammi}{244}{subsection.18.5.5}%
+\contentsline {subsubsection}{Istogrammi height-balanced}{244}{section*.96}%
+\contentsline {subsubsection}{Istogrammi di frequenza}{245}{section*.97}%
+\contentsline {section}{\numberline {18.6}Obiettivo dell'ottimizzatore}{246}{section.18.6}%
+\contentsline {section}{\numberline {18.7}Oltre il piano di esecuzione}{247}{section.18.7}%
+\contentsline {chapter}{\numberline {19}ESERCIZI}{248}{chapter.19}%
+\contentsline {chapter}{\numberline {20}Interrogazioni Analitiche in SQL Esteso: Esercitazione Pratica}{249}{chapter.20}%
+\contentsline {section}{\numberline {20.1}Osservazione preliminare: Ordinamento e selezione degli ultimi elementi}{249}{section.20.1}%
+\contentsline {section}{\numberline {20.2}Analisi dello Schema del Data Warehouse}{249}{section.20.2}%
+\contentsline {subsection}{\numberline {20.2.1}Gerarchie e particolarità delle Dimensioni}{250}{subsection.20.2.1}%
+\contentsline {section}{\numberline {20.3}Esercizio 1: Calcolo di aggregati e Ranking Globale}{250}{section.20.3}%
+\contentsline {subsection}{\numberline {20.3.1}Testo della richiesta}{250}{subsection.20.3.1}%
+\contentsline {subsection}{\numberline {20.3.2}Ragionamento e Passaggi Logici}{250}{subsection.20.3.2}%
+\contentsline {subsection}{\numberline {20.3.3}Codice SQL}{251}{subsection.20.3.3}%
+\contentsline {section}{\numberline {20.4}Esercizio 2: Ranking con Partizionamento}{251}{section.20.4}%
+\contentsline {subsection}{\numberline {20.4.1}Testo della richiesta}{251}{subsection.20.4.1}%
+\contentsline {subsection}{\numberline {20.4.2}Ragionamento e Passaggi Logici}{251}{subsection.20.4.2}%
+\contentsline {paragraph}{Il concetto semantico del Rank rispetto al raggruppamento:}{252}{section*.99}%
+\contentsline {subsection}{\numberline {20.4.3}Codice SQL}{252}{subsection.20.4.3}%
+\contentsline {section}{\numberline {20.5}Esercizio 3: Ranking Multi-Dimensionale}{252}{section.20.5}%
+\contentsline {subsection}{\numberline {20.5.1}Testo della richiesta}{252}{subsection.20.5.1}%
+\contentsline {subsection}{\numberline {20.5.2}Ragionamento e Passaggi Logici}{253}{subsection.20.5.2}%
+\contentsline {subsection}{\numberline {20.5.3}Codice SQL}{253}{subsection.20.5.3}%
+\contentsline {section}{\numberline {20.6}Esercizio 4: Calcolo dell'Incasso Cumulativo (Running Total)}{253}{section.20.6}%
+\contentsline {subsection}{\numberline {20.6.1}Testo della richiesta}{253}{subsection.20.6.1}%
+\contentsline {subsection}{\numberline {20.6.2}Ragionamento e Passaggi Logici}{254}{subsection.20.6.2}%
+\contentsline {paragraph}{Interpretazione fisica e temporale (Approfondimento in Lezione):}{254}{section*.100}%
+\contentsline {subsection}{\numberline {20.6.3}Codice SQL}{254}{subsection.20.6.3}%
+\contentsline {chapter}{\numberline {21}Progettazione di un Data Warehouse: Caso Studio Magazzini}{256}{chapter.21}%
+\contentsline {section}{\numberline {21.1}Metodologia di Progettazione}{256}{section.21.1}%
+\contentsline {section}{\numberline {21.2}Analisi delle Specifiche e Identificazione dei Fatti}{257}{section.21.2}%
+\contentsline {section}{\numberline {21.3}Progettazione Concettuale: Schema a Stella}{257}{section.21.3}%
+\contentsline {subsection}{\numberline {21.3.1}Fatto 1: Uso dei Magazzini}{257}{subsection.21.3.1}%
+\contentsline {subsubsection}{Identificazione delle Metriche}{257}{section*.101}%
+\contentsline {subsubsection}{Identificazione delle Dimensioni e Gerarchie}{258}{section*.102}%
+\contentsline {subsection}{\numberline {21.3.2}Fatto 2: Stima dei Costi delle Polizze}{259}{subsection.21.3.2}%
+\contentsline {subsubsection}{Identificazione delle Metriche}{259}{section*.103}%
+\contentsline {subsubsection}{Identificazione delle Dimensioni e Modellazione delle Proprietà}{259}{section*.104}%
+\contentsline {section}{\numberline {21.4}Rappresentazione Testuale dello Schema (Mermaid/Estesa)}{260}{section.21.4}%
+\contentsline {section}{\numberline {21.5}Progettazione Logica: Dallo Schema Concettuale alle Tabelle}{260}{section.21.5}%
+\contentsline {section}{\numberline {21.6}Interrogazioni in SQL Esteso}{261}{section.21.6}%
+\contentsline {subsection}{\numberline {21.6.1}Query A: Finestre Temporali (Media Mobile)}{261}{subsection.21.6.1}%
+\contentsline {subsection}{\numberline {21.6.2}Query B e C: Ranking Globale vs Partizionato}{262}{subsection.21.6.2}%
+\contentsline {subsection}{\numberline {21.6.3}Query D: Doppia Aggregazione Temporale}{262}{subsection.21.6.3}%
+\contentsline {section}{\numberline {21.7}Ottimizzazione: Le Viste Materializzate (Materialized Views)}{263}{section.21.7}%
+\contentsline {subsection}{\numberline {21.7.1}Stima delle Cardinalità e Giustificazione}{263}{subsection.21.7.1}%
+\contentsline {subsection}{\numberline {21.7.2}Definizione Logica della Vista Materializzata}{264}{subsection.21.7.2}%
+\contentsline {subsection}{\numberline {21.7.3}Sintassi Oracle per la Creazione della Vista e Log}{264}{subsection.21.7.3}%
+\contentsline {chapter}{\numberline {22}Esercitazione: Viste Materializzate e Trigger}{266}{chapter.22}%
+\contentsline {section}{\numberline {22.1}Introduzione all'Esercizio e Schema Logico}{266}{section.22.1}%
+\contentsline {section}{\numberline {22.2}Punto 1: Creazione della Vista Materializzata (Blocco A)}{266}{section.22.2}%
+\contentsline {subsection}{\numberline {22.2.1}Analisi delle query di interesse}{267}{subsection.22.2.1}%
+\contentsline {subsubsection}{Estrazione delle variabili e logica di aggregazione}{267}{section*.105}%
+\contentsline {paragraph}{Tabelle necessarie:}{267}{section*.106}%
+\contentsline {paragraph}{Aggregazioni e Medie:}{267}{section*.107}%
+\contentsline {paragraph}{Gestione dei filtri:}{268}{section*.108}%
+\contentsline {subsubsection}{Tabella riassuntiva dei requisiti}{268}{section*.109}%
+\contentsline {subsection}{\numberline {22.2.2}Soluzione Punto 1: Il Codice del Blocco A}{268}{subsection.22.2.2}%
+\contentsline {section}{\numberline {22.3}Punto 2: Identificatore della Vista Materializzata}{268}{section.22.3}%
+\contentsline {section}{\numberline {22.4}Punto 3: Popolamento Iniziale tramite INSERT}{269}{section.22.4}%
+\contentsline {section}{\numberline {22.5}Punto 4: Aggiornamento della Vista tramite Trigger (INSERT)}{270}{section.22.5}%
+\contentsline {subsection}{\numberline {22.5.1}Costruzione del Trigger e Logica del Codice}{270}{subsection.22.5.1}%
+\contentsline {section}{\numberline {22.6}Punto 5: Aggiornamento della Vista tramite Trigger (UPDATE Tipo 1)}{272}{section.22.6}%
+\contentsline {section}{\numberline {22.7}Punto 6: Log per il Refresh Automatico}{272}{section.22.7}%

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  18 NOV 2026 10:42
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.16)  3 DEC 2026 16:01
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -497,7 +497,7 @@ File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 \c@definition=\count356
 \c@example=\count357
 \c@remark=\count358
-) (main.aux (capitoli/00_Intro_BigDataProcessing/00_Intro_BigDataProcessing.aux) (capitoli/01_Intro_BigData/01_Intro_BigData.aux) (capitoli/02_Architectures/02_Architectures.aux) (capitoli/03_Intro_HadoopAndMapReduce/03_Intro_HadoopAndMapReduce.aux) (capitoli/04_HadoopImplementationOfMapReduce/04_HadoopImplementationOfMapReduce.aux) (capitoli/05_MapReducePatterns/mapreducepattern.aux) (capitoli/06_AdvancedTopicsMapReduce_BigData/06_AdvancedTopicsMapReduce_BigData.aux) (capitoli/07_MapReduce_Patterns_Part2/07_MapReduce_Patterns_Part2.aux) (capitoli/08_SQLOperators/08_SQLOperators.aux) (capitoli/09_exercise/09_exercise.aux) (capitoli/10_IntroSpark/10_IntroSpark.aux) (capitoli/11_RDD_Spark/11_RDD_Spark.aux) (ESERCIZI/mapreduce_avanzati/advanced_mapreduce.aux) (ESERCIZI/2/2.aux) (ESERCIZI/SPARK/1/1.aux))
+) (main.aux (capitoli/00_Intro_BigDataProcessing/00_Intro_BigDataProcessing.aux) (capitoli/01_Intro_BigData/01_Intro_BigData.aux) (capitoli/02_Architectures/02_Architectures.aux) (capitoli/03_Intro_HadoopAndMapReduce/03_Intro_HadoopAndMapReduce.aux) (capitoli/04_HadoopImplementationOfMapReduce/04_HadoopImplementationOfMapReduce.aux) (capitoli/05_MapReducePatterns/mapreducepattern.aux) (capitoli/06_AdvancedTopicsMapReduce_BigData/06_AdvancedTopicsMapReduce_BigData.aux) (capitoli/07_MapReduce_Patterns_Part2/07_MapReduce_Patterns_Part2.aux) (capitoli/08_SQLOperators/08_SQLOperators.aux) (capitoli/09_exercise/09_exercise.aux) (capitoli/10_IntroSpark/10_IntroSpark.aux) (capitoli/11_RDD_Spark/11_RDD_Spark.aux) (capitoli/12_PairRDD_Spark/12_PairRDD_Spark.aux) (ESERCIZI/mapreduce_avanzati/advanced_mapreduce.aux) (ESERCIZI/2/2.aux) (ESERCIZI/SPARK/1/1.aux) (ESERCIZI/SPARK/2/2.aux))
 \openout1 = `main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 7.
@@ -645,7 +645,7 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.41 ...Prestazioni: Il Combiner}{24}{section.4.6}
+l.41 ...Prestazioni: Il Combiner}{26}{section.4.6}
                                                   % [1
 
 ] [2] [3]
@@ -657,243 +657,243 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `lmtt' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
- [4])
+ [4] [5] [6])
 \tf@toc=\write3
 \openout3 = `main.toc'.
 
- [5]
+ [7]
 \openout2 = `capitoli/00_Intro_BigDataProcessing/00_Intro_BigDataProcessing.aux'.
 
  (capitoli/00_Intro_BigDataProcessing/00_Intro_BigDataProcessing.tex
 LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 20.
  (C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex/latex/lm\ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-) [6
+) [8
 
 
-{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ts1.enc}] [7]) [8]
+{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ts1.enc}] [9]) [10]
 \openout2 = `capitoli/01_Intro_BigData/01_Intro_BigData.aux'.
 
  (capitoli/01_Intro_BigData/01_Intro_BigData.tex
 Capitolo 1.
-[9
+[11
 
 
 
 
-] [10]) [11]
+] [12]) [13]
 \openout2 = `capitoli/02_Architectures/02_Architectures.aux'.
 
  (capitoli/02_Architectures/02_Architectures.tex
 Capitolo 2.
-[12
+[14
 
 
 
 
 ]
-<capitoli/02_Architectures/images/lambda_architecture_diagram.png, id=535, 492.33937pt x 283.55937pt>
+<capitoli/02_Architectures/images/lambda_architecture_diagram.png, id=665, 492.33937pt x 283.55937pt>
 File: capitoli/02_Architectures/images/lambda_architecture_diagram.png Graphic file (type png)
 <use capitoli/02_Architectures/images/lambda_architecture_diagram.png>
 Package pdftex.def Info: capitoli/02_Architectures/images/lambda_architecture_diagram.png  used on input line 62.
 (pdftex.def)             Requested size: 350.53915pt x 201.89969pt.
- [13]) [14 <./capitoli/02_Architectures/images/lambda_architecture_diagram.png>]
+ [15]) [16 <./capitoli/02_Architectures/images/lambda_architecture_diagram.png>]
 \openout2 = `capitoli/03_Intro_HadoopAndMapReduce/03_Intro_HadoopAndMapReduce.aux'.
 
  (capitoli/03_Intro_HadoopAndMapReduce/03_Intro_HadoopAndMapReduce.tex
 Capitolo 3.
-<capitoli/03_Intro_HadoopAndMapReduce/images/hadoop_infrastructure.png, id=551, 1684.2925pt x 982.67125pt>
+<capitoli/03_Intro_HadoopAndMapReduce/images/hadoop_infrastructure.png, id=681, 1684.2925pt x 982.67125pt>
 File: capitoli/03_Intro_HadoopAndMapReduce/images/hadoop_infrastructure.png Graphic file (type png)
 <use capitoli/03_Intro_HadoopAndMapReduce/images/hadoop_infrastructure.png>
 Package pdftex.def Info: capitoli/03_Intro_HadoopAndMapReduce/images/hadoop_infrastructure.png  used on input line 18.
 (pdftex.def)             Requested size: 350.53915pt x 204.50775pt.
-[15
+[17
 
 
 
 
-] [16 <./capitoli/03_Intro_HadoopAndMapReduce/images/hadoop_infrastructure.png (PNG copy)>] [17{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}]
-<capitoli/03_Intro_HadoopAndMapReduce/images/word_count_example.png, id=574, 842.14626pt x 420.57124pt>
+] [18 <./capitoli/03_Intro_HadoopAndMapReduce/images/hadoop_infrastructure.png (PNG copy)>] [19{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}]
+<capitoli/03_Intro_HadoopAndMapReduce/images/word_count_example.png, id=705, 842.14626pt x 420.57124pt>
 File: capitoli/03_Intro_HadoopAndMapReduce/images/word_count_example.png Graphic file (type png)
 <use capitoli/03_Intro_HadoopAndMapReduce/images/word_count_example.png>
 Package pdftex.def Info: capitoli/03_Intro_HadoopAndMapReduce/images/word_count_example.png  used on input line 89.
 (pdftex.def)             Requested size: 350.53915pt x 175.06004pt.
-) [18{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc} <./capitoli/03_Intro_HadoopAndMapReduce/images/word_count_example.png>]
+) [20{C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc} <./capitoli/03_Intro_HadoopAndMapReduce/images/word_count_example.png>]
 \openout2 = `capitoli/04_HadoopImplementationOfMapReduce/04_HadoopImplementationOfMapReduce.aux'.
 
  (capitoli/04_HadoopImplementationOfMapReduce/04_HadoopImplementationOfMapReduce.tex
 Capitolo 4.
-[19
+[21
 
 
 
 
-] [20]
+] [22]
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10.95> not available
 (Font)              Font shape `T1/lmtt/b/n' tried instead on input line 93.
- [21]
+ [23]
 Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on input line 137.
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10> not available
 (Font)              Font shape `T1/lmtt/b/n' tried instead on input line 138.
- [22] [23] [24] [25] [26] [27] [28] [29] [30] [31]
+ [24] [25] [26] [27] [28] [29] [30] [31] [32] [33]
 Overfull \hbox (46.69106pt too wide) in paragraph at lines 579--580
 []\T1/lmr/m/n/10.95 (-20) Il Map-per \T1/lmr/bx/n/10.95 (-20) non tro-ve-rà \T1/lmr/m/n/10.95 (-20) la pro-prie-tà. Que-sto ac-ca-de per-ché l'in-vo-ca-zio-ne di \T1/lmtt/m/n/10.95 Job.getInstance(conf)
  []
 
-[32] [33] [34]) [35]
+[34] [35] [36]) [37]
 \openout2 = `capitoli/05_MapReducePatterns/mapreducepattern.aux'.
 
  (capitoli/05_MapReducePatterns/mapreducepattern.tex
 Capitolo 5.
 (C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
-) [36
+) [38
 
 
 
 
 ]
-<capitoli/05_MapReducePatterns/images/img_numerical_summ_pattern.png, id=948, 629.85312pt x 370.88562pt>
+<capitoli/05_MapReducePatterns/images/img_numerical_summ_pattern.png, id=1078, 629.85312pt x 370.88562pt>
 File: capitoli/05_MapReducePatterns/images/img_numerical_summ_pattern.png Graphic file (type png)
 <use capitoli/05_MapReducePatterns/images/img_numerical_summ_pattern.png>
 Package pdftex.def Info: capitoli/05_MapReducePatterns/images/img_numerical_summ_pattern.png  used on input line 46.
 (pdftex.def)             Requested size: 372.4491pt x 219.31297pt.
- [37 <./capitoli/05_MapReducePatterns/images/img_numerical_summ_pattern.png>]
-<capitoli/05_MapReducePatterns/images/img_inverted_index_pattern.png, id=956, 684.05562pt x 371.88937pt>
+ [39 <./capitoli/05_MapReducePatterns/images/img_numerical_summ_pattern.png>]
+<capitoli/05_MapReducePatterns/images/img_inverted_index_pattern.png, id=1086, 684.05562pt x 371.88937pt>
 File: capitoli/05_MapReducePatterns/images/img_inverted_index_pattern.png Graphic file (type png)
 <use capitoli/05_MapReducePatterns/images/img_inverted_index_pattern.png>
 Package pdftex.def Info: capitoli/05_MapReducePatterns/images/img_inverted_index_pattern.png  used on input line 89.
 (pdftex.def)             Requested size: 372.4491pt x 202.48558pt.
- [38]
-<capitoli/05_MapReducePatterns/images/img_counting_with_counters_pattern.png, id=963, 225.84375pt x 349.80687pt>
+ [40]
+<capitoli/05_MapReducePatterns/images/img_counting_with_counters_pattern.png, id=1093, 225.84375pt x 349.80687pt>
 File: capitoli/05_MapReducePatterns/images/img_counting_with_counters_pattern.png Graphic file (type png)
 <use capitoli/05_MapReducePatterns/images/img_counting_with_counters_pattern.png>
 Package pdftex.def Info: capitoli/05_MapReducePatterns/images/img_counting_with_counters_pattern.png  used on input line 106.
 (pdftex.def)             Requested size: 109.54306pt x 169.67213pt.
- [39 <./capitoli/05_MapReducePatterns/images/img_inverted_index_pattern.png>] [40 <./capitoli/05_MapReducePatterns/images/img_counting_with_counters_pattern.png>]
-<capitoli/05_MapReducePatterns/images/filtering_pattern.png, id=997, 547.04375pt x 346.79562pt>
+ [41 <./capitoli/05_MapReducePatterns/images/img_inverted_index_pattern.png>] [42 <./capitoli/05_MapReducePatterns/images/img_counting_with_counters_pattern.png>]
+<capitoli/05_MapReducePatterns/images/filtering_pattern.png, id=1128, 547.04375pt x 346.79562pt>
 File: capitoli/05_MapReducePatterns/images/filtering_pattern.png Graphic file (type png)
 <use capitoli/05_MapReducePatterns/images/filtering_pattern.png>
 Package pdftex.def Info: capitoli/05_MapReducePatterns/images/filtering_pattern.png  used on input line 173.
 (pdftex.def)             Requested size: 219.08614pt x 138.89041pt.
- [41 <./capitoli/05_MapReducePatterns/images/filtering_pattern.png>] [42]
-<capitoli/05_MapReducePatterns/images/top_k_pattern.png, id=1041, 724.20563pt x 342.27875pt>
+ [43 <./capitoli/05_MapReducePatterns/images/filtering_pattern.png>] [44]
+<capitoli/05_MapReducePatterns/images/top_k_pattern.png, id=1171, 724.20563pt x 342.27875pt>
 File: capitoli/05_MapReducePatterns/images/top_k_pattern.png Graphic file (type png)
 <use capitoli/05_MapReducePatterns/images/top_k_pattern.png>
 Package pdftex.def Info: capitoli/05_MapReducePatterns/images/top_k_pattern.png  used on input line 266.
 (pdftex.def)             Requested size: 306.71924pt x 144.96254pt.
- [43] [44 <./capitoli/05_MapReducePatterns/images/top_k_pattern.png>] [45]
-<capitoli/05_MapReducePatterns/images/distinct_pattern.png, id=1126, 710.655pt x 359.84438pt>
+ [45] [46 <./capitoli/05_MapReducePatterns/images/top_k_pattern.png>] [47]
+<capitoli/05_MapReducePatterns/images/distinct_pattern.png, id=1256, 710.655pt x 359.84438pt>
 File: capitoli/05_MapReducePatterns/images/distinct_pattern.png Graphic file (type png)
 <use capitoli/05_MapReducePatterns/images/distinct_pattern.png>
 Package pdftex.def Info: capitoli/05_MapReducePatterns/images/distinct_pattern.png  used on input line 372.
 (pdftex.def)             Requested size: 306.71924pt x 155.31207pt.
-) [46 <./capitoli/05_MapReducePatterns/images/distinct_pattern.png>]
+) [48 <./capitoli/05_MapReducePatterns/images/distinct_pattern.png>]
 \openout2 = `capitoli/06_AdvancedTopicsMapReduce_BigData/06_AdvancedTopicsMapReduce_BigData.aux'.
 
  (capitoli/06_AdvancedTopicsMapReduce_BigData/06_AdvancedTopicsMapReduce_BigData.tex
 Capitolo 6.
-[47
+[49
 
 
 
 
-] [48]
-<capitoli/06_AdvancedTopicsMapReduce_BigData/images/distributed_cache.png, id=1152, 724.7075pt x 334.24875pt>
+] [50]
+<capitoli/06_AdvancedTopicsMapReduce_BigData/images/distributed_cache.png, id=1282, 724.7075pt x 334.24875pt>
 File: capitoli/06_AdvancedTopicsMapReduce_BigData/images/distributed_cache.png Graphic file (type png)
 <use capitoli/06_AdvancedTopicsMapReduce_BigData/images/distributed_cache.png>
 Package pdftex.def Info: capitoli/06_AdvancedTopicsMapReduce_BigData/images/distributed_cache.png  used on input line 89.
 (pdftex.def)             Requested size: 350.53915pt x 161.67693pt.
- [49 <./capitoli/06_AdvancedTopicsMapReduce_BigData/images/distributed_cache.png>]) [50] [51]
+ [51 <./capitoli/06_AdvancedTopicsMapReduce_BigData/images/distributed_cache.png>]) [52] [53]
 \openout2 = `capitoli/07_MapReduce_Patterns_Part2/07_MapReduce_Patterns_Part2.aux'.
 
  (capitoli/07_MapReduce_Patterns_Part2/07_MapReduce_Patterns_Part2.tex
 Capitolo 7.
-[52
+[54
 
 
 
 
 ]
-<capitoli/07_MapReduce_Patterns_Part2/images/shuffling_schema.png, id=1208, 697.60625pt x 373.89688pt>
+<capitoli/07_MapReduce_Patterns_Part2/images/shuffling_schema.png, id=1339, 697.60625pt x 373.89688pt>
 File: capitoli/07_MapReduce_Patterns_Part2/images/shuffling_schema.png Graphic file (type png)
 <use capitoli/07_MapReduce_Patterns_Part2/images/shuffling_schema.png>
 Package pdftex.def Info: capitoli/07_MapReduce_Patterns_Part2/images/shuffling_schema.png  used on input line 49.
 (pdftex.def)             Requested size: 306.71924pt x 164.38962pt.
- [53 <./capitoli/07_MapReduce_Patterns_Part2/images/shuffling_schema.png>]
-<capitoli/07_MapReduce_Patterns_Part2/images/jobchaining_schema.png, id=1216, 536.50438pt x 391.4625pt>
+ [55 <./capitoli/07_MapReduce_Patterns_Part2/images/shuffling_schema.png>]
+<capitoli/07_MapReduce_Patterns_Part2/images/jobchaining_schema.png, id=1347, 536.50438pt x 391.4625pt>
 File: capitoli/07_MapReduce_Patterns_Part2/images/jobchaining_schema.png Graphic file (type png)
 <use capitoli/07_MapReduce_Patterns_Part2/images/jobchaining_schema.png>
 Package pdftex.def Info: capitoli/07_MapReduce_Patterns_Part2/images/jobchaining_schema.png  used on input line 80.
 (pdftex.def)             Requested size: 219.08614pt x 159.85555pt.
- [54 <./capitoli/07_MapReduce_Patterns_Part2/images/jobchaining_schema.png>]
+ [56 <./capitoli/07_MapReduce_Patterns_Part2/images/jobchaining_schema.png>]
 Overfull \hbox (45.36478pt too wide) detected at line 130
 \OT1/lmr/m/n/10.95 [[]\OML/lmm/m/it/10.95 ; []; []\OT1/lmr/m/n/10.95 ]
  []
 
-[55]
-<capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png, id=1232, 677.53125pt x 434.12187pt>
+[57]
+<capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png, id=1362, 677.53125pt x 434.12187pt>
 File: capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png Graphic file (type png)
 <use capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png>
 Package pdftex.def Info: capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png  used on input line 146.
 (pdftex.def)             Requested size: 262.90604pt x 168.45895pt.
- [56 <./capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png>]
-<capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png, id=1240, 510.90875pt x 328.72812pt>
+ [58 <./capitoli/07_MapReduce_Patterns_Part2/images/reduceside_join.png>]
+<capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png, id=1370, 510.90875pt x 328.72812pt>
 File: capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png Graphic file (type png)
 <use capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png>
 Package pdftex.def Info: capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png  used on input line 175.
 (pdftex.def)             Requested size: 262.90604pt x 169.15892pt.
- [57 <./capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png>]
+ [59 <./capitoli/07_MapReduce_Patterns_Part2/images/mapside_join.png>]
 Overfull \hbox (32.76105pt too wide) in paragraph at lines 219--220
 []\T1/lmr/bx/n/10.95 (-20) Mapper: \T1/lmr/m/n/10.95 (-20) Iden-ti-co a quel-lo del-l'E-ser-ci-zio 14, estrae pa-ro-le ed emet-te \T1/lmtt/m/n/10.95 (parola, NullWritable)\T1/lmr/m/n/10.95 (-20) . 
  []
 
-[58]) [59]
+[60]) [61]
 \openout2 = `capitoli/08_SQLOperators/08_SQLOperators.aux'.
 
  (capitoli/08_SQLOperators/08_SQLOperators.tex
 Capitolo 8.
-[60
+[62
 
 
 
 
-] [61]
+] [63]
 Overfull \hbox (37.8258pt too wide) in paragraph at lines 85--86
 \T1/lmr/m/n/10.95 (-20) Data la ta-bel-la \T1/lmtt/m/n/10.95 Professors\T1/lmr/m/n/10.95 (-20) , vo-glia-mo estrar-re i so-li co-gno-mi di tut-ti i pro-fes-so-ri: $\OML/lmm/m/it/10.95 ^^Y[]\OT1/lmr/m/n/10.95 (-20) ([])$\T1/lmr/m/n/10.95 (-20) . 
  []
 
-[62]
+[64]
 Overfull \hbox (40.0855pt too wide) in paragraph at lines 135--136
 \T1/lmr/m/n/10.95 (-20) Consideriamo due ta-bel-le con-te-nen-ti ri-spet-ti-va-men-te i pro-fes-so-ri dei cor-si trien-na-li (\T1/lmtt/m/n/10.95 DegreeCourseProf\T1/lmr/m/n/10.95 (-20) )
  []
 
-[63] [64]) [65]
+[65] [66]) [67]
 \openout2 = `capitoli/09_exercise/09_exercise.aux'.
 
  (capitoli/09_exercise/09_exercise.tex
 Capitolo 9.
-<capitoli/09_exercise/images/esercizio8_input.png, id=1308, 533.49312pt x 406.51875pt>
+<capitoli/09_exercise/images/esercizio8_input.png, id=1439, 533.49312pt x 406.51875pt>
 File: capitoli/09_exercise/images/esercizio8_input.png Graphic file (type png)
 <use capitoli/09_exercise/images/esercizio8_input.png>
 Package pdftex.def Info: capitoli/09_exercise/images/esercizio8_input.png  used on input line 26.
 (pdftex.def)             Requested size: 219.08614pt x 166.94049pt.
-[66
+[68
 
 
 
 
-] [67 <./capitoli/09_exercise/images/esercizio8_input.png>] [68]
+] [69 <./capitoli/09_exercise/images/esercizio8_input.png>] [70]
 Overfull \hbox (16.76643pt too wide) in paragraph at lines 128--130
 []\T1/lmr/bx/n/10.95 (-20) Input: \T1/lmr/m/n/10.95 (-20) Un fi-le te-stua-le con-te-nen-te cop-pie di uten-ti se-pa-ra-ti da vir-go-la: \T1/lmtt/m/n/10.95 Username1,Username2\T1/lmr/m/n/10.95 (-20) .
  []
 
-<capitoli/09_exercise/images/esercizio22_input_output.png, id=1366, 489.83pt x 370.88562pt>
+<capitoli/09_exercise/images/esercizio22_input_output.png, id=1496, 489.83pt x 370.88562pt>
 File: capitoli/09_exercise/images/esercizio22_input_output.png Graphic file (type png)
 <use capitoli/09_exercise/images/esercizio22_input_output.png>
 Package pdftex.def Info: capitoli/09_exercise/images/esercizio22_input_output.png  used on input line 136.
 (pdftex.def)             Requested size: 219.08614pt x 165.88397pt.
-[69 <./capitoli/09_exercise/images/esercizio22_input_output.png>]
+[71 <./capitoli/09_exercise/images/esercizio22_input_output.png>]
 Overfull \hbox (1.51826pt too wide) in paragraph at lines 155--156
 []\T1/lmr/m/n/10.95 (-20) Emettere dal Map-per una \T1/lmr/bx/n/10.95 (-20) chia-ve co-stan-te \T1/lmr/m/n/10.95 (-20) per ogni re-cord (spes-so si usa \T1/lmtt/m/n/10.95 NullWritable\T1/lmr/m/n/10.95 (-20) ). 
  []
@@ -908,54 +908,54 @@ Overfull \hbox (170.13507pt too wide) in paragraph at lines 162--163
 \T1/lmr/m/n/10.95 (-20) L'utente di in-te-res-se vie-ne pas-sa-to ai ta-sk di-stri-bui-ti tra-mi-te la con-fi-gu-ra-zio-ne (\T1/lmtt/m/n/10.95 context.getConfiguration().get("username")\T1/lmr/m/n/10.95 (-20) ). 
  []
 
-[70] [71]) [72]
+[72] [73]) [74]
 \openout2 = `capitoli/10_IntroSpark/10_IntroSpark.aux'.
 
  (capitoli/10_IntroSpark/10_IntroSpark.tex
 Capitolo 10.
-[73
+[75
 
 
 
 
 ]
-<capitoli/10_IntroSpark/images/mr_iterative_jobs.png, id=1434, 602.75188pt x 298.11375pt>
+<capitoli/10_IntroSpark/images/mr_iterative_jobs.png, id=1564, 602.75188pt x 298.11375pt>
 File: capitoli/10_IntroSpark/images/mr_iterative_jobs.png Graphic file (type png)
 <use capitoli/10_IntroSpark/images/mr_iterative_jobs.png>
 Package pdftex.def Info: capitoli/10_IntroSpark/images/mr_iterative_jobs.png  used on input line 50.
 (pdftex.def)             Requested size: 262.90604pt x 130.02869pt.
- [74 <./capitoli/10_IntroSpark/images/mr_iterative_jobs.png>]
-<capitoli/10_IntroSpark/images/spark_components.png, id=1445, 507.8975pt x 353.82187pt>
+ [76 <./capitoli/10_IntroSpark/images/mr_iterative_jobs.png>]
+<capitoli/10_IntroSpark/images/spark_components.png, id=1575, 507.8975pt x 353.82187pt>
 File: capitoli/10_IntroSpark/images/spark_components.png Graphic file (type png)
 <use capitoli/10_IntroSpark/images/spark_components.png>
 Package pdftex.def Info: capitoli/10_IntroSpark/images/spark_components.png  used on input line 83.
 (pdftex.def)             Requested size: 262.90604pt x 183.157pt.
- [75 <./capitoli/10_IntroSpark/images/spark_components.png>]
-<capitoli/10_IntroSpark/images/rdd_partitions.png, id=1452, 575.65062pt x 360.34625pt>
+ [77 <./capitoli/10_IntroSpark/images/spark_components.png>]
+<capitoli/10_IntroSpark/images/rdd_partitions.png, id=1582, 575.65062pt x 360.34625pt>
 File: capitoli/10_IntroSpark/images/rdd_partitions.png Graphic file (type png)
 <use capitoli/10_IntroSpark/images/rdd_partitions.png>
 Package pdftex.def Info: capitoli/10_IntroSpark/images/rdd_partitions.png  used on input line 121.
 (pdftex.def)             Requested size: 262.90604pt x 164.57912pt.
- [76] [77 <./capitoli/10_IntroSpark/images/rdd_partitions.png>]
-<capitoli/10_IntroSpark/images/distributed_execution.png, id=1464, 717.17938pt x 402.00188pt>
+ [78] [79 <./capitoli/10_IntroSpark/images/rdd_partitions.png>]
+<capitoli/10_IntroSpark/images/distributed_execution.png, id=1595, 717.17938pt x 402.00188pt>
 File: capitoli/10_IntroSpark/images/distributed_execution.png Graphic file (type png)
 <use capitoli/10_IntroSpark/images/distributed_execution.png>
 Package pdftex.def Info: capitoli/10_IntroSpark/images/distributed_execution.png  used on input line 171.
 (pdftex.def)             Requested size: 262.90604pt x 147.37047pt.
- [78]
-<capitoli/10_IntroSpark/images/local_execution.png, id=1471, 724.7075pt x 420.57124pt>
+ [80]
+<capitoli/10_IntroSpark/images/local_execution.png, id=1601, 724.7075pt x 420.57124pt>
 File: capitoli/10_IntroSpark/images/local_execution.png Graphic file (type png)
 <use capitoli/10_IntroSpark/images/local_execution.png>
 Package pdftex.def Info: capitoli/10_IntroSpark/images/local_execution.png  used on input line 188.
 (pdftex.def)             Requested size: 262.90604pt x 152.5735pt.
- [79 <./capitoli/10_IntroSpark/images/distributed_execution.png> <./capitoli/10_IntroSpark/images/local_execution.png>] (C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty
+ [81 <./capitoli/10_IntroSpark/images/distributed_execution.png> <./capitoli/10_IntroSpark/images/local_execution.png>] (C:\Users\toteu\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
-) [80]) [81]
+) [82]) [83]
 \openout2 = `capitoli/11_RDD_Spark/11_RDD_Spark.aux'.
 
  (capitoli/11_RDD_Spark/11_RDD_Spark.tex
 Capitolo 11.
-[82
+[84
 
 
 
@@ -963,13 +963,13 @@ Capitolo 11.
 ]
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <12> not available
 (Font)              Font shape `T1/lmtt/b/n' tried instead on input line 42.
- [83] [84]
-<capitoli/11_RDD_Spark/images/dag_lineage_example.png, id=1594, 620.81938pt x 474.27188pt>
+ [85] [86]
+<capitoli/11_RDD_Spark/images/dag_lineage_example.png, id=1724, 620.81938pt x 474.27188pt>
 File: capitoli/11_RDD_Spark/images/dag_lineage_example.png Graphic file (type png)
 <use capitoli/11_RDD_Spark/images/dag_lineage_example.png>
 Package pdftex.def Info: capitoli/11_RDD_Spark/images/dag_lineage_example.png  used on input line 115.
 (pdftex.def)             Requested size: 262.90604pt x 200.84282pt.
- [85] [86 <./capitoli/11_RDD_Spark/images/dag_lineage_example.png>] [87] [88]
+ [87] [88 <./capitoli/11_RDD_Spark/images/dag_lineage_example.png>] [89] [90]
 Overfull \hbox (8.96382pt too wide) in paragraph at lines 251--251
 []|\T1/lmr/bx/n/10.95 (-20) Transformation|  
  []
@@ -1009,7 +1009,7 @@ Overfull \hbox (13.85674pt too wide) in alignment at lines 259--298
  [] [] [] [] 
  []
 
-[89]
+[91]
 Overfull \hbox (8.96382pt too wide) in paragraph at lines 310--310
 []|\T1/lmr/bx/n/10.95 (-20) Transformation|  
  []
@@ -1074,9 +1074,51 @@ Overfull \hbox (13.85716pt too wide) in alignment at lines 318--345
  [] [] [] [] 
  []
 
-[90] [91] [92] [93]) [94]
+[92] [93] [94] [95]) [96]
+\openout2 = `capitoli/12_PairRDD_Spark/12_PairRDD_Spark.aux'.
+
+ (capitoli/12_PairRDD_Spark/12_PairRDD_Spark.tex
 Capitolo 12.
-[95
+[97
+
+
+
+
+] [98] [99] [100] [101] [102]
+Underfull \hbox (badness 1264) in paragraph at lines 220--221
+\T1/lmr/m/n/10.95 (+20) La tra-sfor-ma-zio-ne si ba-sa sul me-to-do \T1/lmtt/m/n/10.95 combineByKey(createCombiner, mergeValue,
+ []
+
+[103] [104] [105] [106] [107] [108] [109]
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10> on input line 547.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <7> on input line 547.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line 547.
+ [110] [111] [112] [113] [114]
+Underfull \hbox (badness 10000) in paragraph at lines 724--725
+\T1/lmr/m/n/10.95 (+20) Lo stes-so ri-sul-ta-to si può ot-te-ne-re con un ou-ter join se-gui-to da una
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 724--725
+\T1/lmtt/m/n/10.95 filter\T1/lmr/m/n/10.95 (+20) . Poi-ché si vo-glio-no con-ser-va-re tut-ti gli im-pie-ga-ti, bi-so-gna usa-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 724--725
+\T1/lmr/m/n/10.95 (+20) re \T1/lmtt/m/n/10.95 employeesRDD.leftOuterJoin(departmentsRDD) \T1/lmr/m/n/10.95 (+20) (op-pu-re, equi-va-len-te-men-te,
+ []
+
+
+Underfull \hbox (badness 2913) in paragraph at lines 724--725
+\T1/lmtt/m/n/10.95 departmentsRDD.rightOuterJoin(employeesRDD)\T1/lmr/m/n/10.95 (+20) ): con \T1/lmtt/m/n/10.95 A.leftOuterJoin(B) \T1/lmr/m/n/10.95 (+20) si con-
+ []
+
+[115] [116] [117] [118] [119]) [120]
+Capitolo 13.
+[121
 
 
 
@@ -1084,77 +1126,76 @@ Capitolo 12.
 \openout2 = `ESERCIZI/mapreduce_avanzati/advanced_mapreduce.aux'.
 
  (ESERCIZI/mapreduce_avanzati/advanced_mapreduce.tex
-Capitolo 13.
-<ESERCIZI/mapreduce_avanzati/images/ex15_example.png, id=1703, 560.59438pt x 432.61626pt>
+Capitolo 14.
+<ESERCIZI/mapreduce_avanzati/images/ex15_example.png, id=2266, 560.59438pt x 432.61626pt>
 File: ESERCIZI/mapreduce_avanzati/images/ex15_example.png Graphic file (type png)
 <use ESERCIZI/mapreduce_avanzati/images/ex15_example.png>
 Package pdftex.def Info: ESERCIZI/mapreduce_avanzati/images/ex15_example.png  used on input line 22.
 (pdftex.def)             Requested size: 175.26622pt x 135.25826pt.
-[96
+[122
 
 
- <./ESERCIZI/mapreduce_avanzati/images/ex15_example.png>] [97]
-<ESERCIZI/mapreduce_avanzati/images/ex21_example.png, id=1719, 455.20062pt x 283.0575pt>
+ <./ESERCIZI/mapreduce_avanzati/images/ex15_example.png>] [123]
+<ESERCIZI/mapreduce_avanzati/images/ex21_example.png, id=2281, 455.20062pt x 283.0575pt>
 File: ESERCIZI/mapreduce_avanzati/images/ex21_example.png Graphic file (type png)
 <use ESERCIZI/mapreduce_avanzati/images/ex21_example.png>
 Package pdftex.def Info: ESERCIZI/mapreduce_avanzati/images/ex21_example.png  used on input line 90.
 (pdftex.def)             Requested size: 175.26622pt x 108.98827pt.
-<ESERCIZI/mapreduce_avanzati/images/ex21-1_example.png, id=1720, 498.86375pt x 181.17688pt>
+<ESERCIZI/mapreduce_avanzati/images/ex21-1_example.png, id=2282, 498.86375pt x 181.17688pt>
 File: ESERCIZI/mapreduce_avanzati/images/ex21-1_example.png Graphic file (type png)
 <use ESERCIZI/mapreduce_avanzati/images/ex21-1_example.png>
 Package pdftex.def Info: ESERCIZI/mapreduce_avanzati/images/ex21-1_example.png  used on input line 91.
 (pdftex.def)             Requested size: 175.26622pt x 63.65337pt.
- [98 <./ESERCIZI/mapreduce_avanzati/images/ex21_example.png> <./ESERCIZI/mapreduce_avanzati/images/ex21-1_example.png>]
-Overfull \hbox (74.3568pt too wide) in paragraph at lines 110--112
-\T1/lmr/m/n/10.95 (-20) Nel Dri-ver, spe-ci-fi-chia-mo che si trat-ta di un Map-Only job az-ze-ran-do i re-du-cer (\T1/lmtt/m/n/10.95 job.setNumReduceTasks(0);\T1/lmr/m/n/10.95 (-20) ).
+ [124 <./ESERCIZI/mapreduce_avanzati/images/ex21_example.png> <./ESERCIZI/mapreduce_avanzati/images/ex21-1_example.png>]
+Underfull \hbox (badness 1365) in paragraph at lines 110--112
+\T1/lmr/m/n/10.95 (+20) Nel Dri-ver, spe-ci-fi-chia-mo che si trat-ta di un Map-Only job az-ze-ran-do i re-du-cer
  []
 
-
-Overfull \hbox (19.47633pt too wide) in paragraph at lines 110--112
-\T1/lmr/m/n/10.95 (-20) Inol-tre, in-for-mia-mo il fra-mework del fi-le da met-te-re in ca-che uti-liz-zan-do il me-to-do \T1/lmtt/m/n/10.95 addCacheFile()\T1/lmr/m/n/10.95 (-20) : 
+[125]
+Underfull \hbox (badness 1253) in paragraph at lines 148--148
+[]\T1/lmr/bx/n/14.4 (+20) Esercizio 27: Ap-pli-ca-zio-ne di Re-go-le di Bu-si-ness
  []
 
-[99]
-<ESERCIZI/mapreduce_avanzati/images/ex27-1_example.png, id=1743, 684.05562pt x 343.78438pt>
+<ESERCIZI/mapreduce_avanzati/images/ex27-1_example.png, id=2305, 684.05562pt x 343.78438pt>
 File: ESERCIZI/mapreduce_avanzati/images/ex27-1_example.png Graphic file (type png)
 <use ESERCIZI/mapreduce_avanzati/images/ex27-1_example.png>
 Package pdftex.def Info: ESERCIZI/mapreduce_avanzati/images/ex27-1_example.png  used on input line 172.
 (pdftex.def)             Requested size: 175.26622pt x 88.08089pt.
-<ESERCIZI/mapreduce_avanzati/images/ex27_example.png, id=1744, 668.99937pt x 186.6975pt>
+<ESERCIZI/mapreduce_avanzati/images/ex27_example.png, id=2306, 668.99937pt x 186.6975pt>
 File: ESERCIZI/mapreduce_avanzati/images/ex27_example.png Graphic file (type png)
 <use ESERCIZI/mapreduce_avanzati/images/ex27_example.png>
 Package pdftex.def Info: ESERCIZI/mapreduce_avanzati/images/ex27_example.png  used on input line 173.
 (pdftex.def)             Requested size: 175.26622pt x 48.91054pt.
- [100 <./ESERCIZI/mapreduce_avanzati/images/ex27-1_example.png> <./ESERCIZI/mapreduce_avanzati/images/ex27_example.png>]
-Overfull \hbox (69.52675pt too wide) in paragraph at lines 192--193
-[]\T1/lmr/m/n/10.95 (-20) Viene de-fi-ni-ta una fun-zio-ne d'ap-pog-gio (hel-per me-thod) pri-va-ta, chia-ma-ta \T1/lmtt/m/n/10.95 applyBusinessRule(String
+[126 <./ESERCIZI/mapreduce_avanzati/images/ex27-1_example.png> <./ESERCIZI/mapreduce_avanzati/images/ex27_example.png>]
+Underfull \hbox (badness 3323) in paragraph at lines 192--193
+[]\T1/lmr/m/n/10.95 (+20) Viene de-fi-ni-ta una fun-zio-ne d'ap-pog-gio (hel-per me-thod) pri-va-ta, chia-ma-ta
  []
 
-
-Overfull \hbox (3.36794pt too wide) in paragraph at lines 193--194
-\T1/lmr/m/n/10.95 (-20) re-cord ori-gi-na-le e l'out-put vie-ne ge-ne-ra-to tra-mi-te \T1/lmtt/m/n/10.95 context.write(NullWritable.get(),
- []
-
-) [101]
+) [127]
 \openout2 = `ESERCIZI/2/2.aux'.
 
  (ESERCIZI/2/2.tex
-Capitolo 14.
-[102
+Capitolo 15.
+[128
 
 
 
 
-] [103]
-Overfull \hbox (60.59686pt too wide) in paragraph at lines 93--94
-\T1/lmr/m/n/10.95 (-20) Nel Dri-ver, con-di-zio-nia-mo l'e-se-cu-zio-ne del Job 2 al suc-ces-so del Job 1 (\T1/lmtt/m/n/10.95 if (job.waitForCompletion(true)
+] [129]
+Underfull \hbox (badness 4353) in paragraph at lines 93--94
+\T1/lmr/m/n/10.95 (+20) Nel Dri-ver, con-di-zio-nia-mo l'e-se-cu-zio-ne del Job 2 al suc-ces-so del Job 1 (\T1/lmtt/m/n/10.95 if
  []
 
-[104] [105] [106] [107] [108]) [109] [110]
+[130] [131]
+Underfull \hbox (badness 2503) in paragraph at lines 212--212
+[]\T1/lmr/bx/n/14.4 (+20) Esercizio 23: Iden-ti-fi-ca-zio-ne di Ami-ci Po-ten-zia-li
+ []
+
+[132] [133] [134]) [135] [136]
 \openout2 = `ESERCIZI/SPARK/1/1.aux'.
 
  (ESERCIZI/SPARK/1/1.tex
-Capitolo 15.
+Capitolo 16.
 
 Overfull \hbox (33.22388pt too wide) in paragraph at lines 27--27
 []\T1/lmtt/m/n/10.95 66.249.69.97 - - [24/Sep/2014:22:25:44 +0000] "GET http://www.google.com/bot.html"[] 
@@ -1195,29 +1236,48 @@ Overfull \hbox (38.97261pt too wide) in paragraph at lines 34--34
 []\T1/lmtt/m/n/10.95 71.19.157.179 - - [24/Sep/2014:22:30:12 +0000] "GET http://www.google.com/faq.html"[] 
  []
 
-[111
+[137
 
 
 
 
-] [112] [113] [114] [115] [116] [117]) [118] (main.aux (capitoli/00_Intro_BigDataProcessing/00_Intro_BigDataProcessing.aux) (capitoli/01_Intro_BigData/01_Intro_BigData.aux) (capitoli/02_Architectures/02_Architectures.aux) (capitoli/03_Intro_HadoopAndMapReduce/03_Intro_HadoopAndMapReduce.aux) (capitoli/04_HadoopImplementationOfMapReduce/04_HadoopImplementationOfMapReduce.aux) (capitoli/05_MapReducePatterns/mapreducepattern.aux) (capitoli/06_AdvancedTopicsMapReduce_BigData/06_AdvancedTopicsMapReduce_BigData.aux) (capitoli/07_MapReduce_Patterns_Part2/07_MapReduce_Patterns_Part2.aux) (capitoli/08_SQLOperators/08_SQLOperators.aux) (capitoli/09_exercise/09_exercise.aux) (capitoli/10_IntroSpark/10_IntroSpark.aux) (capitoli/11_RDD_Spark/11_RDD_Spark.aux) (ESERCIZI/mapreduce_avanzati/advanced_mapreduce.aux) (ESERCIZI/2/2.aux) (ESERCIZI/SPARK/1/1.aux))
+] [138] [139] [140] [141] [142] [143]) [144]
+\openout2 = `ESERCIZI/SPARK/2/2.aux'.
+
+ (ESERCIZI/SPARK/2/2.tex
+Capitolo 17.
+[145
+
+
+
+
+] [146] [147] [148] [149] [150] [151] [152] [153] [154] [155] [156] [157]
+Underfull \hbox (badness 1127) in paragraph at lines 508--509
+\T1/lmr/m/n/10.95 (+20) La fun-zio-ne del-la \T1/lmtt/m/n/10.95 flatMap \T1/lmr/m/n/10.95 (+20) ri-ce-ve una cop-pia \T1/lmtt/m/n/10.95 (timestamp, letture piene di quel
+ []
+
+[158] [159] [160] [161]) [162] (main.aux (capitoli/00_Intro_BigDataProcessing/00_Intro_BigDataProcessing.aux) (capitoli/01_Intro_BigData/01_Intro_BigData.aux) (capitoli/02_Architectures/02_Architectures.aux) (capitoli/03_Intro_HadoopAndMapReduce/03_Intro_HadoopAndMapReduce.aux) (capitoli/04_HadoopImplementationOfMapReduce/04_HadoopImplementationOfMapReduce.aux) (capitoli/05_MapReducePatterns/mapreducepattern.aux) (capitoli/06_AdvancedTopicsMapReduce_BigData/06_AdvancedTopicsMapReduce_BigData.aux) (capitoli/07_MapReduce_Patterns_Part2/07_MapReduce_Patterns_Part2.aux) (capitoli/08_SQLOperators/08_SQLOperators.aux) (capitoli/09_exercise/09_exercise.aux) (capitoli/10_IntroSpark/10_IntroSpark.aux) (capitoli/11_RDD_Spark/11_RDD_Spark.aux) (capitoli/12_PairRDD_Spark/12_PairRDD_Spark.aux) (ESERCIZI/mapreduce_avanzati/advanced_mapreduce.aux) (ESERCIZI/2/2.aux) (ESERCIZI/SPARK/1/1.aux) (ESERCIZI/SPARK/2/2.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
  ***********
- ) 
+ )
+(\end occurred inside a group at level 1)
+
+### semi simple group (level 1) entered at line 3 (\begingroup)
+### bottom level 
 Here is how much of TeX's memory you used:
- 23709 strings out of 467871
- 458325 string characters out of 5418376
- 1303349 words of memory out of 5000000
- 50432 multiletter control sequences out of 15000+600000
- 714662 words of font info for 255 fonts, out of 8000000 for 9000
+ 24986 strings out of 467871
+ 479717 string characters out of 5418376
+ 1379282 words of memory out of 5000000
+ 50766 multiletter control sequences out of 15000+600000
+ 737669 words of font info for 296 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 80i,9n,83p,1145b,2721s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 80i,9n,83p,1152b,3046s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbxi10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr17.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr6.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtk10.pfb><C:/Users/toteu/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb>
-Output written on main.pdf (119 pages, 3105091 bytes).
+Output written on main.pdf (163 pages, 3410610 bytes).
 PDF statistics:
- 3120 PDF objects out of 3580 (max. 8388607)
- 1417 named destinations out of 1440 (max. 500000)
- 48496 words of extra memory for PDF output out of 51595 (max. 10000000)
+ 4550 PDF objects out of 5155 (max. 8388607)
+ 2287 named destinations out of 2487 (max. 500000)
+ 61272 words of extra memory for PDF output out of 61914 (max. 10000000)
 

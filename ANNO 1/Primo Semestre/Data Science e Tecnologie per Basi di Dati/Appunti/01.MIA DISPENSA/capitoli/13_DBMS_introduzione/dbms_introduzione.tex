@@ -1,0 +1,202 @@
+\chapter{Introduzione ai DBMS}
+
+\section{Obiettivo: i meccanismi interni del DBMS}
+
+\begin{definizione}[DBMS]
+Un \textbf{Data Base Management System} (DBMS) è un pacchetto software progettato per memorizzare e gestire basi di dati.
+\end{definizione}
+
+Il DBMS mette a disposizione diverse funzionalità per memorizzare, leggere e scrivere i dati e per accedervi tramite interrogazioni. In questa parte del corso non ci si occupa di come scrivere un'interrogazione (argomento dei corsi di basi di dati della laurea triennale), ma ci si pone \textbf{dal lato del DBMS}: interessano i meccanismi interni che forniscono servizi alle applicazioni. Le domande guida sono, ad esempio:
+\begin{itemize}
+    \item una volta che l'utente scrive una query SQL e preme invio, che cosa fa il DBMS per eseguirla? Chi definisce il piano di esecuzione e come viene scelto? Quali funzionalità interne sono disponibili per eseguirla?
+    \item in caso di guasto (\textit{failure}) del sistema, quali procedure vengono attivate internamente per il \textit{recovery}?
+    \item in un DB transazionale, ad esempio durante l'acquisto di un biglietto (il biglietto non viene emesso finché il pagamento non è confermato), che cosa succede se la connessione cade a metà del processo?
+\end{itemize}
+
+Conoscere questi meccanismi è utile per fare le scelte di progetto corrette, sia nella \textbf{configurazione del sistema} sia nella \textbf{progettazione fisica} delle applicazioni. Alcuni di questi servizi stanno diventando disponibili anche nei sistemi operativi.
+
+\section{Architettura di un DBMS}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{capitoli/13_DBMS_introduzione/images/dbms_architecture.png}
+    \caption{Architettura di un DBMS: dai comandi SQL fino ai file di dati su disco.}
+    \label{fig:dbms_architecture}
+\end{figure}
+
+La Figura~\ref{fig:dbms_architecture} mostra la sequenza di componenti attraversati da un'istruzione. Si parte da un comando scritto in \textbf{SQL} (il meccanismo è lo stesso per l'SQL tradizionale e per le estensioni dell'SQL viste nel corso), che viene elaborato dal \textbf{DBMS server}, composto da:
+\begin{itemize}
+    \item l'\textbf{ottimizzatore} (\textit{optimizer}), che riceve i comandi SQL;
+    \item il gestore dei \textbf{metodi di accesso} (\textit{management of access methods});
+    \item il \textbf{buffer manager}, che recupera i blocchi di dati dal disco;
+    \item il \textbf{controllo della concorrenza} (\textit{concurrency control});
+    \item il \textbf{gestore dell'affidabilità} (\textit{reliability management}).
+\end{itemize}
+Al di sotto c'è il \textbf{database} memorizzato su disco, cioè il dispositivo hardware fisico, che contiene i file di dati (\textit{data files}), i file degli indici (\textit{index files}) e il \textbf{catalogo di sistema} (\textit{system catalog}, o dizionario dei dati), che descrive i file di dati e di indice.
+
+\section{Componenti del DBMS}
+
+\subsection{Ottimizzatore}
+L'ottimizzatore \textbf{seleziona la strategia di esecuzione appropriata} per accedere ai dati e rispondere alle query:
+\begin{itemize}
+    \item riceve in input un'istruzione SQL di tipo DML (la \texttt{SELECT} appartiene alla porzione dello standard SQL chiamata \textit{Data Manipulation Language});
+    \item esegue l'analisi lessicale, sintattica e semantica e rileva (alcuni) errori;
+    \item trasforma la query in una \textbf{rappresentazione interna} basata sull'\textbf{algebra relazionale};
+    \item seleziona la strategia ``giusta'' per accedere ai dati, cioè il \textbf{piano di esecuzione}.
+\end{itemize}
+
+\subsubsection{Dal linguaggio dichiarativo al piano di esecuzione}
+L'SQL è un linguaggio \textbf{dichiarativo}: l'utente dice \textit{che cosa} vuole, ma non scrive il programma con la sequenza di operazioni da eseguire per ottenere il risultato. Scrivendo \texttt{SELECT \dots\ FROM \dots\ WHERE \dots\ GROUP BY} non si dice al sistema ``leggi la tabella X con un accesso sequenziale, effettua il join con il \textit{merge join}, applica i predicati di selezione, per il raggruppamento ordina i dati oppure applica una funzione di hash, restituisci il risultato''. Tra ciò che si scrive e ciò che viene eseguito c'è un componente che deve prendere queste decisioni: l'ottimizzatore.
+
+L'algebra relazionale, al contrario, è \textbf{procedurale}: contiene il concetto di \textbf{sequenza} di operazioni (leggo i dati, proietto, faccio il join). Anche il piano di esecuzione contiene questo concetto di ordine, ed è per questo che l'ottimizzatore usa internamente l'algebra relazionale. Nell'SQL l'ordine delle clausole (\texttt{SELECT}, \texttt{FROM}, \texttt{WHERE}) non è l'ordine in cui le operazioni vengono eseguite.
+
+L'ordine delle operazioni ha un impatto sui tempi di esecuzione:
+\begin{itemize}
+    \item se la \texttt{GROUP BY} può essere anticipata prima del join, conviene anticiparla, perché riduce il numero di record (anche se nell'SQL è scritta come una delle ultime operazioni). A volte può essere anticipata, altre volte no: si studierà quando è possibile;
+    \item la \texttt{WHERE}, che seleziona i dati, tendenzialmente si esegue prima del join: se la tabella ha 10.000 record e la selezione ne tiene solo 100, non ha senso fare il join su tutti i dati;
+    \item l'ottimizzatore applica, quando possibile, trasformazioni algebriche che riducono il costo di esecuzione: ad esempio un join può essere convertito in un \textit{semi-join}, più efficiente perché effettua un \textit{pruning} di alcuni dati.
+\end{itemize}
+
+\subsubsection{Il ruolo delle statistiche}
+Per scegliere il piano di esecuzione l'ottimizzatore deve stimarne il costo, e il driver di questa stima è la \textbf{distribuzione dei dati}. Per questo accede a \textbf{statistiche} memorizzate internamente nel dizionario dei dati, che vanno mantenute aggiornate: se la distribuzione cambia, il piano efficace oggi potrebbe essere del tutto inefficace domani.
+
+\begin{esempio}[Stessa query, piani diversi]
+Si consideri una tabella \texttt{STUDENTI} con tre attributi, tra cui la regione di provenienza, e la query:
+\begin{lstlisting}[language=SQL]
+SELECT Matricola
+FROM STUDENTI
+WHERE Regione = 'Abruzzo';
+\end{lstlisting}
+\begin{itemize}
+    \item \textbf{Scenario 1}: tutti gli studenti provengono dall'Abruzzo. Il predicato è vero per tutti i record, quindi conviene leggere tutta la tabella in modo sequenziale (\textit{table access full}).
+    \item \textbf{Scenario 2}: un solo studente proviene dall'Abruzzo. Leggere tutta la tabella sarebbe uno spreco: l'ideale è usare un indice (se disponibile) che punti in modo selettivo al record con \texttt{Regione = 'Abruzzo'}, leggere solo quel record e visualizzarlo.
+\end{itemize}
+A parità di query, distribuzioni di dati diverse generano piani di esecuzione diversi. Lo stesso vale per operazioni più complesse: ad esempio, per il join tra due tabelle, a seconda della distribuzione può convenire l'\textit{hash join} oppure il \textit{merge join}, due metodi diversi per fare lo stesso calcolo.
+\end{esempio}
+
+L'ottimizzatore analizza quindi piani di esecuzione alternativi e sceglie il candidato più efficace (un ottimo locale).
+
+\subsubsection{Indipendenza dei dati}
+L'ottimizzatore garantisce la proprietà di \textbf{indipendenza dei dati} (\textit{data independence}) del modello relazionale. L'utente scrive sempre le query in SQL, linguaggio dichiarativo di alto livello, indipendentemente da come i dati sono memorizzati: a scegliere il metodo di accesso non è l'utente ma un componente software. Si potrebbe quindi rivoluzionare tutto il livello fisico (l'organizzazione dei dati su disco) senza modificare nulla di ciò che sta sopra: l'utente non se ne accorge e non deve cambiare le applicazioni già sviluppate, e questo non è un aspetto trascurabile.
+
+\subsection{Gestore dei metodi di accesso}
+L'\textbf{access method manager} esegue l'\textbf{accesso fisico ai dati}: implementa la strategia scelta dall'ottimizzatore. Se nel piano di esecuzione c'è scritto di leggere la tabella in modo sequenziale, è questo livello a eseguire l'operazione.
+
+\subsection{Buffer manager}
+Il \textbf{buffer manager}:
+\begin{itemize}
+    \item gestisce il trasferimento delle \textbf{pagine} dal disco alla memoria principale e viceversa;
+    \item gestisce la porzione di memoria principale \textbf{pre-allocata} al DBMS (ad esempio la SGA in Oracle);
+    \item il blocco di memoria pre-allocato al DBMS è \textbf{condiviso} tra molte applicazioni.
+\end{itemize}
+
+La pagina di disco è l'\textbf{unità minima} trasferita dalla memoria secondaria alla memoria principale: anche se serve una sola tupla, si legge comunque un'intera pagina. Il caricamento e lo scaricamento delle pagine segue logiche legate anche alla località dei dati, e ci sono strategie per decidere quando caricare una pagina e, se il buffer è pieno, quale pagina rimuovere per far posto a quella nuova, cercando di mantenere in memoria le pagine più lette.
+
+\begin{osservazione}[Index clustering factor]
+Per scegliere il metodo di accesso l'ottimizzatore usa anche un indicatore chiamato \textbf{index clustering factor}, che descrive come le tuple sono distribuite sulle pagine del disco. Riprendendo l'esempio precedente, supponiamo di dover leggere tre tuple: se sono memorizzate in tre pagine diverse, per leggerle occorre comunque caricare nel buffer tre pagine. Se i dati sono sparsi su più pagine e su quelle pagine c'è tutta (o quasi tutta) la tabella, l'accesso tramite indice non conviene e si preferisce il \textit{table access full}. La scelta del metodo dipende quindi sia dalla statistica sulla percentuale di tuple da leggere sia da come i dati sono realmente disposti su disco. Anche questa scelta è fatta dall'ottimizzatore e non è visibile all'utente, rafforzando l'indipendenza dei dati.
+\end{osservazione}
+
+\subsection{Controllo della concorrenza}
+Il DBMS è un software \textbf{multiutente}: più processi possono richiedere accesso ai dati contemporaneamente. Il modulo di \textbf{concurrency control}:
+\begin{itemize}
+    \item gestisce l'accesso concorrente ai dati;
+    \item è importante soprattutto per le operazioni di \textbf{scrittura}, provenienti da applicazioni diverse;
+    \item garantisce che le applicazioni non interferiscano tra loro causando problemi di consistenza.
+\end{itemize}
+
+\subsection{Gestore dell'affidabilità}
+Per essere affidabile, un sistema deve poter fronteggiare in modo efficace eventuali guasti. Il \textbf{reliability manager}:
+\begin{itemize}
+    \item garantisce la correttezza del contenuto del database quando il sistema subisce un crash;
+    \item garantisce l'esecuzione \textbf{atomica} di una transazione (sequenza di operazioni);
+    \item sfrutta strutture ausiliarie (i \textbf{file di log}) per ripristinare lo stato corretto del database dopo un guasto.
+\end{itemize}
+
+Le procedure dipendono dalla gravità del guasto:
+\begin{itemize}
+    \item per un problema nell'esecuzione di una transazione, la transazione deve essere annullata: un algoritmo indica al DBMS quali operazioni annullare o rieseguire. Per guasti meno gravi si usa il file di log per ricostruire uno stato stabile;
+    \item per un danno più importante (ad esempio la perdita di un disco) la procedura è più impattante: si riparte dall'ultimo \textbf{dump} (backup) e si rieseguono le operazioni scritte nel file di log.
+\end{itemize}
+Il \textit{rollback} non riguarda un tipo specifico di errore: viene eseguito ogni volta che una transazione non termina correttamente.
+
+\section{Transazioni}
+
+\begin{definizione}[Transazione]
+Una \textbf{transazione} è un'unità logica di lavoro eseguita da un'applicazione. È una sequenza di una o più istruzioni SQL (ad esempio \texttt{INSERT}, \texttt{DELETE}, \texttt{UPDATE}) che eseguono operazioni di lettura e scrittura sul database.
+\end{definizione}
+
+Una transazione è caratterizzata da \textbf{correttezza}, \textbf{affidabilità} e \textbf{isolamento}, proprietà che devono essere sempre verificate.
+
+\begin{esempio}[Bonifico bancario]
+La transazione seguente sposta 100 euro dal conto \texttt{xxx} al conto \texttt{yyy}:
+\begin{lstlisting}[language=SQL]
+UPDATE ACCOUNTS
+SET Balance = Balance - 100
+WHERE Account_Number = xxx;
+
+UPDATE ACCOUNTS
+SET Balance = Balance + 100
+WHERE Account_Number = yyy;
+\end{lstlisting}
+Il bonifico è composto sia dal prelievo dal conto dell'ordinante sia dal versamento sul conto del beneficiario: se una delle due operazioni fallisce, il sistema va riportato allo stato precedente all'esecuzione, annullando tutto.
+\end{esempio}
+
+\begin{esempio}[Acquisto di un biglietto aereo]
+Si sceglie la compagnia, il volo e il posto; durante il pagamento si perde la connessione. Il biglietto non è stato emesso, e il posto selezionato deve tornare disponibile. La transazione è l'insieme di tutte le operazioni che compongono l'intero processo.
+\end{esempio}
+
+\subsection{Delimitatori di transazione}
+Le transazioni sono definite all'interno di procedure.
+\begin{itemize}
+    \item \textbf{Inizio}: tipicamente \textbf{implicito}, associato alla prima istruzione SQL, all'inizio di un programma o dopo la fine della transazione precedente.
+    \item \textbf{Fine}:
+    \begin{itemize}
+        \item \texttt{COMMIT}: terminazione corretta; tutte le operazioni eseguite vengono rese definitive (scritte) nel sistema;
+        \item \texttt{ROLLBACK}: terminazione con errore; lo stato del database torna a quello di inizio transazione. Non basta ricevere un messaggio di errore: il sistema deve annullare tutte le operazioni intermedie già avviate. A seconda del tipo di operazione, annullare significa cancellare un record inserito, reinserire un record cancellato o riportare un valore aggiornato al suo stato precedente.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Fine della transazione}
+Il 99.9\% delle transazioni termina con un commit; le restanti eseguono il rollback, che può essere:
+\begin{itemize}
+    \item richiesto dalla transazione stessa (\textbf{suicidio}), ad esempio perché ha identificato un errore;
+    \item richiesto dal sistema (\textbf{omicidio}), ad esempio per un'interruzione dovuta a un fattore esterno.
+\end{itemize}
+
+\section{Proprietà ACID}
+Le proprietà delle transazioni sono sintetizzate nell'acronimo \textbf{ACID}: \textbf{A}tomicity, \textbf{C}onsistency, \textbf{I}solation, \textbf{D}urability.
+
+\subsection{Atomicità}
+Una transazione, pur essendo formata da più operazioni, \textbf{non può essere divisa in unità più piccole}: deve essere vista come un'unica unità atomica. Non è possibile lasciare il database in uno stato intermedio di esecuzione: o tutte le operazioni vengono eseguite, o nessuna. Se ne è stata eseguita metà e si verifica un guasto, quelle eseguite vanno annullate riportando il sistema a prima dell'inizio della transazione.
+
+L'atomicità è garantita da:
+\begin{itemize}
+    \item \textbf{Undo}: il sistema annulla tutto il lavoro svolto dalla transazione fino al punto corrente; è usato per il rollback;
+    \item \textbf{Redo}: il sistema riesegue tutto il lavoro svolto dalle transazioni che hanno fatto commit; è usato per garantire il commit in presenza di guasti.
+\end{itemize}
+
+Il DBMS scrive tutte le operazioni che esegue in un \textbf{file di log}. Per una transazione \(T1\) il log conterrà, ad esempio, \textit{begin transaction T1}, poi la cancellazione di un oggetto da parte di \(T1\), la scrittura di un valore in un record, e così via. In caso di rollback il log viene riletto per riportare il sistema all'inizio della transazione. Poiché il sistema è multiutente e multi-applicativo, nel log le operazioni di \(T1\) sono \textbf{interlacciate} con quelle di altre transazioni. Al momento di un guasto, le transazioni seguono percorsi diversi a seconda del loro stato: una transazione iniziata e completata (con commit) prima del guasto deve essere riportata nella sua configurazione di terminazione corretta (redo); una transazione che era a metà deve essere riportata al suo inizio (undo). Il file di log e le procedure di recovery saranno approfonditi nel seguito del corso.
+
+\subsection{Consistenza}
+L'esecuzione di una transazione \textbf{non deve violare i vincoli di integrità} del database. La consistenza è garantita definendo i vincoli nello schema (\texttt{CREATE TABLE}, \dots):
+\begin{itemize}
+    \item chiave primaria;
+    \item integrità referenziale (chiave esterna);
+    \item vincoli di dominio;
+    \item \dots
+\end{itemize}
+Quando viene rilevata una violazione, il sistema può fare il \textbf{rollback} della transazione oppure \textbf{correggere automaticamente} la violazione. Ad esempio, se esiste la matricola 94751 e si tenta di inserire un altro studente con la stessa matricola, il sistema non lo permette e l'utente riceve un messaggio di errore.
+
+Il controllo dei vincoli è \textbf{automatico}: tutte le transazioni che terminano con successo non possono violare alcun vincolo definito. Ne segue una responsabilità per chi progetta il database: deve definire un insieme completo e corretto di vincoli. Se i vincoli ci sono, il sistema li controlla e il DB è consistente; se alcuni mancano, il sistema lascia eseguire operazioni che possono duplicare dati, perdere informazioni e così via.
+
+\subsection{Isolamento}
+L'esecuzione di una transazione è \textbf{indipendente dall'esecuzione concorrente} di altre transazioni. Il DBMS è multiutente e multi-applicativo, quindi più transazioni possono essere eseguite contemporaneamente; l'isolamento è possibile perché la transazione è vista come un'unità atomica, e i suoi valori intermedi non sono visibili alle altre transazioni. Nell'acquisto di un biglietto, gli altri utenti vedono che il posto è stato acquistato oppure no, ma non possono vedere la selezione intermedia. È anche per questo che durante l'acquisto di un biglietto aereo scatta un timer: se la transazione non termina correttamente entro il tempo previsto, la pre-allocazione viene cancellata automaticamente.
+
+L'isolamento è garantito dal blocco di \textbf{controllo della concorrenza} del DBMS.
+
+\subsection{Durabilità}
+L'effetto di una transazione che ha fatto commit \textbf{non va perso in presenza di guasti}. I dati sono memorizzati in memoria secondaria e, una volta storicizzati, devono rimanere accessibili indipendentemente dai guasti successivi, sia quelli meno gravi sia quelli più importanti che possono compromettere una porzione del disco. La durabilità garantisce l'affidabilità del DBMS ed è garantita dal blocco di \textbf{gestione dell'affidabilità} (\textit{reliability manager}).
+
+\begin{osservazione}
+Il quadro complessivo collega le proprietà ACID ai componenti dell'architettura: l'\textbf{atomicità} e la \textbf{durabilità} sono garantite dal gestore dell'affidabilità (con le procedure di undo/redo basate sul file di log), la \textbf{consistenza} dal controllo automatico dei vincoli di integrità definiti nello schema, l'\textbf{isolamento} dal controllo della concorrenza.
+\end{osservazione}

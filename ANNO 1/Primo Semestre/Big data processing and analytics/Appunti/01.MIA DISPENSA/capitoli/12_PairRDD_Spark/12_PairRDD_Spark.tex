@@ -1,0 +1,920 @@
+\chapter{RDD di coppie chiave-valore (Pair RDD) in Spark}
+\label{chap:pair_rdd}
+\begingroup\sloppy
+
+\section{Introduzione ai Pair RDD}
+
+\subsection{Motivazione: calcolare qualcosa per ogni gruppo}
+Nel capitolo precedente sono state introdotte le trasformazioni e le azioni di base sugli RDD. Le azioni di aggregazione (\texttt{reduce}, \texttt{fold}, \texttt{aggregate}) permettono di combinare \emph{tutti} gli elementi di un RDD in un unico risultato: \texttt{reduce} se la funzione è associativa e commutativa, \texttt{fold} se è soltanto associativa, \texttt{aggregate} se il tipo del risultato è diverso dal tipo degli elementi in input.
+
+Molto spesso, però, l'obiettivo non è un unico valore globale, bensì un risultato \textbf{per ogni gruppo}: la temperatura massima \emph{per ogni sensore}, il voto medio \emph{per ogni studente}, e così via. Con \texttt{reduce} si può calcolare il valore medio di PM10 considerando tutte le letture, oppure il voto medio considerando tutti gli studenti insieme, ma non il valore medio per sensore o per studente.
+
+Questo tipo di problema è lo stesso che si risolveva con MapReduce in Hadoop: si definiscono i gruppi (le chiavi emesse dal mapper) e nella fase di reduce si calcola qualcosa per ciascun gruppo. In Spark lo stesso schema si realizza con gli \textbf{RDD di coppie chiave-valore}.
+
+\subsection{Definizione}
+\begin{definition}[Pair RDD]
+Un \emph{RDD di coppie chiave-valore}, detto anche \emph{pair RDD}, è un RDD i cui elementi sono coppie chiave-valore. In Python le coppie sono rappresentate con le normali tuple di due elementi (\emph{tuple2}):
+\begin{itemize}
+    \item il primo elemento della tupla è la \textbf{chiave} (key) della coppia;
+    \item il secondo elemento è il \textbf{valore} (value) della coppia.
+\end{itemize}
+\end{definition}
+
+La chiave è ciò che definisce i gruppi; il valore è l'informazione che si vuole associare a quel gruppo e su cui si vogliono eseguire i calcoli.
+
+Sui pair RDD si possono applicare:
+\begin{itemize}
+    \item tutte le operazioni già disponibili per gli RDD ``standard'' (\texttt{filter()}, \texttt{map()}, \texttt{flatMap()}, \texttt{reduce()}, \ldots), dove le funzioni passate come parametro lavorano su tuple;
+    \item operazioni \textbf{specifiche}, come \texttt{reduceByKey()}, \texttt{groupByKey()}, \texttt{mapValues()}, \texttt{join()}, che analizzano il contenuto di \emph{un gruppo (una chiave) alla volta}.
+\end{itemize}
+
+Le operazioni specifiche permettono quindi di ``raggruppare'' i dati per chiave e di eseguire calcoli per chiave, cioè per gruppo. L'idea di fondo è analoga a quella dei programmi MapReduce in Hadoop, ma Spark mette a disposizione molte più operazioni già pronte. Un'ulteriore situazione in cui i pair RDD sono indispensabili è il \textbf{join}: se un pair RDD rappresenta la tabella degli studenti e un altro quella degli esami, non serve scrivere a mano il codice del join (come in MapReduce), ma basta scegliere correttamente chiave e valore delle coppie e invocare direttamente l'operazione \texttt{join}.
+
+Come regola mnemonica, i metodi il cui nome termina in \texttt{ByKey} (\texttt{reduceByKey}, \texttt{groupByKey}, \texttt{sortByKey}, \ldots) sono trasformazioni o azioni progettate appositamente per i pair RDD; a questi si aggiungono \texttt{join} e altre trasformazioni che coinvolgono due pair RDD.
+
+\begin{remark}[Python/Scala e Java]
+In Python e in Scala la classe è sempre \texttt{RDD}: è il sistema a decidere, in base al contenuto, se un metodo può essere applicato. In Java, invece, esiste una classe dedicata (\texttt{JavaPairRDD}) per gli RDD di coppie, e i metodi specifici sono disponibili solo su di essa. Poiché nel corso si usa Python, non è necessario preoccuparsene; va però ricordato che se si invoca uno dei metodi specifici dei pair RDD su un RDD che non contiene coppie (ad esempio un RDD di interi), l'errore viene sollevato \textbf{a runtime}, non prima, dato che in Python non esiste una fase di compilazione che controlli i tipi.
+\end{remark}
+
+\section{Creazione di RDD di coppie chiave-valore}
+Un pair RDD si può costruire in due modi:
+\begin{itemize}
+    \item a partire da altri RDD, applicando la trasformazione \texttt{map()} oppure \texttt{flatMap()};
+    \item a partire da una collezione Python in memoria contenente tuple (coppie chiave-valore), tramite il metodo \texttt{parallelize()} della classe \texttt{SparkContext}.
+\end{itemize}
+In entrambi i casi le coppie sono rappresentate con le tuple standard di Python, composte da due elementi: chiave e valore.
+
+\subsection{Creazione tramite \texttt{map}}
+L'obiettivo è definire un pair RDD applicando a ogni elemento dell'RDD di input una funzione \(f\) che restituisce \textbf{una tupla per ogni elemento}. Si usa la normale trasformazione \texttt{map(f)}: il nuovo RDD contiene una tupla \(y = f(x)\) per ogni elemento \(x\) dell'RDD di input.
+
+\begin{example}[Coppie (nome, 1)]
+Si crei un RDD a partire da un file di testo in cui ogni riga contiene un nome proprio, e da questo un pair RDD contenente le coppie \texttt{(nome, 1)}.
+
+\begin{lstlisting}[language=Python]
+# Lettura del file di input: un nome per riga
+namesRDD = sc.textFile("first_names.txt")
+
+# Creazione dell'RDD di coppie (nome, 1)
+nameOnePairRDD = namesRDD.map(lambda name: (name, 1))
+\end{lstlisting}
+La funzione lambda riceve un nome alla volta e restituisce una tupla2. In Python una tupla si scrive aprendo una parentesi tonda, indicando la prima parte, una virgola, la seconda parte e chiudendo la parentesi. Il sistema assegna automaticamente il ruolo di chiave al primo elemento (il nome) e il ruolo di valore al secondo (la costante 1). \texttt{nameOnePairRDD} contiene quindi coppie di tipo \texttt{(stringa, intero)}, e su di esso si possono applicare le nuove operazioni introdotte in questo capitolo.
+\end{example}
+
+\subsection{Creazione tramite \texttt{flatMap}}
+Se da ogni elemento dell'input si vogliono ottenere \emph{più} coppie, si usa \texttt{flatMap(f)}. Data una funzione \(f\) che, applicata a un elemento \(x\), restituisce una lista di coppie \([y]\), il nuovo pair RDD contiene \emph{tutte} le coppie delle liste restituite. La lista \([y]\) può anche essere vuota.
+
+\begin{osservazione}
+Il risultato di \texttt{flatMap} \textbf{non è un RDD di liste}. La funzione deve restituire una lista, ma il sistema ne estrae gli elementi e li inserisce singolarmente nell'RDD restituito. Se la funzione restituisce liste di tuple2, il risultato è un RDD di tuple2, cioè un pair RDD.
+\end{osservazione}
+
+\begin{example}[Prima fase del word count]
+Si crei, a partire da un file di testo in cui ogni riga contiene un insieme di parole, un pair RDD con una coppia \texttt{(parola, 1)} per ogni parola del documento (con ripetizioni). Si tratta della prima fase della soluzione del problema word count: come il mapper MapReduce, si spezza la riga in parole e si emette ``parola, 1'' per ciascuna. Poiché da una riga si ottengono in generale più coppie, si deve usare \texttt{flatMap} e non \texttt{map}.
+
+\begin{lstlisting}[language=Python]
+# Funzione associata alla trasformazione flatMap
+def wordsOnes(line):
+    pairs = []
+    for word in line.split(' '):
+        pairs.append( (word, 1) )
+    return pairs
+
+# Lettura del file di input
+linesRDD = sc.textFile("document.txt")
+
+# Una coppia (word, 1) per ogni parola del documento
+wordOnePairRDD = linesRDD.flatMap(wordsOnes)
+\end{lstlisting}
+La funzione crea una lista vuota, scorre le parole ottenute con \texttt{split} e per ciascuna aggiunge alla lista la tupla \texttt{(word, 1)}; infine restituisce la lista.
+
+Una versione più compatta è la seguente:
+\begin{lstlisting}[language=Python]
+linesRDD = sc.textFile("document.txt")
+
+wordOnePairRDD = linesRDD.flatMap(lambda line: \
+                     map(lambda w: (w, 1), line.split(' ')))
+\end{lstlisting}
+Attenzione: la \texttt{map} che compare all'interno della lambda è la funzione \texttt{map} \textbf{di Python}, applicata alla lista locale delle parole, non la trasformazione \texttt{map} di Spark. Il risultato è identico; la prima versione è più verbosa ma più facile da leggere, ed è quella preferita dal docente.
+\end{example}
+
+\subsection{Creazione tramite \texttt{parallelize}}
+Il metodo \texttt{parallelize(c)} di \texttt{SparkContext}, già visto per gli RDD standard, crea un RDD a partire da una collezione Python locale. Se la collezione contiene tuple2, ogni tupla diventa una coppia chiave-valore dell'RDD restituito, che è quindi un pair RDD.
+
+\begin{example}[Coppie (nome, età)]
+    
+\begin{lstlisting}[language=Python]
+# Lista Python locale di coppie (tuple)
+nameAge = [("Paolo", 40), ("Giorgio", 22), ("Paolo", 35)]
+
+# Creazione del pair RDD a partire dalla collezione locale
+nameAgePairRDD = sc.parallelize(nameAge)
+\end{lstlisting}
+La lista \texttt{nameAge} è memorizzata nella memoria principale del Driver; \texttt{nameAgePairRDD} invece è memorizzato nella memoria principale ``distribuita'' dei server del cluster. Questo esempio verrà riutilizzato in gran parte del capitolo.
+\end{example}
+
+\section{Trasformazioni su un singolo Pair RDD}
+Su un pair RDD si possono applicare tutte le trasformazioni ``standard'', dove le funzioni specificate operano su tuple. In più sono disponibili trasformazioni specifiche, come \texttt{reduceByKey()}, \texttt{foldByKey()}, \texttt{combineByKey()}, \texttt{groupByKey()}, \texttt{mapValues()}, \texttt{flatMapValues()}, \texttt{keys()}, \texttt{values()}, \texttt{sortByKey()}.
+
+\subsection{La trasformazione \texttt{reduceByKey}}
+
+\subsubsection{Obiettivo}
+\texttt{reduceByKey} crea un nuovo pair RDD contenente \textbf{una coppia per ogni chiave distinta} \(k\) dell'RDD di input. Il valore associato a \(k\) nel nuovo RDD si ottiene applicando una funzione \(f\) ai valori associati a \(k\) nell'RDD di input:
+\begin{itemize}
+    \item la funzione \(f\) deve essere \textbf{associativa e commutativa}; altrimenti il risultato dipende da come i dati sono partizionati e analizzati;
+    \item il tipo di dato del nuovo pair RDD è lo \textbf{stesso} del pair RDD di input.
+\end{itemize}
+
+Concettualmente il sistema crea un gruppo per ogni chiave distinta, vi associa tutte le coppie con quella chiave e applica la funzione all'interno di ciascun gruppo, restituendo per ogni gruppo una sola coppia: la chiave del gruppo e il risultato della riduzione dei valori del gruppo.
+
+\subsubsection{Metodo}
+La trasformazione si basa sul metodo \texttt{reduceByKey(f)} della classe \texttt{RDD}, che ha un unico parametro: la funzione \(f\).
+\begin{itemize}
+    \item Dati i valori di due coppie in input, \(f\) li combina in un unico valore. I parametri di \(f\) sono quindi \emph{valori} (la parte value delle coppie): la chiave non partecipa alla funzione, serve solo a definire i gruppi e non viene modificata.
+    \item \(f\) viene invocata ricorsivamente sui valori delle coppie associate a una chiave alla volta, finché i valori di quella chiave sono ``ridotti'' a un unico valore.
+    \item L'RDD restituito contiene un numero di coppie pari al numero di chiavi distinte del pair RDD di input.
+\end{itemize}
+
+\subsubsection{Analogia con MapReduce}
+\texttt{reduceByKey} è molto simile a un'applicazione MapReduce: la prima fase (con \texttt{map}, \texttt{flatMap} o un altro metodo) crea un RDD di tuple2, equivalente all'output della fase di map; poi, come il metodo \texttt{reduce} di MapReduce viene invocato una volta per ogni chiave distinta ricevendo tutti i valori di quella chiave, così la funzione di \texttt{reduceByKey} produce un risultato per ogni chiave. L'unica differenza è che con \texttt{reduceByKey} a ogni gruppo è associato \textbf{un solo} risultato, mentre nel metodo \texttt{reduce} di MapReduce si possono emettere più risultati per la stessa chiave.
+
+\subsubsection{Differenze con l'azione \texttt{reduce}}
+Analogamente all'azione \texttt{reduce()}, anche \texttt{reduceByKey()} aggrega valori. Tuttavia:
+\begin{itemize}
+    \item \texttt{reduceByKey()} si applica a un pair RDD e restituisce un insieme di coppie chiave-valore (un risultato per gruppo), mentre \texttt{reduce()} si applica a tutto l'RDD e restituisce un unico valore, memorizzato in una variabile Python locale del Driver;
+    \item \texttt{reduceByKey()} è una \textbf{trasformazione}: è eseguita in modo lazy e il suo risultato è memorizzato in un altro RDD; \texttt{reduce()} è invece un'\textbf{azione}.
+\end{itemize}
+
+\subsubsection{Shuffle}
+Per calcolare il risultato di \texttt{reduceByKey()} viene eseguita un'operazione di \textbf{shuffle}: il valore di ogni gruppo/chiave è calcolato a partire da dati memorizzati in partizioni di input diverse, quindi le coppie con la stessa chiave devono essere inviate in rete allo stesso server, incaricato di calcolare il risultato finale.
+
+Come nelle applicazioni MapReduce che usano un combiner, all'interno di ogni server il sistema pre-calcola un risultato parziale per ogni chiave distinta; poiché però la stessa chiave può comparire in server diversi, i risultati intermedi devono comunque essere inviati in rete. La quantità di dati trasmessa è quindi paragonabile a quella di un'applicazione MapReduce con combiner. A differenza di MapReduce, però, il risultato finale non viene scritto nella cartella di output: viene memorizzato in un nuovo pair RDD, che va salvato esplicitamente se lo si desidera.
+
+\begin{example}[Età minima per nome]
+Dato il pair RDD delle coppie \texttt{(nome, età)}, si crei un nuovo pair RDD con una coppia per ogni nome, associando a ciascun nome l'età dell'utente più giovane con quel nome.
+
+\begin{lstlisting}[language=Python]
+nameAge = [("Paolo", 40), ("Giorgio", 22), ("Paolo", 35)]
+nameAgePairRDD = sc.parallelize(nameAge)
+
+# Per ogni nome si seleziona l'eta' minima
+youngestPairRDD = nameAgePairRDD.reduceByKey(lambda age1, age2: \
+                                             min(age1, age2))
+\end{lstlisting}
+La chiave è già il nome, quindi il sistema crea un gruppo per ogni nome. La lambda riceve due valori alla volta (due età, cioè due interi), li confronta e restituisce il minimo, che sarà poi confrontato con il valore successivo e così via.
+
+In questo caso si formano due gruppi: il gruppo di \texttt{"Paolo"} contiene i valori 40 e 35, su cui la lambda viene applicata; il gruppo di \texttt{"Giorgio"} contiene un solo valore, e quindi la funzione non viene nemmeno invocata: il sistema restituisce semplicemente l'unico valore presente. Il risultato contiene due coppie, \texttt{("Giorgio", 22)} e \texttt{("Paolo", 35)}: una coppia per ogni chiave distinta.
+\end{example}
+
+\subsection{La trasformazione \texttt{foldByKey}}
+
+\subsubsection{Obiettivo}
+\texttt{foldByKey()} ha lo stesso obiettivo di \texttt{reduceByKey()}, ma:
+\begin{itemize}
+    \item è caratterizzata anche da un valore ``zero'';
+    \item la funzione deve essere \textbf{associativa}, ma \textbf{non è richiesto che sia commutativa}.
+\end{itemize}
+Va quindi usata quando la funzione da applicare in ogni gruppo è associativa ma non commutativa, esattamente come l'azione \texttt{fold} rispetto a \texttt{reduce}.
+
+\subsubsection{Metodo}
+La trasformazione si basa sul metodo \texttt{foldByKey(zeroValue, op)} della classe \texttt{RDD}:
+\begin{itemize}
+    \item la funzione \texttt{op} combina i valori di due coppie in input in un unico valore;
+    \item \texttt{op} è usata anche per combinare i valori di input con il valore ``zero'';
+    \item \texttt{op} viene invocata ricorsivamente sui valori delle coppie associate a una chiave alla volta, finché i valori non sono ``ridotti'' a un unico valore;
+    \item il valore ``zero'' è l'elemento neutro della funzione \texttt{op}: ``zero'' combinato con qualsiasi valore \(v\) tramite \texttt{op} restituisce \(v\).
+\end{itemize}
+Il valore zero è un parametro \textbf{obbligatorio}. Operativamente, in ogni server che contiene una partizione dei dati il sistema crea inizialmente, per ogni chiave, una variabile locale inizializzata al valore zero; poi combina localmente i valori di quella chiave presenti nel server e infine invia in rete i risultati parziali.
+
+\subsubsection{Shuffle}
+Anche \texttt{foldByKey()} richiede uno shuffle: il valore di ogni chiave è calcolato a partire da dati memorizzati in partizioni diverse.
+
+\begin{example}[Concatenazione dei messaggi per utente]
+Dato un pair RDD di coppie \texttt{(nome, messaggio)}, in cui la chiave è il nome dell'utente e il valore un messaggio da lui pubblicato, si crei un nuovo pair RDD che associa a ogni nome la concatenazione dei suoi messaggi, preservando l'ordine con cui compaiono nell'RDD di input.
+
+\begin{lstlisting}[language=Python]
+nameMess = [("Paolo", "Message1"), ("Giorgio", "Message2"), \
+            ("Paolo", "Message3")]
+nameMessPairRDD = sc.parallelize(nameMess)
+
+# Concatenazione dei messaggi di ogni utente
+concatPairRDD = nameMessPairRDD.foldByKey('', lambda m1, m2: \
+                                          m1+m2)
+\end{lstlisting}
+La concatenazione di stringhe è associativa ma non commutativa, quindi si usa \texttt{foldByKey}. Il valore zero è la stringa vuota, l'unica stringa che concatenata con qualsiasi altra restituisce l'altra stringa. Il risultato contiene due coppie: \texttt{("Giorgio", "Message2")} e \texttt{("Paolo", "Message1Message3")}. Gli RDD sono infatti equivalenti a liste (distribuite): gli elementi hanno un ordine che viene preservato, e poiché la funzione non è commutativa il sistema rispetta tale ordine.
+\end{example}
+
+\begin{remark}
+Come già osservato per l'azione \texttt{fold}, questo esempio è poco efficiente: la concatenazione non riduce i byte dei valori inviati in rete. È usato solo perché è difficile trovare funzioni associative ma non commutative con cui costruire esempi semplici.
+\end{remark}
+
+\subsection{La trasformazione \texttt{combineByKey}}
+
+\subsubsection{Obiettivo}
+\texttt{combineByKey} crea, come le precedenti, un nuovo pair RDD con una coppia per ogni chiave distinta \(k\), il cui valore è calcolato applicando funzioni fornite dall'utente ai valori associati a \(k\). Le differenze sono:
+\begin{itemize}
+    \item la ``funzione'' fornita dall'utente deve essere \textbf{associativa}, altrimenti il risultato dipende da come i dati sono partizionati e analizzati (la commutatività non è richiesta);
+    \item il tipo di dato dei valori del nuovo pair RDD \textbf{può essere diverso} da quello dei valori del pair RDD di input.
+\end{itemize}
+\texttt{combineByKey} è quindi l'equivalente ``per chiave'' dell'azione \texttt{aggregate}: se il tipo di chiave e valore del risultato coincide con quello dell'input (ad esempio da \texttt{(stringa, intero)} a \texttt{(stringa, intero)} come nel calcolo dell'età minima) si possono usare \texttt{reduceByKey} o \texttt{foldByKey}; se invece i tipi differiscono (ad esempio da \texttt{(stringa, intero)} a \texttt{(stringa, float)}) serve \texttt{combineByKey}.
+
+\subsubsection{Metodo}
+La trasformazione si basa sul metodo \texttt{combineByKey(createCombiner, mergeValue, mergeCombiner)} della classe \texttt{RDD}. Siano:
+\begin{itemize}
+    \item \(V\) il tipo dei valori del pair RDD di input;
+    \item \(U\) il tipo dei valori del pair RDD restituito;
+    \item \(K\) il tipo delle chiavi, uguale per entrambi gli RDD (si crea un gruppo per ogni chiave distinta e si ha un risultato per ogni chiave distinta).
+\end{itemize}
+Al posto del valore zero di \texttt{aggregate}, \texttt{combineByKey} richiede una funzione in più. Le tre funzioni, applicate una chiave (un gruppo) alla volta, sono:
+\begin{description}
+    \item[\texttt{createCombiner}] contiene il codice che trasforma un singolo valore di tipo \(V\) dell'input in un valore del tipo \(U\) dell'output. È usata per trasformare il \emph{primo} valore di ogni chiave \emph{in ogni partizione}.
+    \item[\texttt{mergeValue}] contiene il codice che combina un valore di tipo \(U\) con un valore di tipo \(V\). È usata in ogni partizione per combinare i valori iniziali (tipo \(V\)) di ogni chiave con il risultato intermedio (tipo \(U\)) di quella chiave, aggiornandolo. Il primo parametro è il risultato intermedio, il secondo il nuovo valore originale.
+    \item[\texttt{mergeCombiner}] contiene il codice che combina due valori di tipo \(U\). È usata per combinare i risultati intermedi di ogni chiave restituiti dall'analisi di partizioni diverse (cioè di server diversi).
+\end{description}
+\texttt{combineByKey} è più generale di \texttt{reduceByKey} e \texttt{foldByKey} proprio perché i tipi dei valori di input e di output possono differire; per questo motivo devono essere implementate più funzioni.
+
+\subsubsection{Shuffle}
+Anche \texttt{combineByKey()} richiede uno shuffle: le coppie con la stessa chiave provenienti da partizioni diverse devono essere combinate.
+
+\begin{example}[Età media per nome]
+\label{ex:combine_avg}
+Dato il pair RDD \texttt{(nome, età)}, si memorizzi in una cartella HDFS di output una riga per ogni nome seguita dall'età media degli utenti con quel nome.
+
+Il ragionamento è lo stesso dell'applicazione MapReduce con combiner per il calcolo della media: poiché la media delle medie non è la media cercata, ogni server deve inviare in rete, per ogni chiave, la \textbf{somma} dei valori e il \textbf{numero} di valori rappresentati. Il tipo dei valori di output \(U\) è quindi una tupla \texttt{(somma età, numero valori rappresentati)}, diverso dal tipo di input \(V\) (un intero).
+
+\begin{lstlisting}[language=Python]
+nameAge = [("Paolo", 40), ("Giorgio", 22), ("Paolo", 35)]
+nameAgePairRDD = sc.parallelize(nameAge)
+
+# Calcolo, per ogni nome (chiave), della somma delle eta'
+# e del numero di coppie di input
+sumNumPerNamePairRDD = nameAgePairRDD.combineByKey( \
+    # createCombiner: eta' -> (eta', 1)
+    lambda inputElem: (inputElem, 1), \
+    # mergeValue: (somma, num) + eta' -> (somma+eta', num+1)
+    lambda intermediateElem, inputElem: \
+        (intermediateElem[0]+inputElem, intermediateElem[1]+1), \
+    # mergeCombiner: (somma1, num1) + (somma2, num2)
+    lambda intermediateElem1, intermediateElem2: \
+        (intermediateElem1[0]+intermediateElem2[0], \
+         intermediateElem1[1]+intermediateElem2[1])
+    )
+\end{lstlisting}
+\begin{itemize}
+    \item La prima funzione, dato un valore di input (un'età), restituisce la tupla \texttt{(età, 1)}: ad esempio, per \texttt{("Paolo", 40)} il valore 40 diventa \texttt{(40, 1)}. È applicata solo al primo elemento di ogni gruppo in ogni partizione.
+    \item La seconda funzione, dato un risultato intermedio \texttt{(somma età, numero valori)} e un nuovo valore di input (un'età), restituisce la tupla aggiornata: se il risultato intermedio è \texttt{(40, 1)} e arriva 35, si ottiene \texttt{(75, 2)}.
+    \item La terza funzione combina due risultati intermedi provenienti da server diversi, sommando separatamente la prima e la seconda componente.
+\end{itemize}
+Il risultato non è ancora la media, ma la coppia somma/conteggio per ogni nome. Serve un'ulteriore \texttt{map} per calcolare il rapporto, prima di salvare il risultato:
+\begin{lstlisting}[language=Python]
+# Calcolo della media per ogni nome
+avgPerNamePairRDD = \
+    sumNumPerNamePairRDD.map(lambda pair: (pair[0], pair[1][0]/pair[1][1]))
+
+# Memorizzazione del risultato nella cartella di output
+avgPerNamePairRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+Ogni coppia in input a questa \texttt{map} ha come valore una tupla \texttt{(somma età, numero valori)}; la media si ottiene dividendo la prima componente per la seconda. Per \texttt{"Paolo"} si ottiene \(75/2 = 37.5\), per \texttt{"Giorgio"} \(22/1 = 22\).
+\end{example}
+
+\subsubsection{Alternativa consigliata: \texttt{map} + \texttt{reduceByKey}}
+Lo stesso risultato si ottiene, come per \texttt{aggregate}, trasformando prima i dati nel nuovo tipo e poi applicando una semplice \texttt{reduceByKey}:
+\begin{enumerate}
+    \item una \texttt{map} trasforma ogni coppia \texttt{(nome, età)} in \texttt{(nome, (età, 1))}: ogni singolo elemento rappresenta se stesso, quindi la somma è l'elemento e il numero di elementi rappresentati è 1;
+    \item una \texttt{reduceByKey} somma separatamente la prima e la seconda componente delle tuple (la somma è associativa e commutativa); i parametri della funzione sono le parti value, cioè tuple2;
+    \item una \texttt{map} finale calcola, per ogni nome, il rapporto tra le due componenti, senza modificare la chiave.
+\end{enumerate}
+\begin{lstlisting}[language=Python]
+nameAgePairRDD = sc.parallelize(nameAge)
+
+# (nome, eta') -> (nome, (eta', 1))
+nameSumCountRDD = nameAgePairRDD.map(lambda p: (p[0], (p[1], 1)))
+
+# Somma delle eta' e dei conteggi per ogni nome
+# v1 e v2 sono le parti value: tuple (somma, conteggio)
+totPerNameRDD = nameSumCountRDD.reduceByKey(lambda v1, v2: \
+                                  (v1[0]+v2[0], v1[1]+v2[1]))
+
+# Media: la chiave non cambia, il valore e' somma/conteggio
+avgPairRDD = totPerNameRDD.map(lambda p: (p[0], p[1][0]/p[1][1]))
+\end{lstlisting}
+La prima \texttt{map} contiene lo stesso codice di \texttt{createCombiner}, mentre la funzione della \texttt{reduceByKey} coincide con \texttt{mergeCombiner}; la funzione \texttt{mergeValue} non serve. La soluzione con \texttt{combineByKey} è più compatta (una trasformazione in meno), ma \textbf{l'efficienza è equivalente}: la \texttt{map} non invia dati in rete.
+
+\begin{remark}[Consiglio del docente]
+È preferibile la soluzione basata su \texttt{map} e \texttt{reduceByKey}: è più semplice da individuare e meno soggetta a errori. Con \texttt{combineByKey} bisogna ricordare che le funzioni sono tre e che la seconda riceve come primo parametro un risultato intermedio e come secondo uno dei valori originali. \texttt{combineByKey} resta comunque utilizzabile, sia nelle applicazioni reali sia all'esame.
+\end{remark}
+
+\subsection{La trasformazione \texttt{groupByKey}}
+
+\subsubsection{Obiettivo e metodo}
+\texttt{groupByKey} crea un nuovo pair RDD con una coppia per ogni chiave distinta \(k\) dell'input, in cui il valore associato a \(k\) è la \textbf{lista dei valori} associati a \(k\) nel pair RDD di input (più precisamente, un oggetto iterabile su tali valori). La trasformazione si basa sul metodo \texttt{groupByKey()} della classe \texttt{RDD}, che \textbf{non ha parametri}: non applica alcuna funzione all'interno dei gruppi, si limita a mettere insieme le coppie con la stessa chiave. Di norma è quindi seguita da un'altra trasformazione (\texttt{filter}, \texttt{map}, \texttt{flatMap}, \ldots) che applica la funzione desiderata a livello di gruppo.
+
+\subsubsection{Quando usarla}
+Per scegliere tra le trasformazioni ``by key'' basta chiedersi quali proprietà abbia la funzione da applicare all'interno di ogni gruppo:
+\begin{itemize}
+    \item se è associativa e commutativa, si usa \texttt{reduceByKey};
+    \item se è soltanto associativa, si usa \texttt{foldByKey};
+    \item altrimenti si usa \texttt{groupByKey}, seguita da un'altra trasformazione.
+\end{itemize}
+Se si devono raggruppare i valori per chiave per poi calcolare un'aggregazione come somma o media, \texttt{groupByKey} non è la scelta giusta: \texttt{reduceByKey}, \texttt{aggregateByKey} o \texttt{combineByKey} hanno prestazioni migliori per le aggregazioni associative e commutative. \texttt{groupByKey} è utile quando si deve calcolare una funzione non associativa.
+
+\begin{remark}[All'esame]
+\texttt{groupByKey} va usata solo quando non ci sono alternative. Se una soluzione d'esame contiene \texttt{groupByKey}, le possibilità sono due: si sta risolvendo uno dei problemi in cui è davvero l'unico approccio possibile, oppure la soluzione non è la più efficiente. Conviene sempre chiedersi se il problema si possa risolvere con \texttt{reduceByKey} o \texttt{foldByKey}. All'inizio gli studenti tendono a preferirla perché non richiede di scrivere una funzione, ma questo è proprio il suo difetto.
+\end{remark}
+
+Un esempio di funzione non associativa né commutativa: dati i prezzi di un titolo azionario con il relativo timestamp, si vuole stabilire per ogni titolo se l'andamento è crescente o decrescente. Questa valutazione non si può esprimere con una funzione associativa e commutativa, e nemmeno solo associativa. In questo caso si usa \texttt{groupByKey} per creare un gruppo per ogni titolo e poi si analizzano tutte le coppie (timestamp, prezzo) del gruppo, ad esempio con una funzione inserita in una \texttt{filter}.
+
+\subsubsection{Shuffle}
+\texttt{groupByKey()} richiede uno shuffle: ogni gruppo è composto da valori memorizzati in partizioni diverse dell'RDD di input. Poiché nessuna funzione viene applicata localmente, \textbf{il sistema invia in rete tutti i dati}: ogni chiave compare una sola volta, ma la parte value non viene ridotta in termini di byte. Per questo \texttt{groupByKey} è costosa.
+
+\begin{example}[Lista delle età per nome]
+Dato il pair RDD \texttt{(nome, età)}, si memorizzi nella cartella di output una riga per ogni nome seguita dalle età di tutti gli utenti con quel nome.
+
+\begin{lstlisting}[language=Python]
+nameAge = [("Paolo", 40), ("Giorgio", 22), ("Paolo", 35)]
+nameAgePairRDD = sc.parallelize(nameAge)
+
+# Un gruppo per ogni nome con la lista delle eta' associate
+agesPerNamePairRDD = nameAgePairRDD.groupByKey()
+
+# Memorizzazione del risultato: l'iterabile va trasformato in lista
+agesPerNamePairRDD.mapValues(lambda listValues: list(listValues)) \
+                  .saveAsTextFile(outputPath)
+\end{lstlisting}
+In \texttt{agesPerNamePairRDD} ogni tupla è composta da una stringa (la chiave) e da una ``collezione'' di interi (il valore), che è un oggetto \texttt{ResultIterable}. Il risultato contiene due coppie, una per ogni nome distinto: a \texttt{"Giorgio"} è associata la lista \texttt{[22]}, a \texttt{"Paolo"} la lista \texttt{[40, 35]}.
+
+L'ultima istruzione serve a formattare la parte value di ogni coppia prima di salvarla, trasformando l'oggetto \texttt{ResultIterable} in una lista Python. Senza questo passaggio, sia stampando il risultato con \texttt{collect} sia salvandolo con \texttt{saveAsTextFile}, si otterrebbero i \textbf{puntatori} agli oggetti \texttt{ResultIterable} invece di una lista leggibile di interi: il sistema non trasforma automaticamente il puntatore all'iterabile nel suo contenuto, e non viene segnalato alcun errore. Nella prova in aula, inoltre, il sistema aveva creato 10 partizioni (e quindi 10 file \texttt{part-}) pur essendoci solo tre coppie.
+\end{example}
+
+\begin{remark}[Una trasformazione può causare un errore Out of Memory?]
+In generale le trasformazioni non generano errori di memoria esaurita, perché lavorano su un elemento alla volta. Nella \texttt{mapValues} precedente, però, la funzione crea una lista Python locale nel server che esegue la trasformazione, a partire da un iterabile il cui contenuto può essere anche memorizzato sul file system locale. Se a una chiave sono associati moltissimi valori, la creazione della lista può teoricamente causare un errore Out of Memory. L'errore non dipende dalla trasformazione in sé, ma dalla funzione applicata localmente, per ogni gruppo.
+\end{remark}
+
+\subsection{La trasformazione \texttt{mapValues}}
+
+\subsubsection{Obiettivo e metodo}
+\texttt{mapValues} applica una funzione \(f\) al \textbf{solo valore} di ogni coppia di un pair RDD e restituisce un nuovo pair RDD:
+\begin{itemize}
+    \item nel risultato è creata una coppia per ogni coppia di input;
+    \item la chiave della coppia creata è uguale a quella della coppia di input;
+    \item il valore della coppia creata è ottenuto applicando \(f\) al valore della coppia di input;
+    \item il tipo dei valori del nuovo RDD può essere diverso da quello dell'input, mentre il tipo della chiave resta lo stesso.
+\end{itemize}
+La trasformazione si basa sul metodo \texttt{mapValues(f)} della classe \texttt{RDD}. La funzione \(f\) riceve \textbf{solo la parte value}, non la chiave. L'RDD restituito contiene tante coppie quante l'RDD di input.
+
+\begin{example}[Incremento dell'età]
+Dato il pair RDD \texttt{(nome, età)}, si incrementi di un anno l'età di ogni utente e si memorizzi il risultato su HDFS, una riga per utente.
+\begin{lstlisting}[language=Python]
+nameAge = [("Paolo", 40), ("Giorgio", 22), ("Paolo", 35)]
+nameAgePairRDD = sc.parallelize(nameAge)
+
+# Incremento dell'eta' di tutti gli utenti
+plusOnePairRDD = nameAgePairRDD.mapValues(lambda age: age+1)
+
+# Memorizzazione del risultato
+plusOnePairRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+Lo stesso risultato si ottiene con una \texttt{map}, che però riceve l'intera coppia e deve restituire esplicitamente anche la chiave:
+\begin{lstlisting}[language=Python]
+plusOnePairRDD = nameAgePairRDD.map(lambda p: (p[0], p[1]+1))
+\end{lstlisting}
+\end{example}
+
+\subsubsection{Perché usare \texttt{mapValues} invece di \texttt{map}}
+Il primo vantaggio è la concisione: non si deve ripetere la chiave. Il secondo, più importante, riguarda l'efficienza. Quando su uno stesso pair RDD si applicano più operazioni ``by key'' o più join, l'esecuzione può essere ottimizzata se il sistema sa che la chiave delle coppie non è stata modificata. Con \texttt{map}, anche se di fatto la chiave non cambia, il sistema non è in grado di leggere il contenuto della lambda e capirlo: se esisteva un'organizzazione dei dati (il docente parla di ``indice'') sulla chiave, viene rimossa e le ottimizzazioni basate su di essa non sono più sfruttabili. Con \texttt{mapValues} si comunica invece all'ottimizzatore di Spark che si sta modificando solo il valore: l'organizzazione basata sulla chiave non viene invalidata e può essere sfruttata nei passi successivi.
+
+Non è la singola \texttt{mapValues} a essere più veloce della \texttt{map}, ma l'esecuzione dei passi successivi dell'applicazione. Per questo, quando si deve modificare solo la parte value, conviene sempre usare \texttt{mapValues}; è il caso, ad esempio, della trasformazione dell'iterabile in lista dopo una \texttt{groupByKey}.
+
+\subsection{La trasformazione \texttt{flatMapValues}}
+
+\subsubsection{Obiettivo e metodo}
+\texttt{flatMapValues} è l'equivalente di \texttt{flatMap} applicato alla sola parte value. Applica una funzione \(f\) al valore di ogni coppia, dove \(f\) restituisce una \textbf{lista di valori} per ogni valore di input; per ogni coppia di input viene quindi inserita nel risultato una lista di coppie:
+\begin{itemize}
+    \item la chiave delle coppie create è uguale a quella della coppia di input;
+    \item i valori delle coppie create sono ottenuti applicando \(f\) al valore della coppia di input;
+    \item il tipo dei valori può cambiare, quello della chiave resta lo stesso.
+\end{itemize}
+La trasformazione si basa sul metodo \texttt{flatMapValues(f)} della classe \texttt{RDD}; le chiavi delle coppie non vengono modificate. Come per \texttt{flatMap}, la funzione restituisce una lista, ma nel risultato compaiono i singoli elementi della lista, ciascuno associato alla chiave originale.
+
+\begin{example}[Parole di ogni frase]
+Dato il pair RDD
+\begin{verbatim}
+("Sentence#1", "Sentence test")
+("Sentence#2", "Sentence test number 2")
+("Sentence#3", "Sentence test number 3")
+\end{verbatim}
+in cui la chiave è l'identificativo di una frase e il valore la frase stessa, si memorizzi su HDFS una coppia \texttt{(sentenceId, parola)} per riga.
+\begin{lstlisting}[language=Python]
+sentences = [("Sentence#1", "Sentence test"), \
+             ("Sentence#2", "Sentence test number 2"), \
+             ("Sentence#3", "Sentence test number 3")]
+sentPairRDD = sc.parallelize(sentences)
+
+# Estrazione delle parole di ogni frase
+sentIdWord = sentPairRDD.flatMapValues(lambda s: s.split(' '))
+
+sentIdWord.saveAsTextFile(outputPath)
+\end{lstlisting}
+La \texttt{split} di Python restituisce una lista locale di parole; nel risultato compaiono le singole coppie: \texttt{("Sentence\#1", "Sentence")}, \texttt{("Sentence\#1", "test")}, \texttt{("Sentence\#2", "Sentence")}, \texttt{("Sentence\#2", "test")}, \texttt{("Sentence\#2", "number")}, \texttt{("Sentence\#2", "2")} e così via, per un totale di 10 coppie. Anche qui si potrebbe usare \texttt{flatMap}, ma poiché si lavora solo sul valore \texttt{flatMapValues} è preferibile, per lo stesso motivo visto per \texttt{mapValues}: l'eventuale organizzazione sulla chiave non viene invalidata.
+\end{example}
+
+\subsection{Le trasformazioni \texttt{keys} e \texttt{values}}
+
+\subsubsection{\texttt{keys}}
+La trasformazione \texttt{keys()} restituisce la lista delle chiavi del pair RDD di input in un nuovo RDD:
+\begin{itemize}
+    \item l'RDD restituito \textbf{non} è un pair RDD, ma un RDD ``standard'' di elementi singoli;
+    \item le chiavi duplicate \textbf{non} vengono rimosse.
+\end{itemize}
+\texttt{keys()} è soltanto una scorciatoia: equivale a \texttt{map(lambda p: p[0])} e la sua implementazione è proprio una chiamata a \texttt{map} che restituisce la prima parte. Non è più efficiente e non ha effetti sull'organizzazione dei dati; serve solo a scrivere meno codice. Applicata ad esempio all'RDD \texttt{sentIdWord} dell'esempio precedente, che contiene 10 coppie, restituisce 10 identificativi, con ripetizioni.
+
+\begin{example}[Nomi distinti]
+Si memorizzino nella cartella di output i nomi degli utenti, uno per riga, eliminando i duplicati.
+\begin{lstlisting}[language=Python]
+nameAge = [("Paolo", 40), ("Giorgio", 22), ("Paolo", 35)]
+nameAgePairRDD = sc.parallelize(nameAge)
+
+# Selezione della chiave e rimozione dei duplicati
+namesRDD = nameAgePairRDD.keys().distinct()
+
+namesRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+Poiché \texttt{keys()} non rimuove i duplicati, è necessaria la \texttt{distinct()}.
+\end{example}
+
+\subsubsection{\texttt{values}}
+Analogamente, la trasformazione \texttt{values()} restituisce in un nuovo RDD ``standard'' la lista dei valori del pair RDD di input, \textbf{senza rimuovere i duplicati}: è l'equivalente di una proiezione sulla parte value.
+
+\begin{example}[Età degli utenti]
+Si memorizzino le età degli utenti, una per riga, senza rimuovere i valori duplicati.
+\begin{lstlisting}[language=Python]
+nameAge = [("Paolo", 40), ("Giorgio", 22), ("Paolo", 22)]
+nameAgePairRDD = sc.parallelize(nameAge)
+
+# Selezione della parte value
+agesRDD = nameAgePairRDD.values()
+
+agesRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+L'output contiene 40, 22 e 22: il valore duplicato è mantenuto.
+\end{example}
+
+\subsection{La trasformazione \texttt{sortByKey}}
+
+\subsubsection{Obiettivo e metodo}
+\texttt{sortByKey} restituisce un nuovo pair RDD ottenuto ordinando per chiave le coppie dell'RDD di input. Il contenuto è lo stesso, ma le coppie sono ordinate in base alla chiave; l'ordine finale dipende dalla funzione di ordinamento predefinita del tipo di dato delle chiavi. La parte value non viene considerata.
+
+La trasformazione è disponibile in due forme:
+\begin{itemize}
+    \item \texttt{sortByKey()}: ordina le coppie per chiave in ordine crescente;
+    \item \texttt{sortByKey(ascending)}: il parametro booleano specifica l'ordine, \texttt{True} per crescente e \texttt{False} per decrescente.
+\end{itemize}
+
+\subsubsection{Shuffle}
+\texttt{sortByKey()} richiede uno shuffle, perché per ordinare le coppie per chiave occorre confrontare coppie provenienti da partizioni diverse.
+
+\begin{remark}[Funzione hash sulla chiave]
+In generale, tutte le operazioni ``by key'' (\texttt{reduceByKey}, \texttt{foldByKey}, \texttt{groupByKey}, \texttt{sortByKey}, \ldots) si basano su una funzione hash applicata alla chiave: il sistema invia allo stesso server le coppie con lo stesso risultato della funzione hash. È l'equivalente della fase di shuffle di un'applicazione MapReduce in Hadoop, con la differenza che non occorre scrivere la funzione: ne esiste una predefinita.
+\end{remark}
+
+\begin{example}[Ordinamento per nome]
+\begin{lstlisting}[language=Python]
+nameAge = [("Paolo", 40), ("Giorgio", 22), ("Paolo", 35)]
+nameAgePairRDD = sc.parallelize(nameAge)
+
+# Ordinamento per nome (chiave)
+sortedNameAgePairRDD = nameAgePairRDD.sortByKey()
+
+sortedNameAgePairRDD.saveAsTextFile(outputPath)
+\end{lstlisting}
+La chiave è già il nome, quindi non serve altra informazione. Il risultato contiene \texttt{("Giorgio", 22)}, \texttt{("Paolo", 40)}, \texttt{("Paolo", 35)}. A parità di chiave, di solito il sistema restituisce le coppie nell'ordine originale (prima \texttt{("Paolo", 40)}, poi \texttt{("Paolo", 35)}), ma questo \textbf{non è garantito}.
+\end{example}
+
+\subsubsection{\texttt{sortByKey} e \texttt{sortBy}}
+In PySpark esiste anche la trasformazione \texttt{sortBy}, già vista nel capitolo precedente, più generale di \texttt{sortByKey}; per ragioni non chiare è disponibile solo in PySpark, mentre in Java e Scala si ha soltanto \texttt{sortByKey}. Tutte le trasformazioni degli RDD standard si possono applicare anche ai pair RDD, quindi anche \texttt{sortBy}.
+
+Se si vogliono ordinare i dati per nome e, a parità di nome, per età, in Java o Scala bisogna costruire una chiave composta da nome ed età e scrivere un opportuno comparatore. In PySpark basta usare \texttt{sortBy} con l'intera coppia come criterio:
+\begin{lstlisting}[language=Python]
+# Ordinamento per nome e, a parita' di nome, per eta' (entrambi crescenti)
+nameAgePairRDD.sortBy(lambda p: p).collect()
+\end{lstlisting}
+L'ordinamento predefinito delle tuple considera il primo elemento e, se questo è uguale, il secondo. Se invece si vuole l'ordine crescente sul nome e \textbf{decrescente} sull'età, si trasforma il criterio di ordinamento in modo che l'ordine predefinito produca quello desiderato, ad esempio cambiando il segno dell'età:
+\begin{lstlisting}[language=Python]
+# Nome crescente, eta' decrescente
+nameAgePairRDD.sortBy(lambda p: (p[0], -p[1])).collect()
+\end{lstlisting}
+Internamente 40 diventa \(-40\) e 35 diventa \(-35\): in ordine crescente \(-40\) precede \(-35\), quindi per \texttt{"Paolo"} si ottiene prima 40 e poi 35. La trasformazione riguarda solo il criterio di ordinamento: le coppie restituite restano quelle originali.
+
+\subsection{Riepilogo delle trasformazioni su un singolo Pair RDD}
+Gli esempi della tabella seguente sono applicati al pair RDD
+\[
+\texttt{[("k1", 2), ("k3", 4), ("k3", 6)]}
+\]
+in cui la chiave di ogni tupla è una stringa e il valore un intero.
+
+\begin{center}
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+\textbf{Trasformazione} & \textbf{Scopo} & \textbf{Esempio di funzione} & \textbf{Risultato} \\
+\midrule
+\endhead
+\texttt{reduceByKey(f)} &
+Restituisce un pair RDD con una coppia per ogni chiave dell'input; il valore è ottenuto combinando i valori dell'input con la stessa chiave. Input e output hanno lo stesso tipo. &
+\texttt{reduceByKey(lambda v1, v2: v1+v2)} \newline Somma dei valori per chiave &
+\texttt{[("k1", 2), ("k3", 10)]} \\
+\midrule
+\texttt{foldByKey(}\newline\texttt{zeroValue, op)} &
+Simile a \texttt{reduceByKey()}, ma con un valore zero. &
+\texttt{foldByKey(0, lambda v1, v2: v1+v2)} \newline Somma per chiave, zero = 0 &
+\texttt{[("k1", 2), ("k3", 10)]} \\
+\midrule
+\texttt{combineByKey(}\newline\texttt{createCombiner,}\newline\texttt{mergeValue,}\newline\texttt{mergeCombiner)} &
+Restituisce un pair RDD con una coppia per ogni chiave dell'input; il valore è ottenuto combinando i valori con la stessa chiave. I valori di input e di output possono avere tipi diversi. &
+\texttt{combineByKey(lambda e: (e, 1), lambda c, e: (c[0]+e, c[1]+1), lambda c1, c2: (c1[0]+c2[0], c1[1]+c2[1]))} \newline Somma e conteggio per chiave in un solo passo &
+\texttt{[("k1", (2,1)), ("k3", (10,2))]} \\
+\midrule
+\texttt{groupByKey()} &
+Restituisce un pair RDD con una coppia per ogni chiave dell'input; il valore è una ``collezione'' con tutti i valori associati a quella chiave. &
+\texttt{groupByKey()} &
+\texttt{[("k1", [2]), ("k3", [4, 6])]} \\
+\midrule
+\texttt{mapValues(f)} &
+Applica una funzione a ogni coppia e restituisce un nuovo pair RDD con una coppia per ogni coppia di input. La funzione agisce solo sul valore, senza modificare la chiave; i tipi dei valori possono cambiare. &
+\texttt{mapValues(lambda v: v+1)} \newline Incrementa il valore di 1 &
+\texttt{[("k1", 3), ("k3", 5), ("k3", 7)]} \\
+\midrule
+\texttt{flatMapValues(f)} &
+Applica una funzione a ogni coppia restituendo un insieme di coppie (da zero a molte) per ogni coppia di input. La funzione agisce solo sul valore, senza modificare la chiave; i tipi dei valori possono cambiare. &
+\texttt{flatMapValues(lambda v: list(range(v,6)))} \newline Per ogni \((k,v)\) restituisce le coppie \((k,u)\) con \(u\) da \(v\) a 5 &
+\texttt{[("k1", 2), ("k1", 3), ("k1", 4), ("k1", 5), ("k3", 4), ("k3", 5)]} \\
+\midrule
+\texttt{keys()} &
+Restituisce un RDD con le chiavi del pair RDD di input. &
+\texttt{keys()} &
+\texttt{["k1", "k3", "k3"]} \\
+\midrule
+\texttt{values()} &
+Restituisce un RDD con i valori del pair RDD di input. &
+\texttt{values()} &
+\texttt{[2, 4, 6]} \\
+\midrule
+\texttt{sortByKey()} &
+Restituisce un pair RDD ordinato per chiave; input e output hanno lo stesso tipo. &
+\texttt{sortByKey()} &
+\texttt{[("k1", 2), ("k3", 4), ("k3", 6)]} \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+Nell'esempio di \texttt{flatMapValues}, per la coppia \texttt{("k3", 6)} la lista \texttt{range(6,6)} è vuota, quindi non viene prodotta alcuna coppia.
+
+\section{Trasformazioni su due Pair RDD}
+Tutte le trasformazioni viste finora lavorano su un solo RDD alla volta. Spark supporta anche trasformazioni applicate contemporaneamente a \textbf{due} pair RDD, come \texttt{subtractByKey}, \texttt{join} e \texttt{cogroup}. Per un join, ad esempio, si crea un pair RDD per ciascuna delle due ``tabelle'' coinvolte e poi si applica l'operazione.
+
+\subsection{La trasformazione \texttt{subtractByKey}}
+
+\subsubsection{Obiettivo}
+\texttt{subtractByKey} crea un nuovo pair RDD contenente solo le coppie del \textbf{primo} pair RDD la cui chiave \textbf{non compare} come chiave nelle coppie del secondo:
+\begin{itemize}
+    \item il tipo del nuovo RDD è lo stesso del primo RDD di input;
+    \item i due RDD di input devono avere lo stesso tipo di chiave (e la chiave deve avere lo stesso significato), mentre il tipo dei valori può essere diverso.
+\end{itemize}
+Il confronto riguarda solo la chiave; i valori non sono considerati per decidere. \texttt{subtractByKey} implementa quindi l'equivalente di un'operazione \texttt{NOT IN} sulla chiave: si selezionano le coppie del primo RDD la cui chiave non appartiene all'insieme delle chiavi del secondo. Il risultato è un sottoinsieme degli elementi del primo pair RDD.
+
+\subsubsection{Metodo e shuffle}
+La trasformazione si basa sul metodo \texttt{subtractByKey(other)} della classe \texttt{RDD}: i due RDD coinvolti sono quello su cui il metodo è invocato e quello passato come parametro. Come per \texttt{NOT IN}, l'ordine dei due insiemi è importante.
+
+Viene eseguito uno shuffle, perché le chiavi provenienti da partizioni diverse dei due RDD devono essere confrontate. A seconda della dimensione dei due pair RDD, il sistema può decidere di inviare in rete uno solo dei due oppure entrambi.
+
+\begin{example}[Profili degli utenti non bannati]
+Sono dati due pair RDD: i profili degli utenti di un blog, \texttt{(username, età)}, e gli utenti bannati, \texttt{(username, motivazione)}. Si crei un pair RDD contenente solo i profili degli utenti non bannati.
+\begin{lstlisting}[language=Python]
+# Profili degli utenti (username, eta')
+profiles = [("PaoloG", 40), ("Giorgio", 22), ("PaoloB", 35)]
+profilesPairRDD = sc.parallelize(profiles)
+
+# Utenti bannati (username, motivazione)
+banned = [("PaoloB", "spam"), ("Giorgio", "Vandalism")]
+bannedPairRDD = sc.parallelize(banned)
+
+# Selezione dei profili degli utenti "buoni"
+selectedProfiles = profilesPairRDD.subtractByKey(bannedPairRDD)
+\end{lstlisting}
+Il risultato contiene solo \texttt{("PaoloG", 40)}. I valori dei due RDD hanno tipi diversi (interi e stringhe) e non vengono considerati; la chiave, invece, ha lo stesso significato (lo username) in entrambi.
+\end{example}
+
+\subsection{La trasformazione \texttt{join}}
+
+\subsubsection{Obiettivo}
+\texttt{join} (join interno o naturale) unisce le coppie di due pair RDD in base al valore della chiave:
+\begin{itemize}
+    \item ogni coppia di un RDD è combinata con \textbf{tutte} le coppie dell'altro RDD con la stessa chiave;
+    \item il nuovo pair RDD ha lo stesso tipo di chiave degli RDD di input e ha come valore una tupla, la coppia dei valori delle due coppie unite: \texttt{(chiave, (valore1, valore2))}, dove il primo elemento proviene dall'RDD su cui si invoca il metodo e il secondo da quello passato come parametro;
+    \item i due RDD di input devono avere lo stesso tipo di chiave, ma i tipi dei valori possono essere diversi.
+\end{itemize}
+
+\subsubsection{Metodo e shuffle}
+La trasformazione si basa sul metodo \texttt{join(other)} della classe \texttt{RDD}. Viene eseguito uno shuffle: le chiavi delle diverse partizioni dei due RDD devono essere confrontate e i valori delle diverse partizioni recuperati. Il sistema applica una funzione hash alla chiave e invia allo stesso server tutte le coppie con la stessa chiave. È lo stesso procedimento del join in MapReduce: i record di input vengono inviati in rete usando come chiave il valore dell'attributo comune e come valore il resto del record, e nella fase di reduce il join è calcolato per ogni valore distinto dell'attributo comune.
+
+\begin{example}[Domande e risposte]
+Sono date una lista di domande \texttt{(QuestionId, testo della domanda)}, in cui ogni domanda compare una sola volta, e una lista di risposte \texttt{(QuestionId, testo della risposta)}, in cui una domanda può avere più risposte. Si associ ogni domanda alle sue risposte, con una coppia per ogni possibile combinazione domanda-risposta.
+\begin{lstlisting}[language=Python]
+questions = [(1, "What is .. ?"), (2, "Who is ..?")]
+questionsPairRDD = sc.parallelize(questions)
+
+answers = [(1, "It is a car"), (1, "It is a byke"), (2, "She is Jenny")]
+answersPairRDD = sc.parallelize(answers)
+
+# Join delle domande con le risposte
+joinPairRDD = questionsPairRDD.join(answersPairRDD)
+\end{lstlisting}
+La chiave del risultato è un intero (l'identificativo della domanda), il valore è una tupla \texttt{(domanda, risposta)}. Si ottengono tre coppie, una per ogni corrispondenza:
+\begin{verbatim}
+(1, ("What is .. ?", "It is a car"))
+(1, ("What is .. ?", "It is a byke"))
+(2, ("Who is ..?", "She is Jenny"))
+\end{verbatim}
+\end{example}
+
+\begin{remark}[Accesso ai campi dopo un join]
+Di solito al join segue un'altra operazione, ad esempio una \texttt{filter}. Per accedere ai valori di una coppia restituita dal join occorre ricordare la struttura annidata: con l'indice \texttt{[1]} si seleziona la parte value (la tupla), poi con \texttt{[1][0]} il valore proveniente dall'RDD di sinistra e con \texttt{[1][1]} quello proveniente dall'RDD di destra; \texttt{[0]} è la chiave comune. Il docente raccomanda, all'esame come nelle applicazioni reali, di scrivere un commento che chiarisca quale campo si vuole selezionare: se l'indice è sbagliato ma l'intenzione è spiegata, è facile capire che si tratta solo di un refuso, e anche nelle applicazioni reali l'errore si individua più facilmente.
+\end{remark}
+
+\subsection{Le trasformazioni di outer join}
+
+\subsubsection{Obiettivo, metodo e shuffle}
+Spark supporta anche gli outer join: \texttt{leftOuterJoin}, \texttt{rightOuterJoin} e \texttt{fullOuterJoin}. Ciascuno di questi metodi unisce due pair RDD e restituisce un pair RDD con il risultato dell'outer join; la condizione di join è sempre basata sulla chiave delle coppie. Come per il join interno:
+\begin{itemize}
+    \item il nuovo pair RDD ha lo stesso tipo di chiave degli RDD di input e ha come valore una tupla (la coppia dei valori delle due coppie unite);
+    \item i due RDD devono avere lo stesso tipo di chiave, ma i tipi dei valori possono essere diversi;
+    \item la sintassi è \texttt{primoRDD.nomeDelJoin(secondoRDD)};
+    \item viene eseguito uno shuffle: le chiavi delle diverse partizioni dei due RDD devono essere confrontate e i valori recuperati.
+\end{itemize}
+La semantica è la stessa degli outer join del linguaggio SQL. Quando una coppia non ha corrispondenza nell'altro RDD, la parte di valore mancante è \texttt{None}.
+
+\begin{example}[Impiegati e dipartimenti]
+\label{ex:employees_departments}
+Si considerino due pair RDD: gli impiegati, con chiave l'identificativo del dipartimento e valore la coppia \texttt{(id impiegato, nome impiegato)}, e i dipartimenti, con chiave l'identificativo del dipartimento e valore il nome del dipartimento. Alcuni impiegati appartengono a dipartimenti inesistenti (4 e 5), e un dipartimento (100, \texttt{'Other'}) non ha impiegati.
+\begin{lstlisting}[language=Python]
+# Chiave = DepartmentId, valore = (EmployeeId, EmployeeName)
+listEmployees = [(1, (101, 'John')),
+                 (2, (106, 'Amy')),
+                 (3, (103, 'Paul')),
+                 (4, (104, 'Evan')),
+                 (5, (105, 'Chloe'))]
+
+# Chiave = DepartmentId, valore = DepartmentName
+listDepartments = [(100, 'Other'),
+                   (3, 'Engineering'),
+                   (2, 'Sales'),
+                   (1, 'Marketing')]
+
+employeesRDD = sc.parallelize(listEmployees)
+departmentsRDD = sc.parallelize(listDepartments)
+\end{lstlisting}
+
+\paragraph{Join interno.} Sono restituiti solo gli impiegati il cui dipartimento esiste:
+\begin{lstlisting}[language=Python]
+resRDD = employeesRDD.join(departmentsRDD)
+# [(1, ((101, 'John'), 'Marketing')),
+#  (2, ((106, 'Amy'), 'Sales')),
+#  (3, ((103, 'Paul'), 'Engineering'))]
+\end{lstlisting}
+
+\paragraph{Left outer join.} Tutte le coppie dell'RDD di sinistra (gli impiegati) sono restituite: se c'è una corrispondenza, insieme ai valori della coppia corrispondente (una coppia di output per ogni corrispondenza); altrimenti con \texttt{None} al posto dei valori dell'RDD di destra.
+\begin{lstlisting}[language=Python]
+resRDD = employeesRDD.leftOuterJoin(departmentsRDD)
+# [(1, ((101, 'John'), 'Marketing')),
+#  (2, ((106, 'Amy'), 'Sales')),
+#  (3, ((103, 'Paul'), 'Engineering')),
+#  (4, ((104, 'Evan'), None)),
+#  (5, ((105, 'Chloe'), None))]
+\end{lstlisting}
+Evan e Chloe appartengono ai dipartimenti 4 e 5, che non esistono nell'RDD dei dipartimenti: sono comunque restituiti, con \texttt{None} come nome del dipartimento, a indicare che non c'è corrispondenza nella tabella di destra.
+
+\paragraph{Right outer join.} Simmetricamente, sono restituite tutte le coppie dell'RDD di destra (i dipartimenti); dove non c'è corrispondenza a sinistra, la parte dell'impiegato è \texttt{None}.
+\begin{lstlisting}[language=Python]
+resRDD = employeesRDD.rightOuterJoin(departmentsRDD)
+# [(1, ((101, 'John'), 'Marketing')),
+#  (2, ((106, 'Amy'), 'Sales')),
+#  (3, ((103, 'Paul'), 'Engineering')),
+#  (100, (None, 'Other'))]
+\end{lstlisting}
+Un dipartimento con più impiegati produce una coppia di output per ciascun impiegato, sempre con lo stesso nome del dipartimento.
+
+\paragraph{Full outer join.} Sono restituite le coppie con corrispondenza, più le coppie di sinistra senza corrispondenza (con \texttt{None} a destra) e le coppie di destra senza corrispondenza (con \texttt{None} a sinistra).
+\begin{lstlisting}[language=Python]
+resRDD = employeesRDD.fullOuterJoin(departmentsRDD)
+# [(1, ((101, 'John'), 'Marketing')),
+#  (2, ((106, 'Amy'), 'Sales')),
+#  (3, ((103, 'Paul'), 'Engineering')),
+#  (4, ((104, 'Evan'), None)),
+#  (100, (None, 'Other')),
+#  (5, ((105, 'Chloe'), None))]
+\end{lstlisting}
+\end{example}
+
+Nella parte più complessa dell'esercizio Spark d'esame capita molto spesso di dover usare \texttt{leftOuterJoin}, \texttt{subtractByKey} o operazioni simili, non solo per visualizzare dati ma per risolvere il problema.
+
+\subsubsection{Implementare un \texttt{NOT IN} con un outer join}
+Si vogliono selezionare gli impiegati associati a un dipartimento inesistente. La soluzione più diretta (e di solito la più efficiente) è \texttt{subtractByKey}:
+\begin{lstlisting}[language=Python]
+resRDD = employeesRDD.subtractByKey(departmentsRDD)
+# [(4, (104, 'Evan')), (5, (105, 'Chloe'))]
+\end{lstlisting}
+Lo stesso risultato si può ottenere con un outer join seguito da una \texttt{filter}. Poiché si vogliono conservare tutti gli impiegati, bisogna usare \texttt{employeesRDD.leftOuterJoin(departmentsRDD)} (oppure, equivalentemente, \texttt{departmentsRDD.rightOuterJoin(employeesRDD)}): con \texttt{A.leftOuterJoin(B)} si conservano tutti i record di \texttt{A}, con \texttt{A.rightOuterJoin(B)} tutti quelli di \texttt{B}. Poi si selezionano le coppie in cui il nome del dipartimento è \texttt{None}:
+\begin{lstlisting}[language=Python]
+# pair[1] e' la parte value: ((idImpiegato, nome), nomeDipartimento)
+# pair[1][1] e' il nome del dipartimento (None se non c'e' corrispondenza)
+resRDD = employeesRDD.leftOuterJoin(departmentsRDD) \
+                     .filter(lambda pair: pair[1][1] is None)
+\end{lstlisting}
+Ogni coppia restituita ha in posizione 0 la chiave comune (l'id del dipartimento) e in posizione 1 la parte value, una tupla2 il cui primo elemento è a sua volta una tupla2 (il profilo dell'impiegato) e il cui secondo elemento è il nome del dipartimento; da qui l'indice \texttt{[1][1]}. Se interessa solo il profilo dell'impiegato, serve un'ulteriore \texttt{map} (o \texttt{mapValues}) per estrarlo.
+
+\paragraph{Attenzione ai valori nulli.} Si supponga ora che i valori nulli siano ammessi e che, ad esempio, il nome del dipartimento 2 sia sconosciuto e quindi \texttt{None}. Con la soluzione precedente verrebbero selezionati anche gli impiegati del dipartimento 2, che invece esiste: \texttt{None} comparirebbe sia quando manca la corrispondenza sia quando la corrispondenza c'è ma il valore è nullo. Per usare un outer join al posto di un \texttt{NOT IN} bisogna essere certi che la parte value dell'RDD di destra contenga almeno un attributo diverso da \texttt{None}. La soluzione sicura è sostituire prima il valore dell'RDD di destra con una costante, ad esempio \texttt{"RightTable"}:
+\begin{lstlisting}[language=Python]
+# Map + left outer join + filter per implementare il NOT IN
+removeSetRDD = departmentsRDD.map(lambda p: (p[0], "RightTable"))
+
+leftOuterResRDD = employeesRDD.leftOuterJoin(removeSetRDD)
+
+resRDD = leftOuterResRDD.filter(lambda pair: pair[1][1] is None) \
+                        .mapValues(lambda v: v[0])
+# [(4, (104, 'Evan')), (5, (105, 'Chloe'))]
+\end{lstlisting}
+Ora il risultato del join contiene \texttt{"RightTable"} se c'è una corrispondenza e \texttt{None} solo se non c'è, indipendentemente dal nome del dipartimento. Al posto della \texttt{map} iniziale si può usare \texttt{mapValues}, ancora più efficiente perché la chiave non cambia. La \texttt{mapValues} finale estrae il profilo dell'impiegato. La soluzione basata su \texttt{subtractByKey} restituisce invece sempre il risultato corretto.
+
+Di norma, comunque, il left outer join non si usa per implementare un \texttt{NOT IN}, ma quando si vogliono conservare tutti i record della parte sinistra per poi contare qualcosa: ad esempio, contare per ogni impiegato il numero di corrispondenze, includendo anche chi ne ha zero.
+
+\subsection{La trasformazione \texttt{cogroup}}
+
+\subsubsection{Obiettivo}
+\texttt{cogroup} associa a ogni chiave \(k\) presente in almeno uno dei due pair RDD di input:
+\begin{itemize}
+    \item la lista dei valori associati a \(k\) nel primo pair RDD;
+    \item la lista dei valori associati a \(k\) nel secondo pair RDD.
+\end{itemize}
+Il nuovo pair RDD ha lo stesso tipo di chiave dei due RDD di input e come valore una tupla contenente le due liste (in realtà due iterabili). I due RDD devono avere lo stesso tipo di chiave, mentre i tipi dei valori possono essere diversi. Nel risultato c'è esattamente una coppia per ogni chiave distinta, considerando entrambi gli RDD; uno dei due iterabili può essere vuoto, se la chiave compare in uno solo dei due RDD.
+
+\subsubsection{Metodo e shuffle}
+La trasformazione si basa sul metodo \texttt{cogroup(other)} della classe \texttt{RDD}. Viene eseguito uno shuffle: le chiavi delle diverse partizioni dei due RDD devono essere confrontate e i valori recuperati. \texttt{cogroup} invia in rete \textbf{tutto} il contenuto di entrambi i pair RDD, perché non riduce la quantità di dati ma li organizza soltanto in modo diverso.
+
+\begin{remark}[Quando usare \texttt{cogroup}]
+\texttt{cogroup} è utile solo in pochi casi: quando, per ogni chiave, si devono confrontare i contenuti di due sottoinsiemi provenienti da due RDD diversi, cosa che non si può fare direttamente con una \texttt{reduceByKey}. Va usata solo se non ci sono altre opzioni. Anche il join, di fatto, non riduce la quantità di dati e ha una complessità simile (la sua implementazione si basa più o meno sullo stesso codice di \texttt{cogroup}); ma il join è utile in moltissimi casi e spesso non ha alternative, mentre \texttt{cogroup} raramente serve. Il docente osserva scherzosamente che, se all'esame si usa \texttt{cogroup}, o la soluzione non è la più efficiente, oppure il testo è stato scritto apposta per essere molto insolito.
+\end{remark}
+
+\begin{example}[Film e registi preferiti]
+Sono dati due pair RDD: i film preferiti di ogni utente, \texttt{(userId, film)}, e i registi preferiti di ogni utente, \texttt{(userId, regista)}. La chiave di entrambi è l'identificativo dell'utente.
+\begin{lstlisting}[language=Python]
+movies = [(1, "Star Trek"), (1, "Forrest Gump"), (2, "Forrest Gump")]
+moviesPairRDD = sc.parallelize(movies)
+
+directors = [(1, "Woody Allen"), (2, "Quentin Tarantino"), \
+             (2, "Alfred Hitchcock")]
+directorsPairRDD = sc.parallelize(directors)
+
+# Cogroup di film e registi per utente
+cogroupPairRDD = moviesPairRDD.cogroup(directorsPairRDD)
+\end{lstlisting}
+Il risultato contiene una coppia per utente:
+\begin{verbatim}
+(1, (["Star Trek", "Forrest Gump"], ["Woody Allen"]))
+(2, (["Forrest Gump"], ["Quentin Tarantino", "Alfred Hitchcock"]))
+\end{verbatim}
+La parte value è una tupla con due ``liste'' (iterabili): la prima contiene i film preferiti dall'utente, la seconda i registi preferiti. Come per \texttt{groupByKey}, per visualizzare il contenuto bisogna trasformare gli iterabili in liste, ad esempio con \texttt{mapValues(lambda v: (list(v[0]), list(v[1])))}.
+\end{example}
+
+\subsubsection{Confronto tra \texttt{cogroup} e \texttt{fullOuterJoin}}
+Applicando \texttt{cogroup} ai pair RDD degli impiegati e dei dipartimenti dell'esempio~\ref{ex:employees_departments}, si ottiene una coppia per ogni chiave distinta complessiva (1, 2, 3, 4, 5, 100). Alla chiave 100 sono associati un iterabile vuoto per gli impiegati e \texttt{['Other']} per i dipartimenti; alle chiavi 4 e 5 sono associati i profili degli impiegati e un iterabile vuoto per i dipartimenti.
+
+Un \texttt{fullOuterJoin} sugli stessi RDD produce un risultato con struttura diversa: ogni record ha sempre la forma \texttt{(chiave, (valore sinistro, valore destro))}, con \texttt{None} dove manca la corrispondenza. Se a una chiave corrispondono più valori (ad esempio un dipartimento con due impiegati), si ottengono più record con la stessa chiave, mentre \texttt{cogroup} produce un solo record per chiave con iterabili che possono contenere più valori. Per questo, se per ogni chiave si devono confrontare i due insiemi di valori, \texttt{cogroup} lo permette direttamente, mentre con il full outer join i valori della stessa chiave sono sparsi su più coppie.
+
+\subsection{Riepilogo delle trasformazioni su due Pair RDD}
+Gli esempi della tabella seguente sono applicati ai pair RDD
+\[
+\texttt{inputRDD1: [('k1', 2), ('k3', 4), ('k3', 6)]} \qquad \texttt{inputRDD2: [('k3', 9)]}
+\]
+
+\begin{center}
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.8cm}}
+\toprule
+\textbf{Trasformazione} & \textbf{Scopo} & \textbf{Esempio} & \textbf{Risultato} \\
+\midrule
+\endhead
+\texttt{subtractByKey(}\newline\texttt{other)} &
+Restituisce un nuovo pair RDD con le coppie dell'RDD su cui il metodo è invocato la cui chiave non compare tra le chiavi dell'RDD passato come parametro. I valori non sono considerati. &
+\texttt{inputRDD1.}\newline\texttt{subtractByKey(}\newline\texttt{inputRDD2)} &
+\texttt{[('k1', 2)]} \\
+\midrule
+\texttt{join(other)} &
+Restituisce un nuovo pair RDD corrispondente al join dei due RDD di input, basato sul valore della chiave. &
+\texttt{inputRDD1.}\newline\texttt{join(}\newline\texttt{inputRDD2)} &
+\texttt{[('k3', (4,9)), ('k3', (6,9))]} \\
+\midrule
+\texttt{cogroup(other)} &
+Per ogni chiave \(k\) di uno dei due RDD restituisce una coppia \((k, \text{tupla})\), dove la tupla contiene la lista (iterabile) dei valori del primo RDD associati a \(k\) e la lista (iterabile) dei valori del secondo RDD associati a \(k\). &
+\texttt{inputRDD1.}\newline\texttt{cogroup(}\newline\texttt{inputRDD2)} &
+\texttt{[('k1', ([2], [])), ('k3', ([4, 6], [9]))]} \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Azioni su Pair RDD}
+Spark mette a disposizione anche alcune azioni specifiche per i pair RDD: \texttt{countByKey}, \texttt{collectAsMap} e \texttt{lookup}. Come tutte le azioni, restituiscono un risultato memorizzato in una variabile Python locale nel Driver, quindi bisogna sempre prestare attenzione alla sua dimensione.
+
+\subsection{L'azione \texttt{countByKey}}
+\subsubsection{Obiettivo e metodo}
+L'azione \texttt{countByKey} restituisce un \textbf{dizionario Python locale} con il numero di elementi associati a ciascuna chiave del pair RDD di input, cioè il numero di volte in cui ogni chiave compare. Si basa sul metodo \texttt{countByKey()} della classe \texttt{RDD}; per calcolare il risultato finale i dati vengono inviati in rete, fino al Driver.
+
+Bisogna prestare attenzione al numero di chiavi distinte: il dizionario ha una voce per ogni chiave distinta, e se le chiavi distinte sono molte il risultato non può essere memorizzato in una variabile locale del Driver (errore Out of Memory).
+
+\begin{example}[Numero di valutazioni per film]
+Dato un pair RDD in cui ogni coppia contiene un film e la valutazione data da qualcuno a quel film, si calcoli il numero di valutazioni di ciascun film.
+\begin{lstlisting}[language=Python]
+movieRating = [("Forrest Gump", 4), ("Star Trek", 5), ("Forrest Gump", 3)]
+movieRatingRDD = sc.parallelize(movieRating)
+
+# Numero di valutazioni per film
+movieNumRatings = movieRatingRDD.countByKey()
+
+# Stampa del risultato sullo standard output
+print(movieNumRatings)
+\end{lstlisting}
+Il risultato è un dizionario Python locale in cui a \texttt{"Forrest Gump"} è associato 2 e a \texttt{"Star Trek"} è associato 1. La dimensione del dizionario è pari al numero di film distinti.
+
+Lo stesso conteggio si può ottenere con le trasformazioni: \texttt{groupByKey} seguita da un conteggio (soluzione inefficiente), oppure, meglio, \texttt{map} (o \texttt{mapValues}) per sostituire ogni valore con 1 e poi \texttt{reduceByKey} con la somma, poiché il conteggio è associativo e commutativo. In quel caso, però, il risultato è un RDD distribuito, non una variabile locale. \texttt{countByKey} permette di risolvere in modo rapido ed efficiente il word count quando il risultato è sufficientemente piccolo.
+\end{example}
+
+\subsection{L'azione \texttt{collectAsMap}}
+\subsubsection{Obiettivo e metodo}
+L'azione \texttt{collectAsMap} restituisce un dizionario locale contenente le stesse coppie del pair RDD di input. Si basa sul metodo \texttt{collectAsMap()} della classe \texttt{RDD}; i dati vengono inviati in rete e bisogna prestare attenzione alla dimensione del risultato.
+
+\begin{remark}[Chiavi duplicate]
+\texttt{collectAsMap} restituisce un oggetto \textbf{dizionario}, che non può contenere chiavi duplicate: ogni chiave è associata al più a un valore. Se il pair RDD contiene più coppie con la stessa chiave, solo una di esse è memorizzata nel dizionario, di solito l'ultima che compare nell'RDD. \texttt{collectAsMap} va quindi usata solo se si è certi che ogni chiave compaia una sola volta nel pair RDD.
+\end{remark}
+
+La differenza con \texttt{collect()} è nella struttura dati restituita: \texttt{collectAsMap()} restituisce un dizionario locale, \texttt{collect()} una lista di coppie (lista di tuple), che può contenere più coppie con la stessa chiave.
+
+\begin{example}[Utenti in un dizionario]
+Dato un pair RDD in cui ogni coppia contiene uno userId e il nome dell'utente, si recuperino le coppie e le si memorizzi in un dizionario Python locale nel Driver.
+\begin{lstlisting}[language=Python]
+users = [("User1", "Paolo"), ("User2", "Luca"), ("User3", "Daniele")]
+usersRDD = sc.parallelize(users)
+
+# Recupero del contenuto di usersRDD in un dizionario locale
+retrievedPairs = usersRDD.collectAsMap()
+
+print(retrievedPairs)
+\end{lstlisting}
+La dimensione del dizionario è pari al numero di utenti distinti. Se per un refuso negli identificativi l'RDD contenesse \texttt{("User1", "Paolo")}, \texttt{("User1", "Luca")} e \texttt{("User3", "Daniele")}, \texttt{collect()} restituirebbe una lista con tre coppie, mentre \texttt{collectAsMap()} restituirebbe un dizionario con due sole voci: per \texttt{"User1"} sopravvive di norma l'ultima coppia.
+\end{example}
+
+\subsection{L'azione \texttt{lookup}}
+\subsubsection{Obiettivo e metodo}
+L'azione \texttt{lookup(k)} restituisce una lista Python locale con i valori delle coppie del pair RDD associate alla chiave \(k\) passata come parametro. Si basa sul metodo \texttt{lookup(key)} della classe \texttt{RDD}. Anche qui un errore Out of Memory è possibile, ma solo se a quella singola chiave sono associati moltissimi valori.
+
+\begin{example}[Valutazioni di un film]
+Si recuperino le valutazioni del film \texttt{"Forrest Gump"} e le si memorizzi in una lista Python locale nel Driver.
+\begin{lstlisting}[language=Python]
+movieRating = [("Forrest Gump", 4), ("Star Trek", 5), ("Forrest Gump", 3)]
+movieRatingRDD = sc.parallelize(movieRating)
+
+# Valutazioni associate a "Forrest Gump"
+movieRatings = movieRatingRDD.lookup("Forrest Gump")
+
+print(movieRatings)
+\end{lstlisting}
+Il risultato è la lista \texttt{[4, 3]}; la sua dimensione è il numero di valutazioni associate a \texttt{"Forrest Gump"}.
+\end{example}
+
+\subsection{Riepilogo delle azioni su Pair RDD}
+Gli esempi della tabella seguente sono applicati al pair RDD
+\[
+\texttt{inputRDD: [('k1', 2), ('k3', 4), ('k3', 6)]}
+\]
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+\textbf{Azione} & \textbf{Scopo} & \textbf{Esempio} & \textbf{Risultato} \\
+\midrule
+\texttt{countByKey()} &
+Restituisce un dizionario Python locale con il numero di elementi dell'input per ogni chiave. &
+\texttt{inputRDD.}\newline\texttt{countByKey()} &
+\texttt{\{'k1': 1, 'k3': 2\}} \\
+\midrule
+\texttt{collectAsMap()} &
+Restituisce un dizionario Python locale con le coppie del pair RDD di input. &
+\texttt{inputRDD.}\newline\texttt{collectAsMap()} &
+\texttt{\{'k1': 2, 'k3': 6\}} oppure \texttt{\{'k1': 2, 'k3': 4\}}, a seconda dell'ordine delle coppie nell'RDD \\
+\midrule
+\texttt{lookup(key)} &
+Restituisce una lista Python locale con tutti i valori associati alla chiave specificata. &
+\texttt{inputRDD.}\newline\texttt{lookup('k3')} &
+\texttt{[4, 6]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Esistono altre trasformazioni e azioni sugli RDD che non sono trattate nel corso; quelle presentate in questo capitolo sono le principali e le più usate nelle applicazioni reali. Gli esercizi svolti in aula su questi argomenti (esercizi 38--44) sono raccolti nella sezione ESERCIZI, nel capitolo \emph{Esercitazioni su Apache Spark: Pair RDD}.

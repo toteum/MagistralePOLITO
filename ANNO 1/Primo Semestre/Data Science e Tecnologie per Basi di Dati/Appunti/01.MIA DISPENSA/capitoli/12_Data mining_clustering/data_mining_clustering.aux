@@ -1,11 +1,142 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {12}Data Mining: Clustering}{115}{chapter.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {12}Data Mining: Clustering}{119}{chapter.12}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {12.1}Introduzione alla Cluster Analysis}{119}{section.12.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.1}{\ignorespaces Obiettivo del clustering: minimizzare le distanze intra-cluster e massimizzare le distanze inter-cluster.}}{119}{figure.12.1}\protected@file@percent }
+\newlabel{fig:cluster_analysis}{{12.1}{119}{Obiettivo del clustering: minimizzare le distanze intra-cluster e massimizzare le distanze inter-cluster}{figure.12.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.1.1}Pre-processing necessario}{120}{subsection.12.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.1.2}Applicazioni}{120}{subsection.12.1.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.2}{\ignorespaces Applicazioni del clustering. Understanding: titoli azionari raggruppati in base all'andamento dei prezzi; i cluster trovati corrispondono a gruppi industriali (Technology1-DOWN, Technology2-DOWN, Financial-DOWN, Oil-UP). Summarization: clustering delle precipitazioni in Australia.}}{121}{figure.12.2}\protected@file@percent }
+\newlabel{fig:cluster_applications}{{12.2}{121}{Applicazioni del clustering. Understanding: titoli azionari raggruppati in base all'andamento dei prezzi; i cluster trovati corrispondono a gruppi industriali (Technology1-DOWN, Technology2-DOWN, Financial-DOWN, Oil-UP). Summarization: clustering delle precipitazioni in Australia}{figure.12.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.1.3}L'ambiguità della nozione di cluster}{121}{subsection.12.1.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.3}{\ignorespaces Lo stesso insieme di punti può essere raggruppato in due, quattro o sei cluster.}}{121}{figure.12.3}\protected@file@percent }
+\newlabel{fig:ambiguous_clusters}{{12.3}{121}{Lo stesso insieme di punti può essere raggruppato in due, quattro o sei cluster}{figure.12.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {12.2}Tipi di clustering}{122}{section.12.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.4}{\ignorespaces Punti originali e un loro clustering partizionale.}}{122}{figure.12.4}\protected@file@percent }
+\newlabel{fig:partitional_clustering}{{12.4}{122}{Punti originali e un loro clustering partizionale}{figure.12.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.5}{\ignorespaces Clustering gerarchico tradizionale (in alto) e non tradizionale (in basso), con i rispettivi dendrogrammi.}}{123}{figure.12.5}\protected@file@percent }
+\newlabel{fig:hierarchical_dendrograms}{{12.5}{123}{Clustering gerarchico tradizionale (in alto) e non tradizionale (in basso), con i rispettivi dendrogrammi}{figure.12.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.2.1}Altre distinzioni tra insiemi di cluster}{123}{subsection.12.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.2.2}Tipi di cluster}{124}{subsection.12.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.6}{\ignorespaces Tipi di cluster: ben separati, center-based, contigui, density-based e concettuali (due cerchi sovrapposti).}}{125}{figure.12.6}\protected@file@percent }
+\newlabel{fig:cluster_types}{{12.6}{125}{Tipi di cluster: ben separati, center-based, contigui, density-based e concettuali (due cerchi sovrapposti)}{figure.12.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {12.3}K-means}{125}{section.12.3}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {12.1}Algoritmo K-means di base.}{125}{lstlisting.12.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3.1}Dettagli}{126}{subsection.12.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3.2}Importanza dei centroidi iniziali}{126}{subsection.12.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.7}{\ignorespaces Dagli stessi punti originali il K-means può produrre un clustering ottimale o uno sub-ottimale.}}{126}{figure.12.7}\protected@file@percent }
+\newlabel{fig:kmeans_two_clusterings}{{12.7}{126}{Dagli stessi punti originali il K-means può produrre un clustering ottimale o uno sub-ottimale}{figure.12.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.8}{\ignorespaces Iterazioni del K-means (\(K=3\)) con una scelta di centroidi iniziali che porta alla soluzione ottimale.}}{127}{figure.12.8}\protected@file@percent }
+\newlabel{fig:kmeans_init1}{{12.8}{127}{Iterazioni del K-means (\(K=3\)) con una scelta di centroidi iniziali che porta alla soluzione ottimale}{figure.12.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.9}{\ignorespaces Iterazioni del K-means con una diversa inizializzazione: la soluzione finale è sub-ottimale.}}{127}{figure.12.9}\protected@file@percent }
+\newlabel{fig:kmeans_init2}{{12.9}{127}{Iterazioni del K-means con una diversa inizializzazione: la soluzione finale è sub-ottimale}{figure.12.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3.3}Valutazione: Sum of Squared Error (SSE)}{128}{subsection.12.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Esempio con 10 cluster}{128}{section*.31}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.10}{\ignorespaces K-means con \(K=10\), iterazioni 1--4, partendo con due centroidi iniziali in uno dei cluster di ogni coppia.}}{128}{figure.12.10}\protected@file@percent }
+\newlabel{fig:kmeans_10clusters_ok}{{12.10}{128}{K-means con \(K=10\), iterazioni 1--4, partendo con due centroidi iniziali in uno dei cluster di ogni coppia}{figure.12.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.11}{\ignorespaces K-means con \(K=10\), iterazioni 1--4, partendo con alcune coppie di cluster che hanno tre centroidi iniziali e altre che ne hanno uno solo.}}{129}{figure.12.11}\protected@file@percent }
+\newlabel{fig:kmeans_10clusters_bad}{{12.11}{129}{K-means con \(K=10\), iterazioni 1--4, partendo con alcune coppie di cluster che hanno tre centroidi iniziali e altre che ne hanno uno solo}{figure.12.11}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Soluzioni al problema dei centroidi iniziali}{129}{section*.32}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3.4}Scelta di \(K\): il metodo del gomito (Elbow / Knee)}{129}{subsection.12.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.12}{\ignorespaces Andamento dell'SSE in funzione di \(K\) per due dataset molto diversi (traffico di rete e cartelle cliniche).}}{130}{figure.12.12}\protected@file@percent }
+\newlabel{fig:elbow}{{12.12}{130}{Andamento dell'SSE in funzione di \(K\) per due dataset molto diversi (traffico di rete e cartelle cliniche)}{figure.12.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3.5}Gestione dei cluster vuoti}{130}{subsection.12.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3.6}Pre-processing e post-processing}{131}{subsection.12.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3.7}Bisecting K-means}{131}{subsection.12.3.7}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {12.2}Algoritmo bisecting K-means.}{131}{lstlisting.12.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.13}{\ignorespaces Risultato del bisecting K-means sul dataset con 10 cluster.}}{132}{figure.12.13}\protected@file@percent }
+\newlabel{fig:bisecting_example}{{12.13}{132}{Risultato del bisecting K-means sul dataset con 10 cluster}{figure.12.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3.8}Limitazioni del K-means}{132}{subsection.12.3.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.14}{\ignorespaces Limiti del K-means: cluster di dimensione diversa.}}{132}{figure.12.14}\protected@file@percent }
+\newlabel{fig:kmeans_limit_sizes}{{12.14}{132}{Limiti del K-means: cluster di dimensione diversa}{figure.12.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.15}{\ignorespaces Limiti del K-means: cluster a densità diversa.}}{133}{figure.12.15}\protected@file@percent }
+\newlabel{fig:kmeans_limit_density}{{12.15}{133}{Limiti del K-means: cluster a densità diversa}{figure.12.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.16}{\ignorespaces Limiti del K-means: cluster di forma non globulare.}}{133}{figure.12.16}\protected@file@percent }
+\newlabel{fig:kmeans_limit_shapes}{{12.16}{133}{Limiti del K-means: cluster di forma non globulare}{figure.12.16}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Superare le limitazioni}{133}{section*.33}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.17}{\ignorespaces Cluster di dimensioni diverse affrontati con un \(K\) più grande (\(K=10\)).}}{134}{figure.12.17}\protected@file@percent }
+\newlabel{fig:kmeans_overcome_sizes}{{12.17}{134}{Cluster di dimensioni diverse affrontati con un \(K\) più grande (\(K=10\))}{figure.12.17}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.18}{\ignorespaces Cluster a densità diversa affrontati con un \(K\) più grande.}}{134}{figure.12.18}\protected@file@percent }
+\newlabel{fig:kmeans_overcome_density}{{12.18}{134}{Cluster a densità diversa affrontati con un \(K\) più grande}{figure.12.18}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.19}{\ignorespaces Cluster non globulari affrontati con un \(K\) più grande.}}{135}{figure.12.19}\protected@file@percent }
+\newlabel{fig:kmeans_overcome_shapes}{{12.19}{135}{Cluster non globulari affrontati con un \(K\) più grande}{figure.12.19}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {12.4}Clustering gerarchico}{135}{section.12.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.20}{\ignorespaces Dendrogramma e corrispondente rappresentazione a cluster nidificati.}}{135}{figure.12.20}\protected@file@percent }
+\newlabel{fig:dendrogram}{{12.20}{135}{Dendrogramma e corrispondente rappresentazione a cluster nidificati}{figure.12.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.4.1}Punti di forza}{135}{subsection.12.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.4.2}Approccio agglomerativo e divisivo}{136}{subsection.12.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.4.3}Algoritmo agglomerativo}{136}{subsection.12.4.3}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {12.3}Algoritmo di clustering agglomerativo.}{136}{lstlisting.12.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.21}{\ignorespaces Fusione dei due cluster più vicini (\(C2\) e \(C5\)) e aggiornamento della matrice di prossimità.}}{137}{figure.12.21}\protected@file@percent }
+\newlabel{fig:agglomerative_intermediate}{{12.21}{137}{Fusione dei due cluster più vicini (\(C2\) e \(C5\)) e aggiornamento della matrice di prossimità}{figure.12.21}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.4.4}Similarità inter-cluster}{137}{subsection.12.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.22}{\ignorespaces Definizioni di similarità tra cluster: MIN, MAX, Group Average, distanza tra centroidi.}}{137}{figure.12.22}\protected@file@percent }
+\newlabel{fig:intercluster_similarity}{{12.22}{137}{Definizioni di similarità tra cluster: MIN, MAX, Group Average, distanza tra centroidi}{figure.12.22}{}}
+\@writefile{toc}{\contentsline {subsubsection}{MIN o Single Link}{138}{section*.34}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12.1}{\ignorespaces Matrice di similarità tra 5 punti usata negli esempi (diagonale a 1).}}{138}{table.12.1}\protected@file@percent }
+\newlabel{tab:sim_matrix}{{12.1}{138}{Matrice di similarità tra 5 punti usata negli esempi (diagonale a 1)}{table.12.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.23}{\ignorespaces Matrice di similarità e dendrogramma ottenuto con il single link.}}{139}{figure.12.23}\protected@file@percent }
+\newlabel{fig:min_similarity_matrix}{{12.23}{139}{Matrice di similarità e dendrogramma ottenuto con il single link}{figure.12.23}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12.2}{\ignorespaces Matrice di distanza tra 6 punti usata negli esempi (diagonale a 0).}}{139}{table.12.2}\protected@file@percent }
+\newlabel{tab:dist_matrix}{{12.2}{139}{Matrice di distanza tra 6 punti usata negli esempi (diagonale a 0)}{table.12.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.24}{\ignorespaces I 6 punti nel piano e la loro matrice di distanza.}}{139}{figure.12.24}\protected@file@percent }
+\newlabel{fig:min_distance_matrix}{{12.24}{139}{I 6 punti nel piano e la loro matrice di distanza}{figure.12.24}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.25}{\ignorespaces Cluster nidificati e dendrogramma ottenuti con MIN.}}{140}{figure.12.25}\protected@file@percent }
+\newlabel{fig:min_dendrogram}{{12.25}{140}{Cluster nidificati e dendrogramma ottenuti con MIN}{figure.12.25}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.26}{\ignorespaces MIN: gestisce forme non ellittiche (sinistra) ma è sensibile a rumore e outlier (destra).}}{140}{figure.12.26}\protected@file@percent }
+\newlabel{fig:min_strength_limits}{{12.26}{140}{MIN: gestisce forme non ellittiche (sinistra) ma è sensibile a rumore e outlier (destra)}{figure.12.26}{}}
+\@writefile{toc}{\contentsline {subsubsection}{MAX o Complete Linkage}{140}{section*.35}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.27}{\ignorespaces Cluster nidificati e dendrogramma ottenuti con MAX.}}{141}{figure.12.27}\protected@file@percent }
+\newlabel{fig:max_dendrogram}{{12.27}{141}{Cluster nidificati e dendrogramma ottenuti con MAX}{figure.12.27}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.28}{\ignorespaces MAX: meno sensibile a rumore e outlier (sinistra), ma tende a spezzare i cluster grandi (destra).}}{141}{figure.12.28}\protected@file@percent }
+\newlabel{fig:max_strength_limits}{{12.28}{141}{MAX: meno sensibile a rumore e outlier (sinistra), ma tende a spezzare i cluster grandi (destra)}{figure.12.28}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Group Average}{141}{section*.36}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.29}{\ignorespaces Cluster nidificati e dendrogramma ottenuti con il Group Average.}}{142}{figure.12.29}\protected@file@percent }
+\newlabel{fig:group_average_dendrogram}{{12.29}{142}{Cluster nidificati e dendrogramma ottenuti con il Group Average}{figure.12.29}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Metodo di Ward}{142}{section*.37}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Confronto}{142}{section*.38}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.30}{\ignorespaces Confronto dei cluster nidificati ottenuti con MIN, MAX, Group Average e metodo di Ward sugli stessi punti.}}{142}{figure.12.30}\protected@file@percent }
+\newlabel{fig:hierarchical_comparison}{{12.30}{142}{Confronto dei cluster nidificati ottenuti con MIN, MAX, Group Average e metodo di Ward sugli stessi punti}{figure.12.30}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.4.5}Requisiti di tempo e spazio}{143}{subsection.12.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12.5}Clustering basato sulla densità: DBSCAN}{143}{section.12.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.5.1}Definizioni}{143}{subsection.12.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.31}{\ignorespaces Core point, border point e noise point (\(Eps = 1\), \(MinPts = 4\)).}}{143}{figure.12.31}\protected@file@percent }
+\newlabel{fig:dbscan_point_types}{{12.31}{143}{Core point, border point e noise point (\(Eps = 1\), \(MinPts = 4\))}{figure.12.31}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.5.2}Etichettatura efficiente tramite la matrice di distanza}{144}{subsection.12.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.5.3}Algoritmo}{144}{subsection.12.5.3}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {12.4}Algoritmo DBSCAN.}{144}{lstlisting.12.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.32}{\ignorespaces Esempio di DBSCAN (\(MinPts = 3\)): etichettatura, eliminazione del rumore, archi tra core point, formazione dei cluster e assegnazione dei border point.}}{144}{figure.12.32}\protected@file@percent }
+\newlabel{fig:dbscan_example}{{12.32}{144}{Esempio di DBSCAN (\(MinPts = 3\)): etichettatura, eliminazione del rumore, archi tra core point, formazione dei cluster e assegnazione dei border point}{figure.12.32}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.33}{\ignorespaces Punti originali e tipi di punto (core in verde, border in blu, noise in rosso) con \(Eps = 10\), \(MinPts = 4\).}}{145}{figure.12.33}\protected@file@percent }
+\newlabel{fig:dbscan_eps10}{{12.33}{145}{Punti originali e tipi di punto (core in verde, border in blu, noise in rosso) con \(Eps = 10\), \(MinPts = 4\)}{figure.12.33}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12.34}{\ignorespaces Quando DBSCAN funziona bene: resistente al rumore, gestisce cluster di forme e dimensioni diverse.}}{145}{figure.12.34}\protected@file@percent }
+\newlabel{fig:dbscan_works_well}{{12.34}{145}{Quando DBSCAN funziona bene: resistente al rumore, gestisce cluster di forme e dimensioni diverse}{figure.12.34}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.5.4}Punti di forza e limiti}{145}{subsection.12.5.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.35}{\ignorespaces Quando DBSCAN non funziona bene: densità variabili (\(MinPts=4\), \(Eps=9.75\) in alto; \(Eps=9.62\) in basso).}}{146}{figure.12.35}\protected@file@percent }
+\newlabel{fig:dbscan_not_well}{{12.35}{146}{Quando DBSCAN non funziona bene: densità variabili (\(MinPts=4\), \(Eps=9.75\) in alto; \(Eps=9.62\) in basso)}{figure.12.35}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.5.5}Scelta di \(Eps\) e \(MinPts\): il k-dist plot}{146}{subsection.12.5.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.36}{\ignorespaces k-dist plot: punti ordinati per distanza dal 4° vicino più prossimo.}}{147}{figure.12.36}\protected@file@percent }
+\newlabel{fig:dbscan_kdist}{{12.36}{147}{k-dist plot: punti ordinati per distanza dal 4° vicino più prossimo}{figure.12.36}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {12.6}Validazione del clustering}{147}{section.12.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.37}{\ignorespaces Cluster trovati in dati casuali da DBSCAN, K-means e complete link.}}{148}{figure.12.37}\protected@file@percent }
+\newlabel{fig:random_data_clusters}{{12.37}{148}{Cluster trovati in dati casuali da DBSCAN, K-means e complete link}{figure.12.37}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.6.1}Aspetti della validazione}{148}{subsection.12.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.6.2}Misure di validità}{148}{subsection.12.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.6.3}Misure interne: coesione e separazione}{149}{subsection.12.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.38}{\ignorespaces Coesione e separazione basate sul grafo di prossimità.}}{149}{figure.12.38}\protected@file@percent }
+\newlabel{fig:cohesion_separation}{{12.38}{149}{Coesione e separazione basate sul grafo di prossimità}{figure.12.38}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.6.4}Silhouette}{149}{subsection.12.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.6.5}Misure esterne: entropia e purezza}{150}{subsection.12.6.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12.39}{\ignorespaces Risultati del K-means su un dataset di documenti (LA Times) con entropia e purezza per cluster.}}{151}{figure.12.39}\protected@file@percent }
+\newlabel{fig:entropy_purity_table}{{12.39}{151}{Risultati del K-means su un dataset di documenti (LA Times) con entropia e purezza per cluster}{figure.12.39}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.6.6}Rand Index}{151}{subsection.12.6.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.6.7}Strategia pratica di validazione}{152}{subsection.12.6.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.6.8}Commento finale}{152}{subsection.12.6.8}\protected@file@percent }
 \@setckpt{capitoli/12_Data mining_clustering/data_mining_clustering}{
-\setcounter{page}{116}
-\setcounter{equation}{0}
+\setcounter{page}{153}
+\setcounter{equation}{2}
 \setcounter{enumi}{3}
 \setcounter{enumii}{0}
 \setcounter{enumiii}{0}
@@ -14,25 +145,25 @@
 \setcounter{mpfootnote}{0}
 \setcounter{part}{0}
 \setcounter{chapter}{12}
-\setcounter{section}{0}
-\setcounter{subsection}{0}
+\setcounter{section}{6}
+\setcounter{subsection}{8}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{0}
-\setcounter{table}{0}
+\setcounter{figure}{39}
+\setcounter{table}{2}
 \setcounter{parentequation}{0}
-\setcounter{lstnumber}{7}
+\setcounter{lstnumber}{6}
 \setcounter{float@type}{8}
 \setcounter{section@level}{2}
-\setcounter{Item}{107}
+\setcounter{Item}{124}
 \setcounter{Hfootnote}{0}
 \setcounter{bookmark@seq@number}{0}
-\setcounter{definizione}{0}
+\setcounter{definizione}{6}
 \setcounter{teorema}{0}
-\setcounter{esempio}{0}
+\setcounter{esempio}{6}
 \setcounter{definition}{0}
 \setcounter{example}{0}
 \setcounter{remark}{0}
-\setcounter{lstlisting}{0}
+\setcounter{lstlisting}{4}
 }

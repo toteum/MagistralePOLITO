@@ -1,0 +1,561 @@
+\chapter{Controllo della concorrenza}
+
+\section{Introduzione}
+Il \textbf{controllo della concorrenza} (\textit{concurrency control}) è il modulo interno al DBMS che permette a transazioni diverse, anche quando operano sulle stesse risorse, di essere eseguite congiuntamente. Il DBMS è infatti un sistema che offre la possibilità di eseguire transazioni in concorrenza anche se esse accedono agli stessi oggetti di dato: si ha quindi un \textbf{accesso concorrente} alle risorse del sistema.
+
+Il carico di lavoro dei DBMS operazionali si misura in \textbf{tps} (\textit{transactions per second}, transazioni al secondo): indicativamente tra \(10\) e \(10^3\) tps per applicazioni bancarie e di prenotazione dei voli. Il controllo della concorrenza aumenta l'efficienza del DBMS perché:
+\begin{itemize}
+    \item \textbf{massimizza} il numero di transazioni servite al secondo (\textit{throughput}), cioè permette di gestire un carico di lavoro maggiore;
+    \item \textbf{minimizza} il tempo di risposta (\textit{response time}) a una richiesta dell'utente.
+\end{itemize}
+
+\subsection{Operazioni elementari}
+Le operazioni eseguite dalle transazioni sugli oggetti si riconducono a due operazioni elementari:
+\begin{itemize}
+    \item \textbf{lettura} di un singolo oggetto \(x\), indicata con \(r(x)\);
+    \item \textbf{scrittura} di un singolo oggetto \(x\), indicata con \(w(x)\).
+\end{itemize}
+All'interno di una transazione possono esserci più letture e più scritture, anche su oggetti diversi; la transazione resta comunque un'unità atomica, che deve essere eseguita completamente oppure non eseguita. Una singola operazione di lettura o scrittura può richiedere la lettura o la scrittura su disco di un'\textbf{intera pagina}, perché la pagina è l'unità minima di gestione dei dati nel DBMS: per leggere \(x\) occorre caricare nel buffer la pagina in cui \(x\) si trova; la pagina rimane nel buffer per un certo tempo (a seconda di quante altre pagine devono essere caricate) e, una volta scritta, può restarvi ancora o essere scaricata in memoria secondaria.
+
+\subsection{Lo scheduler}
+Lo \textbf{scheduler} (schedulatore) è un blocco del gestore del controllo della concorrenza ed è responsabile di decidere \textbf{se e quando} le richieste di lettura e scrittura delle transazioni possono essere soddisfatte. L'assenza di uno scheduler, o un suo malfunzionamento, può causare problemi di correttezza, detti \textbf{anomalie}.
+
+\section{Anomalie}
+Si analizzano prima i problemi che possono verificarsi quando più transazioni operano sulla stessa base dati, e poi le soluzioni. Negli esempi le operazioni sono rappresentate in sequenza con il tempo che scorre dall'alto verso il basso; \texttt{bot} (\textit{begin of transaction}) indica l'inizio di una transazione. Si tratta di esecuzioni \textit{senza} alcuna gestione dei lock: un DBMS reale non si comporta così, proprio perché assegna dei lock agli oggetti richiesti dalle transazioni, come si vedrà più avanti.
+
+\subsection{Lost update (aggiornamento perso)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/lost_update.png}
+    \caption{Anomalia di lost update.}
+    \label{fig:lost_update}
+\end{figure}
+Inizialmente \(x=2\). \(T_1\) legge \(x\) e lo incrementa (\(x=3\) nella sua copia locale); prima che \(T_1\) scriva, inizia \(T_2\), che legge \(x\) ancora uguale a 2 (il valore di \(T_1\) non è stato scritto), lo incrementa, lo scrive (\(x=3\)) e fa commit. Infine \(T_1\) scrive \(x=3\) e fa commit. Il valore corretto sarebbe \(x=4\): l'effetto di \(T_2\) è \textbf{perso}, perché entrambe le transazioni hanno letto lo stesso valore iniziale.
+
+\subsection{Dirty read (lettura sporca)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/dirty_read.png}
+    \caption{Anomalia di dirty read con rollback a cascata.}
+    \label{fig:dirty_read}
+\end{figure}
+\(T_1\) legge \(x=2\), lo incrementa e lo scrive (\(x=3\)), ma non ha ancora fatto commit. \(T_2\) legge il nuovo valore \(x=3\), lo incrementa, scrive \(x=4\) e fa commit. Poi \(T_1\) fa \textbf{abort}: la sua modifica non va a buon fine. \(T_2\) ha letto il valore di \(x\) in uno stato intermedio che non diventa mai stabile (permanente). Per correttezza, visto che \(T_1\) ha fatto abort, anche \(T_2\) dovrebbe fare abort (\textit{rollback a cascata}); in alternativa serve un meccanismo di lock che impedisca a \(T_2\) di leggere \(x\) finché \(T_1\) non rilascia il lock di scrittura.
+
+\subsection{Inconsistent read (lettura inconsistente)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/inconsistent_read.png}
+    \caption{Anomalia di inconsistent read.}
+    \label{fig:inconsistent_read}
+\end{figure}
+\(T_1\) legge \(x=2\); intanto \(T_2\) legge \(x\), lo incrementa, scrive \(x=3\) e fa commit; poi \(T_1\) legge di nuovo \(x\) e trova 3. \(T_1\) legge due volte lo stesso oggetto all'interno della stessa transazione e ottiene valori diversi, perché nel frattempo una transazione concorrente lo ha modificato.
+
+\subsection{Ghost update (aggiornamento fantasma)}
+\subsubsection{Tipo (a)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/ghost_update_a.png}
+    \caption{Anomalia di ghost update di tipo (a).}
+    \label{fig:ghost_update_a}
+\end{figure}
+Valori iniziali: \(x=400\), \(y=300\), \(z=300\) (totale 1000). \(T_1\) legge \(x\) e \(y\); \(T_2\) legge \(y\) e \(z\), sposta 100 da \(y\) a \(z\) (\(y=200\), \(z=400\)), scrive entrambi e fa commit; infine \(T_1\) legge \(z=400\) e calcola \(x+y+z = 400+300+400 = 1100\). Il valore corretto è \(400+200+400 = 1000\): \(T_1\) osserva solo \textbf{parzialmente} l'effetto di \(T_2\) (vede la modifica di \(z\) ma non quella di \(y\)).
+
+\subsubsection{Tipo (b)}
+\(T_1\) legge lo stipendio di tutti gli impiegati del dipartimento \(x\) e calcola la media; nel frattempo \(T_2\) \textbf{inserisce} un nuovo impiegato nel dipartimento \(x\) e fa commit; \(T_1\) rilegge gli stipendi del dipartimento \(x\), ricalcola la media e ottiene un valore diverso. L'aggiornamento fantasma è l'operazione di \textbf{inserimento}. Il problema è che il dato, prima dell'insert, non è ancora nel database (e quindi non può essere bloccato in anticipo).
+
+\section{Teoria del controllo della concorrenza}
+
+\subsection{Transazioni e schedule}
+\begin{definizione}[Transazione]
+Una transazione è una sequenza di operazioni di lettura e scrittura caratterizzate dallo stesso \textbf{TID} (\textit{Transaction Identifier}). Esempio: \(r_1(x)\, r_1(y)\, w_1(x)\, w_1(y)\) indica che la transazione 1 legge \(x\) e \(y\), esegue qualche elaborazione e poi scrive \(x\) e \(y\).
+\end{definizione}
+
+\begin{definizione}[Schedule]
+Uno \textbf{schedule} è una sequenza di operazioni di lettura/scrittura presentate da transazioni concorrenti, ad esempio \(r_1(z)\, r_2(z)\, w_1(y)\, w_2(z)\). Le operazioni compaiono nello schedule nell'\textbf{ordine di arrivo} delle richieste.
+\end{definizione}
+
+Il controllo della concorrenza \textbf{accetta o rifiuta} gli schedule per evitare le anomalie: uno schedule va accettato quando la sequenza di operazioni non genera i problemi visti. Lo scheduler deve accettare o rifiutare l'esecuzione delle operazioni \textbf{senza conoscere l'esito} (commit/abort) delle transazioni.
+
+\subsection{Commit projection}
+La \textbf{commit projection} è un'\textbf{ipotesi semplificativa}: lo schedule contiene solo transazioni che terminano con commit. Con questa ipotesi l'anomalia di dirty read non viene affrontata; l'ipotesi verrà rimossa in seguito (con lo strict 2PL).
+
+\subsection{Schedule seriali e serializzabili}
+\begin{definizione}[Schedule seriale]
+In uno schedule seriale le azioni di ciascuna transazione compaiono in sequenza, senza azioni interlacciate di transazioni diverse. Esempio:
+\[
+\underbrace{r_0(x)\, r_0(y)\, w_0(x)}_{T_0}\ \underbrace{r_2(x)\, r_2(y)\, r_2(z)}_{T_2}\ \underbrace{r_1(y)\, r_1(x)\, w_1(y)}_{T_1}
+\]
+\end{definizione}
+L'esecuzione seriale dà garanzie di correttezza ma riduce l'efficienza: se \(T_2\) deve solo leggere un oggetto letto anche da \(T_1\), non c'è bisogno di aspettare che \(T_1\) termini.
+
+\begin{definizione}[Schedule serializzabile]
+Uno schedule arbitrario \(S_i\) (nell'ipotesi di commit projection) è \textbf{corretto} quando produce lo stesso risultato di un arbitrario schedule seriale \(S_j\) delle stesse transazioni. In tal caso \(S_i\) è \textbf{serializzabile}, cioè equivalente a un arbitrario schedule seriale delle stesse transazioni.
+\end{definizione}
+
+\subsection{Classi di equivalenza}
+Esistono diverse classi di equivalenza tra due schedule:
+\begin{itemize}
+    \item view equivalence;
+    \item conflict equivalence;
+    \item 2 phase locking;
+    \item timestamp equivalence.
+\end{itemize}
+Ogni classe individua un insieme di schedule accettabili, che condividono proprietà comuni, ed è caratterizzata da una diversa complessità nel rilevare l'equivalenza. Le classi impongono vincoli via via più stringenti.
+
+\subsection{View equivalence}
+\begin{definizione}[Reads-from]
+\(r_i(x)\) \textbf{legge da} (\textit{reads-from}) \(w_j(x)\) quando:
+\begin{itemize}
+    \item \(w_j(x)\) precede \(r_i(x)\) nello schedule e \(i \neq j\);
+    \item non c'è nessun'altra scrittura \(w_k(x)\) tra le due.
+\end{itemize}
+In altre parole, una lettura ``legge da'' l'\textbf{ultima} scrittura dello stesso oggetto che la precede. Se ad esempio \(T_1\) scrive \(x\), poi \(T_2\) scrive \(x\), poi \(T_3\) legge \(x\), la relazione reads-from è tra \(r_3(x)\) e \(w_2(x)\).
+\end{definizione}
+
+\begin{definizione}[Final write]
+\(w_i(x)\) è una \textbf{final write} se è l'ultima scrittura di \(x\) che compare nello schedule. Per trovare le final write si considerano tutti gli oggetti dello schedule e, per ciascuno, la transazione che lo scrive per ultima.
+\end{definizione}
+
+\begin{definizione}[View equivalence]
+Due schedule sono \textbf{view equivalenti} se hanno lo stesso insieme di relazioni reads-from e lo stesso insieme di final write.
+\end{definizione}
+
+\begin{definizione}[View serializzabilità]
+Uno schedule è \textbf{view serializzabile} se è view equivalente a un arbitrario schedule seriale delle stesse transazioni. L'insieme degli schedule view serializzabili si indica con \textbf{VSR}.
+\end{definizione}
+
+\begin{esempio}[View equivalence]
+\[
+S_1 = w_0(x)\, r_2(x)\, r_1(x)\, w_2(x)\, w_2(z) \qquad S_2 = w_0(x)\, r_1(x)\, r_2(x)\, w_2(x)\, w_2(z)
+\]
+In \(S_1\): \(r_2(x)\) legge da \(w_0(x)\) e \(r_1(x)\) legge da \(w_0(x)\); le final write sono \(w_2(x)\) e \(w_2(z)\) (entrambi gli oggetti \(x\) e \(z\) sono scritti per ultimo da \(T_2\)). In \(S_2\) (che è seriale: \(T_0\), \(T_1\), \(T_2\)) le relazioni reads-from e le final write sono le stesse. I due schedule differiscono solo per l'ordine delle due letture: sono view equivalenti, quindi \(S_1\) è view serializzabile.
+
+Si consideri ora
+\[
+S_3 = w_0(x)\, r_2(x)\, w_2(x)\, r_1(x)\, w_2(z) \qquad S_4 = w_0(x)\, r_2(x)\, w_2(x)\, w_2(z)\, r_1(x)
+\]
+\(S_3\) non è view equivalente a \(S_2\), perché l'insieme reads-from è diverso (in \(S_3\) \(r_1(x)\) legge da \(w_2(x)\)). Però \(S_4\), che è seriale (\(T_0\), \(T_2\), \(T_1\)), ha le stesse reads-from di \(S_3\) (\(r_2(x)\) da \(w_0(x)\), \(r_1(x)\) da \(w_2(x)\)) e le stesse final write (\(w_2(x)\), \(w_2(z)\)): \(S_3\) è view serializzabile perché view equivalente a \(S_4\).
+\end{esempio}
+
+\subsubsection{Le anomalie viste come schedule}
+Per stabilire se uno schedule è serializzabile si confronta con tutti gli schedule seriali delle stesse transazioni (con due transazioni sono solo due: tutto \(T_1\) seguito da tutto \(T_2\), o viceversa).
+
+\begin{itemize}
+    \item \textbf{Lost update}:
+    \[ S = r_1(x)\, r_2(x)\, w_2(x)\, w_1(x) \]
+    Gli schedule seriali sono
+    \[ S_1 = r_1(x)\, w_1(x)\, r_2(x)\, w_2(x) \qquad S_2 = r_2(x)\, w_2(x)\, r_1(x)\, w_1(x) \]
+    In \(S\) nessuna lettura legge da una scrittura di un'altra transazione e la final write è \(w_1(x)\); in \(S_1\) \(r_2(x)\) legge da \(w_1(x)\), in \(S_2\) \(r_1(x)\) legge da \(w_2(x)\). \(S\) non è view equivalente a nessuno schedule seriale: non è serializzabile e va \textbf{rifiutato}.
+    \item \textbf{Inconsistent read}:
+    \[ S = r_1(x)\, r_2(x)\, w_2(x)\, r_1(x) \]
+    con schedule seriali
+    \[ S_1 = r_1(x)\, r_1(x)\, r_2(x)\, w_2(x) \qquad S_2 = r_2(x)\, w_2(x)\, r_1(x)\, r_1(x) \]
+    In \(S\) solo la seconda \(r_1(x)\) legge da \(w_2(x)\); in \(S_1\) nessuna delle due, in \(S_2\) entrambe. Non è serializzabile e va rifiutato.
+    \item \textbf{Ghost update (a)}:
+    \[ S = r_1(x)\, r_2(y)\, r_1(y)\, r_2(z)\, w_2(y)\, w_2(z)\, r_1(z) \]
+    con schedule seriali
+    \begin{align*}
+    S_1 &= r_1(x)\, r_1(y)\, r_1(z)\, r_2(y)\, r_2(z)\, w_2(y)\, w_2(z) \\
+    S_2 &= r_2(y)\, r_2(z)\, w_2(y)\, w_2(z)\, r_1(x)\, r_1(y)\, r_1(z)
+    \end{align*}
+    In \(S\) \(r_1(z)\) legge da \(w_2(z)\) ma \(r_1(y)\) no; in \(S_1\) nessuna delle due, in \(S_2\) entrambe. \(S\) non è view equivalente a nessuno schedule seriale.
+\end{itemize}
+
+\subsubsection{Complessità}
+Rilevare la view equivalence rispetto a \textit{uno schedule dato} ha complessità lineare, ma rilevare la view equivalence rispetto a un \textit{arbitrario} schedule seriale è un problema \textbf{NP-completo}: non è praticabile nei sistemi reali, che devono dare una risposta in tempi stretti. Servono tecniche meno accurate ma più veloci.
+
+\subsection{Conflict equivalence}
+Si sposta l'attenzione sui \textbf{conflitti} tra le transazioni.
+
+\begin{definizione}[Azioni in conflitto]
+L'azione \(A_j(x)\) è in conflitto con l'azione \(A_i(x)\) (\(i \neq j\)) se:
+\begin{itemize}
+    \item entrambe operano sullo stesso oggetto \(x\);
+    \item almeno una delle due è una scrittura.
+\end{itemize}
+Si hanno quindi conflitti \textbf{read-write} (RW o WR) e \textbf{write-write} (WW). Due letture non generano conflitto. Inoltre tra le due azioni non deve comparire un'altra scrittura \(w_k(x)\) dello stesso oggetto.
+\end{definizione}
+
+\begin{definizione}[Conflict equivalence]
+Due schedule sono \textbf{conflict equivalenti} se hanno lo stesso insieme di conflitti e ogni coppia in conflitto compare nello stesso ordine in entrambi.
+\end{definizione}
+
+\begin{definizione}[Conflict serializzabilità]
+Uno schedule è \textbf{conflict serializzabile} se è conflict equivalente a un arbitrario schedule seriale delle stesse transazioni. L'insieme di questi schedule si indica con \textbf{CSR}.
+\end{definizione}
+
+\begin{esempio}[Schedule conflict serializzabile]
+\[
+S = w_0(x)\, r_1(x)\, w_0(z)\, r_1(z)\, r_2(x)\, r_3(z)\, w_3(z)\, w_1(x)
+\]
+\[
+S_s = w_0(x)\, w_0(z)\, r_2(x)\, r_1(x)\, r_1(z)\, w_1(x)\, r_3(z)\, w_3(z)
+\]
+Per evidenziare i conflitti conviene partire dalle scritture e, per ognuna, cercare nello schedule le operazioni di altre transazioni sullo stesso oggetto (graficamente si disegna un arco sopra o sotto lo schedule):
+\begin{itemize}
+    \item \(w_0(x)\) è in conflitto con \(r_1(x)\), \(r_2(x)\) e \(w_1(x)\);
+    \item \(w_0(z)\) è in conflitto con \(r_1(z)\), \(r_3(z)\) e \(w_3(z)\);
+    \item \(w_3(z)\) è in conflitto con \(r_1(z)\), che la precede;
+    \item \(w_1(x)\) è in conflitto, oltre che con \(w_0(x)\), con \(r_2(x)\), che la precede.
+\end{itemize}
+Lo schedule seriale \(S_s\) (\(T_0\), \(T_2\), \(T_1\), \(T_3\)) conserva l'ordine di tutte queste coppie: \(S\) è conflict serializzabile.
+\end{esempio}
+
+\subsubsection{Il grafo dei conflitti}
+Per rilevare la conflict serializzabilità si usa il \textbf{grafo dei conflitti}:
+\begin{itemize}
+    \item un nodo per ogni transazione;
+    \item un arco orientato \(T_i \rightarrow T_j\) se esiste almeno un conflitto tra un'azione \(A_i\) di \(T_i\) e un'azione \(A_j\) di \(T_j\) e \(A_i\) precede \(A_j\).
+\end{itemize}
+\textbf{Se il grafo dei conflitti è aciclico, lo schedule è CSR}; verificare l'aciclicità ha complessità lineare nella dimensione del grafo. Se il grafo è aciclico, dalle sue dipendenze si legge l'ordine di uno schedule seriale equivalente; se presenta un ciclo, lo schedule non appartiene a CSR.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/conflict_graph.png}
+    \caption{Conflitti dello schedule \(S\) e relativo grafo dei conflitti: non ci sono cicli, quindi \(S\) è CSR.}
+    \label{fig:conflict_graph}
+\end{figure}
+
+Nell'esempio (Figura~\ref{fig:conflict_graph}) le transazioni sono \(T_0, T_1, T_2, T_3\), quindi il grafo ha 4 nodi. I conflitti danno gli archi \(T_0 \rightarrow T_1\), \(T_0 \rightarrow T_2\), \(T_0 \rightarrow T_3\), \(T_2 \rightarrow T_1\) (da \(r_2(x)\) prima di \(w_1(x)\)) e \(T_1 \rightarrow T_3\) (da \(r_1(z)\) prima di \(w_3(z)\)); conflitti diversi tra le stesse transazioni nello stesso verso producono lo stesso arco. Per riconoscere un ciclo bisogna guardare la direzione degli archi: qui non ce ne sono. Il grafo dice che \(T_0\) precede tutte le altre, \(T_2\) precede \(T_1\) e \(T_1\) precede \(T_3\): lo schedule seriale equivalente è \(T_0, T_2, T_1, T_3\), proprio \(S_s\).
+
+\subsubsection{Il problema nei sistemi reali}
+Si consideri un sistema con:
+\begin{itemize}
+    \item 100 tps;
+    \item ogni transazione accede a circa 10 pagine;
+    \item ogni transazione dura circa 5 s.
+\end{itemize}
+Il grafo dei conflitti ha circa 500 nodi (100 tps \(\times\) 5 s) e gli accessi da controllare per i conflitti sono circa \(500 \times 10 = 5000\). A ogni accesso il grafo va aggiornato e bisogna verificare l'assenza di cicli: anche questa tecnica è onerosa in un sistema reale.
+
+\subsection{VSR e CSR}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/vsr_csr.png}
+    \caption{Gli schedule CSR sono un sottoinsieme degli schedule VSR.}
+    \label{fig:vsr_csr}
+\end{figure}
+Gli schedule CSR sono un \textbf{sottoinsieme} degli schedule VSR: esistono schedule VSR ma non CSR. Verificando la conflict serializzabilità, che è computazionalmente più veloce, si perdono quindi alcuni schedule che soddisferebbero la view equivalence, ma la verifica della view equivalence è troppo onerosa e conviene comunque questo approccio.
+
+\section{Two Phase Locking (2PL)}
+
+\subsection{Locking}
+\begin{definizione}[Lock]
+Un \textbf{lock} è un blocco su una risorsa che può impedirne l'accesso ad altri.
+\end{definizione}
+Le operazioni di lock sono:
+\begin{itemize}
+    \item \textbf{lock}: \textbf{R-Lock} (lock in lettura) e \textbf{W-Lock} (lock in scrittura);
+    \item \textbf{unlock}.
+\end{itemize}
+Ogni operazione di lettura è preceduta da una richiesta di R-Lock e seguita da una richiesta di unlock; analogamente ogni scrittura è preceduta da un W-Lock e seguita da un unlock. Serve quindi un meccanismo di acquisizione e rilascio delle risorse.
+
+\begin{itemize}
+    \item Il lock in lettura è \textbf{condiviso} (\textit{shared}) tra transazioni diverse.
+    \item Il lock in scrittura è \textbf{esclusivo}: non è compatibile con nessun altro lock (R o W) sullo stesso dato.
+    \item \textbf{Lock escalation}: richiesta di un R-Lock seguita da un W-Lock sullo stesso dato da parte della stessa transazione (prima devo solo leggere l'oggetto, poi devo modificarlo). L'escalation può essere concessa solo se non ci sono operazioni in conflitto: se un'altra transazione ha un lock in lettura sullo stesso oggetto, non si può ottenere il lock esclusivo; se la transazione è l'unica a leggerlo, ottiene il lock in scrittura.
+\end{itemize}
+
+\subsection{Lock manager}
+In presenza di un meccanismo di lock lo scheduler diventa un \textbf{lock manager}: riceve dalle transazioni le richieste di lock e le concede in base ai lock già concessi ad altre transazioni.
+\begin{itemize}
+    \item Se la richiesta è concessa, la risorsa viene acquisita dalla transazione richiedente; quando la transazione esegue l'unlock, la risorsa torna disponibile.
+    \item Se il lock non è concesso, la transazione richiedente viene messa in \textbf{stato di attesa} (\textit{waiting}); l'attesa termina quando la risorsa viene sbloccata e torna disponibile.
+\end{itemize}
+Il lock manager sfrutta le informazioni della \textbf{lock table} per decidere se un lock può essere concesso, e la \textbf{tabella dei conflitti} per gestire i conflitti tra lock.
+
+\subsection{Tabella dei conflitti}
+Sulle colonne ci sono i tre possibili stati della risorsa (libera, bloccata in lettura, bloccata in scrittura), sulle righe le possibili richieste. Ogni cella riporta l'esito della richiesta e il nuovo stato della risorsa.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llll}
+\toprule
+\textbf{Richiesta} & \textbf{Free} & \textbf{R-Locked} & \textbf{W-Locked} \\
+\midrule
+R-Lock & Ok / R-Locked & Ok / R-Locked & No / W-Locked \\
+W-Lock & Ok / W-Locked & No / R-Locked & No / W-Locked \\
+Unlock & Error & Ok / dipende & Ok / Free \\
+ & & (Free se non ci sono altri R-Lock) & \\
+\bottomrule
+\end{tabular}
+\caption{Tabella dei conflitti: esito della richiesta / nuovo stato della risorsa.}
+\label{tab:conflict_table}
+\end{table}
+
+Lettura della tabella:
+\begin{itemize}
+    \item risorsa libera e richiesta di R-Lock: concessa, la risorsa passa in stato R-Locked;
+    \item risorsa R-Locked e richiesta di R-Lock: concessa (lock condiviso), lo stato non cambia;
+    \item risorsa W-Locked e richiesta di R-Lock: non concessa (il lock in scrittura è esclusivo), lo stato resta W-Locked e la transazione richiedente va in attesa;
+    \item risorsa libera e richiesta di W-Lock: concessa, la risorsa passa in W-Locked;
+    \item risorsa R-Locked e richiesta di W-Lock: in generale non concessa (i due lock non sono compatibili), la risorsa resta R-Locked e la transazione va in attesa. Fa eccezione la lock escalation da parte della stessa transazione unica lettrice, che porta la risorsa in W-Locked;
+    \item risorsa libera e richiesta di unlock: \textbf{errore}, perché non c'è alcun lock da rilasciare: qualche passaggio precedente è stato errato;
+    \item risorsa R-Locked e unlock: l'esito è ``dipende'': poiché il lock in lettura è condiviso, se un'altra transazione ha ancora il lock in lettura la risorsa resta R-Locked, altrimenti diventa libera;
+    \item risorsa W-Locked e unlock: la risorsa torna libera.
+\end{itemize}
+
+\subsubsection{Read lock e lock table}
+I lock in lettura sono condivisi, quindi altre transazioni possono bloccare la stessa risorsa. Si usa un \textbf{contatore} del numero di transazioni che detengono l'R-Lock: la risorsa torna libera quando il contatore vale 0.
+
+La \textbf{lock table} è memorizzata in \textbf{memoria principale} e per ogni oggetto di dato contiene:
+\begin{itemize}
+    \item 2 bit per rappresentare i 3 possibili stati dell'oggetto (free, r\_locked, w\_locked);
+    \item un contatore del numero di transazioni in attesa.
+\end{itemize}
+
+\begin{osservazione}
+La lock table si può pensare come una matrice con una colonna per ogni oggetto di dato (che contiene le due informazioni sopra) e una riga per ogni transazione; gli identificativi delle transazioni che detengono un lock su un oggetto sono quindi dati dalle righe. La rappresentazione estesa usata negli esempi serve solo a rendere evidente quando un lock può essere concesso.
+\end{osservazione}
+
+\subsection{Il protocollo 2PL}
+Il \textbf{Two Phase Locking} è il protocollo usato dalla maggior parte dei DBMS commerciali. È caratterizzato da due fasi:
+\begin{itemize}
+    \item \textbf{growing phase} (fase crescente): vengono acquisiti i lock necessari;
+    \item \textbf{shrinking phase} (fase calante): tutti i lock vengono rilasciati.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/two_phase_locking.png}
+    \caption{Numero di risorse bloccate nel tempo: fase crescente e fase calante del 2PL.}
+    \label{fig:two_phase_locking}
+\end{figure}
+
+Nella Figura~\ref{fig:two_phase_locking}, con il tempo sulle ascisse, la transazione inizia acquisendo i lock sui vari oggetti, esegue le sue operazioni e poi inizia a rilasciarli. La regola fondamentale è: \textbf{una transazione non può acquisire un nuovo lock dopo averne rilasciato uno qualsiasi}. Appena rilascia un lock entra nella seconda fase e non può più chiedere lock aggiuntivi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/two_pl_csr_vsr.png}
+    \caption{Relazione tra 2PL, CSR e VSR.}
+    \label{fig:two_pl_csr_vsr}
+\end{figure}
+
+Il 2PL \textbf{garantisce la serializzabilità}. Gli schedule che lo soddisfano sono un sottoinsieme ancora più piccolo di quelli CSR (\(2PL \subset CSR \subset VSR\)): esistono schedule serializzabili non accettati dal 2PL. All'aumentare dei vincoli si restringe l'insieme degli schedule accettati, ma questo non significa che le transazioni non possano essere eseguite in modo interlacciato: l'obiettivo resta eseguirle in parallelo evitando le anomalie, così da avere un sistema coerente e affidabile.
+
+\begin{esempio}[Schedule CSR ma non 2PL]
+\[
+S = r_1(x)\, w_1(x)\, r_2(x)\, w_2(x)\, r_3(y)\, w_1(y)
+\]
+I conflitti (partendo dalle scritture) sono tra \(w_1(x)\) e le operazioni di \(T_2\) su \(x\), e tra \(r_3(y)\) e \(w_1(y)\): \(T_1\) deve precedere \(T_2\) e \(T_3\) deve precedere \(T_1\). Il grafo è aciclico, quindi \(S\) è CSR con schedule seriale equivalente \(T_3, T_1, T_2\). Però \(T_1\) deve rilasciare il lock su \(x\) prima che \(T_2\) possa leggerlo, e dopo deve acquisire un nuovo lock su \(y\): richiede un lock dopo averne rilasciato uno, violando il 2PL.
+\end{esempio}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/example_csr_not_2pl.png}
+    \caption{Schedule CSR ma non 2PL.}
+    \label{fig:example_csr_not_2pl}
+\end{figure}
+
+\subsection{Ghost update (a) con il 2PL}
+Si riprende l'anomalia di ghost update (a) con la gestione dei lock. A sinistra ci sono le transazioni, a destra lo stato delle risorse \(x, y, z\) (inizialmente tutte libere). Questa rappresentazione serve solo a mostrare in parallelo richieste, stato delle risorse e attese; nella realtà i lock sono scritti nella lock table, che è una struttura più compatta.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/ghost_update_2pl_1.png}
+    \hfill
+    \includegraphics[width=0.48\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/ghost_update_2pl_2.png}
+    \caption{Esecuzione delle transazioni del ghost update (a) con il 2PL.}
+    \label{fig:ghost_update_2pl}
+\end{figure}
+
+\begin{enumerate}
+    \item \(T_1\) chiede \(r\_lock_1(x)\): \(x\) è libero, il lock viene concesso (\(x\): letto da 1) e \(T_1\) legge \(x\).
+    \item \(T_2\) inizia e chiede \(r\_lock_2(y)\): \(y\) è libero, concesso; \(T_2\) legge \(y\).
+    \item \(T_1\) chiede \(r\_lock_1(y)\): concesso, perché il lock in lettura è condiviso (\(y\): letto da 1 e 2); \(T_1\) legge \(y\).
+    \item \(T_2\) chiede \(r\_lock_2(z)\): \(z\) è libero, concesso; \(T_2\) legge \(z\).
+    \item \(T_2\) chiede \(w\_lock_2(y)\) (lock escalation): non può essere concesso, perché \(y\) è letto anche da \(T_1\); \(T_2\) va in \textbf{wait}.
+    \item \(T_1\) chiede \(r\_lock_1(z)\): concesso anche se \(T_2\) ha già un lock in lettura su \(z\); \(T_1\) legge \(z\) e calcola il totale.
+    \item \(T_1\) fa commit e rilascia i suoi lock: \(x\) torna libero; su \(y\) resta solo \(T_2\), che può ottenere il lock in scrittura e scrivere \(y\).
+    \item \(T_2\) chiede \(w\_lock_2(z)\) e va in wait, perché \(T_1\) non ha ancora rilasciato \(z\); appena \(T_1\) esegue \(unlock_1(z)\), \(T_2\) ottiene il lock, scrive \(z\), fa commit e rilascia i suoi lock.
+\end{enumerate}
+\(T_1\) legge così i valori di \(x,y,z\) tutti prima della modifica di \(T_2\) e il totale è corretto: il 2PL permette di eseguire le due transazioni in modo interlacciato senza l'anomalia.
+
+\begin{osservazione}
+Questo meccanismo non equivale a serializzare le transazioni. Alcuni lock sono condivisi e altri no; una transazione va in attesa solo quando richiede una risorsa già bloccata in modo incompatibile da un'altra, e questo dipende dal tipo di operazione e dal contesto. Se ha bisogno di risorse che non servono ad altre transazioni può procedere. L'analisi della serializzabilità serve a verificare se le transazioni entrano o meno in conflitto; più è stringente l'equivalenza cercata, più si restringe l'insieme di schedule accettati.
+\end{osservazione}
+
+\subsection{Strict 2PL}
+Lo \textbf{Strict Two Phase Locking} permette di \textbf{eliminare l'ipotesi di commit projection}:
+\begin{itemize}
+    \item i lock di una transazione possono essere rilasciati \textbf{solo alla fine della transazione}, cioè dopo COMMIT o ROLLBACK;
+    \item dopo la fine della transazione i dati sono stabili;
+    \item evita l'anomalia di \textbf{dirty read}.
+\end{itemize}
+Con lo strict 2PL una transazione può anche terminare con abort: in quel caso rilascia i lock al termine, esattamente come dopo un commit. Dal punto di vista della gestione dei lock l'esito non cambia il meccanismo; cambia solo se le modifiche vengono rese stabili su disco o no.
+
+\subsection{Interfaccia del lock manager}
+Primitive:
+\begin{itemize}
+    \item \texttt{R-Lock(T, x, ErrorCode, TimeOut)}
+    \item \texttt{W-Lock(T, x, ErrorCode, TimeOut)}
+    \item \texttt{UnLock(T, x)}
+\end{itemize}
+Parametri:
+\begin{itemize}
+    \item \texttt{T}: identificativo della transazione richiedente;
+    \item \texttt{x}: risorsa richiesta;
+    \item \texttt{ErrorCode}: parametro di ritorno, \textit{Ok} oppure \textit{Not Ok} (richiesta non soddisfatta);
+    \item \texttt{TimeOut}: tempo massimo per cui la transazione è disposta ad attendere. Serve perché una transazione non può restare in attesa all'infinito su una risorsa.
+\end{itemize}
+
+\subsection{Tecniche di gestione dei lock}
+Quando una transazione richiede una risorsa \(x\):
+\begin{itemize}
+    \item se la richiesta \textbf{può essere soddisfatta}, il lock manager modifica lo stato di \(x\) nelle sue tabelle interne e restituisce il controllo alla transazione; il ritardo di elaborazione è molto piccolo;
+    \item se \textbf{non può essere soddisfatta subito}, la transazione viene inserita in una \textbf{coda di attesa} e sospesa; quando la risorsa diventa disponibile, la prima transazione (processo) della coda viene ripresa e ottiene il lock.
+\end{itemize}
+
+La \textbf{probabilità di conflitto} è circa
+\[
+P(\text{conflitto}) \approx \frac{K \times M}{N}
+\]
+dove \(K\) è il numero di transazioni attive, \(M\) il numero medio di oggetti acceduti da una transazione e \(N\) il numero di oggetti nel database.
+
+Quando scade il timeout di una transazione ancora in attesa, il lock manager la estrae dalla coda, la riprende e le restituisce un codice d'errore \textit{not ok}. La transazione può allora:
+\begin{itemize}
+    \item eseguire il rollback (ed eventualmente ripartire); tendenzialmente, scaduto il timeout, la transazione fa abort, esce dall'attesa e rilascia i lock che possiede;
+    \item richiedere di nuovo lo stesso lock dopo un po' di tempo, senza rilasciare i lock sulle altre risorse già acquisite.
+\end{itemize}
+
+\section{Locking gerarchico}
+I lock possono essere acquisiti a diversi livelli di \textbf{granularità}:
+\begin{itemize}
+    \item tabella;
+    \item gruppo di tuple (\textbf{frammento}), secondo criteri di partizionamento fisici (es.\ pagina di dati) o logici (es.\ tuple che soddisfano una data proprietà);
+    \item singola tupla;
+    \item singolo campo di una tupla.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/hierarchical_locking_tree.png}
+    \caption{Gerarchia delle risorse: database, tabelle, frammenti, tuple, campi.}
+    \label{fig:hierarchical_locking_tree}
+\end{figure}
+
+La base dati è condivisa da molti utenti: non si vogliono risorse completamente bloccate con tutti gli altri in attesa. Se si deve modificare il valore di un attributo di una tupla, prendere il lock in scrittura sull'intera tabella ingesserebbe il sistema in poco tempo. Il locking gerarchico è un'estensione del locking tradizionale che permette a una transazione di richiedere il lock al livello appropriato della gerarchia, parallelizzando il più possibile; è caratterizzato da un insieme più ampio di primitive.
+
+\subsection{Primitive di lock}
+\begin{itemize}
+    \item \textbf{SL} (\textit{Shared Lock}): lock condiviso (in lettura).
+    \item \textbf{XL} (\textit{eXclusive Lock}): lock esclusivo (in scrittura).
+    \item \textbf{ISL} (\textit{Intention of Shared Lock}): indica l'intenzione di acquisire uno shared lock su un oggetto che si trova in un nodo inferiore della gerarchia, cioè un discendente del nodo corrente.
+    \item \textbf{IXL} (\textit{Intention of eXclusive Lock}): analogo a ISL, ma per il lock esclusivo.
+    \item \textbf{SIXL} (\textit{Shared lock and Intention of eXclusive Lock}): shared lock sull'oggetto corrente e intenzione di lock esclusivo su uno o più oggetti discendenti.
+\end{itemize}
+
+\subsection{Protocollo di richiesta}
+\begin{enumerate}
+    \item I lock si richiedono sempre partendo dalla radice dell'albero e scendendo.
+    \item I lock si rilasciano partendo dal nodo bloccato di granularità più piccola e risalendo l'albero.
+    \item Per richiedere un SL o un ISL su un nodo, la transazione deve possedere un ISL (o un IXL) sul nodo padre.
+    \item Per richiedere un XL, un IXL o un SIXL su un nodo, la transazione deve possedere un IXL o un SIXL sul nodo padre.
+\end{enumerate}
+Il punto cruciale, che distingue questa gestione da quella non gerarchica, è che per acquisire un lock su una risorsa più specifica bisogna avere l'\textit{intention lock} sul nodo padre.
+
+\subsection{Matrice di compatibilità}
+\begin{table}[H]
+\centering
+\begin{tabular}{l|ccccc}
+\toprule
+\textbf{Richiesta} \textbackslash\ \textbf{Stato} & ISL & IXL & SL & SIXL & XL \\
+\midrule
+ISL  & Ok & Ok & Ok & Ok & No \\
+IXL  & Ok & Ok & No & No & No \\
+SL   & Ok & No & Ok & No & No \\
+SIXL & Ok & No & No & No & No \\
+XL   & No & No & No & No & No \\
+\bottomrule
+\end{tabular}
+\caption{Matrice di compatibilità del locking gerarchico.}
+\label{tab:compatibility_matrix}
+\end{table}
+
+Sulle colonne c'è lo stato in cui si trova la risorsa, sulle righe le richieste delle transazioni. Si nota subito che un \textbf{XL} richiede una risorsa libera: se esiste già un qualunque lock, non può essere concesso. Il \textbf{SIXL} è compatibile solo con l'ISL. I lock condivisi (SL) e le intenzioni di lock condiviso (ISL) possono invece essere concessi in contesti più vari, proprio perché condivisi.
+
+\subsection{Grafo di precedenza dei lock}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/lock_precedence_graph.png}
+    \caption{Grafo di precedenza dei lock.}
+    \label{fig:lock_precedence_graph}
+\end{figure}
+Il grafo dispone le primitive a partire da XL, seguito da SIXL, che precede sia SL sia IXL, i quali precedono entrambi ISL. Confrontandolo con la matrice di compatibilità, l'ordine va dal lock più restrittivo (XL, incompatibile con tutto) al meno restrittivo (ISL, compatibile con tutto tranne XL).
+
+\subsection{Scelta della granularità}
+Dipende dal tipo di applicazione:
+\begin{itemize}
+    \item se esegue letture o aggiornamenti \textbf{localizzati} di pochi oggetti, conviene un livello basso della gerarchia (granularità fine);
+    \item se esegue letture o aggiornamenti \textbf{massivi}, conviene un livello alto della gerarchia (granularità grossolana).
+\end{itemize}
+Effetti della granularità:
+\begin{itemize}
+    \item se è \textbf{troppo grossolana} riduce la concorrenza, perché aumenta la probabilità di conflitti;
+    \item se è \textbf{troppo fine} impone un overhead significativo al lock manager.
+\end{itemize}
+
+\subsection{Predicate locking}
+Il \textbf{predicate locking} affronta l'anomalia di ghost update di tipo (b) (inserimento). Per il 2PL, infatti, un'operazione di lettura non è in conflitto con l'inserimento di una nuova tupla, e la nuova tupla non può essere bloccata in anticipo perché non esiste ancora. Il predicate locking permette di bloccare \textbf{tutti i dati che soddisfano un dato predicato}, inclusi quelli che verrebbero inseriti; nei sistemi reali è implementato bloccando gli \textbf{indici}.
+
+\section{Locking nello standard SQL2}
+Tipi di transazione:
+\begin{itemize}
+    \item \textbf{read-write} (caso di default);
+    \item \textbf{read only}: non sono permesse modifiche ai dati o allo schema, e bastano i lock condivisi.
+\end{itemize}
+Il \textbf{livello di isolamento} di una transazione specifica come essa interagisce con le altre transazioni in esecuzione e può essere impostato tramite istruzioni SQL.
+
+\subsection{Livelli di isolamento}
+\begin{itemize}
+    \item \textbf{SERIALIZABLE}: il livello di isolamento più alto; include il predicate locking.
+    \item \textbf{REPEATABLE READ}: strict 2PL senza predicate locking. Le letture di oggetti esistenti possono essere ripetute correttamente, ma non c'è protezione contro il ghost update (b): il calcolo di funzioni aggregate non può essere ripetuto.
+    \item \textbf{READ COMMITTED}: non 2PL; il lock in lettura viene rilasciato appena l'oggetto è stato letto. Evita la lettura di stati intermedi di una transazione, quindi evita le dirty read.
+    \item \textbf{READ UNCOMMITTED}: non 2PL; i dati vengono letti senza acquisire il lock e le dirty read sono permesse. È consentito solo per transazioni read only.
+\end{itemize}
+
+\subsection{Impostazione del livello di isolamento}
+\begin{lstlisting}[language=SQL]
+SET TRANSACTION
+    [ISOLATION LEVEL <IsolationLevel>]
+    [READ ONLY]
+    [READ WRITE]
+\end{lstlisting}
+Il livello di isolamento può essere ridotto \textbf{solo per le operazioni di lettura}: le scritture sono sempre eseguite in strict 2PL con lock esclusivo.
+
+\section{Deadlock}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/deadlock.png}
+    \caption{Situazione di deadlock tra due transazioni.}
+    \label{fig:deadlock}
+\end{figure}
+\(T_1\) acquisisce il lock in lettura su \(x\) e legge \(x\); \(T_2\) acquisisce il lock in lettura su \(y\) e legge \(y\). Poi \(T_1\) chiede il lock in scrittura su \(y\) (bloccato da \(T_2\)) e \(T_2\) chiede il lock in scrittura su \(x\) (bloccato da \(T_1\)): entrambe restano in attesa l'una dell'altra. È una situazione tipica dei sistemi concorrenti gestiti tramite \textbf{locking} e \textbf{condizioni di attesa}.
+
+\subsection{Risoluzione tramite timeout}
+\begin{itemize}
+    \item La transazione attende per un tempo dato; alla scadenza del timeout riceve una risposta negativa ed esegue il rollback.
+    \item È la tecnica tipicamente adottata nei DBMS commerciali.
+    \item Lunghezza dell'intervallo di timeout: se è \textbf{lungo} si attende a lungo prima di risolvere il deadlock; se è \textbf{corto} si ha \textit{overkill} (si uccidono transazioni che non erano in deadlock), che sovraccarica il sistema.
+\end{itemize}
+
+\subsection{Prevenzione del deadlock}
+\begin{itemize}
+    \item \textbf{2PL pessimistico}: tutti i lock necessari vengono acquisiti prima che la transazione inizi; non sempre è fattibile.
+    \item \textbf{Timestamp}: solo le transazioni più ``giovani'' (o più ``vecchie'') possono attendere; può causare overkill.
+\end{itemize}
+
+\subsection{Rilevamento del deadlock}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\textwidth]{capitoli/14_DBMS_controllo della concorrenza/images/wait_graph.png}
+    \caption{Grafo di attesa: un ciclo rappresenta un deadlock.}
+    \label{fig:wait_graph}
+\end{figure}
+Si basa sul \textbf{grafo di attesa} (\textit{wait graph}):
+\begin{itemize}
+    \item i nodi sono le transazioni;
+    \item un arco rappresenta uno stato di attesa tra due transazioni.
+\end{itemize}
+Un \textbf{ciclo} nel grafo rappresenta un deadlock. Il grafo è costoso da costruire e mantenere; questa tecnica è usata nei DBMS distribuiti.
+
+

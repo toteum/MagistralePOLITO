@@ -1,35 +1,3 @@
-package it.polito.bigdata.hadoop.exercise4;
-
-import java.io.IOException;
-
-import org.apache.hadoop.io.Text;
-import org.apache.hadoop.mapreduce.Reducer;
-
-/**
- * Exercise 4 - Reducer
- */
-class ReducerBigData extends
-		Reducer<Text, // Input key type
-				Text, // Input value type
-				Text, // Output key type
-				Text> { // Output value type
-
-	@Override
-	protected void reduce(Text key, // Input key type
-			Iterable<Text> values, // Input value type
-			Context context) throws IOException, InterruptedException {
-
-		String aboveThresholdDates = new String();
-
-		// Iterate over the set of values and concatenate them
-		for (Text date : values) {
-			if (aboveThresholdDates.length() == 0)
-				aboveThresholdDates = new String(date.toString());
-			else
-				aboveThresholdDates = aboveThresholdDates.concat("," 
-			+ date.toString());
-		}
-
-		context.write(new Text(key), new Text(aboveThresholdDates));
-	}
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:7685db5e1d9cdecbf811b56e3b7a95b893b406f80b6f32a17a68ccfa5c8d8acd
+size 904

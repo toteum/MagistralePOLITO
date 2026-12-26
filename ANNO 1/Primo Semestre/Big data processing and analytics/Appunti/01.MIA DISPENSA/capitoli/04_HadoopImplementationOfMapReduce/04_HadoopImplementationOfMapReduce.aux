@@ -1,60 +1,60 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {4}Sviluppo di applicazioni MapReduce in Hadoop}{19}{chapter.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Sviluppo di applicazioni MapReduce in Hadoop}{21}{chapter.4}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{cap:hadoop-mapreduce}{{4}{19}{Sviluppo di applicazioni MapReduce in Hadoop}{chapter.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.1}Architettura di un'applicazione MapReduce e Terminologia}{19}{section.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.1}Il livello di parallelizzazione}{20}{subsection.4.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.2}Componenti e Flusso dei Dati}{20}{section.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.1}Il Driver}{20}{subsection.4.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.2}Il Mapper}{20}{subsection.4.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.3}Il Reducer e il partizionamento dei dati (Shuffle and Sort)}{20}{subsection.4.2.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Flusso dei dati in MapReduce: generazione degli input split, elaborazione nei Mapper sui nodi locali, fase di shuffle and sort attraverso la rete, ed esecuzione dei Reducer.}}{21}{figure.4.1}\protected@file@percent }
-\newlabel{fig:mapreduce-data-flow}{{4.1}{21}{Flusso dei dati in MapReduce: generazione degli input split, elaborazione nei Mapper sui nodi locali, fase di shuffle and sort attraverso la rete, ed esecuzione dei Reducer}{figure.4.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.3}Tipi di Dato (Data Types) in Hadoop}{21}{section.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.4}Formati di Input e Output}{21}{section.4.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Processo di acquisizione dei dati: l'InputFormat definisce gli split e il RecordReader genera le coppie chiave-valore passate al Mapper.}}{22}{figure.4.2}\protected@file@percent }
-\newlabel{fig:input-format}{{4.2}{22}{Processo di acquisizione dei dati: l'InputFormat definisce gli split e il RecordReader genera le coppie chiave-valore passate al Mapper}{figure.4.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.5}Struttura base del codice Hadoop: Word Count Example}{22}{section.4.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.1}Implementazione del Driver}{22}{subsection.4.5.1}\protected@file@percent }
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.1}Struttura del Driver per il Word Count}{22}{lstlisting.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.2}Implementazione del Mapper}{23}{subsection.4.5.2}\protected@file@percent }
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.2}Struttura del Mapper per il Word Count}{23}{lstlisting.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.3}Implementazione del Reducer}{24}{subsection.4.5.3}\protected@file@percent }
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.3}Struttura del Reducer per il Word Count}{24}{lstlisting.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.6}Ottimizzazione delle Prestazioni: Il Combiner}{24}{section.4.6}\protected@file@percent }
-\newlabel{sec:combiner}{{4.6}{24}{Ottimizzazione delle Prestazioni: Il Combiner}{section.4.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.1}Perché nel Word Count si sommano i valori anziché contarli?}{25}{subsection.4.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.2}Implementazione e Dichiarazione}{25}{subsection.4.6.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Confronto del flusso dati: a sinistra l'invio diretto delle coppie, a destra l'effetto di pre-aggregazione introdotto dall'utilizzo di un Combiner a livello di nodo.}}{25}{figure.4.3}\protected@file@percent }
-\newlabel{fig:combiner-comparison}{{4.3}{25}{Confronto del flusso dati: a sinistra l'invio diretto delle coppie, a destra l'effetto di pre-aggregazione introdotto dall'utilizzo di un Combiner a livello di nodo}{figure.4.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.7}Creazione di Tipi di Dato Personalizzati}{25}{section.4.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.8}Condivisione di Parametri e Contatori}{26}{section.4.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.8.1}Passare parametri al Mapper e al Reducer}{26}{subsection.4.8.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.8.2}I Contatori (Counters)}{27}{subsection.4.8.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.9}Job "Map-Only" e ottimizzazioni avanzate}{27}{section.4.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.9.1}Map-Only Job}{27}{subsection.4.9.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.9.2}In-Mapper Combiner: un passo oltre il Combiner}{27}{subsection.4.9.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.10}Pattern di Ottimizzazione e Filtraggio in MapReduce}{28}{section.4.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.11}Ottimizzazione tramite In-Mapper Combiner (Esercizio 9)}{28}{section.4.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.11.1}Funzionamento dell'In-Mapper Combiner}{28}{subsection.4.11.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.11.2}Limiti e Gestione della Memoria Principale}{29}{subsection.4.11.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.11.3}Esempio di Dati (Toy Example)}{29}{subsection.4.11.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.11.4}Analisi dell'Implementazione Java}{30}{subsection.4.11.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{La Classe Driver}{30}{section*.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{La Classe Mapper}{30}{section*.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{La Classe Reducer}{31}{section*.13}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.12}Filtraggio dei Dati e Passaggio Dinamico di Parametri (Esercizio 12)}{31}{section.4.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.12.1}Il Pattern di Filtraggio (Map-Only Job)}{32}{subsection.4.12.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.12.2}Passaggio di Parametri tramite l'Oggetto Configuration}{32}{subsection.4.12.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{Attenzione: L'Ordine di Inizializzazione della Configuration}{32}{section*.14}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.12.3}Esempio di Dati}{33}{subsection.4.12.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.12.4}Analisi dell'Implementazione Java}{33}{subsection.4.12.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{La Classe Driver}{33}{section*.15}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{La Classe Mapper}{34}{section*.16}\protected@file@percent }
+\newlabel{cap:hadoop-mapreduce}{{4}{21}{Sviluppo di applicazioni MapReduce in Hadoop}{chapter.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Architettura di un'applicazione MapReduce e Terminologia}{21}{section.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.1}Il livello di parallelizzazione}{22}{subsection.4.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Componenti e Flusso dei Dati}{22}{section.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.1}Il Driver}{22}{subsection.4.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.2}Il Mapper}{22}{subsection.4.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.3}Il Reducer e il partizionamento dei dati (Shuffle and Sort)}{22}{subsection.4.2.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Flusso dei dati in MapReduce: generazione degli input split, elaborazione nei Mapper sui nodi locali, fase di shuffle and sort attraverso la rete, ed esecuzione dei Reducer.}}{23}{figure.4.1}\protected@file@percent }
+\newlabel{fig:mapreduce-data-flow}{{4.1}{23}{Flusso dei dati in MapReduce: generazione degli input split, elaborazione nei Mapper sui nodi locali, fase di shuffle and sort attraverso la rete, ed esecuzione dei Reducer}{figure.4.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Tipi di Dato (Data Types) in Hadoop}{23}{section.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Formati di Input e Output}{23}{section.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Processo di acquisizione dei dati: l'InputFormat definisce gli split e il RecordReader genera le coppie chiave-valore passate al Mapper.}}{24}{figure.4.2}\protected@file@percent }
+\newlabel{fig:input-format}{{4.2}{24}{Processo di acquisizione dei dati: l'InputFormat definisce gli split e il RecordReader genera le coppie chiave-valore passate al Mapper}{figure.4.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.5}Struttura base del codice Hadoop: Word Count Example}{24}{section.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.1}Implementazione del Driver}{24}{subsection.4.5.1}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.1}Struttura del Driver per il Word Count}{24}{lstlisting.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.2}Implementazione del Mapper}{25}{subsection.4.5.2}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.2}Struttura del Mapper per il Word Count}{25}{lstlisting.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.3}Implementazione del Reducer}{26}{subsection.4.5.3}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4.3}Struttura del Reducer per il Word Count}{26}{lstlisting.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.6}Ottimizzazione delle Prestazioni: Il Combiner}{26}{section.4.6}\protected@file@percent }
+\newlabel{sec:combiner}{{4.6}{26}{Ottimizzazione delle Prestazioni: Il Combiner}{section.4.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.1}Perché nel Word Count si sommano i valori anziché contarli?}{27}{subsection.4.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.2}Implementazione e Dichiarazione}{27}{subsection.4.6.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Confronto del flusso dati: a sinistra l'invio diretto delle coppie, a destra l'effetto di pre-aggregazione introdotto dall'utilizzo di un Combiner a livello di nodo.}}{27}{figure.4.3}\protected@file@percent }
+\newlabel{fig:combiner-comparison}{{4.3}{27}{Confronto del flusso dati: a sinistra l'invio diretto delle coppie, a destra l'effetto di pre-aggregazione introdotto dall'utilizzo di un Combiner a livello di nodo}{figure.4.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.7}Creazione di Tipi di Dato Personalizzati}{27}{section.4.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.8}Condivisione di Parametri e Contatori}{28}{section.4.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8.1}Passare parametri al Mapper e al Reducer}{28}{subsection.4.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8.2}I Contatori (Counters)}{29}{subsection.4.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.9}Job "Map-Only" e ottimizzazioni avanzate}{29}{section.4.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.9.1}Map-Only Job}{29}{subsection.4.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.9.2}In-Mapper Combiner: un passo oltre il Combiner}{29}{subsection.4.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.10}Pattern di Ottimizzazione e Filtraggio in MapReduce}{30}{section.4.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.11}Ottimizzazione tramite In-Mapper Combiner (Esercizio 9)}{30}{section.4.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.11.1}Funzionamento dell'In-Mapper Combiner}{30}{subsection.4.11.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.11.2}Limiti e Gestione della Memoria Principale}{31}{subsection.4.11.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.11.3}Esempio di Dati (Toy Example)}{31}{subsection.4.11.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.11.4}Analisi dell'Implementazione Java}{32}{subsection.4.11.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{La Classe Driver}{32}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{La Classe Mapper}{32}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{La Classe Reducer}{33}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.12}Filtraggio dei Dati e Passaggio Dinamico di Parametri (Esercizio 12)}{33}{section.4.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.12.1}Il Pattern di Filtraggio (Map-Only Job)}{34}{subsection.4.12.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.12.2}Passaggio di Parametri tramite l'Oggetto Configuration}{34}{subsection.4.12.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Attenzione: L'Ordine di Inizializzazione della Configuration}{34}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.12.3}Esempio di Dati}{35}{subsection.4.12.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.12.4}Analisi dell'Implementazione Java}{35}{subsection.4.12.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{La Classe Driver}{35}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{La Classe Mapper}{36}{section*.16}\protected@file@percent }
 \@setckpt{capitoli/04_HadoopImplementationOfMapReduce/04_HadoopImplementationOfMapReduce}{
-\setcounter{page}{36}
+\setcounter{page}{38}
 \setcounter{equation}{0}
 \setcounter{enumi}{3}
 \setcounter{enumii}{0}

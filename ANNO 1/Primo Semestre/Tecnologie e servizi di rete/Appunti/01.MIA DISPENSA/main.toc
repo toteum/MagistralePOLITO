@@ -1,244 +1,275 @@
 \babel@toc {italian}{}\relax 
 \babel@toc {italian}{}\relax 
-\contentsline {chapter}{\numberline {1}Introduzione a Tecnologie e Servizi di Rete}{6}{chapter.1}%
-\contentsline {section}{\numberline {1.1}Inquadramento del Corso e Docenti}{6}{section.1.1}%
-\contentsline {section}{\numberline {1.2}Programma e Argomenti Trattati}{6}{section.1.2}%
-\contentsline {subsection}{\numberline {1.2.1}I Fondamenti: IPv4, IPv6 e Reti Locali}{6}{subsection.1.2.1}%
-\contentsline {subsection}{\numberline {1.2.2}Servizi e Tecnologie Avanzate}{7}{subsection.1.2.2}%
-\contentsline {subsection}{\numberline {1.2.3}Traffic Pattern Analysis}{7}{subsection.1.2.3}%
-\contentsline {section}{\numberline {1.3}Organizzazione Pratica e Laboratori}{7}{section.1.3}%
-\contentsline {section}{\numberline {1.4}Modalità d'Esame}{8}{section.1.4}%
-\contentsline {paragraph}{Consigli per la preparazione:}{8}{section*.2}%
-\contentsline {section}{\numberline {1.5}Regole di Comunicazione}{8}{section.1.5}%
-\contentsline {chapter}{\numberline {2}Indirizzamento IPv4 e Routing}{10}{chapter.2}%
-\contentsline {section}{\numberline {2.1}Il Protocollo IP: Concetti Fondamentali}{10}{section.2.1}%
-\contentsline {section}{\numberline {2.2}Indirizzamento IPv4}{10}{section.2.2}%
-\contentsline {subsection}{\numberline {2.2.1}L'Indirizzo IP e le Interfacce di Rete}{10}{subsection.2.2.1}%
-\contentsline {subsection}{\numberline {2.2.2}Parte di Rete e Parte di Host}{11}{subsection.2.2.2}%
-\contentsline {subsection}{\numberline {2.2.3}Indirizzi Speciali}{11}{subsection.2.2.3}%
-\contentsline {subsection}{\numberline {2.2.4}Classful Addressing (Approccio Storico)}{12}{subsection.2.2.4}%
-\contentsline {subsection}{\numberline {2.2.5}CIDR: Classless InterDomain Routing e Netmask}{13}{subsection.2.2.5}%
-\contentsline {subsection}{\numberline {2.2.6}Dimensionamento delle Sottoreti (Subnetting)}{14}{subsection.2.2.6}%
-\contentsline {section}{\numberline {2.3}Il Routing IP}{14}{section.2.3}%
-\contentsline {subsection}{\numberline {2.3.1}Longest Prefix Matching (LPM)}{14}{subsection.2.3.1}%
-\contentsline {subsection}{\numberline {2.3.2}Struttura della Tabella di Routing}{15}{subsection.2.3.2}%
-\contentsline {subsection}{\numberline {2.3.3}Esempio Pratico e Ottimizzazione (Route Aggregation)}{16}{subsection.2.3.3}%
-\contentsline {chapter}{\numberline {3}Esercitazioni su IPv4: Indirizzamento, Routing e Cattura Pacchetti}{18}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Calcolo di Netmask e Prefissi di Rete}{18}{section.3.1}%
-\contentsline {subsection}{\numberline {3.1.1}Metodo basato sulle potenze del 2}{18}{subsection.3.1.1}%
-\contentsline {subsection}{\numberline {3.1.2}Tabella riassuntiva di calcolo}{19}{subsection.3.1.2}%
-\contentsline {section}{\numberline {3.2}Verifica della Validità di un Prefisso di Rete}{19}{section.3.2}%
-\contentsline {section}{\numberline {3.3}Analisi degli Errori di Configurazione}{20}{section.3.3}%
-\contentsline {section}{\numberline {3.4}Pianificazione dell'Indirizzamento IP (Subnetting)}{21}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Regole e calcolo dei requisiti}{21}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Approcci all'allocazione}{22}{subsection.3.4.2}%
-\contentsline {section}{\numberline {3.5}Tabelle di Routing e Aggregazione delle Rotte}{23}{section.3.5}%
-\contentsline {subsection}{\numberline {3.5.1}Impatto della pianificazione sull'aggregazione}{23}{subsection.3.5.1}%
-\contentsline {section}{\numberline {3.6}Analisi del Traffico di Rete e Protocolli ARP, DNS, ICMP}{25}{section.3.6}%
-\contentsline {subsection}{\numberline {3.6.1}Ping verso un indirizzo IP nella stessa LAN}{25}{subsection.3.6.1}%
-\contentsline {subsection}{\numberline {3.6.2}Ping verso un Nome a Dominio}{25}{subsection.3.6.2}%
-\contentsline {subsection}{\numberline {3.6.3}Impatto dello Switch Ethernet}{26}{subsection.3.6.3}%
-\contentsline {subsection}{\numberline {3.6.4}Risoluzione DNS con Errori di Configurazione: L'Asimmetria}{26}{subsection.3.6.4}%
-\contentsline {chapter}{\numberline {4}Comunicazione Multicast in IPv4}{27}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Introduzione al Multicast}{27}{section.4.1}%
-\contentsline {subsection}{\numberline {4.1.1}Confronto con Broadcast e Unicast}{27}{subsection.4.1.1}%
-\contentsline {subsection}{\numberline {4.1.2}Principi di Funzionamento e Vantaggi}{27}{subsection.4.1.2}%
-\contentsline {section}{\numberline {4.2}Indirizzamento Multicast a Livello IP}{28}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Le Classi di Indirizzi e la Classe D}{28}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}Indirizzi Riservati e Ambiti d'Uso}{28}{subsection.4.2.2}%
-\contentsline {section}{\numberline {4.3}Gestione dei Gruppi a Livello Locale: IGMP}{29}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Iscrizione e Abbandono di un Gruppo}{29}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}Il Problema dell'Abbandono Silenzioso e le Query del Router}{30}{subsection.4.3.2}%
-\contentsline {section}{\numberline {4.4}Multicast a Livello di Collegamento (IEEE 802)}{30}{section.4.4}%
-\contentsline {subsection}{\numberline {4.4.1}Mappatura degli Indirizzi da IPv4 a MAC}{30}{subsection.4.4.1}%
-\contentsline {subsubsection}{Significato tecnico del byte iniziale e collisioni}{31}{section*.3}%
-\contentsline {subsection}{\numberline {4.4.2}Comportamento delle Schede di Rete (NIC)}{31}{subsection.4.4.2}%
-\contentsline {subsection}{\numberline {4.4.3}Gestione del Multicast negli Switch: IGMP Snooping vs Flooding}{31}{subsection.4.4.3}%
-\contentsline {section}{\numberline {4.5}Multicast su Scala Geografica}{32}{section.4.5}%
-\contentsline {subsection}{\numberline {4.5.1}Protocolli di Routing Multicast}{32}{subsection.4.5.1}%
-\contentsline {section}{\numberline {4.6}Esempi Applicativi e Stato di Adozione}{32}{section.4.6}%
-\contentsline {subsection}{\numberline {4.6.1}Multicast DNS (mDNS) per la Scoperta dei Servizi}{32}{subsection.4.6.1}%
-\contentsline {subsection}{\numberline {4.6.2}Limiti del Multicast e Scarsa Adozione su Scala Globale}{33}{subsection.4.6.2}%
-\contentsline {subsection}{\numberline {4.6.3}Incompatibilità con il Protocollo TCP}{34}{subsection.4.6.3}%
-\contentsline {chapter}{\numberline {5}Il Protocollo IPv6}{35}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Motivazioni e cenni storici}{35}{section.5.1}%
-\contentsline {subsection}{\numberline {5.1.1}Il problema dell'esaurimento degli indirizzi IPv4}{35}{subsection.5.1.1}%
-\contentsline {subsection}{\numberline {5.1.2}Soluzioni temporanee (Interim solutions) per IPv4}{36}{subsection.5.1.2}%
-\contentsline {subsection}{\numberline {5.1.3}Il problema della scalabilità del routing}{36}{subsection.5.1.3}%
-\contentsline {section}{\numberline {5.2}Indirizzamento IPv6}{37}{section.5.2}%
-\contentsline {subsection}{\numberline {5.2.1}Perché 128 bit?}{37}{subsection.5.2.1}%
-\contentsline {subsection}{\numberline {5.2.2}Notazione degli indirizzi IPv6}{37}{subsection.5.2.2}%
-\contentsline {subsection}{\numberline {5.2.3}Struttura e Principi di Routing}{38}{subsection.5.2.3}%
-\contentsline {section}{\numberline {5.3}Spazio di Indirizzamento e Tipologie di Indirizzi}{38}{section.5.3}%
-\contentsline {subsection}{\numberline {5.3.1}Indirizzi Multicast}{38}{subsection.5.3.1}%
-\contentsline {subsection}{\numberline {5.3.2}Indirizzi Unicast}{39}{subsection.5.3.2}%
-\contentsline {subsubsection}{Global Unicast Addresses (\texttt {2000::/3})}{39}{section*.4}%
-\contentsline {subsubsection}{Indirizzi Privati e Locali}{40}{section*.5}%
-\contentsline {subsubsection}{Indirizzi Speciali}{40}{section*.6}%
-\contentsline {subsection}{\numberline {5.3.3}Indirizzi Anycast}{41}{subsection.5.3.3}%
-\contentsline {section}{\numberline {5.4}Modifiche all'Architettura dei Protocolli}{41}{section.5.4}%
-\contentsline {section}{\numberline {5.5}Formato del Pacchetto (Header IPv6)}{41}{section.5.5}%
-\contentsline {subsection}{\numberline {5.5.1}Campi Eliminati rispetto a IPv4}{42}{subsection.5.5.1}%
-\contentsline {subsection}{\numberline {5.5.2}Campi Presenti (Mantenuti o Rinominati)}{42}{subsection.5.5.2}%
-\contentsline {subsection}{\numberline {5.5.3}La Novità: Il campo Flow Label (20 bit)}{43}{subsection.5.5.3}%
-\contentsline {subsection}{\numberline {5.5.4}Gli Extension Headers (Chaining)}{43}{subsection.5.5.4}%
-\contentsline {section}{\numberline {5.6}Interfacciamento con il Livello Data Link}{43}{section.5.6}%
-\contentsline {subsection}{\numberline {5.6.1}Indirizzamento Multicast a livello MAC}{44}{subsection.5.6.1}%
-\contentsline {section}{\numberline {5.7}ICMPv6 e Neighbor Discovery}{44}{section.5.7}%
-\contentsline {subsection}{\numberline {5.7.1}Sostituzione di ARP: Neighbor Solicitation e Advertisement}{44}{subsection.5.7.1}%
-\contentsline {subsection}{\numberline {5.7.2}Sostituzione di IGMP: Multicast Group Management}{45}{subsection.5.7.2}%
-\contentsline {section}{\numberline {5.8}Autoconfigurazione dei Dispositivi}{45}{section.5.8}%
-\contentsline {subsection}{\numberline {5.8.1}Generazione dell'Interface ID}{45}{subsection.5.8.1}%
-\contentsline {subsection}{\numberline {5.8.2}Ottenimento del Prefisso (Router Discovery)}{46}{subsection.5.8.2}%
-\contentsline {subsection}{\numberline {5.8.3}ICMP Redirect (Ottimizzazione First Hop)}{48}{subsection.5.8.3}%
-\contentsline {subsection}{\numberline {5.8.4}Duplicate Address Detection (DAD)}{49}{subsection.5.8.4}%
-\contentsline {subsection}{\numberline {5.8.5}Indirizzi con Scope (Scoped Addresses)}{49}{subsection.5.8.5}%
-\contentsline {chapter}{\numberline {6}Transizione da IPv4 a IPv6}{51}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Principi Generali e Obiettivi}{51}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Fasi di Adozione e Stato Attuale}{52}{section.6.2}%
-\contentsline {subsection}{\numberline {6.2.1}Siamo pronti per lo switch-off?}{53}{subsection.6.2.1}%
-\contentsline {section}{\numberline {6.3}Approccio Dual Stack: Funzionamento e Limiti}{54}{section.6.3}%
-\contentsline {section}{\numberline {6.4}Soluzioni basate su Tunneling (Fase Transitoria)}{54}{section.6.4}%
-\contentsline {subsection}{\numberline {6.4.1}Come scoprire il Tunnel Endpoint: La soluzione storica 6to4}{55}{subsection.6.4.1}%
-\contentsline {section}{\numberline {6.5}Soluzioni Scalabili "Carrier-Grade"}{56}{section.6.5}%
-\contentsline {subsection}{\numberline {6.5.1}Il ruolo fondamentale del NAT}{56}{subsection.6.5.1}%
-\contentsline {subsection}{\numberline {6.5.2}DS-Lite (Dual-Stack Lite)}{57}{subsection.6.5.2}%
-\contentsline {subsection}{\numberline {6.5.3}A+P (Address plus Port)}{58}{subsection.6.5.3}%
-\contentsline {subsection}{\numberline {6.5.4}MAP-E e MAP-T (Stateless A+P)}{59}{subsection.6.5.4}%
-\contentsline {section}{\numberline {6.6}Connettività da host IPv6-only verso server IPv4}{60}{section.6.6}%
-\contentsline {subsection}{\numberline {6.6.1}NAT64 e DNS64}{60}{subsection.6.6.1}%
-\contentsline {subsection}{\numberline {6.6.2}464XLAT e Accesso IPv6-only}{61}{subsection.6.6.2}%
-\contentsline {chapter}{\numberline {7}Reti Wireless e Reti Cellulari}{63}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Introduzione alle Reti Wireless}{63}{section.7.1}%
-\contentsline {subsection}{\numberline {7.1.1}Architettura e Modalità Operative}{63}{subsection.7.1.1}%
-\contentsline {subsection}{\numberline {7.1.2}Caratteristiche e Problematiche del Link Wireless}{64}{subsection.7.1.2}%
-\contentsline {subsection}{\numberline {7.1.3}Qualità del Segnale: SNR, BER e Rate Adaptation}{65}{subsection.7.1.3}%
-\contentsline {subsection}{\numberline {7.1.4}Il Problema del Terminale Nascosto (Hidden Terminal)}{65}{subsection.7.1.4}%
-\contentsline {section}{\numberline {7.2}Wireless LAN: Lo Standard IEEE 802.11 (Wi-Fi)}{66}{section.7.2}%
-\contentsline {subsection}{\numberline {7.2.1}Scansione dei Canali e Associazione}{66}{subsection.7.2.1}%
-\contentsline {subsection}{\numberline {7.2.2}Accesso Multiplo: CSMA/CA e RTS/CTS}{67}{subsection.7.2.2}%
-\contentsline {subsubsection}{Meccanismo RTS/CTS per la Riserva del Canale}{68}{section*.7}%
-\contentsline {subsection}{\numberline {7.2.3}Il Formato del Frame 802.11 e gli Indirizzi MAC}{69}{subsection.7.2.3}%
-\contentsline {subsection}{\numberline {7.2.4}Mobilità nativa e Power Management}{70}{subsection.7.2.4}%
-\contentsline {section}{\numberline {7.3}Reti Cellulari: Architettura Base}{70}{section.7.3}%
-\contentsline {subsection}{\numberline {7.3.1}Copertura, Forme delle Celle e Settorizzazione}{70}{subsection.7.3.1}%
-\contentsline {subsection}{\numberline {7.3.2}Accesso Multiplo e Riuso delle Frequenze (Cluster)}{71}{subsection.7.3.2}%
-\contentsline {subsection}{\numberline {7.3.3}Power Control e Problematiche FDD}{73}{subsection.7.3.3}%
-\contentsline {subsection}{\numberline {7.3.4}Mobilità: Roaming, Location Updating, Paging}{73}{subsection.7.3.4}%
-\contentsline {section}{\numberline {7.4}Evoluzione delle Generazioni Mobile (1G $\rightarrow $ 5G)}{73}{section.7.4}%
-\contentsline {section}{\numberline {7.5}Approfondimento sul GSM (2G)}{74}{section.7.5}%
-\contentsline {subsection}{\numberline {7.5.1}Componenti dell'Architettura GSM}{74}{subsection.7.5.1}%
-\contentsline {subsection}{\numberline {7.5.2}Livello Fisico GSM: FDD, FDMA/TDMA e Timing Advance}{75}{subsection.7.5.2}%
-\contentsline {subsection}{\numberline {7.5.3}Struttura del Burst GSM e Stealing Bits}{75}{subsection.7.5.3}%
-\contentsline {section}{\numberline {7.6}Approfondimento: LTE (4G) e l'Evoluzione All-IP}{76}{section.7.6}%
-\contentsline {subsection}{\numberline {7.6.1}Architettura e Componenti EPS}{76}{subsection.7.6.1}%
-\contentsline {subsection}{\numberline {7.6.2}Tunneling IP e i Bearer LTE}{77}{subsection.7.6.2}%
-\contentsline {subsection}{\numberline {7.6.3}Scheduling e Livello Fisico (OFDMA)}{77}{subsection.7.6.3}%
-\contentsline {subsection}{\numberline {7.6.4}Mobilità in LTE: Home Routed Roaming}{78}{subsection.7.6.4}%
-\contentsline {subsection}{\numberline {7.6.5}Handover Inter-eNodeB tramite interfaccia X2}{78}{subsection.7.6.5}%
-\contentsline {chapter}{\numberline {8}Tecnologie per Reti Locali (LAN) e Livello 2}{80}{chapter.8}%
-\contentsline {section}{\numberline {8.1}Introduzione Storica e Differenze tra LAN e WAN}{80}{section.8.1}%
-\contentsline {section}{\numberline {8.2}Dispositivi di Interconnessione}{81}{section.8.2}%
-\contentsline {subsection}{\numberline {8.2.1}Livello 1: Repeater e Hub}{81}{subsection.8.2.1}%
-\contentsline {subsection}{\numberline {8.2.2}Livello 2: Bridge e Switch}{81}{subsection.8.2.2}%
-\contentsline {section}{\numberline {8.3}Domini di Collisione e Domini di Broadcast}{82}{section.8.3}%
-\contentsline {section}{\numberline {8.4}Modalità Duplex e la Rete "Switched Ethernet"}{83}{section.8.4}%
-\contentsline {subsection}{\numberline {8.4.1}I veri vantaggi del Full Duplex}{83}{subsection.8.4.1}%
-\contentsline {section}{\numberline {8.5}Switch Trasparenti: Il Processo di Inoltro e il Filtering Database}{84}{section.8.5}%
-\contentsline {subsection}{\numberline {8.5.1}L'intelligenza dello Switch: il Filtering Database}{84}{subsection.8.5.1}%
-\contentsline {subsection}{\numberline {8.5.2}Algoritmo di Inoltro (Forwarding)}{85}{subsection.8.5.2}%
-\contentsline {section}{\numberline {8.6}Auto-Apprendimento (Backward Learning) e Gestione della Mobilità}{86}{section.8.6}%
-\contentsline {subsection}{\numberline {8.6.1}Funzionamento del Backward Learning}{86}{subsection.8.6.1}%
-\contentsline {subsection}{\numberline {8.6.2}Mobilità degli Host}{88}{subsection.8.6.2}%
-\contentsline {subsection}{\numberline {8.6.3}Attacchi al Filtering Database (MAC Flooding Attack)}{88}{subsection.8.6.3}%
-\contentsline {section}{\numberline {8.7}Il Problema dei Loop e lo Spanning Tree Protocol}{89}{section.8.7}%
-\contentsline {section}{\numberline {8.8}Virtual LAN (VLAN)}{90}{section.8.8}%
-\contentsline {subsection}{\numberline {8.8.1}Interconnessione tra VLAN e "Router on a stick"}{91}{subsection.8.8.1}%
-\contentsline {subsection}{\numberline {8.8.2}Identificare a quale VLAN appartiene la trama: Tagging (IEEE 802.1Q)}{91}{subsection.8.8.2}%
-\contentsline {subsection}{\numberline {8.8.3}Tipologie di Porte: Access e Trunk}{92}{subsection.8.8.3}%
-\contentsline {subsection}{\numberline {8.8.4}Metodi di Assegnazione degli Host alle VLAN}{93}{subsection.8.8.4}%
-\contentsline {subsection}{\numberline {8.8.5}Spanning Tree e VLAN (Per-VLAN Spanning Tree)}{93}{subsection.8.8.5}%
-\contentsline {subsection}{\numberline {8.8.6}Breve esempio di Configurazione di Switch Cisco (Annex)}{94}{subsection.8.8.6}%
-\contentsline {chapter}{\numberline {9}Algoritmi e Protocolli di Routing}{95}{chapter.9}%
-\contentsline {section}{\numberline {9.1}Introduzione: Routing e Forwarding}{95}{section.9.1}%
-\contentsline {subsection}{\numberline {9.1.1}Routing (Control Plane)}{95}{subsection.9.1.1}%
-\contentsline {subsection}{\numberline {9.1.2}Forwarding (Data Plane)}{96}{subsection.9.1.2}%
-\contentsline {subsection}{\numberline {9.1.3}Routing Information Base (RIB) e Forwarding Information Base (FIB)}{97}{subsection.9.1.3}%
-\contentsline {section}{\numberline {9.2}Tassonomia degli Algoritmi di Routing}{98}{section.9.2}%
-\contentsline {subsection}{\numberline {9.2.1}Algoritmi Non Adattativi (Statici)}{98}{subsection.9.2.1}%
-\contentsline {subsection}{\numberline {9.2.2}Algoritmi Adattativi (Dinamici)}{98}{subsection.9.2.2}%
-\contentsline {section}{\numberline {9.3}Obiettivi e Metriche del Routing Distribuito}{99}{section.9.3}%
-\contentsline {subsection}{\numberline {9.3.1}Gli Obiettivi: Coerenza e Automazione}{99}{subsection.9.3.1}%
-\contentsline {subsection}{\numberline {9.3.2}La Scelta delle Metriche (Costi)}{99}{subsection.9.3.2}%
-\contentsline {section}{\numberline {9.4}Algoritmo Distance Vector}{100}{section.9.4}%
-\contentsline {subsection}{\numberline {9.4.1}Principio di funzionamento ed Equazione di Bellman-Ford}{100}{subsection.9.4.1}%
-\contentsline {subsection}{\numberline {9.4.2}Gestione dei guasti}{101}{subsection.9.4.2}%
-\contentsline {subsection}{\numberline {9.4.3}Problemi intrinseci del Distance Vector}{101}{subsection.9.4.3}%
-\contentsline {subsection}{\numberline {9.4.4}Soluzioni al Count-to-Infinity}{102}{subsection.9.4.4}%
-\contentsline {subsection}{\numberline {9.4.5}L'evoluzione: Path Vector}{104}{subsection.9.4.5}%
-\contentsline {section}{\numberline {9.5}Algoritmo Link State}{104}{section.9.5}%
-\contentsline {subsection}{\numberline {9.5.1}Selective Flooding e Topologia Globale}{105}{subsection.9.5.1}%
-\contentsline {subsection}{\numberline {9.5.2}Algoritmo di Dijkstra}{105}{subsection.9.5.2}%
-\contentsline {subsection}{\numberline {9.5.3}Gestione dei Guasti: Messaggi HELLO e aggiornamenti}{106}{subsection.9.5.3}%
-\contentsline {section}{\numberline {9.6}Architettura di Internet: Routing Gerarchico e Autonomous System}{106}{section.9.6}%
-\contentsline {subsection}{\numberline {9.6.1}Il limite degli approcci piatti}{106}{subsection.9.6.1}%
-\contentsline {subsection}{\numberline {9.6.2}Autonomous System (AS)}{107}{subsection.9.6.2}%
-\contentsline {section}{\numberline {9.7}Routing Intra-Dominio (IGP)}{107}{section.9.7}%
-\contentsline {subsection}{\numberline {9.7.1}Il Protocollo OSPF}{107}{subsection.9.7.1}%
-\contentsline {subsection}{\numberline {9.7.2}OSPF Gerarchico}{107}{subsection.9.7.2}%
-\contentsline {section}{\numberline {9.8}Routing Inter-Dominio (EGP)}{108}{section.9.8}%
-\contentsline {subsection}{\numberline {9.8.1}Le Policy di Routing}{108}{subsection.9.8.1}%
-\contentsline {subsection}{\numberline {9.8.2}Il Protocollo BGP: eBGP e iBGP}{109}{subsection.9.8.2}%
-\contentsline {subsection}{\numberline {9.8.3}Attributi del BGP: AS-PATH e NEXT-HOP}{109}{subsection.9.8.3}%
-\contentsline {subsection}{\numberline {9.8.4}Interconnessioni: Transit, Peering e IXP}{110}{subsection.9.8.4}%
-\contentsline {subsection}{\numberline {9.8.5}Hot Potato Routing nel BGP}{110}{subsection.9.8.5}%
-\contentsline {subsection}{\numberline {9.8.6}Vulnerabilità: BGP Hijacking}{111}{subsection.9.8.6}%
-\contentsline {section}{\numberline {9.9}Gestione dei Protocolli IPv4 e IPv6}{111}{section.9.9}%
-\contentsline {chapter}{\numberline {10}Multimedia Networking e Quality of Service (QoS)}{112}{chapter.10}%
-\contentsline {section}{\numberline {10.1}Applicazioni Multimediali e Loro Requisiti}{112}{section.10.1}%
-\contentsline {subsection}{\numberline {10.1.1}Real-time vs Non-real-time Streaming}{112}{subsection.10.1.1}%
-\contentsline {subsection}{\numberline {10.1.2}Metriche Fondamentali della QoS}{113}{subsection.10.1.2}%
-\contentsline {subsection}{\numberline {10.1.3}Gestione del Jitter a Livello Applicativo (Playout Buffer)}{113}{subsection.10.1.3}%
-\contentsline {section}{\numberline {10.2}Il Problema della Congestione e le Soluzioni Preventive}{113}{section.10.2}%
-\contentsline {subsection}{\numberline {10.2.1}Limiti dell'Overprovisioning}{114}{subsection.10.2.1}%
-\contentsline {section}{\numberline {10.3}Meccanismi di Rete per la Quality of Service}{114}{section.10.3}%
-\contentsline {subsection}{\numberline {10.3.1}Classificazione del Traffico}{114}{subsection.10.3.1}%
-\contentsline {subsection}{\numberline {10.3.2}Algoritmi di Schedulazione dei Pacchetti (Packet Scheduling)}{115}{subsection.10.3.2}%
-\contentsline {subsubsection}{FIFO (First In, First Out)}{115}{section*.8}%
-\contentsline {subsubsection}{Priority Queuing}{115}{section*.9}%
-\contentsline {subsubsection}{Round Robin (RR)}{116}{section*.10}%
-\contentsline {subsubsection}{Weighted Fair Queueing (WFQ)}{116}{section*.11}%
-\contentsline {subsection}{\numberline {10.3.3}Switching Capacity e Speed-up}{116}{subsection.10.3.3}%
-\contentsline {subsection}{\numberline {10.3.4}Controllo del Traffico: Policing e Shaping}{117}{subsection.10.3.4}%
-\contentsline {subsubsection}{Token Bucket}{117}{section*.12}%
-\contentsline {subsubsection}{Leaky Bucket}{117}{section*.13}%
-\contentsline {section}{\numberline {10.4}Ingegneria del Traffico e Pianificazione della Rete}{118}{section.10.4}%
-\contentsline {subsection}{\numberline {10.4.1}Network Engineering}{118}{subsection.10.4.1}%
-\contentsline {subsection}{\numberline {10.4.2}Traffic Engineering}{118}{subsection.10.4.2}%
-\contentsline {section}{\numberline {10.5}Architetture per la Quality of Service}{118}{section.10.5}%
-\contentsline {subsection}{\numberline {10.5.1}Integrated Services (IntServ)}{118}{subsection.10.5.1}%
-\contentsline {subsection}{\numberline {10.5.2}Differentiated Services (DiffServ)}{119}{subsection.10.5.2}%
-\contentsline {chapter}{\numberline {11}Reti Private Virtuali (VPN)}{120}{chapter.11}%
-\contentsline {section}{\numberline {11.1}Introduzione alle VPN}{120}{section.11.1}%
-\contentsline {subsection}{\numberline {11.1.1}Policy e Obiettivi Principali}{120}{subsection.11.1.1}%
-\contentsline {subsection}{\numberline {11.1.2}Motivazioni e Scenari d'Uso}{120}{subsection.11.1.2}%
-\contentsline {section}{\numberline {11.2}Terminologia di Base e Principi di Funzionamento}{121}{section.11.2}%
-\contentsline {subsection}{\numberline {11.2.1}Obiettivi di Sicurezza}{121}{subsection.11.2.1}%
-\contentsline {subsection}{\numberline {11.2.2}Il Meccanismo del Tunneling}{122}{subsection.11.2.2}%
-\contentsline {subsection}{\numberline {11.2.3}Tipologie di VPN}{122}{subsection.11.2.3}%
-\contentsline {subsection}{\numberline {11.2.4}Scenari Aziendali: Intranet ed Extranet}{123}{subsection.11.2.4}%
-\contentsline {subsection}{\numberline {11.2.5}Modalità di Accesso a Internet}{124}{subsection.11.2.5}%
-\contentsline {subsection}{\numberline {11.2.6}Topologie di Rete}{125}{subsection.11.2.6}%
-\contentsline {section}{\numberline {11.3}Modelli di Deployment, Provisioning e Livelli Protocollari}{125}{section.11.3}%
-\contentsline {subsection}{\numberline {11.3.1}Modelli di Deployment: Overlay vs Peer}{126}{subsection.11.3.1}%
-\contentsline {subsection}{\numberline {11.3.2}Modelli di Provisioning: Customer vs Provider}{126}{subsection.11.3.2}%
-\contentsline {subsection}{\numberline {11.3.3}Classificazione in base al Livello (Layer N)}{127}{subsection.11.3.3}%
-\contentsline {section}{\numberline {11.4}Protocolli di Tunneling a Livello 3 e Livello 2}{127}{section.11.4}%
-\contentsline {subsection}{\numberline {11.4.1}GRE (Generic Routing Encapsulation)}{127}{subsection.11.4.1}%
-\contentsline {subsection}{\numberline {11.4.2}L2TP (Layer 2 Tunneling Protocol)}{128}{subsection.11.4.2}%
-\contentsline {subsubsection}{Trasporto e Sicurezza in L2TP}{129}{section*.14}%
-\contentsline {subsection}{\numberline {11.4.3}PPTP (Point-to-Point Tunneling Protocol)}{129}{subsection.11.4.3}%
-\contentsline {section}{\numberline {11.5}Sicurezza a Livello Rete: IPsec}{129}{section.11.5}%
-\contentsline {subsection}{\numberline {11.5.1}Authentication Header (AH)}{130}{subsection.11.5.1}%
-\contentsline {subsection}{\numberline {11.5.2}Encapsulating Security Payload (ESP)}{130}{subsection.11.5.2}%
-\contentsline {subsection}{\numberline {11.5.3}Modalità operative: Transport Mode vs Tunnel Mode}{130}{subsection.11.5.3}%
+\contentsline {chapter}{\numberline {1}Introduzione a Tecnologie e Servizi di Rete}{7}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Inquadramento del Corso e Docenti}{7}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Programma e Argomenti Trattati}{7}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}I Fondamenti: IPv4, IPv6 e Reti Locali}{7}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Servizi e Tecnologie Avanzate}{8}{subsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Traffic Pattern Analysis}{8}{subsection.1.2.3}%
+\contentsline {section}{\numberline {1.3}Organizzazione Pratica e Laboratori}{8}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Modalità d'Esame}{9}{section.1.4}%
+\contentsline {paragraph}{Consigli per la preparazione:}{9}{section*.2}%
+\contentsline {section}{\numberline {1.5}Regole di Comunicazione}{9}{section.1.5}%
+\contentsline {chapter}{\numberline {2}Indirizzamento IPv4 e Routing}{11}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Il Protocollo IP: Concetti Fondamentali}{11}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Indirizzamento IPv4}{11}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}L'Indirizzo IP e le Interfacce di Rete}{11}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Parte di Rete e Parte di Host}{12}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Indirizzi Speciali}{12}{subsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.2.4}Classful Addressing (Approccio Storico)}{13}{subsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.2.5}CIDR: Classless InterDomain Routing e Netmask}{14}{subsection.2.2.5}%
+\contentsline {subsection}{\numberline {2.2.6}Dimensionamento delle Sottoreti (Subnetting)}{15}{subsection.2.2.6}%
+\contentsline {section}{\numberline {2.3}Il Routing IP}{15}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Longest Prefix Matching (LPM)}{15}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Struttura della Tabella di Routing}{16}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Esempio Pratico e Ottimizzazione (Route Aggregation)}{17}{subsection.2.3.3}%
+\contentsline {chapter}{\numberline {3}Esercitazioni su IPv4: Indirizzamento, Routing e Cattura Pacchetti}{19}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Calcolo di Netmask e Prefissi di Rete}{19}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Metodo basato sulle potenze del 2}{19}{subsection.3.1.1}%
+\contentsline {subsection}{\numberline {3.1.2}Tabella riassuntiva di calcolo}{20}{subsection.3.1.2}%
+\contentsline {section}{\numberline {3.2}Verifica della Validità di un Prefisso di Rete}{20}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Analisi degli Errori di Configurazione}{21}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Pianificazione dell'Indirizzamento IP (Subnetting)}{22}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Regole e calcolo dei requisiti}{22}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Approcci all'allocazione}{23}{subsection.3.4.2}%
+\contentsline {section}{\numberline {3.5}Tabelle di Routing e Aggregazione delle Rotte}{24}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Impatto della pianificazione sull'aggregazione}{24}{subsection.3.5.1}%
+\contentsline {section}{\numberline {3.6}Analisi del Traffico di Rete e Protocolli ARP, DNS, ICMP}{26}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Ping verso un indirizzo IP nella stessa LAN}{26}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Ping verso un Nome a Dominio}{26}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}Impatto dello Switch Ethernet}{27}{subsection.3.6.3}%
+\contentsline {subsection}{\numberline {3.6.4}Risoluzione DNS con Errori di Configurazione: L'Asimmetria}{27}{subsection.3.6.4}%
+\contentsline {chapter}{\numberline {4}Comunicazione Multicast in IPv4}{28}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Introduzione al Multicast}{28}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Confronto con Broadcast e Unicast}{28}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Principi di Funzionamento e Vantaggi}{28}{subsection.4.1.2}%
+\contentsline {section}{\numberline {4.2}Indirizzamento Multicast a Livello IP}{29}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Le Classi di Indirizzi e la Classe D}{29}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Indirizzi Riservati e Ambiti d'Uso}{29}{subsection.4.2.2}%
+\contentsline {section}{\numberline {4.3}Gestione dei Gruppi a Livello Locale: IGMP}{30}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Iscrizione e Abbandono di un Gruppo}{30}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Il Problema dell'Abbandono Silenzioso e le Query del Router}{31}{subsection.4.3.2}%
+\contentsline {section}{\numberline {4.4}Multicast a Livello di Collegamento (IEEE 802)}{31}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Mappatura degli Indirizzi da IPv4 a MAC}{31}{subsection.4.4.1}%
+\contentsline {subsubsection}{Significato tecnico del byte iniziale e collisioni}{32}{section*.3}%
+\contentsline {subsection}{\numberline {4.4.2}Comportamento delle Schede di Rete (NIC)}{32}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Gestione del Multicast negli Switch: IGMP Snooping vs Flooding}{32}{subsection.4.4.3}%
+\contentsline {section}{\numberline {4.5}Multicast su Scala Geografica}{33}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Protocolli di Routing Multicast}{33}{subsection.4.5.1}%
+\contentsline {section}{\numberline {4.6}Esempi Applicativi e Stato di Adozione}{33}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Multicast DNS (mDNS) per la Scoperta dei Servizi}{33}{subsection.4.6.1}%
+\contentsline {subsection}{\numberline {4.6.2}Limiti del Multicast e Scarsa Adozione su Scala Globale}{34}{subsection.4.6.2}%
+\contentsline {subsection}{\numberline {4.6.3}Incompatibilità con il Protocollo TCP}{35}{subsection.4.6.3}%
+\contentsline {chapter}{\numberline {5}Il Protocollo IPv6}{36}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Motivazioni e cenni storici}{36}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}Il problema dell'esaurimento degli indirizzi IPv4}{36}{subsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.1.2}Soluzioni temporanee (Interim solutions) per IPv4}{37}{subsection.5.1.2}%
+\contentsline {subsection}{\numberline {5.1.3}Il problema della scalabilità del routing}{37}{subsection.5.1.3}%
+\contentsline {section}{\numberline {5.2}Indirizzamento IPv6}{38}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Perché 128 bit?}{38}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Notazione degli indirizzi IPv6}{38}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Struttura e Principi di Routing}{39}{subsection.5.2.3}%
+\contentsline {section}{\numberline {5.3}Spazio di Indirizzamento e Tipologie di Indirizzi}{39}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Indirizzi Multicast}{39}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Indirizzi Unicast}{40}{subsection.5.3.2}%
+\contentsline {subsubsection}{Global Unicast Addresses (\texttt {2000::/3})}{40}{section*.4}%
+\contentsline {subsubsection}{Indirizzi Privati e Locali}{41}{section*.5}%
+\contentsline {subsubsection}{Indirizzi Speciali}{41}{section*.6}%
+\contentsline {subsection}{\numberline {5.3.3}Indirizzi Anycast}{42}{subsection.5.3.3}%
+\contentsline {section}{\numberline {5.4}Modifiche all'Architettura dei Protocolli}{42}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Formato del Pacchetto (Header IPv6)}{42}{section.5.5}%
+\contentsline {subsection}{\numberline {5.5.1}Campi Eliminati rispetto a IPv4}{43}{subsection.5.5.1}%
+\contentsline {subsection}{\numberline {5.5.2}Campi Presenti (Mantenuti o Rinominati)}{43}{subsection.5.5.2}%
+\contentsline {subsection}{\numberline {5.5.3}La Novità: Il campo Flow Label (20 bit)}{44}{subsection.5.5.3}%
+\contentsline {subsection}{\numberline {5.5.4}Gli Extension Headers (Chaining)}{44}{subsection.5.5.4}%
+\contentsline {section}{\numberline {5.6}Interfacciamento con il Livello Data Link}{44}{section.5.6}%
+\contentsline {subsection}{\numberline {5.6.1}Indirizzamento Multicast a livello MAC}{45}{subsection.5.6.1}%
+\contentsline {section}{\numberline {5.7}ICMPv6 e Neighbor Discovery}{45}{section.5.7}%
+\contentsline {subsection}{\numberline {5.7.1}Sostituzione di ARP: Neighbor Solicitation e Advertisement}{45}{subsection.5.7.1}%
+\contentsline {subsection}{\numberline {5.7.2}Sostituzione di IGMP: Multicast Group Management}{46}{subsection.5.7.2}%
+\contentsline {section}{\numberline {5.8}Autoconfigurazione dei Dispositivi}{46}{section.5.8}%
+\contentsline {subsection}{\numberline {5.8.1}Generazione dell'Interface ID}{46}{subsection.5.8.1}%
+\contentsline {subsection}{\numberline {5.8.2}Ottenimento del Prefisso (Router Discovery)}{47}{subsection.5.8.2}%
+\contentsline {subsection}{\numberline {5.8.3}ICMP Redirect (Ottimizzazione First Hop)}{49}{subsection.5.8.3}%
+\contentsline {subsection}{\numberline {5.8.4}Duplicate Address Detection (DAD)}{50}{subsection.5.8.4}%
+\contentsline {subsection}{\numberline {5.8.5}Indirizzi con Scope (Scoped Addresses)}{50}{subsection.5.8.5}%
+\contentsline {chapter}{\numberline {6}Transizione da IPv4 a IPv6}{52}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Principi Generali e Obiettivi}{52}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Fasi di Adozione e Stato Attuale}{53}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}Siamo pronti per lo switch-off?}{54}{subsection.6.2.1}%
+\contentsline {section}{\numberline {6.3}Approccio Dual Stack: Funzionamento e Limiti}{55}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Soluzioni basate su Tunneling (Fase Transitoria)}{55}{section.6.4}%
+\contentsline {subsection}{\numberline {6.4.1}Come scoprire il Tunnel Endpoint: La soluzione storica 6to4}{56}{subsection.6.4.1}%
+\contentsline {section}{\numberline {6.5}Soluzioni Scalabili "Carrier-Grade"}{57}{section.6.5}%
+\contentsline {subsection}{\numberline {6.5.1}Il ruolo fondamentale del NAT}{57}{subsection.6.5.1}%
+\contentsline {subsection}{\numberline {6.5.2}DS-Lite (Dual-Stack Lite)}{58}{subsection.6.5.2}%
+\contentsline {subsection}{\numberline {6.5.3}A+P (Address plus Port)}{59}{subsection.6.5.3}%
+\contentsline {subsection}{\numberline {6.5.4}MAP-E e MAP-T (Stateless A+P)}{60}{subsection.6.5.4}%
+\contentsline {section}{\numberline {6.6}Connettività da host IPv6-only verso server IPv4}{61}{section.6.6}%
+\contentsline {subsection}{\numberline {6.6.1}NAT64 e DNS64}{61}{subsection.6.6.1}%
+\contentsline {subsection}{\numberline {6.6.2}464XLAT e Accesso IPv6-only}{62}{subsection.6.6.2}%
+\contentsline {chapter}{\numberline {7}Reti Wireless e Reti Cellulari}{64}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Introduzione alle Reti Wireless}{64}{section.7.1}%
+\contentsline {subsection}{\numberline {7.1.1}Architettura e Modalità Operative}{64}{subsection.7.1.1}%
+\contentsline {subsection}{\numberline {7.1.2}Caratteristiche e Problematiche del Link Wireless}{65}{subsection.7.1.2}%
+\contentsline {subsection}{\numberline {7.1.3}Qualità del Segnale: SNR, BER e Rate Adaptation}{66}{subsection.7.1.3}%
+\contentsline {subsection}{\numberline {7.1.4}Il Problema del Terminale Nascosto (Hidden Terminal)}{66}{subsection.7.1.4}%
+\contentsline {section}{\numberline {7.2}Wireless LAN: Lo Standard IEEE 802.11 (Wi-Fi)}{67}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}Scansione dei Canali e Associazione}{67}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}Accesso Multiplo: CSMA/CA e RTS/CTS}{68}{subsection.7.2.2}%
+\contentsline {subsubsection}{Meccanismo RTS/CTS per la Riserva del Canale}{69}{section*.7}%
+\contentsline {subsection}{\numberline {7.2.3}Il Formato del Frame 802.11 e gli Indirizzi MAC}{70}{subsection.7.2.3}%
+\contentsline {subsection}{\numberline {7.2.4}Mobilità nativa e Power Management}{71}{subsection.7.2.4}%
+\contentsline {section}{\numberline {7.3}Reti Cellulari: Architettura Base}{71}{section.7.3}%
+\contentsline {subsection}{\numberline {7.3.1}Copertura, Forme delle Celle e Settorizzazione}{71}{subsection.7.3.1}%
+\contentsline {subsection}{\numberline {7.3.2}Accesso Multiplo e Riuso delle Frequenze (Cluster)}{72}{subsection.7.3.2}%
+\contentsline {subsection}{\numberline {7.3.3}Power Control e Problematiche FDD}{74}{subsection.7.3.3}%
+\contentsline {subsection}{\numberline {7.3.4}Mobilità: Roaming, Location Updating, Paging}{74}{subsection.7.3.4}%
+\contentsline {section}{\numberline {7.4}Evoluzione delle Generazioni Mobile (1G $\rightarrow $ 5G)}{74}{section.7.4}%
+\contentsline {section}{\numberline {7.5}Approfondimento sul GSM (2G)}{75}{section.7.5}%
+\contentsline {subsection}{\numberline {7.5.1}Componenti dell'Architettura GSM}{75}{subsection.7.5.1}%
+\contentsline {subsection}{\numberline {7.5.2}Livello Fisico GSM: FDD, FDMA/TDMA e Timing Advance}{76}{subsection.7.5.2}%
+\contentsline {subsection}{\numberline {7.5.3}Struttura del Burst GSM e Stealing Bits}{76}{subsection.7.5.3}%
+\contentsline {section}{\numberline {7.6}Approfondimento: LTE (4G) e l'Evoluzione All-IP}{77}{section.7.6}%
+\contentsline {subsection}{\numberline {7.6.1}Architettura e Componenti EPS}{77}{subsection.7.6.1}%
+\contentsline {subsection}{\numberline {7.6.2}Tunneling IP e i Bearer LTE}{78}{subsection.7.6.2}%
+\contentsline {subsection}{\numberline {7.6.3}Scheduling e Livello Fisico (OFDMA)}{78}{subsection.7.6.3}%
+\contentsline {subsection}{\numberline {7.6.4}Mobilità in LTE: Home Routed Roaming}{79}{subsection.7.6.4}%
+\contentsline {subsection}{\numberline {7.6.5}Handover Inter-eNodeB tramite interfaccia X2}{79}{subsection.7.6.5}%
+\contentsline {chapter}{\numberline {8}Tecnologie per Reti Locali (LAN) e Livello 2}{81}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Introduzione Storica e Differenze tra LAN e WAN}{81}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Dispositivi di Interconnessione}{82}{section.8.2}%
+\contentsline {subsection}{\numberline {8.2.1}Livello 1: Repeater e Hub}{82}{subsection.8.2.1}%
+\contentsline {subsection}{\numberline {8.2.2}Livello 2: Bridge e Switch}{82}{subsection.8.2.2}%
+\contentsline {section}{\numberline {8.3}Domini di Collisione e Domini di Broadcast}{83}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Modalità Duplex e la Rete "Switched Ethernet"}{84}{section.8.4}%
+\contentsline {subsection}{\numberline {8.4.1}I veri vantaggi del Full Duplex}{84}{subsection.8.4.1}%
+\contentsline {section}{\numberline {8.5}Switch Trasparenti: Il Processo di Inoltro e il Filtering Database}{85}{section.8.5}%
+\contentsline {subsection}{\numberline {8.5.1}L'intelligenza dello Switch: il Filtering Database}{85}{subsection.8.5.1}%
+\contentsline {subsection}{\numberline {8.5.2}Algoritmo di Inoltro (Forwarding)}{86}{subsection.8.5.2}%
+\contentsline {section}{\numberline {8.6}Auto-Apprendimento (Backward Learning) e Gestione della Mobilità}{87}{section.8.6}%
+\contentsline {subsection}{\numberline {8.6.1}Funzionamento del Backward Learning}{87}{subsection.8.6.1}%
+\contentsline {subsection}{\numberline {8.6.2}Mobilità degli Host}{89}{subsection.8.6.2}%
+\contentsline {subsection}{\numberline {8.6.3}Attacchi al Filtering Database (MAC Flooding Attack)}{89}{subsection.8.6.3}%
+\contentsline {section}{\numberline {8.7}Il Problema dei Loop e lo Spanning Tree Protocol}{90}{section.8.7}%
+\contentsline {section}{\numberline {8.8}Virtual LAN (VLAN)}{91}{section.8.8}%
+\contentsline {subsection}{\numberline {8.8.1}Interconnessione tra VLAN e "Router on a stick"}{92}{subsection.8.8.1}%
+\contentsline {subsection}{\numberline {8.8.2}Identificare a quale VLAN appartiene la trama: Tagging (IEEE 802.1Q)}{92}{subsection.8.8.2}%
+\contentsline {subsection}{\numberline {8.8.3}Tipologie di Porte: Access e Trunk}{93}{subsection.8.8.3}%
+\contentsline {subsection}{\numberline {8.8.4}Metodi di Assegnazione degli Host alle VLAN}{94}{subsection.8.8.4}%
+\contentsline {subsection}{\numberline {8.8.5}Spanning Tree e VLAN (Per-VLAN Spanning Tree)}{94}{subsection.8.8.5}%
+\contentsline {subsection}{\numberline {8.8.6}Breve esempio di Configurazione di Switch Cisco (Annex)}{95}{subsection.8.8.6}%
+\contentsline {chapter}{\numberline {9}Algoritmi e Protocolli di Routing}{96}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Introduzione: Routing e Forwarding}{96}{section.9.1}%
+\contentsline {subsection}{\numberline {9.1.1}Routing (Control Plane)}{96}{subsection.9.1.1}%
+\contentsline {subsection}{\numberline {9.1.2}Forwarding (Data Plane)}{97}{subsection.9.1.2}%
+\contentsline {subsection}{\numberline {9.1.3}Routing Information Base (RIB) e Forwarding Information Base (FIB)}{98}{subsection.9.1.3}%
+\contentsline {section}{\numberline {9.2}Tassonomia degli Algoritmi di Routing}{99}{section.9.2}%
+\contentsline {subsection}{\numberline {9.2.1}Algoritmi Non Adattativi (Statici)}{99}{subsection.9.2.1}%
+\contentsline {subsection}{\numberline {9.2.2}Algoritmi Adattativi (Dinamici)}{99}{subsection.9.2.2}%
+\contentsline {section}{\numberline {9.3}Obiettivi e Metriche del Routing Distribuito}{100}{section.9.3}%
+\contentsline {subsection}{\numberline {9.3.1}Gli Obiettivi: Coerenza e Automazione}{100}{subsection.9.3.1}%
+\contentsline {subsection}{\numberline {9.3.2}La Scelta delle Metriche (Costi)}{100}{subsection.9.3.2}%
+\contentsline {section}{\numberline {9.4}Algoritmo Distance Vector}{101}{section.9.4}%
+\contentsline {subsection}{\numberline {9.4.1}Principio di funzionamento ed Equazione di Bellman-Ford}{101}{subsection.9.4.1}%
+\contentsline {subsection}{\numberline {9.4.2}Gestione dei guasti}{102}{subsection.9.4.2}%
+\contentsline {subsection}{\numberline {9.4.3}Problemi intrinseci del Distance Vector}{102}{subsection.9.4.3}%
+\contentsline {subsection}{\numberline {9.4.4}Soluzioni al Count-to-Infinity}{103}{subsection.9.4.4}%
+\contentsline {subsection}{\numberline {9.4.5}L'evoluzione: Path Vector}{105}{subsection.9.4.5}%
+\contentsline {section}{\numberline {9.5}Algoritmo Link State}{105}{section.9.5}%
+\contentsline {subsection}{\numberline {9.5.1}Selective Flooding e Topologia Globale}{106}{subsection.9.5.1}%
+\contentsline {subsection}{\numberline {9.5.2}Algoritmo di Dijkstra}{106}{subsection.9.5.2}%
+\contentsline {subsection}{\numberline {9.5.3}Gestione dei Guasti: Messaggi HELLO e aggiornamenti}{107}{subsection.9.5.3}%
+\contentsline {section}{\numberline {9.6}Architettura di Internet: Routing Gerarchico e Autonomous System}{107}{section.9.6}%
+\contentsline {subsection}{\numberline {9.6.1}Il limite degli approcci piatti}{107}{subsection.9.6.1}%
+\contentsline {subsection}{\numberline {9.6.2}Autonomous System (AS)}{108}{subsection.9.6.2}%
+\contentsline {section}{\numberline {9.7}Routing Intra-Dominio (IGP)}{108}{section.9.7}%
+\contentsline {subsection}{\numberline {9.7.1}Il Protocollo OSPF}{108}{subsection.9.7.1}%
+\contentsline {subsection}{\numberline {9.7.2}OSPF Gerarchico}{108}{subsection.9.7.2}%
+\contentsline {section}{\numberline {9.8}Routing Inter-Dominio (EGP)}{109}{section.9.8}%
+\contentsline {subsection}{\numberline {9.8.1}Le Policy di Routing}{109}{subsection.9.8.1}%
+\contentsline {subsection}{\numberline {9.8.2}Il Protocollo BGP: eBGP e iBGP}{110}{subsection.9.8.2}%
+\contentsline {subsection}{\numberline {9.8.3}Attributi del BGP: AS-PATH e NEXT-HOP}{110}{subsection.9.8.3}%
+\contentsline {subsection}{\numberline {9.8.4}Interconnessioni: Transit, Peering e IXP}{111}{subsection.9.8.4}%
+\contentsline {subsection}{\numberline {9.8.5}Hot Potato Routing nel BGP}{111}{subsection.9.8.5}%
+\contentsline {subsection}{\numberline {9.8.6}Vulnerabilità: BGP Hijacking}{112}{subsection.9.8.6}%
+\contentsline {section}{\numberline {9.9}Gestione dei Protocolli IPv4 e IPv6}{112}{section.9.9}%
+\contentsline {chapter}{\numberline {10}Multimedia Networking e Quality of Service (QoS)}{113}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Applicazioni Multimediali e Loro Requisiti}{113}{section.10.1}%
+\contentsline {subsection}{\numberline {10.1.1}Real-time vs Non-real-time Streaming}{113}{subsection.10.1.1}%
+\contentsline {subsection}{\numberline {10.1.2}Metriche Fondamentali della QoS}{114}{subsection.10.1.2}%
+\contentsline {subsection}{\numberline {10.1.3}Gestione del Jitter a Livello Applicativo (Playout Buffer)}{114}{subsection.10.1.3}%
+\contentsline {section}{\numberline {10.2}Il Problema della Congestione e le Soluzioni Preventive}{114}{section.10.2}%
+\contentsline {subsection}{\numberline {10.2.1}Limiti dell'Overprovisioning}{115}{subsection.10.2.1}%
+\contentsline {section}{\numberline {10.3}Meccanismi di Rete per la Quality of Service}{115}{section.10.3}%
+\contentsline {subsection}{\numberline {10.3.1}Classificazione del Traffico}{115}{subsection.10.3.1}%
+\contentsline {subsection}{\numberline {10.3.2}Algoritmi di Schedulazione dei Pacchetti (Packet Scheduling)}{116}{subsection.10.3.2}%
+\contentsline {subsubsection}{FIFO (First In, First Out)}{116}{section*.8}%
+\contentsline {subsubsection}{Priority Queuing}{116}{section*.9}%
+\contentsline {subsubsection}{Round Robin (RR)}{117}{section*.10}%
+\contentsline {subsubsection}{Weighted Fair Queueing (WFQ)}{117}{section*.11}%
+\contentsline {subsection}{\numberline {10.3.3}Switching Capacity e Speed-up}{117}{subsection.10.3.3}%
+\contentsline {subsection}{\numberline {10.3.4}Controllo del Traffico: Policing e Shaping}{118}{subsection.10.3.4}%
+\contentsline {subsubsection}{Token Bucket}{118}{section*.12}%
+\contentsline {subsubsection}{Leaky Bucket}{118}{section*.13}%
+\contentsline {section}{\numberline {10.4}Ingegneria del Traffico e Pianificazione della Rete}{119}{section.10.4}%
+\contentsline {subsection}{\numberline {10.4.1}Network Engineering}{119}{subsection.10.4.1}%
+\contentsline {subsection}{\numberline {10.4.2}Traffic Engineering}{119}{subsection.10.4.2}%
+\contentsline {section}{\numberline {10.5}Architetture per la Quality of Service}{119}{section.10.5}%
+\contentsline {subsection}{\numberline {10.5.1}Integrated Services (IntServ)}{119}{subsection.10.5.1}%
+\contentsline {subsection}{\numberline {10.5.2}Differentiated Services (DiffServ)}{120}{subsection.10.5.2}%
+\contentsline {chapter}{\numberline {11}Reti Private Virtuali (VPN)}{121}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Introduzione alle VPN}{121}{section.11.1}%
+\contentsline {subsection}{\numberline {11.1.1}Policy e Obiettivi Principali}{121}{subsection.11.1.1}%
+\contentsline {subsection}{\numberline {11.1.2}Motivazioni e Scenari d'Uso}{121}{subsection.11.1.2}%
+\contentsline {section}{\numberline {11.2}Terminologia di Base e Principi di Funzionamento}{122}{section.11.2}%
+\contentsline {subsection}{\numberline {11.2.1}Obiettivi di Sicurezza}{122}{subsection.11.2.1}%
+\contentsline {subsection}{\numberline {11.2.2}Il Meccanismo del Tunneling}{123}{subsection.11.2.2}%
+\contentsline {subsection}{\numberline {11.2.3}Tipologie di VPN}{123}{subsection.11.2.3}%
+\contentsline {subsection}{\numberline {11.2.4}Scenari Aziendali: Intranet ed Extranet}{124}{subsection.11.2.4}%
+\contentsline {subsection}{\numberline {11.2.5}Modalità di Accesso a Internet}{125}{subsection.11.2.5}%
+\contentsline {subsection}{\numberline {11.2.6}Topologie di Rete}{126}{subsection.11.2.6}%
+\contentsline {section}{\numberline {11.3}Modelli di Deployment, Provisioning e Livelli Protocollari}{126}{section.11.3}%
+\contentsline {subsection}{\numberline {11.3.1}Modelli di Deployment: Overlay vs Peer}{127}{subsection.11.3.1}%
+\contentsline {subsection}{\numberline {11.3.2}Modelli di Provisioning: Customer vs Provider}{127}{subsection.11.3.2}%
+\contentsline {subsection}{\numberline {11.3.3}Classificazione in base al Livello (Layer N)}{128}{subsection.11.3.3}%
+\contentsline {section}{\numberline {11.4}Protocolli di Tunneling a Livello 3 e Livello 2}{128}{section.11.4}%
+\contentsline {subsection}{\numberline {11.4.1}GRE (Generic Routing Encapsulation)}{128}{subsection.11.4.1}%
+\contentsline {subsection}{\numberline {11.4.2}L2TP (Layer 2 Tunneling Protocol)}{129}{subsection.11.4.2}%
+\contentsline {subsubsection}{Trasporto e Sicurezza in L2TP}{130}{section*.14}%
+\contentsline {subsection}{\numberline {11.4.3}PPTP (Point-to-Point Tunneling Protocol)}{130}{subsection.11.4.3}%
+\contentsline {section}{\numberline {11.5}Sicurezza a Livello Rete: IPsec}{130}{section.11.5}%
+\contentsline {subsection}{\numberline {11.5.1}Authentication Header (AH)}{131}{subsection.11.5.1}%
+\contentsline {subsection}{\numberline {11.5.2}Encapsulating Security Payload (ESP)}{131}{subsection.11.5.2}%
+\contentsline {subsection}{\numberline {11.5.3}Modalità operative: Transport Mode vs Tunnel Mode}{131}{subsection.11.5.3}%
+\contentsline {chapter}{\numberline {12}Reti Ottiche: WDM e Lambda Switching}{132}{chapter.12}%
+\contentsline {section}{\numberline {12.1}Introduzione: il Wavelength Division Multiplexing}{132}{section.12.1}%
+\contentsline {subsection}{\numberline {12.1.1}Prima applicazione: aumentare la capacità della fibra}{133}{subsection.12.1.1}%
+\contentsline {section}{\numberline {12.2}Il Wavelength Switch (Lambda Switch)}{133}{section.12.2}%
+\contentsline {subsection}{\numberline {12.2.1}Dove usare gli switch ottici}{134}{subsection.12.2.1}%
+\contentsline {subsection}{\numberline {12.2.2}Perché lo switching ottico: le promesse}{135}{subsection.12.2.2}%
+\contentsline {subsection}{\numberline {12.2.3}La realtà: lasciando indietro l'hype}{136}{subsection.12.2.3}%
+\contentsline {section}{\numberline {12.3}Le diverse tipologie di switch ottici}{137}{section.12.3}%
+\contentsline {subsection}{\numberline {12.3.1}Core ottico}{137}{subsection.12.3.1}%
+\contentsline {subsection}{\numberline {12.3.2}Core elettrico}{138}{subsection.12.3.2}%
+\contentsline {section}{\numberline {12.4}Conversione della lunghezza d'onda}{138}{section.12.4}%
+\contentsline {subsection}{\numberline {12.4.1}Il problema dell'assegnazione delle lunghezze d'onda}{138}{subsection.12.4.1}%
+\contentsline {subsection}{\numberline {12.4.2}Possibili soluzioni senza conversione}{139}{subsection.12.4.2}%
+\contentsline {paragraph}{Usare tempi diversi.}{140}{section*.15}%
+\contentsline {paragraph}{Controller centralizzato.}{140}{section*.16}%
+\contentsline {paragraph}{Approccio distribuito.}{140}{section*.17}%
+\contentsline {subsection}{\numberline {12.4.3}La soluzione con conversione}{140}{subsection.12.4.3}%
+\contentsline {subsection}{\numberline {12.4.4}Combinazioni comuni}{141}{subsection.12.4.4}%
+\contentsline {paragraph}{Core elettrico con conversione.}{141}{section*.18}%
+\contentsline {paragraph}{Core ottico con conversione OEO.}{141}{section*.19}%
+\contentsline {section}{\numberline {12.5}Optical switching dinamico}{142}{section.12.5}%
+\contentsline {section}{\numberline {12.6}Deployment}{142}{section.12.6}%
+\contentsline {subsection}{\numberline {12.6.1}Provisioning}{143}{subsection.12.6.1}%
+\contentsline {subsection}{\numberline {12.6.2}Protezione e ripristino}{144}{subsection.12.6.2}%
+\contentsline {section}{\numberline {12.7}Piano di controllo}{145}{section.12.7}%
+\contentsline {subsection}{\numberline {12.7.1}Cosa serve agli switch ottici}{145}{subsection.12.7.1}%
+\contentsline {subsection}{\numberline {12.7.2}Cosa serve agli utenti della rete ottica}{145}{subsection.12.7.2}%
+\contentsline {subsection}{\numberline {12.7.3}Routing: modello overlay e modello peer}{146}{subsection.12.7.3}%
+\contentsline {subsection}{\numberline {12.7.4}Come controllare la rete ottica}{146}{subsection.12.7.4}%
+\contentsline {subsection}{\numberline {12.7.5}La scelta di MPLS per il piano di controllo ottico}{146}{subsection.12.7.5}%
+\contentsline {section}{\numberline {12.8}Trasporto dei dati e stack protocollare}{147}{section.12.8}%
